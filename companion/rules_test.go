@@ -8,13 +8,7 @@ import (
 
 func snap(clock int) *Snapshot {
 	s := &Snapshot{}
-	s.Map = &struct {
-		MatchID      string `json:"matchid"`
-		Clock        int    `json:"clock_time"`
-		GameState    string `json:"game_state"`
-		Paused       bool   `json:"paused"`
-		WardCooldown *int   `json:"ward_purchase_cooldown"`
-	}{MatchID: "1", Clock: clock, GameState: "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS"}
+	s.Map = &MapState{MatchID: "1", Clock: clock, GameState: "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS"}
 	return s
 }
 
@@ -66,10 +60,7 @@ func TestTowerLostAndNewMatchResets(t *testing.T) {
 	mk := func(clock, hp int, match string) *Snapshot {
 		s := snap(clock)
 		s.Map.MatchID = match
-		s.Player = &struct {
-			Gold     int    `json:"gold"`
-			TeamName string `json:"team_name"`
-		}{TeamName: "radiant"}
+		s.Player = &PlayerState{TeamName: "radiant"}
 		s.Buildings = map[string]map[string]struct {
 			Health int `json:"health"`
 		}{"radiant": {"dota_goodguys_tower1_mid": {Health: hp}}}
@@ -94,17 +85,8 @@ func TestStateRules(t *testing.T) {
 	e := &Engine{Role: 1}
 	s := snap(1600)
 	alive, cost := true, 1500
-	s.Player = &struct {
-		Gold     int    `json:"gold"`
-		TeamName string `json:"team_name"`
-	}{Gold: 900, TeamName: "dire"}
-	s.Hero = &struct {
-		Name            string `json:"name"`
-		Alive           *bool  `json:"alive"`
-		RespawnSeconds  int    `json:"respawn_seconds"`
-		BuybackCost     *int   `json:"buyback_cost"`
-		BuybackCooldown int    `json:"buyback_cooldown"`
-	}{Alive: &alive, BuybackCost: &cost}
+	s.Player = &PlayerState{Gold: 900, TeamName: "dire"}
+	s.Hero = &HeroState{Alive: &alive, BuybackCost: &cost}
 	s.Items = map[string]struct {
 		Name     string `json:"name"`
 		Cooldown int    `json:"cooldown"`
@@ -183,5 +165,46 @@ func TestRoshanAndRefresher(t *testing.T) {
 		"30:30 Roshan is up within 30 seconds", "31:00 Roshan is up"}
 	if fmt.Sprint(texts) != fmt.Sprint(want) {
 		t.Fatalf("got %v", texts)
+	}
+	e.RoshanKilled() // second kill: one minute faster (7.42)
+	if tm := e.EnemyTimers(); tm["rosh_min"][1] != 420 || tm["rosh_max"][1] != 600 {
+		t.Fatalf("second Roshan window = %v", tm)
+	}
+	e.TormentorKilled()
+	if e.EnemyTimers()["tormentor"][1] != 600 {
+		t.Fatal("tormentor timer")
+	}
+}
+
+func TestTipsFollowLineupNightAndBenchmarks(t *testing.T) {
+	at := 270
+	e := &Engine{Role: 1, Enemies: []string{"riki", "weaver", "night_stalker"},
+		EnemyNames: map[string]string{"riki": "Riki", "weaver": "Weaver", "night_stalker": "Night Stalker"},
+		Bench:      map[string]map[string]int{"1": {"5": 23}},
+		Tips: []Tip{
+			{ID: "invis", Enemy: []string{"riki", "weaver"}, Roles: []int{1, 5}, Text: "{enemy} can go invisible"},
+			{ID: "ns", Enemy: []string{"night_stalker"}, At: &at, Text: "Night Stalker soon"},
+			{ID: "absent", Enemy: []string{"enigma"}, Text: "never"},
+			{ID: "support_only", Enemy: []string{"riki"}, Roles: []int{5}, Text: "never for a carry"},
+			{ID: "smoke", Night: true, After: 100, Text: "Smoke up"},
+		}}
+	var texts []string
+	day, lh := true, 30
+	for c := 0; c <= 400; c++ {
+		s := snap(c)
+		if c >= 300 {
+			day = false
+		}
+		d := day
+		s.Map.Daytime = &d
+		s.Player = &PlayerState{LastHits: &lh}
+		for _, a := range e.Update(s) {
+			texts = append(texts, clockStr(c)+" "+a.Text)
+		}
+	}
+	want := []string{"0:00 Riki and Weaver can go invisible", "4:30 Night Stalker soon", "5:00 Smoke up",
+		"5:12 30 last hits at 5 minutes: ahead of high-level players in your role, who average 23"}
+	if fmt.Sprint(texts) != fmt.Sprint(want) {
+		t.Fatalf("got %q", texts)
 	}
 }

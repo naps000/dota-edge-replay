@@ -57,28 +57,36 @@ func clockStr(t int) string {
 	return fmt.Sprintf("%s%d:%02d", sign, t/60, t%60)
 }
 
+type MapState struct {
+	MatchID      string `json:"matchid"`
+	Clock        int    `json:"clock_time"`
+	GameState    string `json:"game_state"`
+	Paused       bool   `json:"paused"`
+	WardCooldown *int   `json:"ward_purchase_cooldown"`
+	Daytime      *bool  `json:"daytime"`
+}
+
+type PlayerState struct {
+	Gold     int    `json:"gold"`
+	TeamName string `json:"team_name"`
+	LastHits *int   `json:"last_hits"`
+}
+
+type HeroState struct {
+	Name            string `json:"name"`
+	Alive           *bool  `json:"alive"`
+	RespawnSeconds  int    `json:"respawn_seconds"`
+	BuybackCost     *int   `json:"buyback_cost"`
+	BuybackCooldown int    `json:"buyback_cooldown"`
+}
+
 // Snapshot is the part of Dota's Game State Integration payload the companion uses.
 // Pointer / map fields stay nil when the game does not send them, so rules can tell "absent" from "empty".
 type Snapshot struct {
-	Map *struct {
-		MatchID      string `json:"matchid"`
-		Clock        int    `json:"clock_time"`
-		GameState    string `json:"game_state"`
-		Paused       bool   `json:"paused"`
-		WardCooldown *int   `json:"ward_purchase_cooldown"`
-	} `json:"map"`
-	Player *struct {
-		Gold     int    `json:"gold"`
-		TeamName string `json:"team_name"`
-	} `json:"player"`
-	Hero *struct {
-		Name            string `json:"name"`
-		Alive           *bool  `json:"alive"`
-		RespawnSeconds  int    `json:"respawn_seconds"`
-		BuybackCost     *int   `json:"buyback_cost"`
-		BuybackCooldown int    `json:"buyback_cooldown"`
-	} `json:"hero"`
-	Items map[string]struct {
+	Map    *MapState    `json:"map"`
+	Player *PlayerState `json:"player"`
+	Hero   *HeroState   `json:"hero"`
+	Items  map[string]struct {
 		Name     string `json:"name"`
 		Cooldown int    `json:"cooldown"`
 	} `json:"items"`
@@ -118,6 +126,76 @@ type Engine struct {
 	cds       map[string]int // ability / item name -> last seen cooldown
 	midasIdle int            // clock when Hand of Midas became ready, -1 if not tracked
 	enemy     map[string]*enemyTimer
+
+	Tips       []Tip
+	Enemies    []string                  // enemy hero keys the player picked
+	EnemyNames map[string]string         // hero key -> display name
+	Bench      map[string]map[string]int // position -> minute -> median last hits (benchmarks.json)
+	wasDay     *bool
+	queue      []Alert // tips wait here so they are spoken one at a time
+	lastTip    int
+	roshKills  int
+}
+
+// Tip is a situational hint from tips.json.
+type Tip struct {
+	ID    string   `json:"id"`
+	Text  string   `json:"text"`
+	Enemy []string `json:"enemy,omitempty"`
+	Hero  []string `json:"hero,omitempty"`
+	Roles []int    `json:"roles,omitempty"`
+	At    *int     `json:"at,omitempty"`
+	Night bool     `json:"night,omitempty"`
+	After int      `json:"after,omitempty"`
+}
+
+// matches reports whether the tip applies to this role / hero / enemy lineup, and returns its text.
+func (t Tip) matches(e *Engine, hero string) (string, bool) {
+	if !(Rule{Roles: t.Roles}).forRole(e.Role) {
+		return "", false
+	}
+	if len(t.Hero) > 0 && !containsStr(t.Hero, strings.TrimPrefix(hero, "npc_dota_hero_")) {
+		return "", false
+	}
+	text := t.Text
+	if len(t.Enemy) > 0 {
+		var names []string
+		for _, k := range e.Enemies {
+			if containsStr(t.Enemy, k) {
+				n := e.EnemyNames[k]
+				if n == "" {
+					n = k
+				}
+				names = append(names, n)
+			}
+		}
+		if len(names) == 0 {
+			return "", false
+		}
+		text = strings.ReplaceAll(text, "{enemy}", joinNames(names))
+		if len(names) > 1 { // "Riki and Weaver can go invisible", not "... has / needs"
+			for _, v := range [][2]string{{" has ", " have "}, {" needs ", " need "}, {" relies ", " rely "}, {" takes ", " take "}, {" is ", " are "}} {
+				text = strings.Replace(text, joinNames(names)+v[0], joinNames(names)+v[1], 1)
+			}
+		}
+	}
+	return text, true
+}
+
+func containsStr(list []string, v string) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+func joinNames(n []string) string {
+	if len(n) <= 2 {
+		return strings.Join(n, " and ")
+	}
+	return strings.Join(n[:len(n)-1], ", ") + " and " + n[len(n)-1]
 }
 
 // enemyTimer counts down something the player reported seeing (button, hotkey): an enemy ability,
@@ -173,11 +251,25 @@ func (e *Engine) Start(id, name string, seconds, lead int, soon, done string) {
 	e.enemy[id] = &enemyTimer{name: name, start: e.lastClock, ready: e.lastClock + seconds, lead: lead, soon: soon, done: done}
 }
 
-// Roshan timers (standard values): Aegis lasts 5:00; Roshan respawns 8:00 to 11:00 after dying.
+// RoshanKilled starts the Aegis and respawn timers. Aegis lasts 5:00. Roshan respawns 8:00-11:00 after
+// the first kill; since 7.42 each kill shortens that by a minute, down to 5:00-8:00.
 func (e *Engine) RoshanKilled() {
+	cut := min(e.roshKills, 3) * 60
+	e.roshKills++
 	e.Start("aegis", "Aegis", 300, 30, "Aegis expires in 30 seconds", "Aegis has expired")
-	e.Start("rosh_min", "Roshan earliest", 480, 0, "", "Roshan can respawn from now")
-	e.Start("rosh_max", "Roshan latest", 660, 30, "Roshan is up within 30 seconds", "Roshan is up")
+	e.Start("rosh_min", "Roshan earliest", 480-cut, 0, "", "Roshan can respawn from now")
+	e.Start("rosh_max", "Roshan latest", 660-cut, 30, "Roshan is up within 30 seconds", "Roshan is up")
+}
+
+// RoshanUndo cancels the Roshan timers after a mis-click.
+func (e *Engine) RoshanUndo() {
+	e.Refreshed([]string{"aegis", "rosh_min", "rosh_max"})
+	e.roshKills = max(0, e.roshKills-1)
+}
+
+// TormentorKilled starts the 10:00 respawn timer.
+func (e *Engine) TormentorKilled() {
+	e.Start("tormentor", "Tormentor", 600, 30, "Tormentor respawns in 30 seconds", "Tormentor is back")
 }
 
 // Refreshed clears every running timer of one enemy hero (they used Refresher).
@@ -259,6 +351,7 @@ func Cooldowns(s *Snapshot) []Cooldown {
 func (e *Engine) reset(match string) {
 	e.match, e.fired, e.towers, e.wardCD, e.wasAlive, e.started = match, map[string]int{}, nil, -1, true, true
 	e.cds, e.midasIdle, e.enemy = nil, -1, nil
+	e.wasDay, e.queue, e.lastTip, e.roshKills = nil, nil, -1000, 0
 }
 
 // once reports whether key may fire now: never fired, or last fired at least `again` seconds ago (again > 0).
@@ -294,7 +387,7 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 	say := func(id, kind, text string) { out = append(out, Alert{ID: id, Clock: clock, Text: text, Kind: kind}) }
 
 	for _, r := range e.Rules {
-		if !r.forRole(e.Role) {
+		if !r.forRole(e.Role) || (r.ID == "night" && s.Map.Daytime != nil) { // real day/night beats the timed guess
 			continue
 		}
 		at, ok := r.next(clock)
@@ -376,6 +469,59 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 			t.warned = true
 			say("timer_soon", "enemy", t.soon)
 		}
+	}
+
+	// situational tips: queued, then spoken one at a time so they never pile up
+	hero := ""
+	if s.Hero != nil {
+		hero = s.Hero.Name
+	}
+	tip := func(key, text string) {
+		if e.once("tip:"+key, clock, 0) {
+			e.queue = append(e.queue, Alert{ID: "tip", Kind: "tip", Text: text})
+		}
+	}
+	night := false
+	if s.Map.Daytime != nil {
+		night = e.wasDay != nil && *e.wasDay && !*s.Map.Daytime
+		d := *s.Map.Daytime
+		e.wasDay = &d
+	}
+	for _, t := range e.Tips {
+		text, ok := t.matches(e, hero)
+		switch {
+		case !ok:
+		case t.Night:
+			if night && clock >= t.After {
+				tip(fmt.Sprintf("%s@%d", t.ID, clock/300), text)
+			}
+		case t.At != nil:
+			if clock >= *t.At && clock < *t.At+20 {
+				tip(t.ID, text)
+			}
+		case len(e.Enemies) > 0 && clock < 1500: // lineup tips: once the enemies are known
+			tip(t.ID, text)
+		}
+	}
+	// last-hit check against pro and top-bracket games, for cores
+	if s.Player != nil && s.Player.LastHits != nil && e.Role <= 3 && clock%300 < 10 && clock >= 300 && clock <= 1200 {
+		minute := clock / 60
+		if want := e.Bench[fmt.Sprint(e.Role)][fmt.Sprint(minute)]; want > 0 {
+			lh := *s.Player.LastHits
+			verdict := "on pace with"
+			if lh*100 < want*85 {
+				verdict = "behind"
+			} else if lh*100 > want*115 {
+				verdict = "ahead of"
+			}
+			tip(fmt.Sprintf("lh@%d", minute), fmt.Sprintf("%d last hits at %d minutes: %s high-level players in your role, who average %d", lh, minute, verdict, want))
+		}
+	}
+	if len(e.queue) > 0 && clock-e.lastTip >= 12 && len(out) == 0 {
+		a := e.queue[0]
+		a.Clock = clock
+		e.queue, e.lastTip = e.queue[1:], clock
+		out = append(out, a)
 	}
 
 	// own cooldowns: say when the ultimate or a big item comes back, and nag about an idle Midas

@@ -37,6 +37,12 @@ var overlayHTML []byte
 //go:embed abilities.json
 var abilitiesJSON []byte
 
+//go:embed tips.json
+var tipsJSON []byte
+
+//go:embed benchmarks.json
+var benchJSON []byte
+
 //go:embed rules.json
 var defaultRules []byte
 
@@ -133,7 +139,7 @@ func (s *server) enemyView() []map[string]any {
 func (s *server) globalTimers() []map[string]any {
 	out := []map[string]any{}
 	t := s.engine.EnemyTimers()
-	for _, g := range [][2]string{{"aegis", "Aegis expires"}, {"rosh_min", "Roshan earliest"}, {"rosh_max", "Roshan latest"}} {
+	for _, g := range [][2]string{{"aegis", "Aegis expires"}, {"rosh_min", "Roshan earliest"}, {"rosh_max", "Roshan latest"}, {"tormentor", "Tormentor back"}} {
 		if v, ok := t[g[0]]; ok {
 			out = append(out, map[string]any{"id": g[0], "label": g[1], "left": v[0]})
 		}
@@ -203,23 +209,44 @@ func (s *server) saveConfig() {
 	_ = os.WriteFile(s.cfgPath, b, 0o600)
 }
 
-func loadRules() []Rule {
-	raw := defaultRules
+// override returns the user's copy of a data file (next to the program or in the working directory), else the built-in one.
+func override(name string, builtin []byte) []byte {
 	exe, _ := os.Executable()
-	for _, p := range []string{"rules.json", filepath.Join(filepath.Dir(exe), "rules.json")} {
+	for _, p := range []string{name, filepath.Join(filepath.Dir(exe), name)} {
 		if b, err := os.ReadFile(p); err == nil {
-			log.Printf("using reminders from %s", p)
-			raw = b
-			break
+			log.Printf("using %s", p)
+			return b
 		}
 	}
+	return builtin
+}
+
+func loadRules() []Rule {
 	var f struct {
 		Rules []Rule `json:"rules"`
 	}
-	if err := json.Unmarshal(raw, &f); err != nil {
+	if err := json.Unmarshal(override("rules.json", defaultRules), &f); err != nil {
 		log.Fatalf("rules.json: %v", err)
 	}
 	return f.Rules
+}
+
+func loadTips() []Tip {
+	var f struct {
+		Tips []Tip `json:"tips"`
+	}
+	if err := json.Unmarshal(override("tips.json", tipsJSON), &f); err != nil {
+		log.Fatalf("tips.json: %v", err)
+	}
+	return f.Tips
+}
+
+func loadBench() map[string]map[string]int {
+	var f struct {
+		LastHits map[string]map[string]int `json:"last_hits"`
+	}
+	_ = json.Unmarshal(benchJSON, &f)
+	return f.LastHits
 }
 
 // ---- Dota folder and config file ----
@@ -332,7 +359,7 @@ func (s *server) handle(snap *Snapshot) {
 		s.hero = snap.Hero.Name
 	}
 	s.cds = Cooldowns(snap)
-	s.engine.Role = s.cfg.Role
+	s.engine.Role, s.engine.Enemies = s.cfg.Role, s.enemies
 	for _, a := range s.engine.Update(snap) {
 		log.Printf("[%s] %s", clockStr(a.Clock), a.Text)
 		s.publish("alert", a)
@@ -432,6 +459,7 @@ func (s *server) routes(mux *http.ServeMux) {
 			Slot    int    `json:"slot"`
 			Buyback bool   `json:"buyback"`
 			Roshan  bool   `json:"roshan"`
+			Torm    bool   `json:"tormentor"`
 		}
 		if !jsonPost(w, r, &in) {
 			return
@@ -441,9 +469,17 @@ func (s *server) routes(mux *http.ServeMux) {
 		defer func() { s.publish("status", s.status()) }()
 		if in.Roshan {
 			if _, running := s.engine.EnemyTimers()["rosh_max"]; running && in.ID == "toggle" {
-				s.engine.Refreshed([]string{"aegis", "rosh_min", "rosh_max"})
+				s.engine.RoshanUndo()
 			} else {
 				s.engine.RoshanKilled()
+			}
+			return
+		}
+		if in.Torm {
+			if _, running := s.engine.EnemyTimers()["tormentor"]; running && in.ID == "toggle" {
+				s.engine.Cancel("tormentor")
+			} else {
+				s.engine.TormentorKilled()
 			}
 			return
 		}
@@ -530,12 +566,12 @@ func (s *server) simulate() {
 	for clock := -60; clock <= 1700; clock++ {
 		time.Sleep(50 * time.Millisecond)
 		snap := &Snapshot{}
-		_ = json.Unmarshal([]byte(fmt.Sprintf(`{"map":{"matchid":"sim","clock_time":%d,"game_state":"DOTA_GAMERULES_STATE_GAME_IN_PROGRESS","ward_purchase_cooldown":%d},
-			"player":{"gold":%d,"team_name":"radiant"},"hero":{"name":"npc_dota_hero_crystal_maiden","buyback_cost":1400,"respawn_seconds":%d},
+		_ = json.Unmarshal([]byte(fmt.Sprintf(`{"map":{"matchid":"sim","clock_time":%d,"game_state":"DOTA_GAMERULES_STATE_GAME_IN_PROGRESS","ward_purchase_cooldown":%d,"daytime":%t},
+			"player":{"gold":%d,"team_name":"radiant","last_hits":%d},"hero":{"name":"npc_dota_hero_crystal_maiden","buyback_cost":1400,"respawn_seconds":%d},
 			"abilities":{"ability3":{"name":"crystal_maiden_freezing_field","level":%d,"cooldown":%d,"ultimate":true}},
 			"items":{"teleport0":{"name":"%s"},"slot0":{"name":"item_glimmer_cape","cooldown":%d}},
 			"buildings":{"radiant":{"dota_goodguys_tower1_mid":{"health":%d},"dota_goodguys_tower1_top":{"health":1800}}}}`,
-			clock, max(0, 500-clock)%130, 600+clock/2, map[bool]int{true: 32, false: 0}[clock >= 700 && clock < 732],
+			clock, max(0, 500-clock)%130, clock < 0 || (clock/300)%2 == 0, 600+clock/2, max(0, clock)/11, map[bool]int{true: 32, false: 0}[clock >= 700 && clock < 732],
 			min(1, max(0, clock-300)), max(0, 90-(clock+200)%150),
 			map[bool]string{true: "empty", false: "item_tpscroll"}[clock > 400 && clock < 560], max(0, 14-(clock+500)%60), map[bool]int{true: 1800, false: 0}[clock < 640])), snap)
 		snap.Hero.Alive = &alive
@@ -568,6 +604,10 @@ func main() {
 	cfg, cfgPath := loadConfig()
 	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", carried: map[string][]string{}}
 	s.heroes, s.items = loadHeroes()
+	s.engine.Tips, s.engine.Bench, s.engine.EnemyNames = loadTips(), loadBench(), map[string]string{}
+	for k, h := range s.heroes {
+		s.engine.EnemyNames[k] = h.Name
+	}
 	s.saveConfig()
 
 	if path, err := install(*dota, *port, cfg.Token); err != nil {

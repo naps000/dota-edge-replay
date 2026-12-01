@@ -8,6 +8,7 @@ K/D/A, item timings, kills, wards and objectives. Lines live in data/stats/<patc
 Usage:
   python3 pipeline/stats.py            # (re)build lines for every playback file in web/public/data
   python3 pipeline/stats.py --info     # print dataset size per patch
+  python3 pipeline/stats.py --benchmarks   # write companion/benchmarks.json (median last hits per position and minute)
 
 Line format (v1), times in game-clock seconds, positions in world units:
   id, patch, start, dur, win ("radiant"|"dire"), tier, league?, teams?, score [radiant, dire]
@@ -131,7 +132,38 @@ def save(rows):
                 f.write(json.dumps(cur[k], separators=(",", ":"), ensure_ascii=False) + "\n")
 
 
+def position_of(players, minute=20):
+    """Positions 1-5 for one team's five players: the richest mid-laner is 2, the others are ranked by net worth."""
+    m = min(minute, len(players[0]["nw"]) - 1)
+    rich = sorted(players, key=lambda p: -p["nw"][m])
+    mid = next((p for p in rich if p["lane"] == "mid"), None)
+    order = iter([1, 3, 4, 5] if mid else [1, 2, 3, 4, 5])
+    return [2 if p is mid else next(order) for p in rich], rich
+
+
+def benchmarks():
+    """Median last hits at 5/10/15/20 minutes per position, from pro and top-bracket games."""
+    from statistics import median
+    samples = {}
+    rows = [r for r in load_all().values() if r["tier"] in ("pro", "high_mmr")]
+    for r in rows:
+        for team in ("radiant", "dire"):
+            pos, players = position_of([p for p in r["players"] if p["team"] == team])
+            for k, p in zip(pos, players):
+                for minute in (5, 10, 15, 20):
+                    if minute < len(p["lh"]):
+                        samples.setdefault(k, {}).setdefault(minute, []).append(p["lh"][minute])
+    out = {"matches": len(rows), "source": "data/stats (pro and top-bracket matches)",
+           "last_hits": {str(k): {str(m): round(median(v)) for m, v in sorted(ms.items())} for k, ms in sorted(samples.items())}}
+    path = os.path.join(ROOT, "companion", "benchmarks.json")
+    with open(path, "w") as f:
+        json.dump(out, f, indent=1)
+    print(f"wrote {path} from {len(rows)} matches: {out['last_hits']}")
+
+
 def main():
+    if "--benchmarks" in sys.argv:
+        return benchmarks()
     if "--info" in sys.argv:
         for f in sorted(os.listdir(STATS_DIR)):
             p = os.path.join(STATS_DIR, f)

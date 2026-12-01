@@ -38,6 +38,8 @@ The game feed does not tell a player who the enemies are or what they cast, so t
      clears that enemy's running skill and item timers.
    - **BB** for buyback (8:00 cooldown).
 3. **Roshan died** starts three timers: Aegis expiry (5:00), earliest respawn (8:00) and latest respawn (11:00).
+   Since 7.42 each Roshan kill shortens the respawn by a minute (down to 5:00-8:00); the overlay counts your clicks.
+   **Tormentor died** starts its 10:00 respawn timer (the first Tormentor spawns at 15:00 and is announced automatically).
 4. The buttons count down, and the overlay says things like "Black Hole could be back in 15 seconds",
    "Enigma has buyback again" or "Aegis expires in 30 seconds".
 
@@ -46,6 +48,7 @@ The game feed does not tell a player who the enemies are or what they cast, so t
 | `Ctrl+Alt+1` … `5` | Enemy 1–5 used their ultimate |
 | `Ctrl+Alt+Shift+1` … `5` | Enemy 1–5 bought back |
 | `Ctrl+Alt+R` | Roshan died |
+| `Ctrl+Alt+T` | Tormentor died |
 | `Ctrl+Alt+E` | Pick the enemy heroes |
 | `Ctrl+Shift+M` | Mute or unmute the voice |
 | `Ctrl+Shift+O` | Hide or show the overlay |
@@ -86,6 +89,21 @@ change wording, timing or roles, or to switch one on or off (`"off": true`).
 | Ultimate ready | everyone | when your ultimate comes off cooldown |
 | Midas ready | everyone | when Hand of Midas sits unused for 20 s |
 | Died | everyone | when it happens |
+
+## Tips
+Besides fixed reminders, the companion gives short situational tips (blue "Tip" pop-ups, one at a time):
+
+- **Night and day** from the game's own day/night flag: at nightfall it suggests smoking as a team (after 8:00) and tells
+  cores to farm inside vision.
+- **Enemy lineup**: once you pick the enemy heroes, tips follow from who they are. Invisible heroes → carry detection;
+  big teamfight ultimates → spread out; hooks → stand behind creeps; Night Stalker → careful at 5:00; global ultimates;
+  illusion heroes; healing-reliant heroes; passives that Break disables; fast pushers; silences.
+- **Last-hit check** for cores at 5, 10, 15 and 20 minutes against the median of pro and top-bracket players in the same
+  position, from this repository's stats dataset (`benchmarks.json`, rebuilt with `python3 pipeline/stats.py --benchmarks`).
+
+Tips live in [`tips.json`](tips.json); copy it next to the program to edit, add or remove them. Each tip can be limited
+by role, by your own hero, by enemy heroes, and by time or nightfall. The hero advice is deliberately general and
+hand-written, so adjust it to the current patch as you see fit.
 
 ## Limits
 - The game feed for a player only covers the clock, your own hero, gold, items and your team's buildings.

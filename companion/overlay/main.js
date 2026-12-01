@@ -86,6 +86,7 @@ else app.whenReady().then(async () => {
   for (let n = 1; n <= 5; n++) globalShortcut.register(`Control+Alt+${n}`, () => post("/api/cast", { slot: n }));
   for (let n = 1; n <= 5; n++) globalShortcut.register(`Control+Alt+Shift+${n}`, () => post("/api/cast", { slot: n, buyback: true }));
   globalShortcut.register("Control+Alt+R", () => post("/api/cast", { roshan: true }));
+  globalShortcut.register("Control+Alt+T", () => post("/api/cast", { tormentor: true }));
   globalShortcut.register("Control+Shift+M", () => win && win.webContents.executeJavaScript("toggleMute()"));
   globalShortcut.register("Control+Alt+E", () => win && win.webContents.executeJavaScript("openPicker()"));
   try { await whenReady(); createWindow(); } catch (e) { console.error(e.message); app.quit(); }
