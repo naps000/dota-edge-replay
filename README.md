@@ -101,7 +101,10 @@ Notes:
 - **License:** MIT for the code in this repository (see `LICENSE`). No AGPL code is used (Broodmother's code was not reused).
 - **Valve:** Dota 2, its map, hero and item imagery, and its trademarks © Valve Corporation. Hero and item icons are hot-linked from Valve's public CDN.
   This is a non-commercial fan project, not affiliated with or endorsed by Valve.
-- **Map render:** `web/public/maps/7.40/map.webp` is a downscaled copy of the 7.40 top-down map render by u/Bu3nyy, as distributed in
+- **Map render (7.42):** `web/public/maps/7.42/map.webp` is a downscaled copy of the 7.42 top-down map render from
+  [sikleq/Oldgrowth](https://github.com/sikleq/Oldgrowth) (tables and scripts free to use; the art is Valve's). Its world calibration was fitted to replay
+  building positions (all 22 towers land within ~25 units) — see `pipeline/check_map_alignment.py`.
+- **Map render (7.40, older replays):** `web/public/maps/7.40/map.webp` is a downscaled copy of the 7.40 top-down map render by u/Bu3nyy, as distributed in
   [timkurvers/redota](https://github.com/timkurvers/redota). The map art is Valve's.
 - **Libraries & data:** [dotabuff/manta](https://github.com/dotabuff/manta) (MIT), [klauspost/compress](https://github.com/klauspost/compress) (BSD-3),
   [OpenDota API](https://docs.opendota.com/), [Next.js](https://nextjs.org/) (MIT). Inspired by ReDota and Broodmother.

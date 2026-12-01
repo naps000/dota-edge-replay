@@ -119,8 +119,8 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
 
     if (L.backdrop && map.backdrop && derived.backdropImg?.complete && derived.backdropImg.naturalWidth) {
       const b = map.backdrop;
-      const [px, py] = P(b.x0, b.y0 + b.size);
-      g.globalAlpha = 0.85; g.drawImage(derived.backdropImg, px, py, b.size * k, b.size * k); g.globalAlpha = 1;
+      const [px, py] = P(b.x0, b.y0 + b.h);
+      g.globalAlpha = 0.85; g.drawImage(derived.backdropImg, px, py, b.w * k, b.h * k); g.globalAlpha = 1;
     } else {
       // schematic fallback: lanes through replay tower coordinates
       const B = Object.fromEntries(d.static.filter((s) => s.kind === "tower").map((s) => [s.name, s]));

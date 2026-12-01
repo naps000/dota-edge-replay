@@ -7,7 +7,9 @@ export interface Backdrop {
   // land on the rendered buildings (checked against match 9111733545).
   x0: number;
   y0: number;
-  size: number;
+  // Width/height of the covered world rectangle (the 7.42 render is not square in game units).
+  w: number;
+  h: number;
   attribution: string;
 }
 
@@ -18,9 +20,23 @@ export const BACKDROPS: Record<string, Backdrop> = {
     // ReDota's 7.33+ calibration: 19134 units square, shifted -1.2% x / +0.3% y.
     x0: -19134 / 2 - 0.012 * 19134,
     y0: -19134 / 2 + 0.003 * 19134,
-    size: 19134,
+    w: 19134,
+    h: 19134,
     attribution:
       "Top-down 7.40 map render by u/Bu3nyy (via ReDota, MIT). Dota 2 map art © Valve Corporation.",
+  },
+  "7.42": {
+    id: "7.42",
+    src: "/maps/7.42/map.webp",
+    // Top-down 7.42 (v3, client build 6980) render from sikleq/Oldgrowth, 4096 px square image
+    // covering 19980 x 20895 world units. Calibrated by landmark fit (Twin Gates, lotus pools,
+    // wisdom shrines, ancients) and verified on all 22 towers of match 9111733545 (<= ~25 units).
+    x0: -9990,
+    y0: 10127 - 4096 * 5.1015,
+    w: 4096 * 4.878,
+    h: 4096 * 5.1015,
+    attribution:
+      "Top-down 7.42 map render from sikleq/Oldgrowth (tables and scripts free to use). Dota 2 map art © Valve Corporation.",
   },
 };
 
@@ -32,15 +48,9 @@ export interface PatchMap {
 
 export const PATCH_MAPS: Record<string, PatchMap> = {
   "7.40": { backdrop: "7.40", staleNotes: [] },
-  "7.41": { backdrop: "7.40", staleNotes: ["Backdrop is the 7.40 render; check 7.41 notes for small terrain edits."] },
-  "7.42": {
-    backdrop: "7.40",
-    staleNotes: [
-      "No 7.42 top-down render is available yet, so the terrain image is from 7.40.",
-      "7.42 moved the Twin Gates to the top/bottom map rims, moved the mid T1/T2 towers and reshaped the mid river, and changed several neutral camps.",
-      "All markers (towers, gates, camps, shrines, lotus pools, outposts, Roshan/Tormentor spots) are read from this replay, so trust markers over the image.",
-    ],
-  },
+  "7.41": { backdrop: "7.40", staleNotes: ["Backdrop is the 7.40 render; 7.42 moved mid towers and Twin Gates, so older replays may be slightly off."] },
+  "7.42": { backdrop: "7.42", staleNotes: [] },
+  "7.42a": { backdrop: "7.42", staleNotes: [] },
 };
 
 export function mapForPatch(patch: string): { backdrop: Backdrop | null; staleNotes: string[] } {

@@ -19,6 +19,7 @@ export default function About() {
         <li>Dota 2, its map, hero and item art, and its trademarks are property of <a href="https://www.valvesoftware.com/">Valve Corporation</a>.
           This project is not affiliated with or endorsed by Valve.</li>
         <li>Hero and item icons are loaded from Valve&apos;s public CDN.</li>
+        <li>The 7.42 top-down map render is from <a href="https://github.com/sikleq/Oldgrowth">sikleq/Oldgrowth</a>; the map art is Valve&apos;s.</li>
         <li>The 7.40 top-down map render is by u/Bu3nyy, redistributed via <a href="https://github.com/timkurvers/redota">ReDota</a> (MIT code).</li>
         <li>Match metadata: <a href="https://www.opendota.com/">OpenDota</a>. Replay parsing: dotabuff/manta.</li>
       </ul>
