@@ -8,6 +8,8 @@ identifiers leaked into the output. Exit 1 on any problem.
 import gzip, json, os, re, sys
 from itertools import accumulate
 
+import stats
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "web", "public", "data")
 SCHEMA = 3
@@ -70,7 +72,17 @@ def main():
     stray = sorted(set(os.listdir(os.path.join(DATA, "matches"))) - listed)
     if stray:
         print("files not in index:", stray); bad += 1
-    print(f"checked {len(index['matches'])} matches, {bad} with problems")
+    # stats dataset: every playback match has a line, lines are well-formed and carry no account identifiers
+    rows = stats.load_all()
+    for m in index["matches"]:
+        if int(m["match_id"]) not in rows:
+            print(f"{m['match_id']}: missing from the stats dataset (run pipeline/stats.py)"); bad += 1
+    for r in rows.values():
+        ok = (r.get("v") == stats.VERSION and len(r["players"]) == 10 and [p["team"] for p in r["players"]] == ["radiant"] * 5 + ["dire"] * 5
+              and all(len(p["nw"]) == len(p["xp"]) == len(p["lh"]) == r["dur"] // 60 + 1 for p in r["players"]))
+        if not ok or re.search(r"7656119\d{10}|steam_?id|account_id|personaname", json.dumps(r), re.I):
+            print(f"stats line {r.get('id')}: malformed"); bad += 1
+    print(f"checked {len(index['matches'])} playback matches and {len(rows)} stats lines, {bad} with problems")
     sys.exit(1 if bad else 0)
 
 

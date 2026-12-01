@@ -1,6 +1,7 @@
 # Builds recent pro and top-bracket (Divine/Immortal) matches and commits them to the repo.
-# Manual only. Every match adds about 0.3-0.5 MB to git history, so to run it on a schedule
-# add an `on.schedule` entry here and keep --max-matches modest (or move the data to object storage).
+# "Playback" matches are watchable on the site (0.2-0.5 MB each, capped by max_matches).
+# "Stats" matches only add a line to data/stats (about 6 KB compressed each), so those can be large.
+# Manual by default; add an `on.schedule` entry to run it regularly.
 name: Ingest matches
 on:
   workflow_dispatch:
@@ -11,6 +12,12 @@ on:
       high_mmr:
         description: Number of recent top-bracket (Divine/Immortal) matches
         default: "10"
+      stats_pro:
+        description: Number of recent pro matches for the stats dataset only
+        default: "60"
+      stats_high_mmr:
+        description: Number of recent top-bracket matches for the stats dataset only
+        default: "60"
       patch:
         description: Patch prefix (7.42 also covers 7.42a/b/...)
         default: "7.42"
@@ -22,10 +29,13 @@ permissions:
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     env:
       REPLAY_CACHE: ${{ runner.temp }}/replays
       PRO: ${{ inputs.pro }}
       HIGH: ${{ inputs.high_mmr }}
+      SPRO: ${{ inputs.stats_pro }}
+      SHIGH: ${{ inputs.stats_high_mmr }}
       PATCH: ${{ inputs.patch }}
       MAX: ${{ inputs.max_matches }}
     steps:
@@ -36,9 +46,11 @@ jobs:
       - run: |
           [ "$PRO" -gt 0 ] && python3 pipeline/build_matches.py --pro --limit "$PRO" --patch "$PATCH" --max-matches "$MAX" || true
           [ "$HIGH" -gt 0 ] && python3 pipeline/build_matches.py --high-mmr --limit "$HIGH" --patch "$PATCH" --max-matches "$MAX" || true
+          [ "$SPRO" -gt 0 ] && python3 pipeline/build_matches.py --pro --limit "$SPRO" --patch "$PATCH" --stats-only --pages 10 || true
+          [ "$SHIGH" -gt 0 ] && python3 pipeline/build_matches.py --high-mmr --limit "$SHIGH" --patch "$PATCH" --stats-only --pages 10 || true
           python3 pipeline/check_data.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data
+          git add web/public/data data/stats
           git diff --cached --quiet || { git commit -m "Ingest recent matches" && git push; }

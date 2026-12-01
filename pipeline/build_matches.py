@@ -11,6 +11,11 @@ Pick matches by id or by source:
   python3 pipeline/build_matches.py --high-mmr --limit 20 --patch 7.42     # recent top-bracket (Divine/Immortal) pubs
   python3 pipeline/build_matches.py --account 123456789 --limit 5          # recent ranked games of one account
   python3 pipeline/build_matches.py --rebuild                              # re-extract everything in the index
+  python3 pipeline/build_matches.py --pro --limit 200 --stats-only         # stats dataset only, no playback files
+
+Every built match also gets one line in the stats dataset (data/stats/<patch>.jsonl, see pipeline/stats.py).
+With --stats-only that line is all that is kept (about 6 KB compressed instead of 0.2-0.5 MB), which is how
+the dataset can grow to thousands of matches.
 
 --patch matches by prefix, so "7.42" also covers 7.42a/b/c (OpenDota does not split letter patches).
 Matches already built with the current schema are skipped unless --force is given.
@@ -26,6 +31,8 @@ Environment:
 """
 import argparse, gzip, json, os, subprocess, sys, time, urllib.request
 from datetime import datetime, timezone
+
+import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "web", "public", "data")
@@ -76,7 +83,7 @@ def ensure_bins():
     return bindir
 
 
-def build(mid, bindir, patches, focus_account, prev, tier, keep_replays):
+def build(mid, bindir, patches, focus_account, prev, tier, keep_replays, stats_only):
     meta = get_json(f"{OD}/matches/{mid}")
     if not meta.get("replay_salt"):
         # Fresh public matches have no replay location until OpenDota looks the match up: ask it to, then wait.
@@ -129,6 +136,10 @@ def build(mid, bindir, patches, focus_account, prev, tier, keep_replays):
         "source": {"opendota": f"https://www.opendota.com/matches/{mid}", "replay": "Valve replay CDN (cluster %s)" % meta.get("cluster")},
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **extra,
     })
+    stats.save([stats.summarize(data)])
+    if stats_only:
+        print("  stats line written")
+        return None
     os.makedirs(os.path.join(OUT_DIR, "matches"), exist_ok=True)
     out = os.path.join(OUT_DIR, "matches", f"{mid}.json.gz")
     with open(out, "wb") as fo, gzip.GzipFile(fileobj=fo, mode="wb", compresslevel=9, mtime=0) as gz:
@@ -208,6 +219,7 @@ def main():
     ap.add_argument("--rebuild", action="store_true", help="re-extract every match in the index (replays must still exist)")
     ap.add_argument("--force", action="store_true", help="rebuild matches that are already up to date")
     ap.add_argument("--max-matches", type=int, help="after building, keep only the newest N pro/high-MMR matches (personal ones are kept)")
+    ap.add_argument("--stats-only", action="store_true", help="only add matches to the stats dataset; write no playback file")
     ap.add_argument("--keep-replays", action="store_true", help="keep downloaded replay files in REPLAY_CACHE")
     a = ap.parse_args()
     patches = get_json(f"{OD}/constants/patch")
@@ -227,14 +239,18 @@ def main():
 
     bindir = ensure_bins()
     failures, built = [], 0
+    have_stats = stats.load_all()
     for n, mid in enumerate(ids, 1):
         prev = by_id.get(str(mid))
-        if prev and prev.get("schema") == SCHEMA and not a.force:
+        done = int(mid) in have_stats if a.stats_only else prev and prev.get("schema") == SCHEMA and int(mid) in have_stats
+        if done and not a.force:
             print(f"[{n}/{len(ids)}] match {mid}: up to date")
             continue
         print(f"[{n}/{len(ids)}] match {mid}")
         try:
-            by_id[str(mid)] = build(mid, bindir, patches, a.account, prev, tier, a.keep_replays)
+            summary = build(mid, bindir, patches, a.account, prev, tier, a.keep_replays, a.stats_only)
+            if summary:
+                by_id[str(mid)] = summary
             built += 1
         except Exception as e:
             print(f"  FAILED: {e}", file=sys.stderr)
@@ -257,7 +273,7 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(idx_path, "w") as f:
         json.dump(index, f, indent=1)
-    print(f"index: {len(matches)} matches; built {built}; failures: {failures}")
+    print(f"index: {len(matches)} playback matches; stats dataset: {len(stats.load_all())} matches; built {built}; failures: {failures}")
     sys.exit(1 if failures and not built else 0)
 
 

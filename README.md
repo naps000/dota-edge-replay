@@ -68,14 +68,32 @@ cd web && npm ci && npm run build       # static site in web/out
 Notes:
 - Matches already built with the current schema are skipped, so the commands are safe to re-run. `--since YYYY-MM-DD` narrows by date.
 - `.github/workflows/ingest.yml` runs the pro and high-MMR ingest from the GitHub Actions tab and commits the result.
-  It is manual on purpose: every match adds roughly 0.3–0.5 MB to git history. For thousands of matches, move
-  `web/public/data` to object storage rather than git.
+  It keeps a capped set of playback matches and adds a larger batch to the stats dataset. It is manual by default.
 - OpenDota reports patches without letters, so 7.42a/b/c are all "7.42". Its top public bracket is "tier 75" (Divine 5 / Immortal average).
 - Fresh public matches have no replay location yet; the pipeline asks OpenDota to look the match up and waits.
 - Valve still names replays `.dem.bz2` but serves **zstd** for recent matches. `cmd/decompress` checks the magic bytes.
 - The replay CDN is **http-only**. If plain HTTP is blocked on your network, set `REPLAY_RELAY` to an HTTPS relay you control.
 - Replays expire on Valve's side after roughly 1–2 weeks, so ingest regularly. Downloaded replays are deleted after extraction unless `--keep-replays` is given.
 - Privacy: no Steam ids, account ids or persona names are written to `web/public/data` (`check_data.py` enforces this).
+
+## Stats dataset
+Playback files store every position every second, which is what the map needs. Benchmarks and analysis do not, so every
+match the pipeline processes also gets **one line** in `data/stats/<patch>.jsonl` (about 18 KB of text, ~6 KB compressed):
+
+- match: id, patch, start, duration, winner, tier (`pro` / `high_mmr` / `personal`), league and team names for pro games, score
+- per player: hero, team, lane, level, K/D/A, **net worth / XP / last hits / denies at every minute**, first-carried time of each
+  item, final items, neutral item, wards placed
+- kills (time, killer, victim, position), wards (time, owner, type, position, lifetime), objectives (towers, Roshan, Tormentor, Aegis)
+
+```bash
+python3 pipeline/build_matches.py --pro --limit 200 --patch 7.42 --stats-only        # stats lines only, no playback files
+python3 pipeline/build_matches.py --high-mmr --limit 200 --patch 7.42 --stats-only
+python3 pipeline/stats.py          # rebuild lines for every playback file already in the repo
+python3 pipeline/stats.py --info   # dataset size
+```
+`--stats-only` is how the dataset scales: 1,000 matches are roughly 6 MB in git instead of ~350 MB of playback files.
+Pruning playback files with `--max-matches` never removes stats lines. The full format is documented at the top of `pipeline/stats.py`.
+A match can only be added while Valve still hosts its replay (one to two weeks), so run the ingest regularly.
 
 ## Map handling (patch-versioned)
 Positions never depend on a map image. They come straight from the replay. On top of that:
@@ -99,7 +117,7 @@ Positions never depend on a map image. They come straight from the replay. On to
 - No fog-of-war or vision reconstruction yet (ward radius is a fixed 1600-unit hint).
 - Ability casts, item uses and purchases are extracted (`events`) but not visualised yet. No cooldown tracking.
 - Trees and tree cutting aren't rendered.
-- Next: aggregate stats across the pro/high-MMR library (benchmarks to compare a personal game against), fight detection and
+- Next: benchmarks built from the stats dataset (compare a personal game against pro/high-MMR games on the same hero and lane), fight detection and
   teamfight summaries, vision layer, ability timeline per hero.
 
 ## Legal & credits
