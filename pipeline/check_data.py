@@ -79,7 +79,8 @@ def main():
             print(f"{m['match_id']}: missing from the stats dataset (run pipeline/stats.py)"); bad += 1
     for r in rows.values():
         ok = (r.get("v") == stats.VERSION and len(r["players"]) == 10 and [p["team"] for p in r["players"]] == ["radiant"] * 5 + ["dire"] * 5
-              and all(len(p["nw"]) == len(p["xp"]) == len(p["lh"]) == r["dur"] // 60 + 1 for p in r["players"]))
+              and # "dur" is rounded, so a game ending at 34:59.6 has dur 2100 but only 35 minute marks
+              all(len(p["nw"]) == len(p["xp"]) == len(p["lh"]) in ((r["dur"] - 1) // 60 + 1, r["dur"] // 60 + 1) for p in r["players"]))
         if not ok or re.search(r"7656119\d{10}|steam_?id|account_id|personaname", json.dumps(r), re.I):
             print(f"stats line {r.get('id')}: malformed"); bad += 1
     print(f"checked {len(index['matches'])} playback matches and {len(rows)} stats lines, {bad} with problems")
