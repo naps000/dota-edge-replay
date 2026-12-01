@@ -23,7 +23,8 @@ const (
 	nullHandle    = 16777215
 	heroEvery     = 30 // ticks (1 s)
 	creepEvery    = 60 // ticks (2 s)
-	schemaVersion = 2
+	schemaVersion = 3
+	posQuant      = 8 // creep positions are stored in units of 8 world units
 )
 
 // ---------- helpers ----------
@@ -75,6 +76,27 @@ func handleOf(e *manta.Entity, k string) uint64 {
 }
 
 func r1(v float64) float64 { return math.Round(v*10) / 10 }
+
+// delta encodes a series in place of absolute values: [a0, a1-a0, a2-a1, ...].
+// Slowly changing series (positions, gold, XP) become runs of small numbers that gzip well.
+func delta(a []int32) []int32 {
+	o := make([]int32, len(a))
+	var prev int32
+	for i, v := range a {
+		o[i] = v - prev
+		prev = v
+	}
+	return o
+}
+
+// creepTrack is one creep's life as contiguous samples: positions (quantised) and hp%.
+type creepTrack struct {
+	typ, team, start int
+	x, y, hp         []int32
+}
+
+// Orb casts fire thousands of combat-log rows per Invoker game and carry no information.
+var noiseAbilities = map[string]bool{"invoker_quas": true, "invoker_wex": true, "invoker_exort": true}
 
 // ---------- output types ----------
 
@@ -164,7 +186,9 @@ func main() {
 		frameRaw    []float64
 		frameTick   []uint32
 		series      []*HeroSeries
-		creepSamp   [][]int32 // per creep sample: flattened [typeIdx, team, x, y, hpPct]
+		tracks      []*creepTrack
+		openTrack   = map[int32]*creepTrack{} // entity index -> track being extended
+		lastXY      = map[int][2]float64{}    // hero slot -> last known position
 		creepRaw    []float64
 		unitTypes   []string
 		unitTypeIdx = map[string]int{}
@@ -342,7 +366,9 @@ func main() {
 			e := p.FindEntity(h.entIdx)
 			var x, y, hp, mhp, mana, mmana, lvl, alive float64
 			if e != nil {
-				x, y, _ = worldXY(e)
+				if px, py, ok := worldXY(e); ok && (px != 0 || py != 0) { // exact origin = hero hidden off the map
+					lastXY[i] = [2]float64{px, py}
+				}
 				hp, mhp = num(e, "m_iHealth"), num(e, "m_iMaxHealth")
 				mana, mmana = num(e, "m_flMana"), num(e, "m_flMaxMana")
 				lvl = num(e, "m_iCurrentLevel")
@@ -350,6 +376,7 @@ func main() {
 					alive = 1
 				}
 			}
+			x, y = lastXY[i][0], lastXY[i][1] // a missing sample keeps the previous position
 			var nw, gold, xp, lh, dn float64
 			if d, pre := findData(h); d != nil {
 				nw = num(d, pre+"m_iNetWorth")
@@ -397,19 +424,17 @@ func main() {
 	}
 
 	sampleCreeps := func() {
+		si := len(creepRaw)
 		idxs := make([]int32, 0, len(creeps))
 		for k := range creeps {
 			idxs = append(idxs, k)
 		}
-		sort.Slice(idxs, func(a, b int) bool { return idxs[a] < idxs[b] })
-		row := make([]int32, 0, len(idxs)*5)
+		sort.Slice(idxs, func(a, b int) bool { return idxs[a] < idxs[b] }) // deterministic output
 		for _, k := range idxs {
 			e := creeps[k]
-			if num(e, "m_lifeState") != 0 {
-				continue
-			}
 			x, y, ok := worldXY(e)
-			if !ok {
+			if !ok || num(e, "m_lifeState") != 0 {
+				delete(openTrack, k)
 				continue
 			}
 			hp, mhp := num(e, "m_iHealth"), num(e, "m_iMaxHealth")
@@ -417,9 +442,16 @@ func main() {
 			if mhp > 0 {
 				pct = int32(math.Round(100 * hp / mhp))
 			}
-			row = append(row, int32(typeIdx(unitName(e))), int32(num(e, "m_iTeamNum")), int32(math.Round(x)), int32(math.Round(y)), pct)
+			tr := openTrack[k]
+			if tr == nil || tr.start+len(tr.x) != si {
+				tr = &creepTrack{typ: typeIdx(unitName(e)), team: int(num(e, "m_iTeamNum")), start: si}
+				openTrack[k] = tr
+				tracks = append(tracks, tr)
+			}
+			tr.x = append(tr.x, int32(math.Round(x/posQuant)))
+			tr.y = append(tr.y, int32(math.Round(y/posQuant)))
+			tr.hp = append(tr.hp, pct)
 		}
-		creepSamp = append(creepSamp, row)
 		creepRaw = append(creepRaw, rawTime())
 	}
 
@@ -460,7 +492,11 @@ func main() {
 		case cn == "CDOTA_BaseNPC_Creep_Lane" || cn == "CDOTA_BaseNPC_Creep_Neutral" || cn == "CDOTA_BaseNPC_Creep_Siege":
 			if op.Flag(manta.EntityOpDeleted) {
 				delete(creeps, idx)
+				delete(openTrack, idx)
 			} else {
+				if op.Flag(manta.EntityOpCreated) {
+					delete(openTrack, idx) // entity index reused by a new unit
+				}
 				creeps[idx] = e
 			}
 		case cn == "CDOTA_NPC_Observer_Ward" || cn == "CDOTA_NPC_Observer_Ward_TrueSight":
@@ -496,7 +532,11 @@ func main() {
 			// also sampled with creeps so the viewer shows Roshan moving between day/night pits
 			if op.Flag(manta.EntityOpDeleted) {
 				delete(creeps, idx)
+				delete(openTrack, idx)
 			} else {
+				if op.Flag(manta.EntityOpCreated) {
+					delete(openTrack, idx) // entity index reused by a new unit
+				}
 				creeps[idx] = e
 			}
 			if op.Flag(manta.EntityOpCreated) {
@@ -555,16 +595,10 @@ func main() {
 			typ = "aegis_stolen"
 		case dota.DOTA_CHAT_MESSAGE_CHAT_MESSAGE_DENIED_AEGIS:
 			typ = "aegis_denied"
-		case dota.DOTA_CHAT_MESSAGE_CHAT_MESSAGE_ROSHAN_KILL:
-			typ = "roshan_kill_chat"
 		default:
 			return nil
 		}
 		ev := &Event{Type: typ, Hero: slotByPlayerID(m.GetPlayerid_1()), Target: -1, Name: "aegis", raw: rawTime(), useRaw: true}
-		if typ == "roshan_kill_chat" {
-			ev.Team = int(m.GetPlayerid_1())
-			ev.Hero = -1
-		}
 		addEvent(ev)
 		return nil
 	})
@@ -578,7 +612,11 @@ func main() {
 		case dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH:
 			victim, killer := clName(m.GetTargetName()), clName(m.GetAttackerName())
 			if m.GetIsTargetHero() && !m.GetIsTargetIllusion() && strings.HasPrefix(victim, "npc_dota_hero_") {
-				ev := &Event{T: ts, Type: "kill", Hero: slotOf(killer), Target: slotOf(victim), Name: killer}
+				ks := slotOf(killer)
+				if ks < 0 { // summon / illusion-less unit: credit the owning hero when the log names one
+					ks = slotOf(clName(m.GetDamageSourceName()))
+				}
+				ev := &Event{T: ts, Type: "kill", Hero: ks, Target: slotOf(victim), Name: killer}
 				if h, ok := heroByName[victim]; ok {
 					if e := p.FindEntity(h.entIdx); e != nil {
 						x, y, _ := worldXY(e)
@@ -623,6 +661,9 @@ func main() {
 			if s < 0 {
 				return nil
 			}
+			if noiseAbilities[clName(m.GetInflictorName())] {
+				return nil
+			}
 			typ := "ability"
 			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ITEM {
 				typ = "item_use"
@@ -661,13 +702,14 @@ func main() {
 			keepIdx = append(keepIdx, i)
 		}
 	}
-	pick := func(a []int32) []int32 {
+	pickRaw := func(a []int32) []int32 {
 		o := make([]int32, len(keepIdx))
 		for j, i := range keepIdx {
 			o[j] = a[i]
 		}
 		return o
 	}
+	pick := func(a []int32) []int32 { return delta(pickRaw(a)) }
 	heroSeries := make([]map[string][]int32, 10)
 	for i, s := range series {
 		heroSeries[i] = map[string][]int32{
@@ -675,15 +717,32 @@ func main() {
 			"level": pick(s.Level), "alive": pick(s.Alive), "net_worth": pick(s.NetWorth), "gold": pick(s.Gold), "xp": pick(s.XP), "lh": pick(s.LH), "dn": pick(s.DN),
 		}
 	}
-	// creeps
+	// creeps: keep the contiguous range of samples inside the game window, trim tracks to it
 	var cT []float64
-	var cS [][]int32
+	lo, hi := -1, -1
 	for i, raw := range creepRaw {
-		t := clock(raw)
-		if keep(t) {
-			cT = append(cT, t)
-			cS = append(cS, creepSamp[i])
+		if keep(clock(raw)) {
+			if lo < 0 {
+				lo = i
+			}
+			hi = i
+			cT = append(cT, clock(raw))
 		}
+	}
+	cTracks := [][]interface{}{}
+	for _, tr := range tracks {
+		a, b := tr.start, tr.start+len(tr.x)-1
+		if a < lo {
+			a = lo
+		}
+		if b > hi {
+			b = hi
+		}
+		if lo < 0 || a > b {
+			continue
+		}
+		i0, i1 := a-tr.start, b-tr.start+1
+		cTracks = append(cTracks, []interface{}{tr.typ, tr.team, a - lo, delta(tr.x[i0:i1]), delta(tr.y[i0:i1]), delta(tr.hp[i0:i1])})
 	}
 	// wards
 	for _, w := range wardList {
@@ -725,19 +784,20 @@ func main() {
 	}
 	// observed extents (all heroes + creeps) for bounds sanity
 	minX, minY, maxX, maxY := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
-	for _, s := range heroSeries {
-		for j := range s["x"] {
-			x, y := float64(s["x"][j]), float64(s["y"][j])
-			if x == 0 && y == 0 {
-				continue
+	ext := func(x, y float64) {
+		minX, maxX, minY, maxY = math.Min(minX, x), math.Max(maxX, x), math.Min(minY, y), math.Max(maxY, y)
+	}
+	for _, s := range series {
+		xs, ys := pickRaw(s.X), pickRaw(s.Y)
+		for j := range xs {
+			if xs[j] != 0 || ys[j] != 0 {
+				ext(float64(xs[j]), float64(ys[j]))
 			}
-			minX, maxX, minY, maxY = math.Min(minX, x), math.Max(maxX, x), math.Min(minY, y), math.Max(maxY, y)
 		}
 	}
-	for _, row := range cS {
-		for k := 0; k+4 < len(row); k += 5 {
-			x, y := float64(row[k+2]), float64(row[k+3])
-			minX, maxX, minY, maxY = math.Min(minX, x), math.Max(maxX, x), math.Min(minY, y), math.Max(maxY, y)
+	for _, tr := range tracks {
+		for j := range tr.x {
+			ext(float64(tr.x[j]*posQuant), float64(tr.y[j]*posQuant))
 		}
 	}
 	bounds["observed_min"] = []float64{minX, minY}
@@ -753,12 +813,13 @@ func main() {
 			"tick_rate": ticksPerSec, "game_end_t": endT, "focus_slot": focusSlot, "bounds": bounds,
 			"coord_formula": "world = cell*128 + vec - 16384",
 			"time_note":     "t = game clock seconds (0 = horn); pauses not sampled",
-			"creep_row":     "[unit_type_idx, team, x, y, hp_pct] repeated",
+			"creep_track":   "[unit_type_idx, team, first_sample, x[], y[], hp_pct[]]; x/y in units of 8, all arrays delta-encoded",
+			"series_note":   "frames.heroes columns are delta-encoded",
 			"inventory":     "slots 0-5 main, 6-8 backpack, 9 TP, 10 neutral, 11 neutral enchantment",
 		},
 		"heroes":    heroes,
 		"frames":    map[string]interface{}{"t": tArr, "heroes": heroSeries},
-		"creeps":    map[string]interface{}{"t": cT, "rows": cS, "unit_types": unitTypes},
+		"creeps":    map[string]interface{}{"t": cT, "tracks": cTracks, "unit_types": unitTypes, "quant": posQuant},
 		"static":    statics,
 		"wards":     wardList,
 		"events":    events,
@@ -776,6 +837,6 @@ func main() {
 	for _, e := range events {
 		cnt[e.Type]++
 	}
-	log.Printf("match=%s build=%d frames=%d creepSamples=%d unitTypes=%d wards=%d statics=%d events=%v focus=%d offset=%.3f end=%.1f",
-		*matchID, p.GameBuild, len(tArr), len(cT), len(unitTypes), len(wardList), len(statics), cnt, focusSlot, off, endT)
+	log.Printf("match=%s build=%d frames=%d creepTracks=%d unitTypes=%d wards=%d statics=%d events=%v focus=%d offset=%.3f end=%.1f",
+		*matchID, p.GameBuild, len(tArr), len(cTracks), len(unitTypes), len(wardList), len(statics), cnt, focusSlot, off, endT)
 }

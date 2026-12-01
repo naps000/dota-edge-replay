@@ -44,6 +44,26 @@ export function advantage(d: MatchData, key: "net_worth" | "xp"): number[] {
   });
 }
 
+// Number of entries <= t in an ascending array.
+export function countUpTo(arr: number[], t: number): number {
+  let lo = 0, hi = arr.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid] <= t) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+
+// Per-hero ascending kill / death / assist times, for a K/D/A readout at any time.
+export function kdaTimes(d: MatchData): { k: number[]; d: number[]; a: number[] }[] {
+  const out = d.heroes.map(() => ({ k: [] as number[], d: [] as number[], a: [] as number[] }));
+  for (const e of d.events) {
+    if (e.type !== "kill" || e.extra?.includes("reincarnated")) continue;
+    if (e.hero >= 0) out[e.hero].k.push(e.t);
+    if (e.target >= 0) out[e.target].d.push(e.t);
+    const m = /assists=([\d,]+)/.exec(e.extra || "");
+    if (m) for (const s of m[1].split(",")) if (Number(s) !== e.hero) out[Number(s)]?.a.push(e.t);
+  }
+  return out;
+}
+
 export function inventoryAt(d: MatchData, slot: number, t: number): string[] {
   const inv = d.inventory[slot] || [];
   let cur: string[] = [];

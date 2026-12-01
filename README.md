@@ -1,101 +1,106 @@
 # DOTA EDGE Replay Studio
 
 An open-source, **non-commercial** 2D replay engine for Dota 2. It turns Valve replay files into compact
-per-match JSON and plays them back in the browser on an interactive map: hero movement, lane and neutral creeps,
-Roshan and Tormentors, wards, inventories, net worth and XP graphs, and a kill/objective feed.
+per-match JSON and plays them back in the browser on an interactive map. It ships with a library of recent
+professional and top-bracket matches, and a pipeline to keep adding more.
 
 > **Not affiliated with Valve.** Dota 2, its map, hero and item art, and its trademarks are property of
 > Valve Corporation. This is a fan project for learning and analysis. See [Legal & credits](#legal--credits).
 
 ## Features
-- **Replay-accurate positions** for all 10 heroes (1 Hz, interpolated), lane/neutral/siege creeps, Roshan and Tormentors (0.5 Hz).
-- **Map layers** you can toggle: map image, buildings & objectives, neutral camps, creeps, wards (obs/sentry with lifetimes), 15 s trails, kill markers, hero labels.
-- **Synced net worth / XP advantage chart** under the timeline. Click it to seek.
-- **Per-hero panel**: level, HP/mana, net worth, LH/DN, 6 item slots plus the neutral item, all at the current time.
-- **Kill & objective feed** (kills, towers/barracks/ancient, Roshan, Aegis, Tormentor). Click an event to jump to 5 s before it.
-- **Share links**: `?t=<seconds>` is kept in the URL while paused, and the "Share link" button copies it.
-- Zoom (mouse wheel), pan (drag), reset (double-click), ←/→ to step ±5 s (Shift for ±30 s), Space to play/pause.
+- **Replay-accurate positions** for all 10 heroes (1 Hz, interpolated), lane/neutral/siege creeps, Roshan and Tormentors (0.5 Hz, interpolated per creep).
+- **Match library** with Pro, High MMR and personal tabs. Pro matches show league and team names.
+- **Simple viewer**: map, one control bar, and a gold/XP graph that doubles as the timeline (click or drag to scrub).
+- **Per-hero panel**: level, K/D/A, net worth, HP and items at the current time. Kill & objective feed; click an event to jump to it.
+- **Works on phones**: pinch to zoom, drag to pan, sharp on high-DPI screens. The canvas only redraws when something changes.
+- **Share links**: `?t=<seconds>` is kept in the URL while paused.
+- Keys: Space = play/pause, ←/→ = ±5 s (Shift for ±30 s). Wheel = zoom at the cursor, double-click = reset.
+- Layer toggles (terrain, creeps, wards, trails, names, camps) live in a small "Layers" menu on the map.
 
 ## Architecture
 ```
-OpenDota API (cluster, replay_salt, patch) ──► Valve replay CDN (.dem, zstd or bzip2)
-          │                                         │
-          ▼                                         ▼
+OpenDota API (match lists, cluster, replay_salt, patch) ──► Valve replay CDN (.dem, zstd or bzip2)
+          │                                                      │
+          ▼                                                      ▼
  pipeline/build_matches.py ──► parser/cmd/decompress ──► parser/cmd/extract (Go + dotabuff/manta)
-                                                         │  entities: heroes, creeps, wards, buildings,
-                                                         │  objectives, items, per-player gold/XP
-                                                         │  combat log: kills, purchases, abilities, items,
-                                                         │  Roshan/Tormentor, buildings; chat events: Aegis
                                                          ▼
                           web/public/data/matches/<id>.json.gz  +  web/public/data/index.json
-                                                         │
                                                          ▼
-                 web/ (Next.js, static export) ── canvas 2D renderer + chart, gunzipped in the browser
+                 web/ (Next.js static export) ── canvas 2D renderer, gunzipped and decoded in the browser
 ```
 
-- **Parser** (`parser/`): Go 1.2x, `github.com/dotabuff/manta` v1.5.2. A full 40-minute 7.42 replay parses in about 1 to 3 s.
+- **Parser** (`parser/`): Go, `github.com/dotabuff/manta` v1.5.2. A full 40-minute replay parses in a few seconds.
   - Coordinates: `world = cell*128 + vec − 16384` (CBodyComponent).
   - Time: `(tick − pausedTicks)/30 + offset − m_flGameStartTime`. The offset is the median calibration against combat-log timestamps.
   - Player ids: chat events and assist lists use compact ids (0–9), while entities carry `m_iPlayerID = 2×id` in current replays. The extractor detects this.
-- **Data format** (schema 2, see `web/src/lib/types.ts`): columnar hero series (`x, y, hp, max_hp, mana, max_mana, level, alive, net_worth, gold, xp, lh, dn`).
-  It also holds creep rows `[unit_type_idx, team, x, y, hp%]`, static map entities, wards, events and inventory change lists.
-  A match is about 0.5–1.1 MB gzipped.
-- **Web** (`web/`): Next.js 16 static export (`output: "export"`). Each match page is pre-rendered from `index.json`, and the JSON is fetched and gunzipped in the browser.
+  - Kills by summons (Eidolons, wards, ...) are credited to the owning hero. Invoker orb casts are dropped from the event list.
+- **Data format** (schema 3, decoded by `web/src/lib/load.ts`): everything numeric is **delta-encoded** so gzip does the rest.
+  - `frames.heroes[slot]`: columnar series `x, y, hp, max_hp, mana, max_mana, level, alive, net_worth, gold, xp, lh, dn`, one value per `frames.t`.
+  - `creeps.tracks`: one entry per creep life, `[unit_type_idx, team, first_sample, x[], y[], hp_pct[]]`, positions in units of `creeps.quant` (8).
+  - Plus static map entities, wards, events and inventory change lists.
+  - A match is about **0.2–0.5 MB gzipped** (schema 2 was 0.5–1.1 MB).
+- **Web** (`web/`): Next.js static export, no runtime dependencies beyond React. Each match page is pre-rendered from `index.json`.
+
+## Getting matches
+Requirements: Go ≥ 1.22, Python 3.10+, Node 20+ (Pillow only for the alignment check).
+```bash
+# recent professional matches on 7.42 (the prefix also covers 7.42a/b/...)
+python3 pipeline/build_matches.py --pro --limit 20 --patch 7.42
+
+# recent top-bracket (Divine/Immortal average) ranked pubs
+python3 pipeline/build_matches.py --high-mmr --limit 20 --patch 7.42
+
+# specific matches, or the recent ranked games of one account (marks the focus hero; the id is NOT written to output)
+python3 pipeline/build_matches.py 9111733545 9111693695 --account <steam32_account_id>
+python3 pipeline/build_matches.py --account <steam32_account_id> --limit 5 --patch 7.42
+
+# re-extract everything after a parser change (replays must still be on Valve's CDN)
+python3 pipeline/build_matches.py --rebuild
+
+# cap the library: keep the newest 150 pro/high-MMR matches (personal ones are never pruned)
+python3 pipeline/build_matches.py --pro --limit 20 --max-matches 150
+
+python3 pipeline/check_data.py          # offline sanity check of every published match (also runs in CI)
+python3 pipeline/validate_opendota.py   # cross-check against OpenDota's own parse
+
+cd web && npm ci && npm run build       # static site in web/out
+```
+Notes:
+- Matches already built with the current schema are skipped, so the commands are safe to re-run. `--since YYYY-MM-DD` narrows by date.
+- `.github/workflows/ingest.yml` runs the pro and high-MMR ingest from the GitHub Actions tab and commits the result.
+  It is manual on purpose: every match adds roughly 0.3–0.5 MB to git history. For thousands of matches, move
+  `web/public/data` to object storage rather than git.
+- OpenDota reports patches without letters, so 7.42a/b/c are all "7.42". Its top public bracket is "tier 75" (Divine 5 / Immortal average).
+- Fresh public matches have no replay location yet; the pipeline asks OpenDota to look the match up and waits.
+- Valve still names replays `.dem.bz2` but serves **zstd** for recent matches. `cmd/decompress` checks the magic bytes.
+- The replay CDN is **http-only**. If plain HTTP is blocked on your network, set `REPLAY_RELAY` to an HTTPS relay you control.
+- Replays expire on Valve's side after roughly 1–2 weeks, so ingest regularly. Downloaded replays are deleted after extraction unless `--keep-replays` is given.
+- Privacy: no Steam ids, account ids or persona names are written to `web/public/data` (`check_data.py` enforces this).
 
 ## Map handling (patch-versioned)
 Positions never depend on a map image. They come straight from the replay. On top of that:
 - **View bounds** come from the replay itself: `CDOTACameraBounds` ∪ observed unit extents ∪ static entities. There is no hard-coded ±8192.
-  For 7.42 the camera bounds are x −8448…8448, y −9472…8448.
-- **Static map entities** are read from each replay: towers, barracks, ancients, fountains, shops, outposts, watchers (lanterns), lotus pools,
-  wisdom shrines, Twin Gates, neutral camps (spawners), neutral stashes, Roshan pits (`roshan_location_1/2`) and Tormentor spots (`miniboss_location_1/2`).
-  Roshan's live position is sampled too, so the day/night pit switch shows up.
-- **Backdrops** are configured per patch in `web/src/lib/maps.ts` (`BACKDROPS`, `PATCH_MAPS`). No 7.42 top-down render exists yet, so 7.42 uses
-  the 7.40 render with a visible warning. 7.42 moved the Twin Gates to the map rims, moved the mid T1/T2 towers, reshaped the mid river and changed
-  neutral camps. Replay markers stay correct where the image is stale.
+- **Static map entities** are read from each replay: towers, barracks, ancients, outposts, lotus pools, wisdom shrines, Twin Gates,
+  neutral camps, Roshan pits and Tormentor spots. Roshan's live position is sampled too, so the day/night pit switch shows up.
+- **Backdrops** are configured per patch in `web/src/lib/maps.ts` (`BACKDROPS`, `PATCH_MAPS`). 7.42 (and its letter patches) uses a calibrated 7.42 render;
+  older replays use the 7.40 render. An unknown newer patch falls back to the latest render with a small note.
 - **Calibration check**: `python3 pipeline/check_map_alignment.py <match_id> [backdrop]` overlays replay coordinates on the image.
-  On 7.42 data, base buildings and side-lane towers line up with the 7.40 render. The mid towers and Twin Gates are offset where 7.42 actually moved them.
 - **Adding a new patch**: drop the render in `web/public/maps/<patch>/map.webp`, add a `BACKDROPS` entry with its world rectangle,
   point `PATCH_MAPS["<patch>"]` at it, and run the alignment check.
 - **New unit types**: creep and neutral names come from the replay's `UnitNames` string table, so new camps need no code change.
-  7.42 examples include Radigull, Eimermole, Odobenus and Ancient Ogre Seal.
 
-## Pipeline usage
-Requirements: Go ≥ 1.22, Python 3.10+, Node 20+ (Pillow only for the alignment check).
-```bash
-# build specific matches (marks the focus hero if --account is given; ids are NOT written to output)
-python3 pipeline/build_matches.py 9111733545 9111693695 --account <steam32_account_id>
-
-# or: N most recent ranked matches of an account on a patch
-python3 pipeline/build_matches.py --account <steam32_account_id> --limit 5 --patch 7.42
-
-# cross-check against OpenDota's own parse (request one first: POST https://api.opendota.com/api/request/<id>)
-python3 pipeline/validate_opendota.py
-
-# web app
-cd web && npm ci && npm run build      # static site in web/out
-python3 -m http.server -d out 8000
-```
-Notes:
-- Valve still names replays `.dem.bz2` but now serves **zstd** for recent matches. `cmd/decompress` checks the magic bytes.
-- The replay CDN is **http-only**. If direct download fails (some sandboxes and proxies block plain HTTP), the pipeline retries through an HTTPS relay.
-  The default relay is ReDota's public CORS proxy (`REPLAY_RELAY=https://redota.timkurvers.workers.dev/?replay=`). Use your own relay for anything beyond light personal use.
-- Replays expire on Valve's side after roughly 1–2 weeks. Cached `.dem` files live outside the repo (`REPLAY_CACHE`).
-- Privacy: no Steam ids, account ids or persona names are written to `web/public/data`.
-
-## Validation (bundled matches, patch 7.42)
-`pipeline/validate_opendota.py` against OpenDota's parse found, for all 5 bundled matches:
-- Durations within 1 s.
-- Every OpenDota `kills_log` entry matched within ±1.5 s (337/337).
-- Per-hero deaths and final levels identical.
-- XP and last hits at 10:00 within sampling tolerance.
+## Validation
+- `pipeline/check_data.py` (offline, in CI): schema, time axes, positions on the map, creep tracks, event order, no account identifiers.
+- `pipeline/validate_opendota.py` against OpenDota's parse, on the 25 bundled matches (24 parsed by OpenDota): durations within 1 s,
+  every `kills_log` entry matched within ±1.5 s (1,514/1,514), per-hero deaths and final levels identical. One hero's XP at 10:00
+  differed by 2.1% (tolerance 2%), which is sampling noise.
 
 ## Known gaps / roadmap
 - No fog-of-war or vision reconstruction yet (ward radius is a fixed 1600-unit hint).
-- Ability casts and item uses are extracted (`events`) but not visualised yet. No cooldown tracking.
-- Creeps are sampled every 2 s, so fast movement looks steppy. Trees and tree cutting aren't rendered.
-- The 7.42 terrain image is stale near mid and the Twin Gates (markers are correct).
-- Next: vision/fog layer, fight detection and teamfight summaries, ability timeline per hero, benchmarks vs high-MMR games,
-  then a **3D view** (later phase; would need Valve models extracted locally and not redistributed) and a counterfactual sandbox.
+- Ability casts, item uses and purchases are extracted (`events`) but not visualised yet. No cooldown tracking.
+- Trees and tree cutting aren't rendered.
+- Next: aggregate stats across the pro/high-MMR library (benchmarks to compare a personal game against), fight detection and
+  teamfight summaries, vision layer, ability timeline per hero.
 
 ## Legal & credits
 - **License:** MIT for the code in this repository (see `LICENSE`). No AGPL code is used (Broodmother's code was not reused).

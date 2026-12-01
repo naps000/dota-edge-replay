@@ -5,28 +5,38 @@ For each match id:  OpenDota metadata -> Valve replay download (direct, else rel
 -> decompress (zstd or bzip2) -> Go/Manta extract -> gzip -> web/public/data/matches/<id>.json.gz
 and finally rebuild web/public/data/index.json.
 
-Usage:
-  python3 pipeline/build_matches.py 9111733545 9111693695 ...
-  python3 pipeline/build_matches.py --account 123456789 --limit 5 --patch 7.42   # recent ranked games of one account
+Pick matches by id or by source:
+  python3 pipeline/build_matches.py 9111733545 9111693695
+  python3 pipeline/build_matches.py --pro --limit 20 --patch 7.42          # recent professional matches
+  python3 pipeline/build_matches.py --high-mmr --limit 20 --patch 7.42     # recent top-bracket (Divine/Immortal) pubs
+  python3 pipeline/build_matches.py --account 123456789 --limit 5          # recent ranked games of one account
+  python3 pipeline/build_matches.py --rebuild                              # re-extract everything in the index
+
+--patch matches by prefix, so "7.42" also covers 7.42a/b/c (OpenDota does not split letter patches).
+Matches already built with the current schema are skipped unless --force is given.
 
 Privacy: the account id is used only to pick matches and to mark the "focus" hero slot.
-No Steam ids, account ids or persona names are written to the published JSON.
+No Steam ids, account ids or persona names are written to the published JSON. Pro matches carry the
+public league and team names.
 
 Environment:
-  REPLAY_CACHE   where .dem files are cached (default: ../replays relative to repo root)
-  REPLAY_RELAY   HTTPS relay used when direct http:// download fails
-                 (default: https://redota.timkurvers.workers.dev/?replay=  , ReDota's public CORS proxy)
+  REPLAY_CACHE   where replay files are cached (default: ../replays relative to repo root)
+  REPLAY_RELAY   HTTPS relay tried when the direct http:// download fails. Unset by default; point it at
+                 your own relay (it receives the replay URL appended to this prefix).
 """
-import argparse, gzip, json, os, subprocess, sys, time, urllib.request, urllib.error
+import argparse, gzip, json, os, subprocess, sys, time, urllib.request
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "web", "public", "data")
 CACHE = os.environ.get("REPLAY_CACHE", os.path.join(os.path.dirname(ROOT), "replays"))
-RELAY = os.environ.get("REPLAY_RELAY", "https://redota.timkurvers.workers.dev/?replay=")
+RELAY = os.environ.get("REPLAY_RELAY", "")
 OD = "https://api.opendota.com/api"
 STEAM64 = 76561197960265728
-UA = {"User-Agent": "dota-edge-replay-pipeline/0.2"}
+UA = {"User-Agent": "dota-edge-replay-pipeline/0.3"}
+SCHEMA = 3
+TOP_BRACKET = 75  # OpenDota reports its highest public bracket (Divine 5 / Immortal average) as tier 75
+MIN_DURATION = 900  # seconds; shorter public games are stomps or abandons
 
 
 def get_json(url):
@@ -34,7 +44,7 @@ def get_json(url):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return json.load(r)
-        except Exception as e:  # rate limits etc.
+        except Exception:  # rate limits etc.
             if attempt == 3:
                 raise
             time.sleep(2 + attempt * 3)
@@ -42,7 +52,7 @@ def get_json(url):
 
 def download(url, dest):
     tmp = dest + ".part"
-    for u in (url, RELAY + url):
+    for u in [url] + ([RELAY + url] if RELAY else []):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=600) as r, open(tmp, "wb") as f:
                 while True:
@@ -55,7 +65,7 @@ def download(url, dest):
                 return u
         except Exception as e:
             print(f"  download failed via {u[:60]}...: {e}", file=sys.stderr)
-    raise RuntimeError("replay download failed (expired replay? blocked network?)")
+    raise RuntimeError("replay download failed (expired replay? blocked network? set REPLAY_RELAY)")
 
 
 def ensure_bins():
@@ -66,22 +76,24 @@ def ensure_bins():
     return bindir
 
 
-def patch_name(patch_id, patches):
-    for p in patches:
-        if p["id"] == patch_id:
-            return p["name"]
-    return None
-
-
-def build(mid, bindir, patches, focus_account):
+def build(mid, bindir, patches, focus_account, prev, tier, keep_replays):
     meta = get_json(f"{OD}/matches/{mid}")
     if not meta.get("replay_salt"):
-        raise RuntimeError("OpenDota has no replay_salt; try POST /api/request/<id> first")
-    patch = patch_name(meta.get("patch"), patches) or ""
+        # Fresh public matches have no replay location until OpenDota looks the match up: ask it to, then wait.
+        print("  no replay_salt yet; requesting an OpenDota parse")
+        urllib.request.urlopen(urllib.request.Request(f"{OD}/request/{mid}", method="POST", headers=UA), timeout=60).read()
+        for _ in range(12):
+            time.sleep(10)
+            meta = get_json(f"{OD}/matches/{mid}")
+            if meta.get("replay_salt"):
+                break
+        else:
+            raise RuntimeError("OpenDota still has no replay_salt after 2 minutes; try again later")
+    patch = next((p["name"] for p in patches if p["id"] == meta.get("patch")), "")
     os.makedirs(CACHE, exist_ok=True)
     dem = os.path.join(CACHE, f"{mid}.dem")
+    comp = os.path.join(CACHE, f"{mid}.dem.compressed")
     if not os.path.exists(dem):
-        comp = os.path.join(CACHE, f"{mid}.dem.compressed")
         url = f"http://replay{meta['cluster']}.valve.net/570/{mid}_{meta['replay_salt']}.dem.bz2"
         if not os.path.exists(comp):
             print(f"  downloading {url}")
@@ -93,68 +105,160 @@ def build(mid, bindir, patches, focus_account):
     subprocess.run([os.path.join(bindir, "extract"), "-in", dem, "-out", raw, "-match", str(mid), "-patch", patch, "-focus-steam", focus_steam], check=True)
     with open(raw) as f:
         data = json.load(f)
+    os.remove(raw)
+    if not keep_replays:
+        for f in (dem, comp):
+            if os.path.exists(f):
+                os.remove(f)
+    # A rebuild without --account keeps the focus slot chosen earlier (slots are deterministic).
+    if data["meta"].get("focus_slot", -1) < 0 and prev and prev.get("focus_slot", -1) >= 0:
+        data["meta"]["focus_slot"] = prev["focus_slot"]
+    league = (meta.get("league") or {}).get("name")
+    teams = [(meta.get(k) or {}).get("name") for k in ("radiant_team", "dire_team")]
+    if not tier:
+        tier = (prev or {}).get("tier") or ("pro" if league else "personal" if data["meta"]["focus_slot"] >= 0 else "high_mmr")
+    extra = {"tier": tier}
+    if league:
+        extra["league"] = league
+    if all(teams):
+        extra["teams"] = teams
     data["meta"].update({
         "start_time": meta.get("start_time"), "duration": meta.get("duration"), "radiant_win": meta.get("radiant_win"),
         "lobby_type": meta.get("lobby_type"), "game_mode": meta.get("game_mode"),
         "radiant_score": meta.get("radiant_score"), "dire_score": meta.get("dire_score"),
         "source": {"opendota": f"https://www.opendota.com/matches/{mid}", "replay": "Valve replay CDN (cluster %s)" % meta.get("cluster")},
-        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **extra,
     })
     os.makedirs(os.path.join(OUT_DIR, "matches"), exist_ok=True)
     out = os.path.join(OUT_DIR, "matches", f"{mid}.json.gz")
-    with gzip.open(out, "wt", compresslevel=9) as f:
-        json.dump(data, f, separators=(",", ":"))
-    fs = data["meta"].get("focus_slot", -1)
+    with open(out, "wb") as fo, gzip.GzipFile(fileobj=fo, mode="wb", compresslevel=9, mtime=0) as gz:
+        gz.write(json.dumps(data, separators=(",", ":")).encode())
     summary = {
-        "match_id": str(mid), "patch": patch, "start_time": meta.get("start_time"), "duration": meta.get("duration"),
+        "match_id": str(mid), "schema": data["schema"], "patch": patch, "start_time": meta.get("start_time"), "duration": meta.get("duration"),
         "radiant_win": meta.get("radiant_win"), "radiant_score": meta.get("radiant_score"), "dire_score": meta.get("dire_score"),
         "heroes": [{"name": h["name"], "team": h["team"]} for h in data["heroes"]],
-        "focus_slot": fs, "file": f"matches/{mid}.json.gz", "bytes": os.path.getsize(out),
+        "focus_slot": data["meta"]["focus_slot"], "file": f"matches/{mid}.json.gz", "bytes": os.path.getsize(out), **extra,
     }
     print(f"  wrote {out} ({summary['bytes']/1e6:.2f} MB gz)")
     return summary
 
 
+def patch_ids(patches, prefix):
+    return {p["id"] for p in patches if p["name"].startswith(prefix)} if prefix else None
+
+
+def pick_matches(a, patches):
+    """Returns (ids, tier) for the chosen source, newest first."""
+    want = patch_ids(patches, a.patch)
+    since = datetime.fromisoformat(a.since).replace(tzinfo=timezone.utc).timestamp() if a.since else 0
+    ids = []
+
+    def take(rows, check_patch):
+        for m in rows:
+            if len(ids) >= a.limit:
+                return True
+            if (m.get("start_time") or 0) < since or str(m["match_id"]) in ids:
+                continue
+            if want and check_patch and get_json(f"{OD}/matches/{m['match_id']}").get("patch") not in want:
+                continue
+            ids.append(str(m["match_id"]))
+        return len(ids) >= a.limit
+
+    if a.pro or a.high_mmr:
+        base = f"{OD}/proMatches" if a.pro else f"{OD}/publicMatches?min_rank={TOP_BRACKET}"
+        last = None
+        if a.high_mmr:
+            # The listing starts at games that ended seconds ago, whose replays are not published yet.
+            # Match ids grow by roughly 60k an hour, so start about two hours back.
+            last = get_json(base)[0]["match_id"] - 120_000
+        for _ in range(a.pages):
+            sep = "&" if "?" in base else "?"
+            rows = get_json(base + (f"{sep}less_than_match_id={last}" if last else ""))
+            if not rows:
+                break
+            last = rows[-1]["match_id"]
+            # Patch boundaries are dates: a listing row older than the patch release cannot be on it.
+            if a.high_mmr:
+                # Ranked All Pick only, no stomps/abandons, top bracket, and old enough
+                # (1 h after the end) for Valve to have published the replay.
+                rows = [m for m in rows if m.get("lobby_type") == 7 and m.get("game_mode") == 22 and m.get("duration", 0) >= MIN_DURATION
+                        and m.get("avg_rank_tier", 0) >= TOP_BRACKET and m["start_time"] + m["duration"] < time.time() - 3600]
+            if want:
+                start = min(datetime.fromisoformat(p["date"].replace("Z", "+00:00")).timestamp() for p in patches if p["id"] in want)
+                rows = [m for m in rows if (m.get("start_time") or 0) >= start]
+            if take(rows, check_patch=False) or (since and rows and rows[-1].get("start_time", 0) < since):
+                break
+        return ids, "pro" if a.pro else "high_mmr"
+    if a.account:
+        take(get_json(f"{OD}/players/{a.account}/matches?limit=40&lobby_type=7"), check_patch=True)
+        return ids, "personal"
+    return ids, None
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("match_ids", nargs="*")
+    ap.add_argument("--pro", action="store_true", help="recent professional matches")
+    ap.add_argument("--high-mmr", action="store_true", help="recent top-bracket (Divine/Immortal average) ranked public matches")
     ap.add_argument("--account", help="Steam32 account id: picks recent ranked matches and marks the focus hero")
-    ap.add_argument("--limit", type=int, default=5)
-    ap.add_argument("--patch", help="only matches on this patch name, e.g. 7.42")
+    ap.add_argument("--limit", type=int, default=5, help="how many matches to pick from a source (default 5)")
+    ap.add_argument("--pages", type=int, default=5, help="max listing pages to scan for --pro/--high-mmr (100 matches each)")
+    ap.add_argument("--patch", help="only matches whose patch name starts with this, e.g. 7.42")
+    ap.add_argument("--since", help="only matches started on or after this UTC date, e.g. 2026-11-20")
+    ap.add_argument("--rebuild", action="store_true", help="re-extract every match in the index (replays must still exist)")
+    ap.add_argument("--force", action="store_true", help="rebuild matches that are already up to date")
+    ap.add_argument("--max-matches", type=int, help="after building, keep only the newest N pro/high-MMR matches (personal ones are kept)")
+    ap.add_argument("--keep-replays", action="store_true", help="keep downloaded replay files in REPLAY_CACHE")
     a = ap.parse_args()
     patches = get_json(f"{OD}/constants/patch")
-    ids = list(a.match_ids)
-    if a.account and not ids:
-        recent = get_json(f"{OD}/players/{a.account}/matches?limit=30&lobby_type=7")
-        want = [p["id"] for p in patches if p["name"] == a.patch] if a.patch else None
-        for m in recent:
-            if len(ids) >= a.limit:
-                break
-            if want:
-                pm = get_json(f"{OD}/matches/{m['match_id']}")
-                if pm.get("patch") not in want:
-                    continue
-            ids.append(str(m["match_id"]))
-    bindir = ensure_bins()
     idx_path = os.path.join(OUT_DIR, "index.json")
     index = {"matches": []}
     if os.path.exists(idx_path):
         index = json.load(open(idx_path))
     by_id = {m["match_id"]: m for m in index["matches"]}
-    failures = []
-    for mid in ids:
-        print(f"match {mid}")
+
+    ids, tier = list(a.match_ids), None
+    if not ids and a.rebuild:
+        ids, a.force = list(by_id), True
+    elif not ids:
+        ids, tier = pick_matches(a, patches)
+    if not ids:
+        ap.error("no matches selected: pass match ids, --pro, --high-mmr, --account or --rebuild")
+
+    bindir = ensure_bins()
+    failures, built = [], 0
+    for n, mid in enumerate(ids, 1):
+        prev = by_id.get(str(mid))
+        if prev and prev.get("schema") == SCHEMA and not a.force:
+            print(f"[{n}/{len(ids)}] match {mid}: up to date")
+            continue
+        print(f"[{n}/{len(ids)}] match {mid}")
         try:
-            by_id[str(mid)] = build(mid, bindir, patches, a.account)
+            by_id[str(mid)] = build(mid, bindir, patches, a.account, prev, tier, a.keep_replays)
+            built += 1
         except Exception as e:
             print(f"  FAILED: {e}", file=sys.stderr)
             failures.append({"match_id": str(mid), "error": str(e)})
-    index["matches"] = sorted(by_id.values(), key=lambda m: -(m.get("start_time") or 0))
-    index["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    matches = sorted(by_id.values(), key=lambda m: -(m.get("start_time") or 0))
+    if a.max_matches is not None:
+        seen, kept = 0, []
+        for m in matches:
+            if m.get("tier", "personal") == "personal":
+                kept.append(m)
+            elif seen < a.max_matches:
+                kept.append(m); seen += 1
+            else:
+                f = os.path.join(OUT_DIR, m["file"])
+                if os.path.exists(f):
+                    os.remove(f)
+                print(f"pruned {m['match_id']}")
+        matches = kept
+    index = {"matches": matches, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     os.makedirs(OUT_DIR, exist_ok=True)
-    json.dump(index, open(idx_path, "w"), indent=1)
-    print(f"index: {len(index['matches'])} matches; failures: {failures}")
-    sys.exit(1 if failures and len(failures) == len(ids) else 0)
+    with open(idx_path, "w") as f:
+        json.dump(index, f, indent=1)
+    print(f"index: {len(matches)} matches; built {built}; failures: {failures}")
+    sys.exit(1 if failures and not built else 0)
 
 
 if __name__ == "__main__":

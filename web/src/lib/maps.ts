@@ -48,18 +48,18 @@ export interface PatchMap {
 
 export const PATCH_MAPS: Record<string, PatchMap> = {
   "7.40": { backdrop: "7.40", staleNotes: [] },
-  "7.41": { backdrop: "7.40", staleNotes: ["Backdrop is the 7.40 render; 7.42 moved mid towers and Twin Gates, so older replays may be slightly off."] },
+  "7.41": { backdrop: "7.40", staleNotes: ["Terrain image is from 7.40 and may differ slightly from this patch. Markers come from the replay."] },
   "7.42": { backdrop: "7.42", staleNotes: [] },
-  "7.42a": { backdrop: "7.42", staleNotes: [] },
 };
 
 export function mapForPatch(patch: string): { backdrop: Backdrop | null; staleNotes: string[] } {
-  const pm = PATCH_MAPS[patch];
+  // Letter patches (7.42a, 7.42b, ...) share the map of their base patch.
+  const pm = PATCH_MAPS[patch] ?? PATCH_MAPS[patch.replace(/[a-z]+$/, "")];
   if (pm) return { backdrop: pm.backdrop ? BACKDROPS[pm.backdrop] : null, staleNotes: pm.staleNotes };
   // Unknown (newer) patch: use the latest backdrop with a warning.
   const latest = Object.keys(BACKDROPS).sort().at(-1)!;
   return {
     backdrop: BACKDROPS[latest],
-    staleNotes: [`No map config for patch ${patch || "unknown"}; showing the ${latest} terrain. Markers come from the replay.`],
+    staleNotes: [`Terrain image is from ${latest} and may differ from patch ${patch || "unknown"}. Markers come from the replay.`],
   };
 }

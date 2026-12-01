@@ -6,6 +6,7 @@ at 10:00. Prints a short report; exit 1 on large mismatches.
 Usage: python3 pipeline/validate_opendota.py [match_id ...]   (default: all in web/public/data/index.json)
 """
 import gzip, json, os, sys, urllib.request
+from itertools import accumulate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "web", "public", "data")
@@ -45,7 +46,7 @@ def main():
             s = slot.get(n)
             if s is None:
                 mism.append(f"hero {n} missing"); continue
-            S = d["frames"]["heroes"][s]
+            S = {k: list(accumulate(v)) for k, v in d["frames"]["heroes"][s].items()}  # series are delta-encoded
             deaths = sum(1 for e in kills if e["target"] == s)
             if deaths != p["deaths"]:
                 mism.append(f"{n} deaths {deaths} vs {p['deaths']}")

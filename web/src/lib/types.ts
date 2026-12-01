@@ -1,5 +1,6 @@
-// Schema of the per-match JSON produced by parser/cmd/extract (schema 2).
+// In-memory shape of a match after lib/load.ts has decoded the schema-3 JSON written by parser/cmd/extract.
 export type Team = 2 | 3; // 2 = Radiant, 3 = Dire
+export type Tier = "pro" | "high_mmr" | "personal";
 
 export interface HeroInfo {
   slot: number;
@@ -34,7 +35,7 @@ export interface Ward {
 
 export interface GameEvent {
   t: number;
-  type: string; // kill | first_blood | building_kill | roshan_kill | roshan_spawn | aegis_* | tormentor_* | purchase | ability | item_use | deward
+  type: string; // kill | building_kill | roshan_kill | roshan_spawn | aegis_* | tormentor_* | purchase | ability | item_use | deward
   hero: number;
   target: number;
   name?: string;
@@ -52,26 +53,37 @@ export interface InvChange {
 export interface MatchMeta {
   match_id: string;
   patch: string;
-  game_build: number;
-  parser: string;
-  tick_rate: number;
   game_end_t: number;
   focus_slot: number;
   bounds: Record<string, [number, number]>;
-  start_time?: number;
-  duration?: number;
   radiant_win?: boolean;
-  radiant_score?: number;
-  dire_score?: number;
-  source?: Record<string, string>;
+  tier?: Tier;
+  league?: string;
+  teams?: [string, string];
+}
+
+export const enum CreepKind { Radiant, Dire, Neutral, Roshan, Tormentor }
+
+// Every creep is a track of contiguous 2 s samples. Track i owns samples [off[i], off[i] + len[i]) of x/y/hp
+// and is alive from sample index start[i].
+export interface Creeps {
+  t: number[];
+  kind: Uint8Array;  // CreepKind per track
+  big: Uint8Array;   // 1 = siege creep
+  start: Int32Array;
+  len: Int32Array;
+  off: Int32Array;
+  x: Int16Array;
+  y: Int16Array;
+  hp: Uint8Array;
+  bySample: Int32Array[]; // track ids alive at each sample
 }
 
 export interface MatchData {
-  schema: number;
   meta: MatchMeta;
   heroes: HeroInfo[];
-  frames: { t: number[]; heroes: Record<SeriesKey, number[]>[] };
-  creeps: { t: number[]; rows: number[][]; unit_types: string[] };
+  frames: { t: number[]; heroes: Record<SeriesKey, Int32Array>[] };
+  creeps: Creeps;
   static: StaticEnt[];
   wards: Ward[];
   events: GameEvent[];
@@ -90,4 +102,7 @@ export interface MatchSummary {
   focus_slot: number;
   file: string;
   bytes: number;
+  tier?: Tier;
+  league?: string;
+  teams?: [string, string];
 }
