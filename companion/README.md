@@ -101,6 +101,19 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
 - **Last-hit check** for cores at 5, 10, 15 and 20 minutes against the median of pro and top-bracket players in the same
   position, from this repository's stats dataset (`benchmarks.json`, rebuilt with `python3 pipeline/stats.py --benchmarks`).
 
+- **Learned from high-level games** (`profiles.json`): for every hero with enough pro / top-bracket games in the stats
+  dataset, the pipeline measures where the hero spends each phase of the game, how often it joins kills and how fast it
+  farms, compared with other heroes in the same position, and when key items and level 6 usually arrive. The overlay
+  turns that into notes about the enemies you picked and about your own hero, for example:
+  - "Batrider mostly farms between 15 and 20 minutes and rarely fights, spending 53% of that time in their own jungle"
+  - "Grimstroke is very active between 5 and 10 minutes, joining a kill about every 2 minutes"
+  - "Earthshaker usually has Blink Dagger around 10:42" and "… reaches level 6 around 5:56. Echo Slam will be available"
+  - "High-level teams use their first smoke around 12:20"
+
+  Every note states how many games it comes from. Heroes below the minimum (8 games) get no learned notes yet, so
+  coverage grows as more matches are ingested. Rebuild with `python3 pipeline/profiles.py` after an ingest.
+  Camp stacking is not measured yet, so there are no stacking notes.
+
 Tips live in [`tips.json`](tips.json); copy it next to the program to edit, add or remove them. Each tip can be limited
 by role, by your own hero, by enemy heroes, and by time or nightfall. The hero advice is deliberately general and
 hand-written, so adjust it to the current patch as you see fit.

@@ -131,10 +131,26 @@ type Engine struct {
 	Enemies    []string                  // enemy hero keys the player picked
 	EnemyNames map[string]string         // hero key -> display name
 	Bench      map[string]map[string]int // position -> minute -> median last hits (benchmarks.json)
+	Profiles   map[string]Profile        // hero key -> what high-level games show (profiles.json)
+	FirstSmoke int                       // median time of a team's first smoke, 0 if unknown
 	wasDay     *bool
 	queue      []Alert // tips wait here so they are spoken one at a time
 	lastTip    int
 	roshKills  int
+}
+
+// Profile holds notes learned from high-level games of one hero: Enemy notes are spoken when that hero is
+// on the other team, Own notes when the player is on it.
+type Profile struct {
+	Name  string `json:"name"`
+	Games int    `json:"games"`
+	Enemy []Note `json:"enemy"`
+	Own   []Note `json:"own"`
+}
+
+type Note struct {
+	At   int    `json:"at"`
+	Text string `json:"text"`
 }
 
 // Tip is a situational hint from tips.json.
@@ -503,6 +519,23 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 			tip(t.ID, text)
 		}
 	}
+	// learned notes: what high-level games show about each enemy hero and about your own
+	for _, k := range e.Enemies {
+		for i, n := range e.Profiles[k].Enemy {
+			if clock >= n.At && clock < n.At+20 {
+				tip(fmt.Sprintf("enemy:%s:%d", k, i), n.Text)
+			}
+		}
+	}
+	for i, n := range e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].Own {
+		if clock >= n.At && clock < n.At+20 {
+			tip(fmt.Sprintf("own:%d", i), n.Text)
+		}
+	}
+	if support && e.FirstSmoke > 60 && clock >= e.FirstSmoke-60 && clock < e.FirstSmoke-40 {
+		tip("first_smoke", fmt.Sprintf("High-level teams use their first smoke around %s. Do you have one ready?", clockStr(e.FirstSmoke)))
+	}
+
 	// last-hit check against pro and top-bracket games, for cores
 	if s.Player != nil && s.Player.LastHits != nil && e.Role <= 3 && clock%300 < 10 && clock >= 300 && clock <= 1200 {
 		minute := clock / 60

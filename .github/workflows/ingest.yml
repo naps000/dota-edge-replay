@@ -48,9 +48,11 @@ jobs:
           [ "$HIGH" -gt 0 ] && python3 pipeline/build_matches.py --high-mmr --limit "$HIGH" --patch "$PATCH" --max-matches "$MAX" || true
           [ "$SPRO" -gt 0 ] && python3 pipeline/build_matches.py --pro --limit "$SPRO" --patch "$PATCH" --stats-only --pages 10 || true
           [ "$SHIGH" -gt 0 ] && python3 pipeline/build_matches.py --high-mmr --limit "$SHIGH" --patch "$PATCH" --stats-only --pages 10 || true
+          python3 pipeline/stats.py --benchmarks
+          python3 pipeline/profiles.py
           python3 pipeline/check_data.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data data/stats
+          git add web/public/data data/stats companion/benchmarks.json companion/profiles.json
           git diff --cached --quiet || { git commit -m "Ingest recent matches" && git push; }

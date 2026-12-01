@@ -99,6 +99,10 @@ python3 pipeline/build_matches.py --high-mmr --limit 200 --patch 7.42 --stats-on
 python3 pipeline/stats.py          # rebuild lines for every playback file already in the repo
 python3 pipeline/stats.py --info   # dataset size
 ```
+The dataset feeds the in-game companion: `python3 pipeline/stats.py --benchmarks` writes per-position last-hit medians and
+`python3 pipeline/profiles.py` writes per-hero play patterns (where a hero farms, when it fights, item and level timings).
+Since format v2 each player also has a per-minute map zone, kill-involvement times, smoke uses and an estimated position.
+
 `--stats-only` is how the dataset scales: 1,000 matches are roughly 6 MB in git instead of ~350 MB of playback files.
 Pruning playback files with `--max-matches` never removes stats lines. The full format is documented at the top of `pipeline/stats.py`.
 A match can only be added while Valve still hosts its replay (one to two weeks), so run the ingest regularly.

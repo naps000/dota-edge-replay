@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Hero profiles for the companion: how high-level players actually play each hero, learned from the stats dataset.
+
+For every hero with enough pro / top-bracket games it works out, per phase of the game, where the hero spends
+its time, how often it joins kills and how fast it farms, compared with other heroes in the same position.
+From that it writes ready-to-speak notes ("mostly farms their own jungle between 10 and 15 minutes", "very active
+between 5 and 10 minutes", "usually has Blink Dagger by 12:40") into companion/profiles.json.
+
+Usage: python3 pipeline/profiles.py [--min-games 8]
+"""
+import json, os, sys
+from collections import Counter, defaultdict
+from statistics import median
+
+import stats
+
+OUT = os.path.join(stats.ROOT, "companion", "profiles.json")
+ABILITIES = os.path.join(stats.ROOT, "companion", "abilities.json")
+PHASES = [(5, 10), (10, 15), (15, 20), (20, 30)]
+ZONE_TEXT = {"J": "their own jungle", "E": "your side of the map", "S": "their safe lane", "O": "their off lane", "M": "mid lane"}
+# Purchases that change what a hero can do; timings are announced for these.
+KEY_ITEMS = {
+    "blink": "Blink Dagger", "black_king_bar": "Black King Bar", "bfury": "Battle Fury", "radiance": "Radiance", "hand_of_midas": "Hand of Midas",
+    "manta": "Manta Style", "ultimate_scepter": "Aghanim's Scepter", "desolator": "Desolator", "invis_sword": "Shadow Blade", "silver_edge": "Silver Edge",
+    "sheepstick": "Scythe of Vyse", "refresher": "Refresher Orb", "sphere": "Linken's Sphere", "aeon_disk": "Aeon Disk", "orchid": "Orchid Malevolence",
+    "armlet": "Armlet", "echo_sabre": "Echo Sabre", "maelstrom": "Maelstrom", "mjollnir": "Mjollnir", "dragon_lance": "Dragon Lance",
+    "glimmer_cape": "Glimmer Cape", "force_staff": "Force Staff", "cyclone": "Eul's Scepter", "mekansm": "Mekansm", "pipe": "Pipe of Insight",
+    "vladmir": "Vladmir's Offering", "blade_mail": "Blade Mail", "heart": "Heart of Tarrasque", "skadi": "Eye of Skadi", "butterfly": "Butterfly",
+    "greater_crit": "Daedalus", "monkey_king_bar": "Monkey King Bar", "satanic": "Satanic", "harpoon": "Harpoon", "shivas_guard": "Shiva's Guard",
+    "spirit_vessel": "Spirit Vessel", "lotus_orb": "Lotus Orb", "nullifier": "Nullifier", "abyssal_blade": "Abyssal Blade", "diffusal_blade": "Diffusal Blade",
+}
+
+
+def mmss(t):
+    return f"{int(t) // 60}:{int(t) % 60:02d}"
+
+
+def phase_stats(p, a, b):
+    """(zone counter, kill involvements per minute, last hits per minute) for minutes [a, b), or None if the game ended first."""
+    if len(p["lh"]) <= b or len(p["zone"]) < b:
+        return None
+    zones = Counter(z for z in p["zone"][a:b] if z != "D")
+    return zones, sum(a * 60 <= t < b * 60 for t in p["inv"]) / (b - a), (p["lh"][b] - p["lh"][a]) / (b - a)
+
+
+def main():
+    min_games = int(sys.argv[sys.argv.index("--min-games") + 1]) if "--min-games" in sys.argv else 8
+    rows = [r for r in stats.load_all().values() if r.get("v") == stats.VERSION and r["tier"] in ("pro", "high_mmr")]
+    heroes = json.load(open(ABILITIES))["heroes"]
+    games = defaultdict(list)
+    for r in rows:
+        for p in r["players"]:
+            games[p["hero"]].append(p)
+
+    # baseline per position and phase: what a typical hero in that position does
+    base = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        for p in r["players"]:
+            for a, b in PHASES:
+                st = phase_stats(p, a, b)
+                if st:
+                    base[p["pos"]][(a, b)].append(st[1:])
+    avg = {pos: {ph: (median(x[0] for x in v), median(x[1] for x in v)) for ph, v in d.items()} for pos, d in base.items()}
+
+    out = {}
+    for hero, ps in sorted(games.items()):
+        n = len(ps)
+        if n < min_games or hero not in heroes:
+            continue
+        name = heroes[hero]["name"]
+        pos = Counter(p["pos"] for p in ps).most_common(1)[0][0]
+        enemy, own = [], []
+        # phases: fighter or farmer, compared with the same position
+        phase_notes = []
+        for a, b in PHASES:
+            sts = [s for s in (phase_stats(p, a, b) for p in ps) if s]
+            if len(sts) < min_games or (a, b) not in avg.get(pos, {}):
+                continue
+            inv, lh = median(s[1] for s in sts), median(s[2] for s in sts)
+            zones = sum((s[0] for s in sts), Counter())
+            total = sum(zones.values()) or 1
+            base_inv, base_lh = avg[pos][(a, b)]
+            where, share = max(((z, zones[z] / total) for z in ZONE_TEXT), key=lambda x: x[1])
+            if inv >= max(0.25, 1.35 * base_inv):
+                phase_notes.append((inv / max(base_inv, 0.05), a * 60, f"{name} is very active between {a} and {b} minutes, joining a kill about every "
+                                    f"{max(1, round(1 / inv))} minutes. Expect ganks and keep a TP ready"))
+            elif inv <= 0.65 * base_inv and lh >= base_lh and pos <= 3:
+                spot = f", spending {round(100 * share)}% of that time in {ZONE_TEXT[where]}" if share >= 0.4 else ""  # only a clear favourite area
+                phase_notes.append((base_inv / max(inv, 0.02), a * 60, f"{name} mostly farms between {a} and {b} minutes and rarely fights{spot}. "
+                                    f"Pressure them or take objectives elsewhere"))
+        for _, at, text in sorted(phase_notes, reverse=True)[:2]:
+            enemy.append({"at": at, "text": f"{text} ({n} high-level games)"})
+        # item timings
+        timings = defaultdict(list)
+        for p in ps:
+            for t, item in p["items"]:
+                if item in KEY_ITEMS:
+                    timings[item].append(t)
+        items = sorted(((median(ts), KEY_ITEMS[i], len(ts) / n) for i, ts in timings.items() if len(ts) / n >= 0.4), key=lambda x: x[0])
+        for t, label, share in items[:3]:
+            enemy.append({"at": max(0, int(t) - 45), "text": f"{name} usually has {label} around {mmss(t)} ({round(100 * share)}% of {n} games)"})
+            own.append({"at": max(0, int(t) - 150), "text": f"High-level {name} players have {label} by {mmss(t)}"})
+        # level 6, for heroes whose ultimate is worth a warning
+        six = [p["lvl6"] for p in ps if p["lvl6"] > 0]
+        big_ult = any(s["ult"] and max(s["cd"]) >= 60 for s in heroes[hero]["skills"])
+        if big_ult and len(six) >= min_games:
+            ult = next(s["name"] for s in heroes[hero]["skills"] if s["ult"])
+            enemy.append({"at": int(median(six)) - 30, "text": f"{name} usually reaches level 6 around {mmss(median(six))}. {ult} will be available"})
+        if enemy or own:
+            out[hero] = {"name": name, "games": n, "position": pos, "enemy": sorted(enemy, key=lambda x: x["at"]), "own": sorted(own, key=lambda x: x["at"])}
+
+    # team habit: first Smoke of Deceit
+    firsts = []
+    for r in rows:
+        for team in ("radiant", "dire"):
+            ts = [t for p in r["players"] if p["team"] == team for t in p["smokes"] if t > 0]
+            if ts:
+                firsts.append(min(ts))
+    general = {}
+    if len(firsts) >= 20:
+        general["first_smoke"] = int(median(firsts))
+    with open(OUT, "w") as f:
+        json.dump({"matches": len(rows), "min_games": min_games, "general": general, "heroes": out}, f, indent=1, ensure_ascii=False)
+    print(f"wrote {OUT}: {len(out)} heroes with notes from {len(rows)} matches (min {min_games} games); general: {general}")
+
+
+if __name__ == "__main__":
+    main()

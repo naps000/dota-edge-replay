@@ -244,7 +244,7 @@ def main():
 
     bindir = ensure_bins()
     failures, built = [], 0
-    have_stats = stats.load_all()
+    have_stats = {k for k, r in stats.load_all().items() if r.get("v") == stats.VERSION}  # older lines get rebuilt
     for n, mid in enumerate(ids, 1):
         prev = by_id.get(str(mid))
         done = int(mid) in have_stats if a.stats_only else prev and prev.get("schema") == SCHEMA and int(mid) in have_stats

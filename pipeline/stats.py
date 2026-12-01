@@ -10,13 +10,19 @@ Usage:
   python3 pipeline/stats.py --info     # print dataset size per patch
   python3 pipeline/stats.py --benchmarks   # write companion/benchmarks.json (median last hits per position and minute)
 
-Line format (v1), times in game-clock seconds, positions in world units:
+Line format (v2), times in game-clock seconds, positions in world units:
   id, patch, start, dur, win ("radiant"|"dire"), tier, league?, teams?, score [radiant, dire]
   players[10] (5 Radiant then 5 Dire):
     hero, team, lane ("top"|"mid"|"bot" by average position in minutes 1-8), lane_xy, level, kda [k, d, a],
     nw / xp / lh / dn: value at every minute mark 0, 1, 2, ...
     items [[t, name], ...] first time each non-consumable item is carried, final [6 slots], neutral
     obs / sentry: wards placed
+    pos: estimated position 1-5 (richest mid-laner is 2, the rest ranked by net worth at 20:00)
+    lvl6: time the hero reached level 6 (-1 if never)
+    zone: one letter per minute (where the hero was at m:30), from the hero's own side of the map:
+          B own base, S safe lane, M mid lane, O off lane, J own jungle, E enemy jungle, R river, X enemy base, D dead
+    inv: times of every kill or assist (kill involvement)
+    smokes: times the hero used Smoke of Deceit
   kills [[t, killer_slot (-1 = not a hero), victim_slot, x, y], ...]
   wards [[t, slot, type (0 obs, 1 sentry), x, y, lifetime_s or -1], ...]
   objectives [[t, type, team, name], ...]   type: building_kill | roshan_kill | tormentor_kill | aegis_*
@@ -27,7 +33,7 @@ from itertools import accumulate
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "web", "public", "data")
 STATS_DIR = os.path.join(ROOT, "data", "stats")
-VERSION = 1
+VERSION = 2
 CONSUMABLES = {
     "tango", "tango_single", "clarity", "flask", "faerie_fire", "enchanted_mango", "tpscroll", "ward_observer", "ward_sentry",
     "ward_dispenser", "dust", "smoke_of_deceit", "blood_grenade", "tome_of_knowledge", "bottle", "branches", "famango", "great_famango",
@@ -35,6 +41,25 @@ CONSUMABLES = {
     "infused_raindrop", "madstone_bundle",
 }
 OBJECTIVES = {"building_kill", "roshan_kill", "tormentor_kill", "aegis_pickup", "aegis_stolen", "aegis_denied"}
+
+
+def zone_of(x, y, team):
+    """Map area for a position, seen from the hero's own side (the map is mirrored for Dire)."""
+    if team == 3:
+        x, y = -x, -y
+    if x + y < -9800:
+        return "B"
+    if x + y > 9800:
+        return "X"
+    if y < -5200 or x > 5600:   # bottom and right edges: Radiant's safe lane
+        return "S"
+    if x < -5600 or y > 5200:   # left and top edges: Radiant's off lane
+        return "O"
+    if abs(x - y) < 1300:
+        return "M"
+    if abs(x + y) < 1300:
+        return "R"
+    return "J" if x + y < 0 else "E"
 
 
 def summarize(d):
@@ -48,17 +73,25 @@ def summarize(d):
         marks.append(i)
     early = [k for k, t in enumerate(T) if 60 <= t <= 480]
     kda = [[0, 0, 0] for _ in range(10)]
+    inv = [[] for _ in range(10)]
+    smokes = [[] for _ in range(10)]
+    for e in d["events"]:
+        if e["type"] == "item_use" and e.get("name") == "smoke_of_deceit" and e["hero"] >= 0:
+            smokes[e["hero"]].append(round(e["t"]))
+    half = [next((k for k, t in enumerate(T) if t >= m * 60 + 30), None) for m in range(int(meta["game_end_t"] // 60))]
     kills = []
     for e in d["events"]:
         if e["type"] != "kill" or "reincarnated" in e.get("extra", ""):
             continue
         if e["hero"] >= 0:
             kda[e["hero"]][0] += 1
+            inv[e["hero"]].append(round(e["t"]))
         kda[e["target"]][1] += 1
         am = re.search(r"assists=([\d,]+)", e.get("extra", ""))
         for s in (am.group(1).split(",") if am else []):
             if int(s) != e["hero"]:
                 kda[int(s)][2] += 1
+                inv[int(s)].append(round(e["t"]))
         kills.append([round(e["t"]), e["hero"], e["target"], int(e.get("x", 0)), int(e.get("y", 0))])
     players = []
     for h in d["heroes"]:
@@ -74,6 +107,8 @@ def summarize(d):
                     items.append([round(c["t"]), it])
             final, neutral = c["items"][:6], c["items"][10]
         own = [w for w in d["wards"] if w["owner"] == h["slot"]]
+        zone = "".join("D" if not s["alive"][k] else zone_of(s["x"][k], s["y"][k], h["team"]) for k in half if k is not None)
+        lvl6 = next((round(T[k]) for k, v in enumerate(s["level"]) if v >= 6), -1)
         players.append({
             "hero": h["name"].replace("npc_dota_hero_", ""), "team": "radiant" if h["team"] == 2 else "dire",
             "lane": lane, "lane_xy": [lx, ly], "level": s["level"][-1], "kda": kda[h["slot"]],
@@ -81,7 +116,12 @@ def summarize(d):
             "lh": [s["lh"][k] for k in marks], "dn": [s["dn"][k] for k in marks],
             "items": items, "final": final, "neutral": neutral,
             "obs": sum(w["type"] == "obs" for w in own), "sentry": sum(w["type"] == "sentry" for w in own),
+            "lvl6": lvl6, "zone": zone, "inv": inv[h["slot"]], "smokes": smokes[h["slot"]],
         })
+    for team in ("radiant", "dire"):
+        pos, ranked = position_of([p for p in players if p["team"] == team])
+        for k, p in zip(pos, ranked):
+            p["pos"] = k
     out = {
         "v": VERSION, "id": int(meta["match_id"]), "patch": meta.get("patch", ""), "start": meta.get("start_time"),
         "dur": round(meta["game_end_t"]), "win": "radiant" if meta.get("radiant_win") else "dire", "tier": meta.get("tier", "personal"),

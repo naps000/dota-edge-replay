@@ -74,16 +74,20 @@ def main():
         print("files not in index:", stray); bad += 1
     # stats dataset: every playback match has a line, lines are well-formed and carry no account identifiers
     rows = stats.load_all()
+    old = 0
     for m in index["matches"]:
         if int(m["match_id"]) not in rows:
             print(f"{m['match_id']}: missing from the stats dataset (run pipeline/stats.py)"); bad += 1
     for r in rows.values():
-        ok = (r.get("v") == stats.VERSION and len(r["players"]) == 10 and [p["team"] for p in r["players"]] == ["radiant"] * 5 + ["dire"] * 5
+        if r.get("v") != stats.VERSION:  # older lines stay valid; they are upgraded when the match is re-ingested
+            old += 1
+            continue
+        ok = (all(len(p["zone"]) >= r["dur"] // 60 - 1 and 1 <= p["pos"] <= 5 for p in r["players"]) and len(r["players"]) == 10 and [p["team"] for p in r["players"]] == ["radiant"] * 5 + ["dire"] * 5
               and # "dur" is rounded, so a game ending at 34:59.6 has dur 2100 but only 35 minute marks
               all(len(p["nw"]) == len(p["xp"]) == len(p["lh"]) in ((r["dur"] - 1) // 60 + 1, r["dur"] // 60 + 1) for p in r["players"]))
         if not ok or re.search(r"7656119\d{10}|steam_?id|account_id|personaname", json.dumps(r), re.I):
             print(f"stats line {r.get('id')}: malformed"); bad += 1
-    print(f"checked {len(index['matches'])} playback matches and {len(rows)} stats lines, {bad} with problems")
+    print(f"checked {len(index['matches'])} playback matches and {len(rows)} stats lines ({old} in an older format), {bad} with problems")
     sys.exit(1 if bad else 0)
 
 

@@ -1,0 +1,1476 @@
+{
+ "matches": 107,
+ "min_games": 8,
+ "general": {
+  "first_smoke": 754
+ },
+ "heroes": {
+  "abaddon": {
+   "name": "Abaddon",
+   "games": 25,
+   "position": 3,
+   "enemy": [
+    {
+     "at": 459,
+     "text": "Abaddon usually reaches level 6 around 8:09. Borrowed Time will be available"
+    },
+    {
+     "at": 1058,
+     "text": "Abaddon usually has Aghanim's Scepter around 18:23 (88% of 25 games)"
+    },
+    {
+     "at": 1595,
+     "text": "Abaddon usually has Blink Dagger around 27:20 (64% of 25 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 953,
+     "text": "High-level Abaddon players have Aghanim's Scepter by 18:23"
+    },
+    {
+     "at": 1490,
+     "text": "High-level Abaddon players have Blink Dagger by 27:20"
+    }
+   ]
+  },
+  "batrider": {
+   "name": "Batrider",
+   "games": 22,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Batrider is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (22 high-level games)"
+    },
+    {
+     "at": 427,
+     "text": "Batrider usually reaches level 6 around 7:37. Flaming Lasso will be available"
+    },
+    {
+     "at": 962,
+     "text": "Batrider usually has Blink Dagger around 16:47 (95% of 22 games)"
+    },
+    {
+     "at": 1469,
+     "text": "Batrider usually has Force Staff around 25:14 (68% of 22 games)"
+    },
+    {
+     "at": 1771,
+     "text": "Batrider usually has Black King Bar around 30:16 (73% of 22 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 857,
+     "text": "High-level Batrider players have Blink Dagger by 16:47"
+    },
+    {
+     "at": 1364,
+     "text": "High-level Batrider players have Force Staff by 25:14"
+    },
+    {
+     "at": 1666,
+     "text": "High-level Batrider players have Black King Bar by 30:16"
+    }
+   ]
+  },
+  "beastmaster": {
+   "name": "Beastmaster",
+   "games": 25,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 406,
+     "text": "Beastmaster usually reaches level 6 around 7:16. Primal Roar will be available"
+    },
+    {
+     "at": 838,
+     "text": "Beastmaster usually has Aghanim's Scepter around 14:43 (96% of 25 games)"
+    },
+    {
+     "at": 1402,
+     "text": "Beastmaster usually has Black King Bar around 24:07 (92% of 25 games)"
+    },
+    {
+     "at": 1422,
+     "text": "Beastmaster usually has Blink Dagger around 24:27 (72% of 25 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 733,
+     "text": "High-level Beastmaster players have Aghanim's Scepter by 14:43"
+    },
+    {
+     "at": 1297,
+     "text": "High-level Beastmaster players have Black King Bar by 24:07"
+    },
+    {
+     "at": 1317,
+     "text": "High-level Beastmaster players have Blink Dagger by 24:27"
+    }
+   ]
+  },
+  "bounty_hunter": {
+   "name": "Bounty Hunter",
+   "games": 20,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 1692,
+     "text": "Bounty Hunter usually has Eul's Scepter around 28:57 (40% of 20 games)"
+    },
+    {
+     "at": 2050,
+     "text": "Bounty Hunter usually has Force Staff around 34:55 (45% of 20 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1587,
+     "text": "High-level Bounty Hunter players have Eul's Scepter by 28:57"
+    },
+    {
+     "at": 1945,
+     "text": "High-level Bounty Hunter players have Force Staff by 34:55"
+    }
+   ]
+  },
+  "brewmaster": {
+   "name": "Brewmaster",
+   "games": 15,
+   "position": 3,
+   "enemy": [
+    {
+     "at": 478,
+     "text": "Brewmaster usually reaches level 6 around 8:28. Primal Split will be available"
+    },
+    {
+     "at": 762,
+     "text": "Brewmaster usually has Hand of Midas around 13:27 (60% of 15 games)"
+    },
+    {
+     "at": 1226,
+     "text": "Brewmaster usually has Aghanim's Scepter around 21:11 (100% of 15 games)"
+    },
+    {
+     "at": 1507,
+     "text": "Brewmaster usually has Blink Dagger around 25:52 (100% of 15 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 657,
+     "text": "High-level Brewmaster players have Hand of Midas by 13:27"
+    },
+    {
+     "at": 1121,
+     "text": "High-level Brewmaster players have Aghanim's Scepter by 21:11"
+    },
+    {
+     "at": 1402,
+     "text": "High-level Brewmaster players have Blink Dagger by 25:52"
+    }
+   ]
+  },
+  "bristleback": {
+   "name": "Bristleback",
+   "games": 8,
+   "position": 3,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Bristleback mostly farms between 5 and 10 minutes and rarely fights, spending 44% of that time in their safe lane. Pressure them or take objectives elsewhere (8 high-level games)"
+    },
+    {
+     "at": 600,
+     "text": "Bristleback mostly farms between 10 and 15 minutes and rarely fights. Pressure them or take objectives elsewhere (8 high-level games)"
+    },
+    {
+     "at": 1722,
+     "text": "Bristleback usually has Heart of Tarrasque around 29:27 (50% of 8 games)"
+    },
+    {
+     "at": 1724,
+     "text": "Bristleback usually has Black King Bar around 29:29 (88% of 8 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1617,
+     "text": "High-level Bristleback players have Heart of Tarrasque by 29:27"
+    },
+    {
+     "at": 1619,
+     "text": "High-level Bristleback players have Black King Bar by 29:29"
+    }
+   ]
+  },
+  "chaos_knight": {
+   "name": "Chaos Knight",
+   "games": 13,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 460,
+     "text": "Chaos Knight usually reaches level 6 around 8:10. Phantasm will be available"
+    },
+    {
+     "at": 674,
+     "text": "Chaos Knight usually has Armlet around 11:59 (100% of 13 games)"
+    },
+    {
+     "at": 1000,
+     "text": "Chaos Knight usually has Orchid Malevolence around 17:25 (92% of 13 games)"
+    },
+    {
+     "at": 1506,
+     "text": "Chaos Knight usually has Black King Bar around 25:51 (62% of 13 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 569,
+     "text": "High-level Chaos Knight players have Armlet by 11:59"
+    },
+    {
+     "at": 895,
+     "text": "High-level Chaos Knight players have Orchid Malevolence by 17:25"
+    },
+    {
+     "at": 1401,
+     "text": "High-level Chaos Knight players have Black King Bar by 25:51"
+    }
+   ]
+  },
+  "dark_seer": {
+   "name": "Dark Seer",
+   "games": 11,
+   "position": 3,
+   "enemy": [
+    {
+     "at": 411,
+     "text": "Dark Seer usually reaches level 6 around 7:21. Wall of Replica will be available"
+    },
+    {
+     "at": 600,
+     "text": "Dark Seer is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (11 high-level games)"
+    },
+    {
+     "at": 1117,
+     "text": "Dark Seer usually has Shiva's Guard around 19:22 (73% of 11 games)"
+    },
+    {
+     "at": 1343,
+     "text": "Dark Seer usually has Blink Dagger around 23:08 (91% of 11 games)"
+    },
+    {
+     "at": 1690,
+     "text": "Dark Seer usually has Black King Bar around 28:55 (73% of 11 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1012,
+     "text": "High-level Dark Seer players have Shiva's Guard by 19:22"
+    },
+    {
+     "at": 1238,
+     "text": "High-level Dark Seer players have Blink Dagger by 23:08"
+    },
+    {
+     "at": 1585,
+     "text": "High-level Dark Seer players have Black King Bar by 28:55"
+    }
+   ]
+  },
+  "dark_willow": {
+   "name": "Dark Willow",
+   "games": 23,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 614,
+     "text": "Dark Willow usually reaches level 6 around 10:44. Terrorize will be available"
+    },
+    {
+     "at": 900,
+     "text": "Dark Willow is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (23 high-level games)"
+    },
+    {
+     "at": 1986,
+     "text": "Dark Willow usually has Blink Dagger around 33:51 (57% of 23 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1881,
+     "text": "High-level Dark Willow players have Blink Dagger by 33:51"
+    }
+   ]
+  },
+  "dazzle": {
+   "name": "Dazzle",
+   "games": 18,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Dazzle is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (18 high-level games)"
+    },
+    {
+     "at": 564,
+     "text": "Dazzle usually reaches level 6 around 9:54. Nothl Projection will be available"
+    },
+    {
+     "at": 1994,
+     "text": "Dazzle usually has Blink Dagger around 33:59 (56% of 18 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1889,
+     "text": "High-level Dazzle players have Blink Dagger by 33:59"
+    }
+   ]
+  },
+  "dragon_knight": {
+   "name": "Dragon Knight",
+   "games": 18,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 415,
+     "text": "Dragon Knight usually reaches level 6 around 7:25. Elder Dragon Form will be available"
+    },
+    {
+     "at": 741,
+     "text": "Dragon Knight usually has Blink Dagger around 13:06 (100% of 18 games)"
+    },
+    {
+     "at": 1200,
+     "text": "Dragon Knight is very active between 20 and 30 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (18 high-level games)"
+    },
+    {
+     "at": 1381,
+     "text": "Dragon Knight usually has Black King Bar around 23:46 (100% of 18 games)"
+    },
+    {
+     "at": 2175,
+     "text": "Dragon Knight usually has Aghanim's Scepter around 37:00 (56% of 18 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 636,
+     "text": "High-level Dragon Knight players have Blink Dagger by 13:06"
+    },
+    {
+     "at": 1276,
+     "text": "High-level Dragon Knight players have Black King Bar by 23:46"
+    },
+    {
+     "at": 2070,
+     "text": "High-level Dragon Knight players have Aghanim's Scepter by 37:00"
+    }
+   ]
+  },
+  "earthshaker": {
+   "name": "Earthshaker",
+   "games": 28,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 326,
+     "text": "Earthshaker usually reaches level 6 around 5:56. Echo Slam will be available"
+    },
+    {
+     "at": 658,
+     "text": "Earthshaker usually has Blink Dagger around 11:43 (100% of 28 games)"
+    },
+    {
+     "at": 1605,
+     "text": "Earthshaker usually has Black King Bar around 27:30 (79% of 28 games)"
+    },
+    {
+     "at": 1813,
+     "text": "Earthshaker usually has Aghanim's Scepter around 30:58 (68% of 28 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 553,
+     "text": "High-level Earthshaker players have Blink Dagger by 11:43"
+    },
+    {
+     "at": 1500,
+     "text": "High-level Earthshaker players have Black King Bar by 27:30"
+    },
+    {
+     "at": 1708,
+     "text": "High-level Earthshaker players have Aghanim's Scepter by 30:58"
+    }
+   ]
+  },
+  "enchantress": {
+   "name": "Enchantress",
+   "games": 8,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 1637,
+     "text": "Enchantress usually has Aghanim's Scepter around 28:02 (50% of 8 games)"
+    },
+    {
+     "at": 1786,
+     "text": "Enchantress usually has Force Staff around 30:31 (62% of 8 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1532,
+     "text": "High-level Enchantress players have Aghanim's Scepter by 28:02"
+    },
+    {
+     "at": 1681,
+     "text": "High-level Enchantress players have Force Staff by 30:31"
+    }
+   ]
+  },
+  "grimstroke": {
+   "name": "Grimstroke",
+   "games": 19,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 581,
+     "text": "Grimstroke usually reaches level 6 around 10:11. Soulbind will be available"
+    },
+    {
+     "at": 900,
+     "text": "Grimstroke is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (19 high-level games)"
+    },
+    {
+     "at": 1401,
+     "text": "Grimstroke usually has Blink Dagger around 24:06 (84% of 19 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1296,
+     "text": "High-level Grimstroke players have Blink Dagger by 24:06"
+    }
+   ]
+  },
+  "hoodwink": {
+   "name": "Hoodwink",
+   "games": 18,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 1599,
+     "text": "Hoodwink usually has Blink Dagger around 27:24 (56% of 18 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1494,
+     "text": "High-level Hoodwink players have Blink Dagger by 27:24"
+    }
+   ]
+  },
+  "invoker": {
+   "name": "Invoker",
+   "games": 11,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 900,
+     "text": "Invoker is very active between 15 and 20 minutes, joining a kill about every 1 minutes. Expect ganks and keep a TP ready (11 high-level games)"
+    },
+    {
+     "at": 1247,
+     "text": "Invoker usually has Black King Bar around 21:32 (82% of 11 games)"
+    },
+    {
+     "at": 1834,
+     "text": "Invoker usually has Shiva's Guard around 31:19 (45% of 11 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1142,
+     "text": "High-level Invoker players have Black King Bar by 21:32"
+    },
+    {
+     "at": 1729,
+     "text": "High-level Invoker players have Shiva's Guard by 31:19"
+    }
+   ]
+  },
+  "kez": {
+   "name": "Kez",
+   "games": 29,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 884,
+     "text": "Kez usually has Desolator around 15:29 (93% of 29 games)"
+    },
+    {
+     "at": 1410,
+     "text": "Kez usually has Black King Bar around 24:15 (79% of 29 games)"
+    },
+    {
+     "at": 1531,
+     "text": "Kez usually has Aghanim's Scepter around 26:16 (90% of 29 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 779,
+     "text": "High-level Kez players have Desolator by 15:29"
+    },
+    {
+     "at": 1305,
+     "text": "High-level Kez players have Black King Bar by 24:15"
+    },
+    {
+     "at": 1426,
+     "text": "High-level Kez players have Aghanim's Scepter by 26:16"
+    }
+   ]
+  },
+  "largo": {
+   "name": "Largo",
+   "games": 15,
+   "position": 3,
+   "enemy": [
+    {
+     "at": 900,
+     "text": "Largo is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (15 high-level games)"
+    },
+    {
+     "at": 1460,
+     "text": "Largo usually has Lotus Orb around 25:05 (67% of 15 games)"
+    },
+    {
+     "at": 1527,
+     "text": "Largo usually has Aghanim's Scepter around 26:12 (47% of 15 games)"
+    },
+    {
+     "at": 2114,
+     "text": "Largo usually has Black King Bar around 35:59 (60% of 15 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1355,
+     "text": "High-level Largo players have Lotus Orb by 25:05"
+    },
+    {
+     "at": 1422,
+     "text": "High-level Largo players have Aghanim's Scepter by 26:12"
+    },
+    {
+     "at": 2009,
+     "text": "High-level Largo players have Black King Bar by 35:59"
+    }
+   ]
+  },
+  "lich": {
+   "name": "Lich",
+   "games": 9,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 544,
+     "text": "Lich usually reaches level 6 around 9:34. Chain Frost will be available"
+    },
+    {
+     "at": 900,
+     "text": "Lich is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (9 high-level games)"
+    },
+    {
+     "at": 1455,
+     "text": "Lich usually has Blink Dagger around 25:00 (78% of 9 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1350,
+     "text": "High-level Lich players have Blink Dagger by 25:00"
+    }
+   ]
+  },
+  "lone_druid": {
+   "name": "Lone Druid",
+   "games": 11,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 429,
+     "text": "Lone Druid usually reaches level 6 around 7:39. True Form will be available"
+    },
+    {
+     "at": 714,
+     "text": "Lone Druid usually has Maelstrom around 12:39 (100% of 11 games)"
+    },
+    {
+     "at": 900,
+     "text": "Lone Druid mostly farms between 15 and 20 minutes and rarely fights. Pressure them or take objectives elsewhere (11 high-level games)"
+    },
+    {
+     "at": 975,
+     "text": "Lone Druid usually has Mjollnir around 17:00 (100% of 11 games)"
+    },
+    {
+     "at": 1405,
+     "text": "Lone Druid usually has Aghanim's Scepter around 24:10 (91% of 11 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 609,
+     "text": "High-level Lone Druid players have Maelstrom by 12:39"
+    },
+    {
+     "at": 870,
+     "text": "High-level Lone Druid players have Mjollnir by 17:00"
+    },
+    {
+     "at": 1300,
+     "text": "High-level Lone Druid players have Aghanim's Scepter by 24:10"
+    }
+   ]
+  },
+  "lycan": {
+   "name": "Lycan",
+   "games": 15,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Lycan is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (15 high-level games)"
+    },
+    {
+     "at": 449,
+     "text": "Lycan usually reaches level 6 around 7:59. Wolf Bite will be available"
+    },
+    {
+     "at": 741,
+     "text": "Lycan usually has Armlet around 13:06 (53% of 15 games)"
+    },
+    {
+     "at": 1046,
+     "text": "Lycan usually has Echo Sabre around 18:11 (73% of 15 games)"
+    },
+    {
+     "at": 1505,
+     "text": "Lycan usually has Harpoon around 25:50 (67% of 15 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 636,
+     "text": "High-level Lycan players have Armlet by 13:06"
+    },
+    {
+     "at": 941,
+     "text": "High-level Lycan players have Echo Sabre by 18:11"
+    },
+    {
+     "at": 1400,
+     "text": "High-level Lycan players have Harpoon by 25:50"
+    }
+   ]
+  },
+  "magnataur": {
+   "name": "Magnus",
+   "games": 21,
+   "position": 3,
+   "enemy": [
+    {
+     "at": 411,
+     "text": "Magnus usually reaches level 6 around 7:21. Reverse Polarity will be available"
+    },
+    {
+     "at": 600,
+     "text": "Magnus is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (21 high-level games)"
+    },
+    {
+     "at": 769,
+     "text": "Magnus usually has Blink Dagger around 13:34 (100% of 21 games)"
+    },
+    {
+     "at": 900,
+     "text": "Magnus is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (21 high-level games)"
+    },
+    {
+     "at": 1235,
+     "text": "Magnus usually has Aghanim's Scepter around 21:20 (48% of 21 games)"
+    },
+    {
+     "at": 1720,
+     "text": "Magnus usually has Black King Bar around 29:25 (81% of 21 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 664,
+     "text": "High-level Magnus players have Blink Dagger by 13:34"
+    },
+    {
+     "at": 1130,
+     "text": "High-level Magnus players have Aghanim's Scepter by 21:20"
+    },
+    {
+     "at": 1615,
+     "text": "High-level Magnus players have Black King Bar by 29:25"
+    }
+   ]
+  },
+  "monkey_king": {
+   "name": "Monkey King",
+   "games": 17,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 450,
+     "text": "Monkey King usually reaches level 6 around 8:00. Wukong's Command will be available"
+    },
+    {
+     "at": 600,
+     "text": "Monkey King is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (17 high-level games)"
+    },
+    {
+     "at": 948,
+     "text": "Monkey King usually has Radiance around 16:33 (53% of 17 games)"
+    },
+    {
+     "at": 1422,
+     "text": "Monkey King usually has Aghanim's Scepter around 24:27 (59% of 17 games)"
+    },
+    {
+     "at": 1744,
+     "text": "Monkey King usually has Black King Bar around 29:49 (88% of 17 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 843,
+     "text": "High-level Monkey King players have Radiance by 16:33"
+    },
+    {
+     "at": 1317,
+     "text": "High-level Monkey King players have Aghanim's Scepter by 24:27"
+    },
+    {
+     "at": 1639,
+     "text": "High-level Monkey King players have Black King Bar by 29:49"
+    }
+   ]
+  },
+  "nyx_assassin": {
+   "name": "Nyx Assassin",
+   "games": 11,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Nyx Assassin is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (11 high-level games)"
+    },
+    {
+     "at": 537,
+     "text": "Nyx Assassin usually reaches level 6 around 9:27. Vendetta will be available"
+    },
+    {
+     "at": 600,
+     "text": "Nyx Assassin is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (11 high-level games)"
+    },
+    {
+     "at": 2040,
+     "text": "Nyx Assassin usually has Eul's Scepter around 34:45 (55% of 11 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1935,
+     "text": "High-level Nyx Assassin players have Eul's Scepter by 34:45"
+    }
+   ]
+  },
+  "pangolier": {
+   "name": "Pangolier",
+   "games": 15,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 402,
+     "text": "Pangolier usually reaches level 6 around 7:12. Rolling Thunder will be available"
+    },
+    {
+     "at": 600,
+     "text": "Pangolier mostly farms between 10 and 15 minutes and rarely fights. Pressure them or take objectives elsewhere (15 high-level games)"
+    },
+    {
+     "at": 743,
+     "text": "Pangolier usually has Diffusal Blade around 13:08 (100% of 15 games)"
+    },
+    {
+     "at": 1229,
+     "text": "Pangolier usually has Blink Dagger around 21:14 (93% of 15 games)"
+    },
+    {
+     "at": 1431,
+     "text": "Pangolier usually has Aghanim's Scepter around 24:36 (93% of 15 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 638,
+     "text": "High-level Pangolier players have Diffusal Blade by 13:08"
+    },
+    {
+     "at": 1124,
+     "text": "High-level Pangolier players have Blink Dagger by 21:14"
+    },
+    {
+     "at": 1326,
+     "text": "High-level Pangolier players have Aghanim's Scepter by 24:36"
+    }
+   ]
+  },
+  "phantom_assassin": {
+   "name": "Phantom Assassin",
+   "games": 10,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 600,
+     "text": "Phantom Assassin is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (10 high-level games)"
+    },
+    {
+     "at": 873,
+     "text": "Phantom Assassin usually has Battle Fury around 15:18 (90% of 10 games)"
+    },
+    {
+     "at": 1200,
+     "text": "Phantom Assassin mostly farms between 20 and 30 minutes and rarely fights. Pressure them or take objectives elsewhere (10 high-level games)"
+    },
+    {
+     "at": 1331,
+     "text": "Phantom Assassin usually has Black King Bar around 22:56 (90% of 10 games)"
+    },
+    {
+     "at": 1407,
+     "text": "Phantom Assassin usually has Desolator around 24:12 (70% of 10 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 768,
+     "text": "High-level Phantom Assassin players have Battle Fury by 15:18"
+    },
+    {
+     "at": 1226,
+     "text": "High-level Phantom Assassin players have Black King Bar by 22:56"
+    },
+    {
+     "at": 1302,
+     "text": "High-level Phantom Assassin players have Desolator by 24:12"
+    }
+   ]
+  },
+  "phoenix": {
+   "name": "Phoenix",
+   "games": 11,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Phoenix is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (11 high-level games)"
+    },
+    {
+     "at": 542,
+     "text": "Phoenix usually reaches level 6 around 9:32. Supernova will be available"
+    },
+    {
+     "at": 600,
+     "text": "Phoenix is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (11 high-level games)"
+    },
+    {
+     "at": 1916,
+     "text": "Phoenix usually has Shiva's Guard around 32:41 (73% of 11 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1811,
+     "text": "High-level Phoenix players have Shiva's Guard by 32:41"
+    }
+   ]
+  },
+  "primal_beast": {
+   "name": "Primal Beast",
+   "games": 19,
+   "position": 3,
+   "enemy": [
+    {
+     "at": 835,
+     "text": "Primal Beast usually has Blink Dagger around 14:40 (84% of 19 games)"
+    },
+    {
+     "at": 1349,
+     "text": "Primal Beast usually has Black King Bar around 23:14 (89% of 19 games)"
+    },
+    {
+     "at": 1810,
+     "text": "Primal Beast usually has Aghanim's Scepter around 30:55 (68% of 19 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 730,
+     "text": "High-level Primal Beast players have Blink Dagger by 14:40"
+    },
+    {
+     "at": 1244,
+     "text": "High-level Primal Beast players have Black King Bar by 23:14"
+    },
+    {
+     "at": 1705,
+     "text": "High-level Primal Beast players have Aghanim's Scepter by 30:55"
+    }
+   ]
+  },
+  "queenofpain": {
+   "name": "Queen of Pain",
+   "games": 10,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Queen of Pain is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (10 high-level games)"
+    },
+    {
+     "at": 334,
+     "text": "Queen of Pain usually reaches level 6 around 6:04. Sonic Wave will be available"
+    },
+    {
+     "at": 600,
+     "text": "Queen of Pain is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (10 high-level games)"
+    },
+    {
+     "at": 1424,
+     "text": "Queen of Pain usually has Black King Bar around 24:29 (70% of 10 games)"
+    },
+    {
+     "at": 1990,
+     "text": "Queen of Pain usually has Shiva's Guard around 33:55 (50% of 10 games)"
+    },
+    {
+     "at": 2115,
+     "text": "Queen of Pain usually has Aghanim's Scepter around 36:00 (90% of 10 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1319,
+     "text": "High-level Queen of Pain players have Black King Bar by 24:29"
+    },
+    {
+     "at": 1885,
+     "text": "High-level Queen of Pain players have Shiva's Guard by 33:55"
+    },
+    {
+     "at": 2010,
+     "text": "High-level Queen of Pain players have Aghanim's Scepter by 36:00"
+    }
+   ]
+  },
+  "riki": {
+   "name": "Riki",
+   "games": 12,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 600,
+     "text": "Riki is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (12 high-level games)"
+    },
+    {
+     "at": 834,
+     "text": "Riki usually has Diffusal Blade around 14:39 (92% of 12 games)"
+    },
+    {
+     "at": 900,
+     "text": "Riki is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (12 high-level games)"
+    },
+    {
+     "at": 1404,
+     "text": "Riki usually has Manta Style around 24:09 (75% of 12 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 729,
+     "text": "High-level Riki players have Diffusal Blade by 14:39"
+    },
+    {
+     "at": 1299,
+     "text": "High-level Riki players have Manta Style by 24:09"
+    }
+   ]
+  },
+  "ringmaster": {
+   "name": "Ring Master",
+   "games": 17,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 581,
+     "text": "Ring Master usually reaches level 6 around 10:11. Wheel of Wonder will be available"
+    },
+    {
+     "at": 900,
+     "text": "Ring Master is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (17 high-level games)"
+    },
+    {
+     "at": 1200,
+     "text": "Ring Master is very active between 20 and 30 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (17 high-level games)"
+    },
+    {
+     "at": 1912,
+     "text": "Ring Master usually has Blink Dagger around 32:37 (71% of 17 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1807,
+     "text": "High-level Ring Master players have Blink Dagger by 32:37"
+    }
+   ]
+  },
+  "rubick": {
+   "name": "Rubick",
+   "games": 18,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 600,
+     "text": "Rubick is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (18 high-level games)"
+    },
+    {
+     "at": 1396,
+     "text": "Rubick usually has Blink Dagger around 24:01 (78% of 18 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1291,
+     "text": "High-level Rubick players have Blink Dagger by 24:01"
+    }
+   ]
+  },
+  "sand_king": {
+   "name": "Sand King",
+   "games": 38,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Sand King is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (38 high-level games)"
+    },
+    {
+     "at": 325,
+     "text": "Sand King usually reaches level 6 around 5:55. Epicenter will be available"
+    },
+    {
+     "at": 921,
+     "text": "Sand King usually has Aghanim's Scepter around 16:06 (100% of 38 games)"
+    },
+    {
+     "at": 1442,
+     "text": "Sand King usually has Black King Bar around 24:47 (79% of 38 games)"
+    },
+    {
+     "at": 1959,
+     "text": "Sand King usually has Blink Dagger around 33:24 (42% of 38 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 816,
+     "text": "High-level Sand King players have Aghanim's Scepter by 16:06"
+    },
+    {
+     "at": 1337,
+     "text": "High-level Sand King players have Black King Bar by 24:47"
+    },
+    {
+     "at": 1854,
+     "text": "High-level Sand King players have Blink Dagger by 33:24"
+    }
+   ]
+  },
+  "shadow_demon": {
+   "name": "Shadow Demon",
+   "games": 25,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 600,
+     "text": "Shadow Demon is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (25 high-level games)"
+    },
+    {
+     "at": 608,
+     "text": "Shadow Demon usually reaches level 6 around 10:38. Demonic Purge will be available"
+    },
+    {
+     "at": 1490,
+     "text": "Shadow Demon usually has Blink Dagger around 25:35 (80% of 25 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1385,
+     "text": "High-level Shadow Demon players have Blink Dagger by 25:35"
+    }
+   ]
+  },
+  "slark": {
+   "name": "Slark",
+   "games": 18,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 730,
+     "text": "Slark usually has Diffusal Blade around 12:55 (89% of 18 games)"
+    },
+    {
+     "at": 1339,
+     "text": "Slark usually has Aghanim's Scepter around 23:04 (72% of 18 games)"
+    },
+    {
+     "at": 1983,
+     "text": "Slark usually has Black King Bar around 33:48 (50% of 18 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 625,
+     "text": "High-level Slark players have Diffusal Blade by 12:55"
+    },
+    {
+     "at": 1234,
+     "text": "High-level Slark players have Aghanim's Scepter by 23:04"
+    },
+    {
+     "at": 1878,
+     "text": "High-level Slark players have Black King Bar by 33:48"
+    }
+   ]
+  },
+  "sniper": {
+   "name": "Sniper",
+   "games": 8,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Sniper is very active between 5 and 10 minutes, joining a kill about every 3 minutes. Expect ganks and keep a TP ready (8 high-level games)"
+    },
+    {
+     "at": 853,
+     "text": "Sniper usually has Aghanim's Scepter around 14:58 (75% of 8 games)"
+    },
+    {
+     "at": 1316,
+     "text": "Sniper usually has Shadow Blade around 22:41 (75% of 8 games)"
+    },
+    {
+     "at": 1544,
+     "text": "Sniper usually has Silver Edge around 26:29 (50% of 8 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 748,
+     "text": "High-level Sniper players have Aghanim's Scepter by 14:58"
+    },
+    {
+     "at": 1211,
+     "text": "High-level Sniper players have Shadow Blade by 22:41"
+    },
+    {
+     "at": 1439,
+     "text": "High-level Sniper players have Silver Edge by 26:29"
+    }
+   ]
+  },
+  "spirit_breaker": {
+   "name": "Spirit Breaker",
+   "games": 8,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 678,
+     "text": "Spirit Breaker usually reaches level 6 around 11:48. Nether Strike will be available"
+    }
+   ],
+   "own": []
+  },
+  "storm_spirit": {
+   "name": "Storm Spirit",
+   "games": 16,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Storm Spirit is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (16 high-level games)"
+    },
+    {
+     "at": 900,
+     "text": "Storm Spirit is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (16 high-level games)"
+    },
+    {
+     "at": 1376,
+     "text": "Storm Spirit usually has Black King Bar around 23:41 (75% of 16 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1271,
+     "text": "High-level Storm Spirit players have Black King Bar by 23:41"
+    }
+   ]
+  },
+  "sven": {
+   "name": "Sven",
+   "games": 15,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Sven mostly farms between 5 and 10 minutes and rarely fights, spending 52% of that time in their safe lane. Pressure them or take objectives elsewhere (15 high-level games)"
+    },
+    {
+     "at": 425,
+     "text": "Sven usually reaches level 6 around 7:35. God's Strength will be available"
+    },
+    {
+     "at": 600,
+     "text": "Sven mostly farms between 10 and 15 minutes and rarely fights, spending 44% of that time in their own jungle. Pressure them or take objectives elsewhere (15 high-level games)"
+    },
+    {
+     "at": 840,
+     "text": "Sven usually has Echo Sabre around 14:45 (100% of 15 games)"
+    },
+    {
+     "at": 1004,
+     "text": "Sven usually has Blink Dagger around 17:29 (93% of 15 games)"
+    },
+    {
+     "at": 1315,
+     "text": "Sven usually has Black King Bar around 22:40 (93% of 15 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 735,
+     "text": "High-level Sven players have Echo Sabre by 14:45"
+    },
+    {
+     "at": 899,
+     "text": "High-level Sven players have Blink Dagger by 17:29"
+    },
+    {
+     "at": 1210,
+     "text": "High-level Sven players have Black King Bar by 22:40"
+    }
+   ]
+  },
+  "techies": {
+   "name": "Techies",
+   "games": 21,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 615,
+     "text": "Techies usually reaches level 6 around 10:45. Minefield Sign will be available"
+    }
+   ],
+   "own": []
+  },
+  "tiny": {
+   "name": "Tiny",
+   "games": 9,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 600,
+     "text": "Tiny mostly farms between 10 and 15 minutes and rarely fights. Pressure them or take objectives elsewhere (9 high-level games)"
+    },
+    {
+     "at": 737,
+     "text": "Tiny usually has Echo Sabre around 13:02 (67% of 9 games)"
+    },
+    {
+     "at": 888,
+     "text": "Tiny usually has Blink Dagger around 15:33 (100% of 9 games)"
+    },
+    {
+     "at": 1200,
+     "text": "Tiny is very active between 20 and 30 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (9 high-level games)"
+    },
+    {
+     "at": 1558,
+     "text": "Tiny usually has Black King Bar around 26:43 (78% of 9 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 632,
+     "text": "High-level Tiny players have Echo Sabre by 13:02"
+    },
+    {
+     "at": 783,
+     "text": "High-level Tiny players have Blink Dagger by 15:33"
+    },
+    {
+     "at": 1453,
+     "text": "High-level Tiny players have Black King Bar by 26:43"
+    }
+   ]
+  },
+  "void_spirit": {
+   "name": "Void Spirit",
+   "games": 19,
+   "position": 2,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Void Spirit is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (19 high-level games)"
+    },
+    {
+     "at": 1200,
+     "text": "Void Spirit is very active between 20 and 30 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (19 high-level games)"
+    },
+    {
+     "at": 1388,
+     "text": "Void Spirit usually has Manta Style around 23:53 (53% of 19 games)"
+    },
+    {
+     "at": 1696,
+     "text": "Void Spirit usually has Aghanim's Scepter around 29:01 (53% of 19 games)"
+    },
+    {
+     "at": 2099,
+     "text": "Void Spirit usually has Eye of Skadi around 35:44 (47% of 19 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1283,
+     "text": "High-level Void Spirit players have Manta Style by 23:53"
+    },
+    {
+     "at": 1591,
+     "text": "High-level Void Spirit players have Aghanim's Scepter by 29:01"
+    },
+    {
+     "at": 1994,
+     "text": "High-level Void Spirit players have Eye of Skadi by 35:44"
+    }
+   ]
+  },
+  "warlock": {
+   "name": "Warlock",
+   "games": 19,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 565,
+     "text": "Warlock usually reaches level 6 around 9:55. Chaotic Offering will be available"
+    }
+   ],
+   "own": []
+  },
+  "weaver": {
+   "name": "Weaver",
+   "games": 13,
+   "position": 1,
+   "enemy": [
+    {
+     "at": 300,
+     "text": "Weaver is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (13 high-level games)"
+    },
+    {
+     "at": 460,
+     "text": "Weaver usually reaches level 6 around 8:10. Time Lapse will be available"
+    },
+    {
+     "at": 1185,
+     "text": "Weaver usually has Dragon Lance around 20:30 (54% of 13 games)"
+    },
+    {
+     "at": 1633,
+     "text": "Weaver usually has Black King Bar around 27:58 (46% of 13 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1080,
+     "text": "High-level Weaver players have Dragon Lance by 20:30"
+    },
+    {
+     "at": 1528,
+     "text": "High-level Weaver players have Black King Bar by 27:58"
+    }
+   ]
+  },
+  "windrunner": {
+   "name": "Windranger",
+   "games": 44,
+   "position": 4,
+   "enemy": [
+    {
+     "at": 1200,
+     "text": "Windranger is very active between 20 and 30 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (44 high-level games)"
+    },
+    {
+     "at": 2003,
+     "text": "Windranger usually has Blink Dagger around 34:08 (48% of 44 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1898,
+     "text": "High-level Windranger players have Blink Dagger by 34:08"
+    }
+   ]
+  },
+  "witch_doctor": {
+   "name": "Witch Doctor",
+   "games": 30,
+   "position": 5,
+   "enemy": [
+    {
+     "at": 613,
+     "text": "Witch Doctor usually reaches level 6 around 10:43. Death Ward will be available"
+    },
+    {
+     "at": 1790,
+     "text": "Witch Doctor usually has Blink Dagger around 30:35 (53% of 30 games)"
+    }
+   ],
+   "own": [
+    {
+     "at": 1685,
+     "text": "High-level Witch Doctor players have Blink Dagger by 30:35"
+    }
+   ]
+  }
+ }
+}

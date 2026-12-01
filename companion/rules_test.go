@@ -208,3 +208,24 @@ func TestTipsFollowLineupNightAndBenchmarks(t *testing.T) {
 		t.Fatalf("got %q", texts)
 	}
 }
+
+func TestLearnedNotes(t *testing.T) {
+	e := &Engine{Role: 5, Enemies: []string{"antimage"}, FirstSmoke: 700,
+		Profiles: map[string]Profile{
+			"antimage":       {Enemy: []Note{{At: 600, Text: "Anti-Mage mostly farms between 10 and 15 minutes"}}, Own: []Note{{At: 100, Text: "never: he is the enemy"}}},
+			"crystal_maiden": {Own: []Note{{At: 630, Text: "High-level Crystal Maiden players have Glimmer Cape by 13:00"}}},
+		}}
+	var texts []string
+	for c := 590; c <= 700; c++ {
+		s := snap(c)
+		s.Hero = &HeroState{Name: "npc_dota_hero_crystal_maiden"}
+		for _, a := range e.Update(s) {
+			texts = append(texts, clockStr(c)+" "+a.Text)
+		}
+	}
+	want := []string{"10:00 Anti-Mage mostly farms between 10 and 15 minutes", "10:30 High-level Crystal Maiden players have Glimmer Cape by 13:00",
+		"10:42 High-level teams use their first smoke around 11:40. Do you have one ready?"}
+	if fmt.Sprint(texts) != fmt.Sprint(want) {
+		t.Fatalf("got %q", texts)
+	}
+}

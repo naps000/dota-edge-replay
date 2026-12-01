@@ -40,6 +40,9 @@ var abilitiesJSON []byte
 //go:embed tips.json
 var tipsJSON []byte
 
+//go:embed profiles.json
+var profilesJSON []byte
+
 //go:embed benchmarks.json
 var benchJSON []byte
 
@@ -239,6 +242,17 @@ func loadTips() []Tip {
 		log.Fatalf("tips.json: %v", err)
 	}
 	return f.Tips
+}
+
+func loadProfiles() (map[string]Profile, int) {
+	var f struct {
+		General struct {
+			FirstSmoke int `json:"first_smoke"`
+		} `json:"general"`
+		Heroes map[string]Profile `json:"heroes"`
+	}
+	_ = json.Unmarshal(override("profiles.json", profilesJSON), &f)
+	return f.Heroes, f.General.FirstSmoke
 }
 
 func loadBench() map[string]map[string]int {
@@ -608,6 +622,8 @@ func main() {
 	for k, h := range s.heroes {
 		s.engine.EnemyNames[k] = h.Name
 	}
+	s.engine.Profiles, s.engine.FirstSmoke = loadProfiles()
+	log.Printf("learned notes for %d heroes", len(s.engine.Profiles))
 	s.saveConfig()
 
 	if path, err := install(*dota, *port, cfg.Token); err != nil {
