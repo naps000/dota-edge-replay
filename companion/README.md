@@ -17,6 +17,22 @@ To try it without Dota: `companion -simulate` plays a fake match at 20× speed.
 
 To remove it, delete `game/dota/cfg/gamestate_integration/gamestate_integration_dotaedge.cfg` from the Dota 2 folder.
 
+## In-game overlay (Windows)
+`overlay/` wraps the companion in a transparent, click-through window that sits on top of the game:
+reminders pop up near the top of the screen, and a small strip on the right shows your ultimate and big-item
+cooldowns and the next timers. It appears when a match starts and is invisible in the menus.
+
+1. Unzip the overlay and run `DOTA EDGE Overlay.exe`. It starts the companion for you and lives in the system tray.
+2. Add `-gamestateintegration` to Dota 2's launch options (see above) and set Dota's display mode to **Borderless Window**
+   (exclusive fullscreen hides every other window).
+3. `Ctrl+Shift+O` hides or shows the overlay. Right-click the tray icon for the role setting and Quit.
+
+To see it without Dota, start it as `"DOTA EDGE Overlay.exe" --simulate`.
+The overlay is an ordinary desktop window above the game; nothing is injected into Dota.
+It has been checked headlessly on Linux, not yet on Windows over a live game.
+
+Build: `cd overlay && npm ci && npm run package:win` (output in `overlay/dist`).
+
 ## Reminders
 Timed reminders live in [`rules.json`](rules.json) (patch 7.42a timings). Copy that file next to the program and edit it to
 change wording, timing or roles, or to switch one on or off (`"off": true`).
@@ -35,12 +51,14 @@ change wording, timing or roles, or to switch one on or off (`"off": true`).
 | No TP scroll | everyone | after 3:00, repeats every 2.5 min |
 | Observer ward back in stock | supports | when it happens |
 | No buyback gold | everyone | after 25:00 |
+| Ultimate ready | everyone | when your ultimate comes off cooldown |
+| Midas ready | everyone | when Hand of Midas sits unused for 20 s |
 | Died | everyone | when it happens |
 
 ## Limits
 - The game feed for a player only covers the clock, your own hero, gold, items and your team's buildings.
   **Enemy positions, enemy towers and Roshan are not in it**, so there are no reminders for those.
-- The state-based reminders (towers, TP, wards, buyback) were tested against simulated data, not yet against a live game.
+- The state-based reminders (towers, TP, wards, buyback, cooldowns) were tested against simulated data, not yet against a live game.
   If one misbehaves, run `companion -dump gsi.log` for a match and share the file.
 
 ## Build

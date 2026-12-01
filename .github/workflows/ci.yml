@@ -28,6 +28,22 @@ jobs:
         with:
           name: companion-windows
           path: companion/companion.exe
+  overlay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: companion/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run package:win
+        working-directory: companion/overlay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overlay-windows
+          path: companion/overlay/dist
   data:
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,16 @@
+{
+  "name": "dota-edge-overlay",
+  "productName": "DOTA EDGE Overlay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Transparent in-game overlay for the DOTA EDGE companion",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "cd .. && GOOS=windows GOARCH=amd64 go build -ldflags \"-s -w\" -o overlay/bin/companion.exe . && cd overlay && electron-packager . \"DOTA EDGE Overlay\" --platform=win32 --arch=x64 --out=dist --overwrite --extra-resource=bin/companion.exe --ignore=\"^/(dist|bin)\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.0"
+  }
+}

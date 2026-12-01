@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+)
 
 func snap(clock int) *Snapshot {
 	s := &Snapshot{}
@@ -102,7 +106,8 @@ func TestStateRules(t *testing.T) {
 		BuybackCooldown int    `json:"buyback_cooldown"`
 	}{Alive: &alive, BuybackCost: &cost}
 	s.Items = map[string]struct {
-		Name string `json:"name"`
+		Name     string `json:"name"`
+		Cooldown int    `json:"cooldown"`
 	}{"teleport0": {Name: "empty"}}
 	got := ids(e.Update(s))
 	if len(got) != 2 || got[0] != "no_tp" || got[1] != "no_buyback" {
@@ -111,5 +116,28 @@ func TestStateRules(t *testing.T) {
 	s.Map.Clock = 1610
 	if got := e.Update(s); len(got) != 0 {
 		t.Fatalf("repeated too soon: %v", ids(got))
+	}
+}
+
+func TestCooldownsAndReadyAlert(t *testing.T) {
+	e := &Engine{Role: 3}
+	mk := func(clock, ult, bkb int) *Snapshot {
+		s := snap(clock)
+		_ = json.Unmarshal([]byte(fmt.Sprintf(`{"hero":{"name":"npc_dota_hero_tidehunter","alive":true},
+			"abilities":{"ability0":{"name":"tidehunter_gush","level":4,"cooldown":5},"ability3":{"name":"tidehunter_ravage","level":1,"cooldown":%d,"ultimate":true}},
+			"items":{"slot0":{"name":"item_black_king_bar","cooldown":%d},"slot1":{"name":"item_boots","cooldown":0},"stash0":{"name":"item_blink","cooldown":0}}}`, ult, bkb)), s)
+		return s
+	}
+	cds := Cooldowns(mk(600, 80, 30))
+	if len(cds) != 2 || cds[0].Label != "Ravage" || !cds[0].Ult || cds[0].Seconds != 80 || cds[1].Label != "Black King Bar" {
+		t.Fatalf("cooldowns = %+v", cds)
+	}
+	e.Update(mk(600, 2, 30))
+	got := e.Update(mk(602, 0, 28))
+	if len(got) != 1 || got[0].Text != "Ravage ready" {
+		t.Fatalf("got %+v", got)
+	}
+	if got := e.Update(mk(603, 0, 27)); len(got) != 0 {
+		t.Fatalf("repeated: %+v", got)
 	}
 }

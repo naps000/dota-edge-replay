@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>DOTA EDGE Overlay</title>
+<style>
+  /* Transparent heads-up display: nothing but text over the game. Shown only while a match is live. */
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { font: 600 15px/1.3 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #f3efe8; -webkit-font-smoothing: antialiased; user-select: none; }
+  body.preview { background: #1b2a22 linear-gradient(135deg, #1d3324, #2a1c1a); }
+  #hud { position: fixed; inset: 0; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  #hud.live { opacity: 1; }
+  #toast {
+    position: absolute; top: 9%; left: 50%; transform: translate(-50%, -12px); max-width: 60%; padding: 10px 18px; text-align: center;
+    font-size: 21px; font-weight: 700; background: rgba(10,12,15,.78); border: 1px solid rgba(227,179,79,.75); border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.5); opacity: 0; transition: opacity .35s, transform .35s;
+  }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #strip { position: absolute; top: 9%; right: 14px; display: grid; gap: 4px; justify-items: end; }
+  .chip { display: flex; gap: 8px; align-items: baseline; padding: 3px 10px; font-size: 13px; background: rgba(10,12,15,.62); border-radius: 8px; text-shadow: 0 1px 2px #000; }
+  .chip b { font-variant-numeric: tabular-nums; color: #e3b34f; min-width: 34px; text-align: right; }
+  .chip.ult { border-left: 3px solid #e3b34f; } .chip.ready b { color: #3ec46d; }
+  .chip.soon { background: rgba(227,179,79,.22); }
+  .sep { height: 4px; }
+</style>
+<div id="hud"><div id="toast"></div><div id="strip"></div></div>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.has("preview")) document.body.classList.add("preview");   // visible background for trying it in a browser
+let rules = [], st = { clock: 0, role: 5, connected: false, state: "", cooldowns: [] }, hideAt = 0;
+const fmt = (t) => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+const nextAt = (r, c) => { let at = r.first; if (c > r.first) { if (!r.every) return null; at = r.first + Math.ceil((c - r.first) / r.every) * r.every; } return r.until && at > r.until ? null : at; };
+const chip = (cls, text, val) => { const d = document.createElement("div"), b = document.createElement("b"); d.className = "chip " + cls; d.textContent = text; b.textContent = val; d.append(b); return d; };
+
+function render() {
+  const live = st.connected && /IN_PROGRESS|PRE_GAME/.test(st.state);
+  document.getElementById("hud").classList.toggle("live", live);
+  const strip = document.getElementById("strip"); strip.innerHTML = "";
+  if (!live) return;
+  for (const c of (st.cooldowns || []).slice(0, 4)) strip.append(chip((c.ult ? "ult " : "") + (c.seconds ? "" : "ready"), c.label, c.seconds ? fmt(c.seconds) : "ready"));
+  const up = rules.filter((r) => !r.off && (!r.roles || !r.roles.length || r.roles.includes(st.role)))
+    .map((r) => ({ r, at: nextAt(r, st.clock) })).filter((x) => x.at !== null && x.at - st.clock <= 300).sort((a, b) => a.at - b.at).slice(0, 3);
+  if (up.length && strip.children.length) { const s = document.createElement("div"); s.className = "sep"; strip.append(s); }
+  for (const { r, at } of up) strip.append(chip(at - st.clock <= r.lead ? "soon" : "", r.text.replace(" at {at}", "").replace("{at}", fmt(at)), fmt(at - st.clock)));
+}
+function toast(text) {
+  const t = document.getElementById("toast"); t.textContent = text; t.classList.add("on");
+  hideAt = Date.now() + 6000; setTimeout(() => { if (Date.now() >= hideAt) t.classList.remove("on"); }, 6050);
+  if (q.get("voice") !== "0" && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(text.replace(/(\d+):00/g, "$1 minutes")); u.rate = 1.05; speechSynthesis.speak(u); }
+}
+function load() { fetch("/api/state").then((r) => r.json()).then((j) => { rules = j.rules; st = j.status; render(); }).catch(() => setTimeout(load, 2000)); }
+function connect() {
+  const es = new EventSource("/events");
+  es.onmessage = (m) => { const j = JSON.parse(m.data); if (j.type === "status") { st = j.data; render(); } else if (j.type === "alert") toast(j.data.text); };
+  es.onerror = () => { st.connected = false; render(); };
+}
+load(); connect();
+</script>
+</html>

@@ -79,8 +79,16 @@ type Snapshot struct {
 		BuybackCooldown int    `json:"buyback_cooldown"`
 	} `json:"hero"`
 	Items map[string]struct {
-		Name string `json:"name"`
+		Name     string `json:"name"`
+		Cooldown int    `json:"cooldown"`
 	} `json:"items"`
+	Abilities map[string]struct {
+		Name     string `json:"name"`
+		Level    int    `json:"level"`
+		Cooldown int    `json:"cooldown"`
+		Ultimate bool   `json:"ultimate"`
+		Passive  bool   `json:"passive"`
+	} `json:"abilities"`
 	Buildings map[string]map[string]struct {
 		Health int `json:"health"`
 	} `json:"buildings"`
@@ -107,10 +115,71 @@ type Engine struct {
 	wardCD    int
 	wasAlive  bool
 	started   bool
+	cds       map[string]int // ability / item name -> last seen cooldown
+	midasIdle int            // clock when Hand of Midas became ready, -1 if not tracked
+}
+
+// Cooldown is one of the player's own long cooldowns, for the overlay.
+type Cooldown struct {
+	Name    string `json:"name"`
+	Label   string `json:"label"`
+	Seconds int    `json:"seconds"`
+	Ult     bool   `json:"ult"`
+}
+
+// Items worth showing a countdown for (the feed reports every item's cooldown).
+var bigItems = map[string]bool{
+	"item_black_king_bar": true, "item_blink": true, "item_overwhelming_blink": true, "item_swift_blink": true, "item_arcane_blink": true,
+	"item_refresher": true, "item_hand_of_midas": true, "item_sphere": true, "item_sheepstick": true, "item_shivas_guard": true,
+	"item_satanic": true, "item_aeon_disk": true, "item_manta": true, "item_lotus_orb": true, "item_glimmer_cape": true,
+	"item_force_staff": true, "item_cyclone": true, "item_wind_waker": true, "item_guardian_greaves": true, "item_mekansm": true,
+	"item_pipe": true, "item_crimson_guard": true, "item_nullifier": true, "item_abyssal_blade": true, "item_orchid": true, "item_bloodthorn": true,
+}
+
+func pretty(name, hero string) string {
+	n := strings.TrimPrefix(name, "item_")
+	if h := strings.TrimPrefix(hero, "npc_dota_hero_"); h != "" {
+		n = strings.TrimPrefix(n, h+"_")
+	}
+	words := strings.Fields(strings.ReplaceAll(n, "_", " "))
+	for i, w := range words {
+		words[i] = strings.ToUpper(w[:1]) + w[1:]
+	}
+	return strings.Join(words, " ")
+}
+
+// Cooldowns lists the player's ultimate and big items, ultimate first, then longest remaining.
+func Cooldowns(s *Snapshot) []Cooldown {
+	hero := ""
+	if s.Hero != nil {
+		hero = s.Hero.Name
+	}
+	out := []Cooldown{}
+	for _, a := range s.Abilities {
+		if a.Ultimate && !a.Passive && a.Level > 0 {
+			out = append(out, Cooldown{a.Name, pretty(a.Name, hero), a.Cooldown, true})
+		}
+	}
+	for slot, it := range s.Items {
+		if bigItems[it.Name] && (strings.HasPrefix(slot, "slot") || strings.HasPrefix(slot, "neutral")) {
+			out = append(out, Cooldown{it.Name, pretty(it.Name, ""), it.Cooldown, false})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Ult != out[j].Ult {
+			return out[i].Ult
+		}
+		if out[i].Seconds != out[j].Seconds {
+			return out[i].Seconds > out[j].Seconds
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out
 }
 
 func (e *Engine) reset(match string) {
 	e.match, e.fired, e.towers, e.wardCD, e.wasAlive, e.started = match, map[string]int{}, nil, -1, true, true
+	e.cds, e.midasIdle = nil, -1
 }
 
 // once reports whether key may fire now: never fired, or last fired at least `again` seconds ago (again > 0).
@@ -210,6 +279,25 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 		if short := *s.Hero.BuybackCost - s.Player.Gold; short > 0 && e.once("no_buyback", clock, 240) {
 			say("no_buyback", "state", fmt.Sprintf("No buyback: you are %d gold short", short))
 		}
+	}
+
+	// own cooldowns: say when the ultimate or a big item comes back, and nag about an idle Midas
+	now := map[string]int{}
+	for _, c := range Cooldowns(s) {
+		now[c.Name] = c.Seconds
+		if prev, seen := e.cds[c.Name]; seen && prev > 0 && c.Seconds == 0 && alive && c.Ult {
+			say("ready", "state", c.Label+" ready")
+		}
+	}
+	e.cds = now
+	if cd, has := now["item_hand_of_midas"]; has && cd == 0 && alive {
+		if e.midasIdle < 0 {
+			e.midasIdle = clock
+		} else if clock-e.midasIdle >= 20 && e.once("midas", clock, 60) {
+			say("midas", "state", "Midas is ready, use it")
+		}
+	} else {
+		e.midasIdle = -1
 	}
 
 	// death

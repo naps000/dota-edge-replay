@@ -31,6 +31,9 @@ import (
 //go:embed web/index.html
 var indexHTML []byte
 
+//go:embed web/overlay.html
+var overlayHTML []byte
+
 //go:embed rules.json
 var defaultRules []byte
 
@@ -48,6 +51,7 @@ type server struct {
 	state    string
 	hero     string
 	lastSeen time.Time
+	cds      []Cooldown
 	subs     map[chan []byte]bool
 	dump     io.Writer
 }
@@ -142,6 +146,7 @@ func gsiFile(port int, token string) string {
 		"map"       "1"
 		"player"    "1"
 		"hero"      "1"
+		"abilities" "1"
 		"items"     "1"
 		"buildings" "1"
 	}
@@ -182,7 +187,7 @@ func (s *server) publish(kind string, v any) {
 
 func (s *server) status() map[string]any {
 	return map[string]any{
-		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role,
+		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds,
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
 	}
 }
@@ -200,6 +205,7 @@ func (s *server) handle(snap *Snapshot) {
 	if snap.Hero != nil {
 		s.hero = snap.Hero.Name
 	}
+	s.cds = Cooldowns(snap)
 	s.engine.Role = s.cfg.Role
 	for _, a := range s.engine.Update(snap) {
 		log.Printf("[%s] %s", clockStr(a.Clock), a.Text)
@@ -216,6 +222,10 @@ func (s *server) routes(mux *http.ServeMux) {
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(indexHTML)
+	})
+	mux.HandleFunc("/overlay", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(overlayHTML)
 	})
 	mux.HandleFunc("/gsi", func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -296,10 +306,12 @@ func (s *server) simulate() {
 		snap := &Snapshot{}
 		_ = json.Unmarshal([]byte(fmt.Sprintf(`{"map":{"matchid":"sim","clock_time":%d,"game_state":"DOTA_GAMERULES_STATE_GAME_IN_PROGRESS","ward_purchase_cooldown":%d},
 			"player":{"gold":%d,"team_name":"radiant"},"hero":{"name":"npc_dota_hero_crystal_maiden","buyback_cost":1400,"respawn_seconds":%d},
-			"items":{"teleport0":{"name":"%s"}},
+			"abilities":{"ability3":{"name":"crystal_maiden_freezing_field","level":%d,"cooldown":%d,"ultimate":true}},
+			"items":{"teleport0":{"name":"%s"},"slot0":{"name":"item_glimmer_cape","cooldown":%d}},
 			"buildings":{"radiant":{"dota_goodguys_tower1_mid":{"health":%d},"dota_goodguys_tower1_top":{"health":1800}}}}`,
 			clock, max(0, 500-clock)%130, 600+clock/2, map[bool]int{true: 32, false: 0}[clock >= 700 && clock < 732],
-			map[bool]string{true: "empty", false: "item_tpscroll"}[clock > 400 && clock < 560], map[bool]int{true: 1800, false: 0}[clock < 640])), snap)
+			min(1, max(0, clock-300)), max(0, 90-(clock+200)%150),
+			map[bool]string{true: "empty", false: "item_tpscroll"}[clock > 400 && clock < 560], max(0, 14-(clock+500)%60), map[bool]int{true: 1800, false: 0}[clock < 640])), snap)
 		snap.Hero.Alive = &alive
 		if clock >= 700 && clock < 732 {
 			snap.Hero.Alive = &dead
