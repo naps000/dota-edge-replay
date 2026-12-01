@@ -10,3 +10,5 @@ parser/bin/
 .vercel
 .env*
 .DS_Store
+companion/companion
+companion/companion.exe

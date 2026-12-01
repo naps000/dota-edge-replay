@@ -15,6 +15,19 @@ jobs:
           go-version-file: parser/go.mod
       - run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
         working-directory: parser
+  companion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: companion/go.mod
+      - run: test -z "$(gofmt -l .)" && go vet ./... && go test ./... && GOOS=windows GOARCH=amd64 go build -o companion.exe .
+        working-directory: companion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: companion-windows
+          path: companion/companion.exe
   data:
     runs-on: ubuntu-latest
     steps:

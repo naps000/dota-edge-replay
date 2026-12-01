@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOTA EDGE Companion</title>
+<style>
+  :root { --bg:#0a0c0f; --panel:#12161b; --panel2:#181d24; --line:#232a33; --txt:#ece9e4; --mut:#8b939d; --gold:#e3b34f; --rad:#3ec46d; --dire:#e0503c; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  h1 { margin: 0; font-size: 14px; letter-spacing: .12em; font-weight: 800; } h1 span { color: var(--gold); }
+  .status { font-size: 12px; color: var(--mut); display: flex; align-items: center; gap: 6px; }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: #555; } .led.on { background: var(--rad); box-shadow: 0 0 8px var(--rad); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .clock { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .sub { color: var(--mut); font-size: 12px; margin-top: 4px; }
+  .now { min-height: 64px; display: grid; align-content: center; font-size: 19px; font-weight: 700; border-color: var(--line); transition: border-color .3s, background .3s; }
+  .now.flash { border-color: var(--gold); background: rgba(227,179,79,.1); }
+  .now small { display: block; color: var(--mut); font-weight: 500; font-size: 12px; }
+  h2 { margin: 0 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; } li b { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 600; white-space: nowrap; }
+  #log li { color: var(--mut); } #log li:first-child { color: var(--txt); } #log time { font-variant-numeric: tabular-nums; margin-right: 8px; color: var(--mut); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, button { background: var(--panel2); color: var(--txt); border: 1px solid #2f3843; border-radius: 8px; padding: 7px 10px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+  .hint { font-size: 12px; color: var(--mut); }
+</style>
+<main>
+  <header>
+    <h1><span>◆</span> DOTA EDGE <span>Companion</span></h1>
+    <div class="status"><i class="led" id="led"></i><span id="conn">Waiting for Dota</span></div>
+  </header>
+  <div class="card"><div class="clock" id="clock">–:––</div><div class="sub" id="sub">Start a match and reminders appear here.</div></div>
+  <div class="card now" id="now" aria-live="polite">No reminders yet<small>They are also spoken aloud when voice is on.</small></div>
+  <div class="card"><h2>Coming up</h2><ul id="next"><li class="hint">Nothing scheduled</li></ul></div>
+  <div class="card">
+    <div class="row">
+      <label for="role" class="hint">Role</label>
+      <select id="role">
+        <option value="1">1 · Carry</option><option value="2">2 · Mid</option><option value="3">3 · Offlane</option>
+        <option value="4">4 · Soft support</option><option value="5">5 · Hard support</option>
+      </select>
+      <button id="voice" aria-pressed="false">Voice off</button>
+      <button id="test">Test</button>
+    </div>
+  </div>
+  <div class="card"><h2>Earlier</h2><ul id="log"><li class="hint">–</li></ul></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let rules = [], st = { clock: 0, role: 5, connected: false, state: "waiting" }, voice = false, log = [];
+try { voice = localStorage.getItem("voice") === "1"; } catch {}
+const fmt = (t) => (t < 0 ? "-" : "") + Math.floor(Math.abs(t) / 60) + ":" + String(Math.abs(t) % 60).padStart(2, "0");
+
+function nextAt(r, clock) {            // mirrors Rule.next in rules.go
+  let at = r.first;
+  if (clock > r.first) { if (!r.every) return null; at = r.first + Math.ceil((clock - r.first) / r.every) * r.every; }
+  return r.until && at > r.until ? null : at;
+}
+function render() {
+  const live = st.connected && /IN_PROGRESS|PRE_GAME/.test(st.state);
+  $("led").className = "led" + (st.connected ? " on" : "");
+  $("conn").textContent = !st.connected ? "Waiting for Dota" : live ? "In game" : "Connected";
+  $("clock").textContent = live ? fmt(st.clock) : "–:––";
+  $("sub").textContent = live ? (st.hero || "").replace("npc_dota_hero_", "").replace(/_/g, " ") : st.connected ? "Dota is running. Reminders start with the match." : "Start a match and reminders appear here.";
+  $("role").value = st.role;
+  const up = rules.filter((r) => !r.off && (!r.roles || !r.roles.length || r.roles.includes(st.role)))
+    .map((r) => ({ r, at: nextAt(r, st.clock) })).filter((x) => x.at !== null && live).sort((a, b) => a.at - b.at).slice(0, 4);
+  $("next").innerHTML = up.length ? "" : '<li class="hint">Nothing scheduled</li>';
+  for (const { r, at } of up) {
+    const li = document.createElement("li"), b = document.createElement("b");
+    li.textContent = r.text.replace("{at}", fmt(at)); b.textContent = "in " + fmt(at - st.clock); li.append(b); $("next").append(li);
+  }
+  $("voice").textContent = voice ? "Voice on" : "Voice off"; $("voice").setAttribute("aria-pressed", voice);
+}
+function alertNow(a) {
+  const now = $("now");
+  now.textContent = a.text;
+  const s = document.createElement("small"); s.textContent = "at " + fmt(a.clock); now.append(s);
+  now.classList.add("flash"); setTimeout(() => now.classList.remove("flash"), 4000);
+  log.unshift(a); log = log.slice(0, 8);
+  $("log").innerHTML = "";
+  for (const x of log) { const li = document.createElement("li"), t = document.createElement("time"), sp = document.createElement("span"); t.textContent = fmt(x.clock); sp.textContent = x.text; sp.prepend(t); li.append(sp); $("log").append(li); }
+  if (voice && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(a.text.replace(/(\d+):00/g, "$1 minutes")); u.rate = 1.05; speechSynthesis.speak(u); }
+}
+$("role").onchange = (e) => fetch("/api/role", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: Number(e.target.value) }) });
+$("voice").onclick = () => { voice = !voice; try { localStorage.setItem("voice", voice ? "1" : "0"); } catch {} render(); if (voice) alertNow({ text: "Voice reminders are on", clock: st.clock }); };
+$("test").onclick = () => alertNow({ text: "Power rune at 6:00", clock: st.clock });
+fetch("/api/state").then((r) => r.json()).then((j) => { rules = j.rules; st = j.status; render(); });
+function connect() {
+  const es = new EventSource("/events");
+  es.onmessage = (m) => { const j = JSON.parse(m.data); if (j.type === "status") { st = j.data; render(); } else if (j.type === "alert") alertNow(j.data); };
+  es.onerror = () => { st.connected = false; render(); };
+}
+connect();
+</script>
+</html>

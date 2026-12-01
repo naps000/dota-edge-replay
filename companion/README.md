@@ -1,0 +1,51 @@
+# DOTA EDGE Companion
+
+A small program you run next to Dota 2. It shows and speaks short reminders that fit your role:
+runes, lotus pools, Tormentor, a lost tower, a missing TP scroll, buyback gold.
+
+It uses Dota's own **Game State Integration**: the game sends its clock and your own hero's state to this program
+on your PC. The companion never reads or changes the game, and only receives what you can already see on screen.
+
+## Use it
+1. Run `companion` (on Windows: `companion.exe`). It writes one config file into your Dota 2 folder and opens the widget in your browser.
+   If it cannot find Dota, run it once as `companion -dota "D:\SteamLibrary\steamapps\common\dota 2 beta"`.
+2. In Steam: right-click Dota 2 → Properties → Launch Options → add `-gamestateintegration`. Restart Dota.
+3. Pick your role in the widget, turn **Voice** on, and play. Keep the companion window open.
+
+Put the widget on a second monitor, or run `companion -lan` and open `http://<your PC's address>:4700` on your phone.
+To try it without Dota: `companion -simulate` plays a fake match at 20× speed.
+
+To remove it, delete `game/dota/cfg/gamestate_integration/gamestate_integration_dotaedge.cfg` from the Dota 2 folder.
+
+## Reminders
+Timed reminders live in [`rules.json`](rules.json) (patch 7.42a timings). Copy that file next to the program and edit it to
+change wording, timing or roles, or to switch one on or off (`"off": true`).
+
+| Reminder | Who | When |
+|---|---|---|
+| Bounty runes | everyone at 0:00, then offlane and supports | every 4 min |
+| Water runes | mid | 2:00 and 4:00 |
+| Power rune | mid; side lanes get a "mid may rotate" warning at 6:00 | every 2 min from 6:00 |
+| Lotus pool | offlane, supports | every 3 min until 21:00 |
+| Wisdom rune | offlane, supports | every 7 min |
+| Tormentor | everyone | 15:00 |
+| Nightfall | supports | 5:00, 15:00, 25:00 ... |
+| Stack a camp (off by default) | supports | every minute until 15:00 |
+| Lost one of your towers | everyone, with warding advice for supports | when it happens |
+| No TP scroll | everyone | after 3:00, repeats every 2.5 min |
+| Observer ward back in stock | supports | when it happens |
+| No buyback gold | everyone | after 25:00 |
+| Died | everyone | when it happens |
+
+## Limits
+- The game feed for a player only covers the clock, your own hero, gold, items and your team's buildings.
+  **Enemy positions, enemy towers and Roshan are not in it**, so there are no reminders for those.
+- The state-based reminders (towers, TP, wards, buyback) were tested against simulated data, not yet against a live game.
+  If one misbehaves, run `companion -dump gsi.log` for a match and share the file.
+
+## Build
+```bash
+cd companion && go test ./... && go build -o companion .
+GOOS=windows GOARCH=amd64 go build -o companion.exe .
+```
+No dependencies beyond the Go standard library.

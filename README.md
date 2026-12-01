@@ -79,6 +79,11 @@ Notes:
 - Replays expire on Valve's side after roughly 1–2 weeks, so ingest regularly. Downloaded replays are deleted after extraction unless `--keep-replays` is given.
 - Privacy: no Steam ids, account ids or persona names are written to `web/public/data` (`check_data.py` enforces this).
 
+## In-game companion
+`companion/` is a small local program that gives role-based reminders while you play (runes, lotus pools, Tormentor,
+lost towers, TP scroll, buyback), shown in a widget and spoken aloud. It uses Dota's official Game State Integration feed
+and only receives what the player can already see. See [`companion/README.md`](companion/README.md).
+
 ## Stats dataset
 Playback files store every position every second, which is what the map needs. Benchmarks and analysis do not, so every
 match the pipeline processes also gets **one line** in `data/stats/<patch>.jsonl` (about 18 KB of text, ~6 KB compressed):

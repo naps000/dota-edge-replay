@@ -1,0 +1,15 @@
+{
+  "_comment": "Timed reminders for patch 7.42a. Times are game-clock seconds. first = first occurrence, every = repeat interval (0 = once), until = last occurrence, lead = how many seconds before to announce. roles: 1 carry, 2 mid, 3 offlane, 4 soft support, 5 hard support; empty = everyone. {at} is replaced by the clock time. Copy this file next to the program and edit it to change or add reminders.",
+  "rules": [
+    { "id": "bounty_start", "text": "Bounty runes at the horn", "first": 0, "lead": 30 },
+    { "id": "bounty", "text": "Bounty runes at {at}", "first": 240, "every": 240, "lead": 20, "roles": [3, 4, 5] },
+    { "id": "water", "text": "Water runes at {at}", "first": 120, "every": 120, "until": 240, "lead": 20, "roles": [2] },
+    { "id": "power_mid", "text": "Power rune at {at}", "first": 360, "every": 120, "lead": 25, "roles": [2] },
+    { "id": "power_first_lanes", "text": "First power rune at 6:00. Mid may rotate, play safe in lane", "first": 360, "lead": 30, "roles": [1, 3, 4, 5] },
+    { "id": "lotus", "text": "Lotus pool at {at}", "first": 180, "every": 180, "until": 1260, "lead": 20, "roles": [3, 4, 5] },
+    { "id": "wisdom", "text": "Wisdom rune at {at}", "first": 420, "every": 420, "lead": 40, "roles": [3, 4, 5] },
+    { "id": "tormentor", "text": "Tormentor spawns at {at}", "first": 900, "lead": 60 },
+    { "id": "night", "text": "Night falls at {at}, vision drops", "first": 300, "every": 600, "lead": 15, "roles": [4, 5] },
+    { "id": "stack", "text": "Stack a camp", "first": 120, "every": 60, "until": 900, "lead": 12, "roles": [4, 5], "off": true }
+  ]
+}
