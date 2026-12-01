@@ -3,7 +3,7 @@
   {
    "match_id": "9113483718",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145427,
    "duration": 2321,
    "radiant_win": false,
@@ -53,13 +53,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483718.json.gz",
-   "bytes": 323703,
+   "bytes": 323704,
    "tier": "high_mmr"
   },
   {
    "match_id": "9113483697",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145426,
    "duration": 1508,
    "radiant_win": true,
@@ -109,13 +109,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483697.json.gz",
-   "bytes": 200677,
+   "bytes": 200678,
    "tier": "high_mmr"
   },
   {
    "match_id": "9113483517",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145417,
    "duration": 2426,
    "radiant_win": true,
@@ -165,13 +165,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483517.json.gz",
-   "bytes": 334177,
+   "bytes": 334178,
    "tier": "high_mmr"
   },
   {
    "match_id": "9113483414",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145412,
    "duration": 2486,
    "radiant_win": true,
@@ -221,13 +221,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483414.json.gz",
-   "bytes": 336701,
+   "bytes": 336702,
    "tier": "high_mmr"
   },
   {
    "match_id": "9113483383",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145402,
    "duration": 2348,
    "radiant_win": false,
@@ -277,13 +277,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483383.json.gz",
-   "bytes": 326341,
+   "bytes": 326344,
    "tier": "high_mmr"
   },
   {
    "match_id": "9113483298",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145398,
    "duration": 2473,
    "radiant_win": false,
@@ -333,13 +333,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483298.json.gz",
-   "bytes": 339835,
+   "bytes": 339837,
    "tier": "high_mmr"
   },
   {
    "match_id": "9113483273",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145391,
    "duration": 1258,
    "radiant_win": true,
@@ -389,13 +389,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483273.json.gz",
-   "bytes": 171989,
+   "bytes": 171990,
    "tier": "high_mmr"
   },
   {
    "match_id": "9113483220",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796145382,
    "duration": 2029,
    "radiant_win": false,
@@ -445,13 +445,13 @@
    ],
    "focus_slot": -1,
    "file": "matches/9113483220.json.gz",
-   "bytes": 278655,
+   "bytes": 278657,
    "tier": "high_mmr"
   },
   {
    "match_id": "9112853441",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796111481,
    "duration": 3147,
    "radiant_win": false,
@@ -501,13 +501,13 @@
    ],
    "focus_slot": 4,
    "file": "matches/9112853441.json.gz",
-   "bytes": 455879,
+   "bytes": 455880,
    "tier": "personal"
   },
   {
    "match_id": "9112825145",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796108666,
    "duration": 1578,
    "radiant_win": true,
@@ -557,13 +557,13 @@
    ],
    "focus_slot": 2,
    "file": "matches/9112825145.json.gz",
-   "bytes": 213856,
+   "bytes": 213857,
    "tier": "personal"
   },
   {
    "match_id": "9112020612",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796050115,
    "duration": 2959,
    "radiant_win": false,
@@ -613,13 +613,13 @@
    ],
    "focus_slot": 8,
    "file": "matches/9112020612.json.gz",
-   "bytes": 427492,
+   "bytes": 427493,
    "tier": "personal"
   },
   {
    "match_id": "9111965774",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796047791,
    "duration": 3015,
    "radiant_win": true,
@@ -676,7 +676,7 @@
   {
    "match_id": "9111895157",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796044664,
    "duration": 2356,
    "radiant_win": false,
@@ -726,14 +726,14 @@
    ],
    "focus_slot": -1,
    "file": "matches/9111895157.json.gz",
-   "bytes": 337669,
+   "bytes": 337671,
    "tier": "pro",
    "league": "\u62a4\u9f20\u5b9d"
   },
   {
    "match_id": "9111811300",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796040530,
    "duration": 3294,
    "radiant_win": false,
@@ -783,14 +783,14 @@
    ],
    "focus_slot": -1,
    "file": "matches/9111811300.json.gz",
-   "bytes": 480728,
+   "bytes": 480729,
    "tier": "pro",
    "league": "\u62a4\u9f20\u5b9d"
   },
   {
    "match_id": "9111733545",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796035779,
    "duration": 2427,
    "radiant_win": false,
@@ -840,13 +840,13 @@
    ],
    "focus_slot": 9,
    "file": "matches/9111733545.json.gz",
-   "bytes": 338706,
+   "bytes": 338707,
    "tier": "personal"
   },
   {
    "match_id": "9111693695",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796032889,
    "duration": 2280,
    "radiant_win": true,
@@ -896,13 +896,13 @@
    ],
    "focus_slot": 4,
    "file": "matches/9111693695.json.gz",
-   "bytes": 319197,
+   "bytes": 319198,
    "tier": "personal"
   },
   {
    "match_id": "9111239590",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795987422,
    "duration": 2742,
    "radiant_win": false,
@@ -952,7 +952,7 @@
    ],
    "focus_slot": -1,
    "file": "matches/9111239590.json.gz",
-   "bytes": 430186,
+   "bytes": 430187,
    "tier": "pro",
    "league": "BLAST SLAM IX",
    "teams": [
@@ -963,7 +963,7 @@
   {
    "match_id": "9111100243",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795980604,
    "duration": 4995,
    "radiant_win": false,
@@ -1013,7 +1013,7 @@
    ],
    "focus_slot": -1,
    "file": "matches/9111100243.json.gz",
-   "bytes": 769853,
+   "bytes": 769854,
    "tier": "pro",
    "league": "BLAST SLAM IX",
    "teams": [
@@ -1024,7 +1024,7 @@
   {
    "match_id": "9111004946",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795975658,
    "duration": 2106,
    "radiant_win": true,
@@ -1074,7 +1074,7 @@
    ],
    "focus_slot": -1,
    "file": "matches/9111004946.json.gz",
-   "bytes": 335393,
+   "bytes": 335394,
    "tier": "pro",
    "league": "BLAST SLAM IX",
    "teams": [
@@ -1085,7 +1085,7 @@
   {
    "match_id": "9110886933",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795970938,
    "duration": 2849,
    "radiant_win": true,
@@ -1135,7 +1135,7 @@
    ],
    "focus_slot": -1,
    "file": "matches/9110886933.json.gz",
-   "bytes": 459091,
+   "bytes": 459092,
    "tier": "pro",
    "league": "BLAST SLAM IX",
    "teams": [
@@ -1146,7 +1146,7 @@
   {
    "match_id": "9110755125",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795965574,
    "duration": 3294,
    "radiant_win": false,
@@ -1196,7 +1196,7 @@
    ],
    "focus_slot": -1,
    "file": "matches/9110755125.json.gz",
-   "bytes": 509894,
+   "bytes": 509895,
    "tier": "pro",
    "league": "BLAST SLAM IX",
    "teams": [
@@ -1207,7 +1207,7 @@
   {
    "match_id": "9110595705",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795959778,
    "duration": 1704,
    "radiant_win": true,
@@ -1257,7 +1257,7 @@
    ],
    "focus_slot": -1,
    "file": "matches/9110595705.json.gz",
-   "bytes": 241352,
+   "bytes": 241354,
    "tier": "pro",
    "league": "BLAST SLAM IX",
    "teams": [
@@ -1268,7 +1268,7 @@
   {
    "match_id": "9110425693",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795953144,
    "duration": 4745,
    "radiant_win": true,
@@ -1329,7 +1329,7 @@
   {
    "match_id": "9110288553",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795946150,
    "duration": 2943,
    "radiant_win": true,
@@ -1390,7 +1390,7 @@
   {
    "match_id": "9109229252",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1795880892,
    "duration": 2160,
    "radiant_win": true,
@@ -1440,7 +1440,7 @@
    ],
    "focus_slot": -1,
    "file": "matches/9109229252.json.gz",
-   "bytes": 326139,
+   "bytes": 326140,
    "tier": "pro",
    "league": "BLAST SLAM IX",
    "teams": [
