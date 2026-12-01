@@ -27,6 +27,22 @@ cooldowns and the next timers. It appears when a match starts and is invisible i
    (exclusive fullscreen hides every other window).
 3. `Ctrl+Shift+O` hides or shows the overlay. Right-click the tray icon for the role setting and Quit.
 
+### Enemy big skills
+The game feed does not tell a player who the enemies are or what they cast, so this part is a stopwatch you drive:
+
+1. Press `Ctrl+Alt+E` (or click "Set enemy heroes" on the overlay) and click the five enemy heroes.
+2. Each enemy gets a button for its big skills, with the real skill icon. Click it when you see the skill used, or press
+   `Ctrl+Alt+1` … `Ctrl+Alt+5` for "enemy 1–5 used their ultimate". Click a running timer to cancel it.
+3. The button counts down, and the overlay says "Black Hole could be back in 15 seconds" and "… could be ready again".
+
+Cooldowns come from `abilities.json`: every hero's active abilities and cooldown per level (127 heroes, 525 abilities),
+generated from OpenDota's export of the game's data files by `tools/gen_abilities.py`. Re-run it after a balance patch.
+The enemy's skill level and cooldown-reducing items are not visible, so the timer assumes the level typical for the
+game time (ultimate level 2 from 12:00, level 3 from 24:00) and ignores items: treat it as an estimate.
+Your **own** cooldowns are exact, because the game reports them live.
+
+Skill, item and hero icons are loaded from Valve's CDN (not redistributed), so the overlay needs internet for the art.
+
 To see it without Dota, start it as `"DOTA EDGE Overlay.exe" --simulate`.
 The overlay is an ordinary desktop window above the game; nothing is injected into Dota.
 It has been checked headlessly on Linux, not yet on Windows over a live game.

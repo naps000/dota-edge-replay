@@ -1,0 +1,6313 @@
+{
+ "generated": "2026-12-01",
+ "source": "OpenDota constants (game data files)",
+ "heroes": {
+  "abaddon": {
+   "name": "Abaddon",
+   "skills": [
+    {
+     "id": "abaddon_death_coil",
+     "name": "Mist Coil",
+     "cd": [
+      8,
+      7,
+      6,
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "abaddon_aphotic_shield",
+     "name": "Aphotic Shield",
+     "cd": [
+      12,
+      10,
+      8,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "abaddon_borrowed_time",
+     "name": "Borrowed Time",
+     "cd": [
+      85,
+      75,
+      65
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "alchemist": {
+   "name": "Alchemist",
+   "skills": [
+    {
+     "id": "alchemist_acid_spray",
+     "name": "Acid Spray",
+     "cd": [
+      21
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "alchemist_unstable_concoction",
+     "name": "Unstable Concoction",
+     "cd": [
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "alchemist_berserk_potion",
+     "name": "Berserk Potion",
+     "cd": [
+      35
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "alchemist_chemical_rage",
+     "name": "Chemical Rage",
+     "cd": [
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "ancient_apparition": {
+   "name": "Ancient Apparition",
+   "skills": [
+    {
+     "id": "ancient_apparition_cold_feet",
+     "name": "Cold Feet",
+     "cd": [
+      15,
+      13,
+      11,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ancient_apparition_ice_vortex",
+     "name": "Ice Vortex",
+     "cd": [
+      10,
+      8,
+      6,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ancient_apparition_chilling_touch",
+     "name": "Chilling Touch",
+     "cd": [
+      10,
+      7.5,
+      5,
+      2.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ancient_apparition_ice_blast",
+     "name": "Ice Blast",
+     "cd": [
+      50,
+      45,
+      40
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "ancient_apparition_ice_blast_release",
+     "name": "Release",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "antimage": {
+   "name": "Anti-Mage",
+   "skills": [
+    {
+     "id": "antimage_blink",
+     "name": "Blink",
+     "cd": [
+      10.5,
+      9,
+      7.5,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "antimage_counterspell",
+     "name": "Counterspell",
+     "cd": [
+      15,
+      11,
+      7,
+      3
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "antimage_mana_void",
+     "name": "Mana Void",
+     "cd": [
+      100,
+      85,
+      70
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "arc_warden": {
+   "name": "Arc Warden",
+   "skills": [
+    {
+     "id": "arc_warden_flux",
+     "name": "Flux",
+     "cd": [
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "arc_warden_magnetic_field",
+     "name": "Magnetic Field",
+     "cd": [
+      20,
+      19,
+      18,
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "arc_warden_spark_wraith",
+     "name": "Spark Wraith",
+     "cd": [
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "arc_warden_tempest_double",
+     "name": "Tempest Double",
+     "cd": [
+      60,
+      55,
+      50
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "axe": {
+   "name": "Axe",
+   "skills": [
+    {
+     "id": "axe_berserkers_call",
+     "name": "Berserker's Call",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "axe_battle_hunger",
+     "name": "Battle Hunger",
+     "cd": [
+      20,
+      15,
+      10,
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "axe_culling_blade",
+     "name": "Culling Blade",
+     "cd": [
+      80,
+      75,
+      70
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "bane": {
+   "name": "Bane",
+   "skills": [
+    {
+     "id": "bane_enfeeble",
+     "name": "Enfeeble",
+     "cd": [
+      22,
+      17,
+      12,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bane_brain_sap",
+     "name": "Brain Sap",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bane_nightmare",
+     "name": "Nightmare",
+     "cd": [
+      25,
+      22,
+      19,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bane_fiends_grip",
+     "name": "Fiend's Grip",
+     "cd": [
+      125,
+      110,
+      95
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "batrider": {
+   "name": "Batrider",
+   "skills": [
+    {
+     "id": "batrider_sticky_napalm",
+     "name": "Sticky Napalm",
+     "cd": [
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "batrider_flamebreak",
+     "name": "Flamebreak",
+     "cd": [
+      22,
+      19,
+      16,
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "batrider_firefly",
+     "name": "Firefly",
+     "cd": [
+      48,
+      42,
+      36,
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "batrider_flaming_lasso",
+     "name": "Flaming Lasso",
+     "cd": [
+      90,
+      75,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "beastmaster": {
+   "name": "Beastmaster",
+   "skills": [
+    {
+     "id": "beastmaster_wild_axes",
+     "name": "Wild Axes",
+     "cd": [
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "beastmaster_summon_razorback",
+     "name": "Summon Razorback",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "beastmaster_summon_raptor",
+     "name": "Summon Raptors",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "beastmaster_summon_thunderhide",
+     "name": "Summon Ancient Thunderhide",
+     "cd": [
+      60
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "beastmaster_primal_roar",
+     "name": "Primal Roar",
+     "cd": [
+      90,
+      75,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "bloodseeker": {
+   "name": "Bloodseeker",
+   "skills": [
+    {
+     "id": "bloodseeker_bloodrage",
+     "name": "Bloodrage",
+     "cd": [
+      14,
+      12,
+      10,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bloodseeker_blood_bath",
+     "name": "Blood Rite",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bloodseeker_rupture",
+     "name": "Rupture",
+     "cd": [
+      75,
+      70,
+      65
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "bounty_hunter": {
+   "name": "Bounty Hunter",
+   "skills": [
+    {
+     "id": "bounty_hunter_shuriken_toss",
+     "name": "Shuriken Toss",
+     "cd": [
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bounty_hunter_jinada",
+     "name": "Jinada",
+     "cd": [
+      9,
+      7,
+      5,
+      3
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bounty_hunter_wind_walk",
+     "name": "Shadow Walk",
+     "cd": [
+      18,
+      17,
+      16,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bounty_hunter_wind_walk_ally",
+     "name": "Friendly Shadow",
+     "cd": [
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bounty_hunter_track",
+     "name": "Track",
+     "cd": [
+      6,
+      5,
+      4
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "brewmaster": {
+   "name": "Brewmaster",
+   "skills": [
+    {
+     "id": "brewmaster_thunder_clap",
+     "name": "Thunder Clap",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "brewmaster_cinder_brew",
+     "name": "Cinder Brew",
+     "cd": [
+      19,
+      17,
+      15,
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "brewmaster_primal_split",
+     "name": "Primal Split",
+     "cd": [
+      140,
+      130,
+      120
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "bristleback": {
+   "name": "Bristleback",
+   "skills": [
+    {
+     "id": "bristleback_viscous_nasal_goo",
+     "name": "Viscous Nasal Goo",
+     "cd": [
+      1.8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bristleback_quill_spray",
+     "name": "Quill Spray",
+     "cd": [
+      3
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "bristleback_hairball",
+     "name": "Hairball",
+     "cd": [
+      15
+     ],
+     "ult": false,
+     "big": true
+    }
+   ]
+  },
+  "broodmother": {
+   "name": "Broodmother",
+   "skills": [
+    {
+     "id": "broodmother_insatiable_hunger",
+     "name": "Insatiable Hunger",
+     "cd": [
+      45,
+      40,
+      35,
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "broodmother_spawn_spiderlings",
+     "name": "Spawn Spiderlings",
+     "cd": [
+      9,
+      8,
+      7
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "centaur": {
+   "name": "Centaur Warrunner",
+   "skills": [
+    {
+     "id": "centaur_hoof_stomp",
+     "name": "Hoof Stomp",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "centaur_double_edge",
+     "name": "Double Edge",
+     "cd": [
+      3.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "centaur_work_horse",
+     "name": "Work Horse",
+     "cd": [
+      35
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "centaur_mount",
+     "name": "Hitch A Ride",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "centaur_stampede",
+     "name": "Stampede",
+     "cd": [
+      100,
+      95,
+      90
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "chaos_knight": {
+   "name": "Chaos Knight",
+   "skills": [
+    {
+     "id": "chaos_knight_chaos_bolt",
+     "name": "Chaos Bolt",
+     "cd": [
+      13,
+      12,
+      11,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "chaos_knight_reality_rift",
+     "name": "Reality Rift",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "chaos_knight_phantasm",
+     "name": "Phantasm",
+     "cd": [
+      85,
+      80,
+      75
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "chen": {
+   "name": "Chen",
+   "skills": [
+    {
+     "id": "chen_penitence",
+     "name": "Penitence",
+     "cd": [
+      20,
+      17,
+      14,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "chen_holy_persuasion",
+     "name": "Holy Persuasion",
+     "cd": [
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "chen_divine_favor",
+     "name": "Divine Favor",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "chen_hand_of_god",
+     "name": "Hand of God",
+     "cd": [
+      150,
+      130,
+      110
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "clinkz": {
+   "name": "Clinkz",
+   "skills": [
+    {
+     "id": "clinkz_strafe",
+     "name": "Strafe",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "clinkz_burning_barrage",
+     "name": "Burning Barrage",
+     "cd": [
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "clinkz_burning_army",
+     "name": "Burning Army",
+     "cd": [
+      70
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "clinkz_wind_walk",
+     "name": "Skeleton Walk",
+     "cd": [
+      24,
+      21,
+      18
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "rattletrap": {
+   "name": "Clockwerk",
+   "skills": [
+    {
+     "id": "rattletrap_battery_assault",
+     "name": "Battery Assault",
+     "cd": [
+      24,
+      22,
+      20,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "rattletrap_power_cogs",
+     "name": "Power Cogs",
+     "cd": [
+      21,
+      19,
+      17,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "rattletrap_rocket_flare",
+     "name": "Rocket Flare",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "rattletrap_overclocking",
+     "name": "Overclocking",
+     "cd": [
+      45
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "rattletrap_jetpack",
+     "name": "Jetpack",
+     "cd": [
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "rattletrap_hookshot",
+     "name": "Hookshot",
+     "cd": [
+      60,
+      45,
+      30
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "crystal_maiden": {
+   "name": "Crystal Maiden",
+   "skills": [
+    {
+     "id": "crystal_maiden_crystal_nova",
+     "name": "Crystal Nova",
+     "cd": [
+      11,
+      10,
+      9,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "crystal_maiden_frostbite",
+     "name": "Frostbite",
+     "cd": [
+      9,
+      8,
+      7,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "crystal_maiden_crystal_clone",
+     "name": "Crystal Clone",
+     "cd": [
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "crystal_maiden_freezing_field",
+     "name": "Freezing Field",
+     "cd": [
+      110,
+      100,
+      90
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "crystal_maiden_freezing_field_stop",
+     "name": "Stop Freezing Field",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "dark_seer": {
+   "name": "Dark Seer",
+   "skills": [
+    {
+     "id": "dark_seer_vacuum",
+     "name": "Vacuum",
+     "cd": [
+      50,
+      42,
+      34,
+      26
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dark_seer_ion_shell",
+     "name": "Ion Shell",
+     "cd": [
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dark_seer_surge",
+     "name": "Surge",
+     "cd": [
+      24,
+      19,
+      14,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dark_seer_wall_of_replica",
+     "name": "Wall of Replica",
+     "cd": [
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "dark_willow": {
+   "name": "Dark Willow",
+   "skills": [
+    {
+     "id": "dark_willow_bramble_maze",
+     "name": "Bramble Maze",
+     "cd": [
+      22
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dark_willow_shadow_realm",
+     "name": "Shadow Realm",
+     "cd": [
+      21,
+      19,
+      17,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dark_willow_cursed_crown",
+     "name": "Cursed Crown",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dark_willow_bedlam",
+     "name": "Bedlam",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dark_willow_terrorize",
+     "name": "Terrorize",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "dawnbreaker": {
+   "name": "Dawnbreaker",
+   "skills": [
+    {
+     "id": "dawnbreaker_fire_wreath",
+     "name": "Starbreaker",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dawnbreaker_celestial_hammer",
+     "name": "Celestial Hammer",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dawnbreaker_converge",
+     "name": "Converge",
+     "cd": [
+      0.2
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dawnbreaker_solar_guardian",
+     "name": "Solar Guardian",
+     "cd": [
+      110,
+      100,
+      90
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "dazzle": {
+   "name": "Dazzle",
+   "skills": [
+    {
+     "id": "dazzle_poison_touch",
+     "name": "Poison Touch",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dazzle_shallow_grave",
+     "name": "Shallow Grave",
+     "cd": [
+      30,
+      26,
+      22,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dazzle_shadow_wave",
+     "name": "Shadow Wave",
+     "cd": [
+      10,
+      9,
+      8,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dazzle_nothl_projection",
+     "name": "Nothl Projection",
+     "cd": [
+      70,
+      60,
+      50
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "death_prophet": {
+   "name": "Death Prophet",
+   "skills": [
+    {
+     "id": "death_prophet_carrion_swarm",
+     "name": "Crypt Swarm",
+     "cd": [
+      10,
+      9,
+      8,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "death_prophet_silence",
+     "name": "Silence",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "death_prophet_exorcism",
+     "name": "Exorcism",
+     "cd": [
+      145,
+      135,
+      125
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "disruptor": {
+   "name": "Disruptor",
+   "skills": [
+    {
+     "id": "disruptor_thunder_strike",
+     "name": "Thunder Strike",
+     "cd": [
+      18,
+      15,
+      12,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "disruptor_glimpse",
+     "name": "Glimpse",
+     "cd": [
+      24,
+      22,
+      20,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "disruptor_kinetic_field",
+     "name": "Kinetic Field",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "disruptor_static_storm",
+     "name": "Static Storm",
+     "cd": [
+      100,
+      85,
+      70
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "doom_bringer": {
+   "name": "Doom",
+   "skills": [
+    {
+     "id": "doom_bringer_devour",
+     "name": "Devour",
+     "cd": [
+      66
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "doom_bringer_scorched_earth",
+     "name": "Scorched Earth",
+     "cd": [
+      45,
+      42,
+      39,
+      36
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "doom_bringer_infernal_blade",
+     "name": "Infernal Blade",
+     "cd": [
+      13,
+      10,
+      7,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "doom_bringer_doom",
+     "name": "Doom",
+     "cd": [
+      140,
+      130,
+      120
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "dragon_knight": {
+   "name": "Dragon Knight",
+   "skills": [
+    {
+     "id": "dragon_knight_breathe_fire",
+     "name": "Breathe Fire",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dragon_knight_dragon_tail",
+     "name": "Dragon Tail",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dragon_knight_fireball",
+     "name": "Fireball",
+     "cd": [
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "dragon_knight_elder_dragon_form",
+     "name": "Elder Dragon Form",
+     "cd": [
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "drow_ranger": {
+   "name": "Drow Ranger",
+   "skills": [
+    {
+     "id": "drow_ranger_wave_of_silence",
+     "name": "Gust",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "drow_ranger_multishot",
+     "name": "Multishot",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "drow_ranger_glacier",
+     "name": "Glacier",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": true
+    }
+   ]
+  },
+  "earth_spirit": {
+   "name": "Earth Spirit",
+   "skills": [
+    {
+     "id": "earth_spirit_boulder_smash",
+     "name": "Boulder Smash",
+     "cd": [
+      20,
+      17,
+      14,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "earth_spirit_rolling_boulder",
+     "name": "Rolling Boulder",
+     "cd": [
+      16,
+      12,
+      8,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "earth_spirit_geomagnetic_grip",
+     "name": "Geomagnetic Grip",
+     "cd": [
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "earth_spirit_petrify",
+     "name": "Enchant Remnant",
+     "cd": [
+      45
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "earth_spirit_magnetize",
+     "name": "Magnetize",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "earthshaker": {
+   "name": "Earthshaker",
+   "skills": [
+    {
+     "id": "earthshaker_fissure",
+     "name": "Fissure",
+     "cd": [
+      18,
+      17,
+      16,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "earthshaker_enchant_totem",
+     "name": "Enchant Totem",
+     "cd": [
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "earthshaker_echo_slam",
+     "name": "Echo Slam",
+     "cd": [
+      125,
+      115,
+      105
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "elder_titan": {
+   "name": "Elder Titan",
+   "skills": [
+    {
+     "id": "elder_titan_echo_stomp",
+     "name": "Echo Stomp",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "elder_titan_ancestral_spirit",
+     "name": "Astral Spirit",
+     "cd": [
+      23,
+      21,
+      19,
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "elder_titan_earth_splitter",
+     "name": "Earth Splitter",
+     "cd": [
+      100,
+      95,
+      90
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "ember_spirit": {
+   "name": "Ember Spirit",
+   "skills": [
+    {
+     "id": "ember_spirit_searing_chains",
+     "name": "Searing Chains",
+     "cd": [
+      13,
+      12,
+      11,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ember_spirit_sleight_of_fist",
+     "name": "Sleight of Fist",
+     "cd": [
+      13,
+      11,
+      9,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ember_spirit_flame_guard",
+     "name": "Flame Guard",
+     "cd": [
+      32
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "ember_spirit_fire_remnant",
+     "name": "Fire Remnant",
+     "cd": [
+      0.5
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "enchantress": {
+   "name": "Enchantress",
+   "skills": [
+    {
+     "id": "enchantress_impetus",
+     "name": "Impetus",
+     "cd": [
+      6,
+      4,
+      2
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "enchantress_enchant",
+     "name": "Enchant",
+     "cd": [
+      30,
+      24,
+      18,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "enchantress_natures_attendants",
+     "name": "Nature's Attendants",
+     "cd": [
+      35
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "enchantress_bunny_hop",
+     "name": "Sproink",
+     "cd": [
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "enchantress_little_friends",
+     "name": "Little Friends",
+     "cd": [
+      20
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "enigma": {
+   "name": "Enigma",
+   "skills": [
+    {
+     "id": "enigma_malefice",
+     "name": "Malefice",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "enigma_demonic_conversion",
+     "name": "Demonic Summoning",
+     "cd": [
+      45,
+      40,
+      35,
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "enigma_midnight_pulse",
+     "name": "Midnight Pulse",
+     "cd": [
+      40,
+      35,
+      30,
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "enigma_black_hole",
+     "name": "Black Hole",
+     "cd": [
+      180,
+      170,
+      160
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "faceless_void": {
+   "name": "Faceless Void",
+   "skills": [
+    {
+     "id": "faceless_void_time_walk",
+     "name": "Time Walk",
+     "cd": [
+      21,
+      16,
+      11,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "faceless_void_time_dilation",
+     "name": "Time Dilation",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "faceless_void_time_walk_reverse",
+     "name": "Reverse Time Walk",
+     "cd": [
+      0.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "faceless_void_chronosphere",
+     "name": "Chronosphere",
+     "cd": [
+      155,
+      145,
+      135
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "grimstroke": {
+   "name": "Grimstroke",
+   "skills": [
+    {
+     "id": "grimstroke_dark_artistry",
+     "name": "Stroke of Fate",
+     "cd": [
+      11,
+      9,
+      7,
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "grimstroke_ink_creature",
+     "name": "Phantom's Embrace",
+     "cd": [
+      30,
+      26,
+      22,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "grimstroke_spirit_walk",
+     "name": "Ink Swell",
+     "cd": [
+      27,
+      24,
+      21,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "grimstroke_dark_portrait",
+     "name": "Dark Portrait",
+     "cd": [
+      40
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "grimstroke_soul_chain",
+     "name": "Soulbind",
+     "cd": [
+      70,
+      65,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "gyrocopter": {
+   "name": "Gyrocopter",
+   "skills": [
+    {
+     "id": "gyrocopter_rocket_barrage",
+     "name": "Rocket Barrage",
+     "cd": [
+      7,
+      6.5,
+      6,
+      5.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "gyrocopter_homing_missile",
+     "name": "Homing Missile",
+     "cd": [
+      26,
+      21,
+      16,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "gyrocopter_flak_cannon",
+     "name": "Flak Cannon",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "gyrocopter_call_down",
+     "name": "Call Down",
+     "cd": [
+      75,
+      65,
+      55
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "hoodwink": {
+   "name": "Hoodwink",
+   "skills": [
+    {
+     "id": "hoodwink_acorn_shot",
+     "name": "Acorn Shot",
+     "cd": [
+      19,
+      16,
+      13,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "hoodwink_bushwhack",
+     "name": "Bushwhack",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "hoodwink_decoy",
+     "name": "Decoy",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "hoodwink_hunters_boomerang",
+     "name": "Hunter's Boomerang",
+     "cd": [
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "hoodwink_sharpshooter",
+     "name": "Sharpshooter",
+     "cd": [
+      45
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "huskar": {
+   "name": "Huskar",
+   "skills": [
+    {
+     "id": "huskar_inner_fire",
+     "name": "Inner Fire",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "huskar_life_break",
+     "name": "Life Break",
+     "cd": [
+      16,
+      14,
+      12
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "invoker": {
+   "name": "Invoker",
+   "skills": [
+    {
+     "id": "invoker_cold_snap",
+     "name": "Cold Snap",
+     "cd": [
+      19
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "invoker_ghost_walk",
+     "name": "Ghost Walk",
+     "cd": [
+      40
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "invoker_tornado",
+     "name": "Tornado",
+     "cd": [
+      27
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "invoker_emp",
+     "name": "E.M.P.",
+     "cd": [
+      27
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "invoker_alacrity",
+     "name": "Alacrity",
+     "cd": [
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "invoker_chaos_meteor",
+     "name": "Chaos Meteor",
+     "cd": [
+      50
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "invoker_sun_strike",
+     "name": "Sun Strike",
+     "cd": [
+      23
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "invoker_forge_spirit",
+     "name": "Forge Spirit",
+     "cd": [
+      27
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "invoker_ice_wall",
+     "name": "Ice Wall",
+     "cd": [
+      23
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "invoker_deafening_blast",
+     "name": "Deafening Blast",
+     "cd": [
+      36
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "wisp": {
+   "name": "Io",
+   "skills": [
+    {
+     "id": "wisp_tether",
+     "name": "Tether",
+     "cd": [
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "wisp_spirits",
+     "name": "Spirits",
+     "cd": [
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "wisp_overcharge",
+     "name": "Overcharge",
+     "cd": [
+      25,
+      22,
+      19,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "wisp_relocate",
+     "name": "Relocate",
+     "cd": [
+      90,
+      80,
+      70
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "wisp_tether_break",
+     "name": "Break Tether",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "jakiro": {
+   "name": "Jakiro",
+   "skills": [
+    {
+     "id": "jakiro_dual_breath",
+     "name": "Dual Breath",
+     "cd": [
+      12,
+      11,
+      10,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "jakiro_ice_path",
+     "name": "Ice Path",
+     "cd": [
+      20,
+      17,
+      14,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "jakiro_liquid_fire",
+     "name": "Liquid Fire",
+     "cd": [
+      13,
+      10,
+      7,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "jakiro_liquid_ice",
+     "name": "Liquid Frost",
+     "cd": [
+      13,
+      10,
+      7,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "jakiro_macropyre",
+     "name": "Macropyre",
+     "cd": [
+      90,
+      80,
+      70
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "juggernaut": {
+   "name": "Juggernaut",
+   "skills": [
+    {
+     "id": "juggernaut_blade_fury",
+     "name": "Blade Fury",
+     "cd": [
+      30,
+      26,
+      22,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "juggernaut_healing_ward",
+     "name": "Healing Ward",
+     "cd": [
+      60
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "juggernaut_omni_slash",
+     "name": "Omnislash",
+     "cd": [
+      120
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "keeper_of_the_light": {
+   "name": "Keeper of the Light",
+   "skills": [
+    {
+     "id": "keeper_of_the_light_illuminate",
+     "name": "Illuminate",
+     "cd": [
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "keeper_of_the_light_blinding_light",
+     "name": "Blinding Light",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "keeper_of_the_light_chakra_magic",
+     "name": "Chakra Magic",
+     "cd": [
+      20,
+      17,
+      14,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "keeper_of_the_light_radiant_bind",
+     "name": "Solar Bind",
+     "cd": [
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "keeper_of_the_light_will_o_wisp",
+     "name": "Will-O-Wisp",
+     "cd": [
+      55
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "keeper_of_the_light_spirit_form",
+     "name": "Spirit Form",
+     "cd": [
+      85,
+      80,
+      75
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "kez": {
+   "name": "Kez",
+   "skills": [
+    {
+     "id": "kez_echo_slash",
+     "name": "Echo Slash",
+     "cd": [
+      21,
+      18,
+      15,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kez_grappling_claw",
+     "name": "Grappling Claw",
+     "cd": [
+      13,
+      11,
+      9,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kez_kazurai_katana",
+     "name": "Kazurai Katana",
+     "cd": [
+      24,
+      18,
+      12,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kez_raptor_dance",
+     "name": "Raptor Dance",
+     "cd": [
+      40,
+      35,
+      30
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "kez_falcon_rush",
+     "name": "Falcon Rush",
+     "cd": [
+      21,
+      18,
+      15,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kez_talon_toss",
+     "name": "Talon Toss",
+     "cd": [
+      13,
+      11,
+      9,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kez_shodo_sai",
+     "name": "Shodo Sai",
+     "cd": [
+      24,
+      18,
+      12,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kez_ravens_veil",
+     "name": "Raven's Veil",
+     "cd": [
+      40,
+      35,
+      30
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "kunkka": {
+   "name": "Kunkka",
+   "skills": [
+    {
+     "id": "kunkka_torrent",
+     "name": "Torrent",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kunkka_tidebringer",
+     "name": "Tidebringer",
+     "cd": [
+      13,
+      10,
+      7,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kunkka_x_marks_the_spot",
+     "name": "X Marks the Spot",
+     "cd": [
+      24,
+      20,
+      16,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kunkka_tidal_wave",
+     "name": "Tidal Wave",
+     "cd": [
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "kunkka_ghostship",
+     "name": "Ghostship",
+     "cd": [
+      90,
+      80,
+      70
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "kunkka_return",
+     "name": "Return",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "largo": {
+   "name": "Largo",
+   "skills": [
+    {
+     "id": "largo_catchy_lick",
+     "name": "Catchy Lick",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "largo_frogstomp",
+     "name": "Frogstomp",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "largo_croak_of_genius",
+     "name": "Croak of Genius",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "largo_amphibian_rhapsody",
+     "name": "Amphibian Rhapsody",
+     "cd": [
+      1.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "largo_song_fight_song",
+     "name": "Bullbelly Blitz",
+     "cd": [
+      0.2
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "largo_song_double_time",
+     "name": "Hotfeet Hustle",
+     "cd": [
+      0.2
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "largo_song_good_vibrations",
+     "name": "Island Elixir",
+     "cd": [
+      0.2
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "legion_commander": {
+   "name": "Legion Commander",
+   "skills": [
+    {
+     "id": "legion_commander_overwhelming_odds",
+     "name": "Overwhelming Odds",
+     "cd": [
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "legion_commander_press_the_attack",
+     "name": "Press The Attack",
+     "cd": [
+      16,
+      15,
+      14,
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "legion_commander_duel",
+     "name": "Duel",
+     "cd": [
+      60,
+      55,
+      50
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "leshrac": {
+   "name": "Leshrac",
+   "skills": [
+    {
+     "id": "leshrac_split_earth",
+     "name": "Split Earth",
+     "cd": [
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "leshrac_diabolic_edict",
+     "name": "Diabolic Edict",
+     "cd": [
+      22,
+      21,
+      20,
+      19
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "leshrac_lightning_storm",
+     "name": "Lightning Storm",
+     "cd": [
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "leshrac_greater_lightning_storm",
+     "name": "Nihilism",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "leshrac_pulse_nova",
+     "name": "Pulse Nova",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "lich": {
+   "name": "Lich",
+   "skills": [
+    {
+     "id": "lich_frost_nova",
+     "name": "Frost Blast",
+     "cd": [
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lich_frost_shield",
+     "name": "Frost Shield",
+     "cd": [
+      30,
+      25,
+      20,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lich_sinister_gaze",
+     "name": "Sinister Gaze",
+     "cd": [
+      24,
+      22,
+      20,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lich_ice_spire",
+     "name": "Ice Spire",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lich_chain_frost",
+     "name": "Chain Frost",
+     "cd": [
+      100,
+      80,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "life_stealer": {
+   "name": "Lifestealer",
+   "skills": [
+    {
+     "id": "life_stealer_rage",
+     "name": "Rage",
+     "cd": [
+      21,
+      20,
+      19,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "life_stealer_open_wounds",
+     "name": "Open Wounds",
+     "cd": [
+      30,
+      25,
+      20,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "life_stealer_infest",
+     "name": "Infest",
+     "cd": [
+      80,
+      65,
+      50
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "lina": {
+   "name": "Lina",
+   "skills": [
+    {
+     "id": "lina_dragon_slave",
+     "name": "Dragon Slave",
+     "cd": [
+      11,
+      10,
+      9,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lina_light_strike_array",
+     "name": "Light Strike Array",
+     "cd": [
+      13,
+      11,
+      9,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lina_flame_cloak",
+     "name": "Flame Cloak",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lina_laguna_blade",
+     "name": "Laguna Blade",
+     "cd": [
+      70,
+      60,
+      50
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "lion": {
+   "name": "Lion",
+   "skills": [
+    {
+     "id": "lion_impale",
+     "name": "Earth Spike",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lion_voodoo",
+     "name": "Hex",
+     "cd": [
+      24,
+      20,
+      16,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lion_mana_drain",
+     "name": "Mana Drain",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lion_finger_of_death",
+     "name": "Finger of Death",
+     "cd": [
+      110,
+      70,
+      30
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "lone_druid": {
+   "name": "Lone Druid",
+   "skills": [
+    {
+     "id": "lone_druid_entangle",
+     "name": "Entangle",
+     "cd": [
+      20,
+      19,
+      18,
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lone_druid_savage_roar",
+     "name": "Savage Roar",
+     "cd": [
+      29,
+      26,
+      23,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lone_druid_true_form",
+     "name": "True Form",
+     "cd": [
+      60,
+      55,
+      50
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "luna": {
+   "name": "Luna",
+   "skills": [
+    {
+     "id": "luna_lucent_beam",
+     "name": "Lucent Beam",
+     "cd": [
+      9,
+      8,
+      7,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "luna_lunar_orbit",
+     "name": "Lunar Orbit",
+     "cd": [
+      40,
+      35,
+      30,
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "luna_eclipse",
+     "name": "Eclipse",
+     "cd": [
+      105
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "lycan": {
+   "name": "Lycan",
+   "skills": [
+    {
+     "id": "lycan_summon_wolves",
+     "name": "Summon Wolves",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lycan_howl",
+     "name": "Howl",
+     "cd": [
+      22,
+      20,
+      18,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "lycan_wolf_bite",
+     "name": "Wolf Bite",
+     "cd": [
+      105,
+      95,
+      85
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "lycan_shapeshift",
+     "name": "Shapeshift",
+     "cd": [
+      105,
+      95,
+      85
+     ],
+     "ult": false,
+     "big": true
+    }
+   ]
+  },
+  "magnataur": {
+   "name": "Magnus",
+   "skills": [
+    {
+     "id": "magnataur_shockwave",
+     "name": "Shockwave",
+     "cd": [
+      13,
+      12,
+      11,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "magnataur_empower",
+     "name": "Empower",
+     "cd": [
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "magnataur_skewer",
+     "name": "Skewer",
+     "cd": [
+      22,
+      20,
+      18,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "magnataur_horn_toss",
+     "name": "Horn Toss",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "magnataur_reverse_polarity",
+     "name": "Reverse Polarity",
+     "cd": [
+      115
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "marci": {
+   "name": "Marci",
+   "skills": [
+    {
+     "id": "marci_grapple",
+     "name": "Dispose",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "marci_companion_run",
+     "name": "Rebound",
+     "cd": [
+      24,
+      20,
+      16,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "marci_bodyguard",
+     "name": "Bodyguard",
+     "cd": [
+      21,
+      20,
+      19,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "marci_unleash",
+     "name": "Unleash",
+     "cd": [
+      80,
+      70,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "mars": {
+   "name": "Mars",
+   "skills": [
+    {
+     "id": "mars_spear",
+     "name": "Spear of Mars",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "mars_gods_rebuke",
+     "name": "God's Rebuke",
+     "cd": [
+      14,
+      12,
+      10,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "mars_arena_of_blood",
+     "name": "Arena Of Blood",
+     "cd": [
+      105,
+      95,
+      85
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "medusa": {
+   "name": "Medusa",
+   "skills": [
+    {
+     "id": "medusa_mystic_snake",
+     "name": "Mystic Snake",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "medusa_gorgon_grasp",
+     "name": "Gorgon's Grasp",
+     "cd": [
+      30,
+      25,
+      20,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "medusa_stone_gaze",
+     "name": "Stone Gaze",
+     "cd": [
+      90
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "meepo": {
+   "name": "Meepo",
+   "skills": [
+    {
+     "id": "meepo_earthbind",
+     "name": "Earthbind",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "meepo_poof",
+     "name": "Poof",
+     "cd": [
+      12,
+      10,
+      8,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "meepo_petrify",
+     "name": "Dig",
+     "cd": [
+      40
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "mirana": {
+   "name": "Mirana",
+   "skills": [
+    {
+     "id": "mirana_starfall",
+     "name": "Starstorm",
+     "cd": [
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "mirana_arrow",
+     "name": "Sacred Arrow",
+     "cd": [
+      19,
+      18,
+      17,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "mirana_invis",
+     "name": "Moonlight Shadow",
+     "cd": [
+      120,
+      110,
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "monkey_king": {
+   "name": "Monkey King",
+   "skills": [
+    {
+     "id": "monkey_king_boundless_strike",
+     "name": "Boundless Strike",
+     "cd": [
+      24,
+      20,
+      16,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "monkey_king_tree_dance",
+     "name": "Tree Dance",
+     "cd": [
+      0.9,
+      0.6,
+      0.3
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "monkey_king_primal_spring",
+     "name": "Primal Spring",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "monkey_king_wukongs_command",
+     "name": "Wukong's Command",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "monkey_king_untransform",
+     "name": "Revert Form",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "monkey_king_transfiguration",
+     "name": "Changing of the Guard",
+     "cd": [
+      5
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "morphling": {
+   "name": "Morphling",
+   "skills": [
+    {
+     "id": "morphling_waveform",
+     "name": "Waveform",
+     "cd": [
+      21,
+      18,
+      15,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "morphling_adaptive_strike_agi",
+     "name": "Adaptive Strike",
+     "cd": [
+      17,
+      14,
+      11,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "morphling_replicate",
+     "name": "Morph",
+     "cd": [
+      125,
+      90,
+      55
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "morphling_morph_replicate",
+     "name": "Morph Replicate",
+     "cd": [
+      2
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "muerta": {
+   "name": "Muerta",
+   "skills": [
+    {
+     "id": "muerta_dead_shot",
+     "name": "Dead Shot",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "muerta_the_calling",
+     "name": "The Calling",
+     "cd": [
+      30,
+      28,
+      26,
+      24
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "muerta_pierce_the_veil",
+     "name": "Pierce the Veil",
+     "cd": [
+      75,
+      60,
+      45
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "naga_siren": {
+   "name": "Naga Siren",
+   "skills": [
+    {
+     "id": "naga_siren_mirror_image",
+     "name": "Mirror Image",
+     "cd": [
+      40,
+      35,
+      30,
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "naga_siren_ensnare",
+     "name": "Ensnare",
+     "cd": [
+      21,
+      18,
+      15,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "naga_siren_reel_in",
+     "name": "Reel In",
+     "cd": [
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "naga_siren_song_of_the_siren",
+     "name": "Song of the Siren",
+     "cd": [
+      160,
+      130,
+      100
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "naga_siren_song_of_the_siren_cancel",
+     "name": "Song of the Siren End",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "furion": {
+   "name": "Nature's Prophet",
+   "skills": [
+    {
+     "id": "furion_sprout",
+     "name": "Sprout",
+     "cd": [
+      14,
+      12,
+      10,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "furion_teleportation",
+     "name": "Teleportation",
+     "cd": [
+      80,
+      60,
+      40,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "furion_force_of_nature",
+     "name": "Nature's Call",
+     "cd": [
+      45,
+      40,
+      35,
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "furion_wrath_of_nature",
+     "name": "Wrath of Nature",
+     "cd": [
+      85
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "necrolyte": {
+   "name": "Necrophos",
+   "skills": [
+    {
+     "id": "necrolyte_death_pulse",
+     "name": "Death Pulse",
+     "cd": [
+      8,
+      7,
+      6,
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "necrolyte_ghost_shroud",
+     "name": "Ghost Shroud",
+     "cd": [
+      28,
+      24,
+      20,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "necrolyte_death_seeker",
+     "name": "Death Seeker",
+     "cd": [
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "necrolyte_reapers_scythe",
+     "name": "Reaper's Scythe",
+     "cd": [
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "night_stalker": {
+   "name": "Night Stalker",
+   "skills": [
+    {
+     "id": "night_stalker_void",
+     "name": "Void",
+     "cd": [
+      11,
+      10,
+      9,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "night_stalker_crippling_fear",
+     "name": "Crippling Fear",
+     "cd": [
+      30,
+      25,
+      20,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "night_stalker_darkness",
+     "name": "Dark Ascension",
+     "cd": [
+      140,
+      135,
+      130
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "nyx_assassin": {
+   "name": "Nyx Assassin",
+   "skills": [
+    {
+     "id": "nyx_assassin_impale",
+     "name": "Impale",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "nyx_assassin_jolt",
+     "name": "Mind Flare",
+     "cd": [
+      11,
+      9.5,
+      8,
+      6.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "nyx_assassin_spiked_carapace",
+     "name": "Spiked Carapace",
+     "cd": [
+      20,
+      16,
+      12,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "nyx_assassin_vendetta",
+     "name": "Vendetta",
+     "cd": [
+      80,
+      70,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "ogre_magi": {
+   "name": "Ogre Magi",
+   "skills": [
+    {
+     "id": "ogre_magi_fireblast",
+     "name": "Fireblast",
+     "cd": [
+      14,
+      12,
+      10,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ogre_magi_ignite",
+     "name": "Ignite",
+     "cd": [
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ogre_magi_bloodlust",
+     "name": "Bloodlust",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "ogre_magi_unrefined_fireblast",
+     "name": "Unrefined Fireblast",
+     "cd": [
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ogre_magi_smash",
+     "name": "Fire Shield",
+     "cd": [
+      15
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "omniknight": {
+   "name": "Omniknight",
+   "skills": [
+    {
+     "id": "omniknight_purification",
+     "name": "Purification",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "omniknight_martyr",
+     "name": "Repel",
+     "cd": [
+      40,
+      35,
+      30,
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "omniknight_hammer_of_purity",
+     "name": "Hammer of Purity",
+     "cd": [
+      13,
+      10,
+      7,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "omniknight_guardian_angel",
+     "name": "Guardian Angel",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "oracle": {
+   "name": "Oracle",
+   "skills": [
+    {
+     "id": "oracle_fortunes_end",
+     "name": "Fortune's End",
+     "cd": [
+      18,
+      14,
+      10,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "oracle_fates_edict",
+     "name": "Fate's Edict",
+     "cd": [
+      14,
+      12,
+      10,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "oracle_purifying_flames",
+     "name": "Purifying Flames",
+     "cd": [
+      2.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "oracle_rain_of_destiny",
+     "name": "Rain of Destiny",
+     "cd": [
+      40
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "oracle_false_promise",
+     "name": "False Promise",
+     "cd": [
+      110,
+      85,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "obsidian_destroyer": {
+   "name": "Outworld Devourer",
+   "skills": [
+    {
+     "id": "obsidian_destroyer_arcane_orb",
+     "name": "Arcane Orb",
+     "cd": [
+      4.5,
+      3,
+      1.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "obsidian_destroyer_astral_imprisonment",
+     "name": "Astral Imprisonment",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "obsidian_destroyer_objurgation",
+     "name": "Objurgation",
+     "cd": [
+      36,
+      33,
+      30,
+      27
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "obsidian_destroyer_sanity_eclipse",
+     "name": "Sanity's Eclipse",
+     "cd": [
+      140,
+      130,
+      120
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "pangolier": {
+   "name": "Pangolier",
+   "skills": [
+    {
+     "id": "pangolier_swashbuckle",
+     "name": "Swashbuckle",
+     "cd": [
+      19,
+      16,
+      13,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "pangolier_shield_crash",
+     "name": "Shield Crash",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "pangolier_rollup",
+     "name": "Roll Up",
+     "cd": [
+      40
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "pangolier_gyroshell",
+     "name": "Rolling Thunder",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "phantom_assassin": {
+   "name": "Phantom Assassin",
+   "skills": [
+    {
+     "id": "phantom_assassin_stifling_dagger",
+     "name": "Stifling Dagger",
+     "cd": [
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "phantom_assassin_phantom_strike",
+     "name": "Phantom Strike",
+     "cd": [
+      0.1
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "phantom_assassin_fan_of_knives",
+     "name": "Fan of Knives",
+     "cd": [
+      14
+     ],
+     "ult": false,
+     "big": true
+    }
+   ]
+  },
+  "phantom_lancer": {
+   "name": "Phantom Lancer",
+   "skills": [
+    {
+     "id": "phantom_lancer_spirit_lance",
+     "name": "Spirit Lance",
+     "cd": [
+      10,
+      9,
+      8,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "phantom_lancer_doppelwalk",
+     "name": "Doppelganger",
+     "cd": [
+      22,
+      18,
+      14,
+      10
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "phantom_lancer_phantom_edge",
+     "name": "Phantom Rush",
+     "cd": [
+      15,
+      11,
+      7,
+      3
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "phoenix": {
+   "name": "Phoenix",
+   "skills": [
+    {
+     "id": "phoenix_icarus_dive",
+     "name": "Icarus Dive",
+     "cd": [
+      40,
+      35,
+      30,
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "phoenix_fire_spirits",
+     "name": "Fire Spirits",
+     "cd": [
+      50,
+      40,
+      30,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "phoenix_sun_ray",
+     "name": "Sun Ray",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "phoenix_supernova",
+     "name": "Supernova",
+     "cd": [
+      120
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "primal_beast": {
+   "name": "Primal Beast",
+   "skills": [
+    {
+     "id": "primal_beast_onslaught",
+     "name": "Onslaught",
+     "cd": [
+      25,
+      22,
+      19,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "primal_beast_trample",
+     "name": "Trample",
+     "cd": [
+      30,
+      27,
+      24,
+      21
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "primal_beast_rock_throw",
+     "name": "Rock Throw",
+     "cd": [
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "primal_beast_onslaught_release",
+     "name": "Begin Onslaught",
+     "cd": [
+      0.3
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "primal_beast_pulverize",
+     "name": "Pulverize",
+     "cd": [
+      45,
+      40,
+      35
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "puck": {
+   "name": "Puck",
+   "skills": [
+    {
+     "id": "puck_illusory_orb",
+     "name": "Illusory Orb",
+     "cd": [
+      12,
+      11,
+      10,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "puck_waning_rift",
+     "name": "Waning Rift",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "puck_phase_shift",
+     "name": "Phase Shift",
+     "cd": [
+      8,
+      7.5,
+      7,
+      6.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "puck_dream_coil",
+     "name": "Dream Coil",
+     "cd": [
+      80,
+      75,
+      70
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "pudge": {
+   "name": "Pudge",
+   "skills": [
+    {
+     "id": "pudge_meat_hook",
+     "name": "Meat Hook",
+     "cd": [
+      18,
+      16,
+      14,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "pudge_flesh_heap",
+     "name": "Meat Shield",
+     "cd": [
+      20,
+      19,
+      18,
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "pudge_dismember",
+     "name": "Dismember",
+     "cd": [
+      30,
+      25,
+      20
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "pugna": {
+   "name": "Pugna",
+   "skills": [
+    {
+     "id": "pugna_nether_blast",
+     "name": "Nether Blast",
+     "cd": [
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "pugna_decrepify",
+     "name": "Decrepify",
+     "cd": [
+      16,
+      13,
+      10,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "pugna_nether_ward",
+     "name": "Nether Ward",
+     "cd": [
+      40
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "pugna_life_drain",
+     "name": "Life Drain",
+     "cd": [
+      7
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "queenofpain": {
+   "name": "Queen of Pain",
+   "skills": [
+    {
+     "id": "queenofpain_shadow_strike",
+     "name": "Shadow Strike",
+     "cd": [
+      11,
+      9,
+      7,
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "queenofpain_blink",
+     "name": "Blink",
+     "cd": [
+      12,
+      10,
+      8,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "queenofpain_scream_of_pain",
+     "name": "Scream Of Pain",
+     "cd": [
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "queenofpain_sonic_wave",
+     "name": "Sonic Wave",
+     "cd": [
+      105,
+      90,
+      75
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "razor": {
+   "name": "Razor",
+   "skills": [
+    {
+     "id": "razor_plasma_field",
+     "name": "Plasma Field",
+     "cd": [
+      13,
+      12,
+      11,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "razor_static_link",
+     "name": "Static Link",
+     "cd": [
+      44,
+      36,
+      28,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "razor_eye_of_the_storm",
+     "name": "Eye of the Storm",
+     "cd": [
+      80,
+      70,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "riki": {
+   "name": "Riki",
+   "skills": [
+    {
+     "id": "riki_smoke_screen",
+     "name": "Smoke Screen",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "riki_blink_strike",
+     "name": "Blink Strike",
+     "cd": [
+      13,
+      10,
+      7,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "riki_tricks_of_the_trade",
+     "name": "Tricks of the Trade",
+     "cd": [
+      21,
+      18,
+      15,
+      12
+     ],
+     "ult": false,
+     "big": true
+    }
+   ]
+  },
+  "ringmaster": {
+   "name": "Ring Master",
+   "skills": [
+    {
+     "id": "ringmaster_tame_the_beasts",
+     "name": "Tame the Beasts",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ringmaster_the_box",
+     "name": "Escape Act",
+     "cd": [
+      38,
+      32,
+      26,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ringmaster_impalement",
+     "name": "Impalement Arts",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ringmaster_spotlight",
+     "name": "Spotlight",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ringmaster_wheel",
+     "name": "Wheel of Wonder",
+     "cd": [
+      90,
+      80,
+      70
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "ringmaster_tame_the_beasts_crack",
+     "name": "Crack",
+     "cd": [
+      0.5
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "rubick": {
+   "name": "Rubick",
+   "skills": [
+    {
+     "id": "rubick_telekinesis",
+     "name": "Telekinesis",
+     "cd": [
+      22,
+      19,
+      16,
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "rubick_fade_bolt",
+     "name": "Fade Bolt",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "rubick_spell_steal",
+     "name": "Spell Steal",
+     "cd": [
+      16,
+      10,
+      4
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "sand_king": {
+   "name": "Sand King",
+   "skills": [
+    {
+     "id": "sandking_burrowstrike",
+     "name": "Burrowstrike",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "sandking_sand_storm",
+     "name": "Sand Storm",
+     "cd": [
+      40,
+      34,
+      28,
+      22
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "sandking_scorpion_strike",
+     "name": "Stinger",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "sandking_epicenter",
+     "name": "Epicenter",
+     "cd": [
+      120,
+      110,
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "shadow_demon": {
+   "name": "Shadow Demon",
+   "skills": [
+    {
+     "id": "shadow_demon_disruption",
+     "name": "Disruption",
+     "cd": [
+      26,
+      24,
+      22,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shadow_demon_disseminate",
+     "name": "Disseminate",
+     "cd": [
+      26,
+      22,
+      18,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shadow_demon_shadow_poison",
+     "name": "Shadow Poison",
+     "cd": [
+      2.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shadow_demon_shadow_poison_release",
+     "name": "Shadow Poison Release",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shadow_demon_demonic_cleanse",
+     "name": "Demonic Cleanse",
+     "cd": [
+      40
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "shadow_demon_demonic_purge",
+     "name": "Demonic Purge",
+     "cd": [
+      70,
+      65,
+      60
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "nevermore": {
+   "name": "Shadow Fiend",
+   "skills": [
+    {
+     "id": "nevermore_shadowraze1",
+     "name": "Shadowraze",
+     "cd": [
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "nevermore_shadowraze2",
+     "name": "Shadowraze",
+     "cd": [
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "nevermore_shadowraze3",
+     "name": "Shadowraze",
+     "cd": [
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "nevermore_frenzy",
+     "name": "Feast of Souls",
+     "cd": [
+      21
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "nevermore_requiem",
+     "name": "Requiem of Souls",
+     "cd": [
+      120,
+      110,
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "shadow_shaman": {
+   "name": "Shadow Shaman",
+   "skills": [
+    {
+     "id": "shadow_shaman_ether_shock",
+     "name": "Ether Shock",
+     "cd": [
+      14,
+      12,
+      10,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shadow_shaman_voodoo",
+     "name": "Hex",
+     "cd": [
+      24,
+      20,
+      16,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shadow_shaman_shackles",
+     "name": "Shackles",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shadow_shaman_urnaconda",
+     "name": "Urnaconda",
+     "cd": [
+      50
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "shadow_shaman_mass_serpent_ward",
+     "name": "Mass Serpent Ward",
+     "cd": [
+      110
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "silencer": {
+   "name": "Silencer",
+   "skills": [
+    {
+     "id": "silencer_curse_of_the_silent",
+     "name": "Arcane Curse",
+     "cd": [
+      22,
+      20,
+      18,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "silencer_last_word",
+     "name": "Last Word",
+     "cd": [
+      22,
+      18,
+      14,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "silencer_global_silence",
+     "name": "Global Silence",
+     "cd": [
+      120
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "skywrath_mage": {
+   "name": "Skywrath Mage",
+   "skills": [
+    {
+     "id": "skywrath_mage_arcane_bolt",
+     "name": "Arcane Bolt",
+     "cd": [
+      5,
+      4,
+      3,
+      2
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "skywrath_mage_concussive_shot",
+     "name": "Concussive Shot",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "skywrath_mage_ancient_seal",
+     "name": "Ancient Seal",
+     "cd": [
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "skywrath_mage_mystic_flare",
+     "name": "Mystic Flare",
+     "cd": [
+      55,
+      35,
+      15
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "slardar": {
+   "name": "Slardar",
+   "skills": [
+    {
+     "id": "slardar_sprint",
+     "name": "Guardian Sprint",
+     "cd": [
+      33,
+      28,
+      23,
+      18
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "slardar_slithereen_crush",
+     "name": "Slithereen Crush",
+     "cd": [
+      8.5,
+      8,
+      7.5,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "slardar_amplify_damage",
+     "name": "Corrosive Haze",
+     "cd": [
+      5
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "slark": {
+   "name": "Slark",
+   "skills": [
+    {
+     "id": "slark_dark_pact",
+     "name": "Dark Pact",
+     "cd": [
+      9,
+      8,
+      7,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "slark_pounce",
+     "name": "Pounce",
+     "cd": [
+      24,
+      20,
+      16,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "slark_saltwater_shiv",
+     "name": "Saltwater Shiv",
+     "cd": [
+      12,
+      10.5,
+      9,
+      7.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "slark_depth_shroud",
+     "name": "Depth Shroud",
+     "cd": [
+      75
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "slark_shadow_dance",
+     "name": "Shadow Dance",
+     "cd": [
+      50,
+      40,
+      30
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "snapfire": {
+   "name": "Snapfire",
+   "skills": [
+    {
+     "id": "snapfire_scatterblast",
+     "name": "Scatterblast",
+     "cd": [
+      17,
+      14,
+      11,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "snapfire_firesnap_cookie",
+     "name": "Firesnap Cookie",
+     "cd": [
+      18,
+      17,
+      16,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "snapfire_lil_shredder",
+     "name": "Lil' Shredder",
+     "cd": [
+      21,
+      18,
+      15,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "snapfire_gobble_up",
+     "name": "Gobble Up",
+     "cd": [
+      40
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "snapfire_mortimer_kisses",
+     "name": "Mortimer Kisses",
+     "cd": [
+      120,
+      110,
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "sniper": {
+   "name": "Sniper",
+   "skills": [
+    {
+     "id": "sniper_take_aim",
+     "name": "Take Aim",
+     "cd": [
+      22,
+      20,
+      18,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "sniper_concussive_grenade",
+     "name": "Concussive Grenade",
+     "cd": [
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "sniper_assassinate",
+     "name": "Assassinate",
+     "cd": [
+      20,
+      15,
+      10
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "spectre": {
+   "name": "Spectre",
+   "skills": [
+    {
+     "id": "spectre_spectral_dagger",
+     "name": "Spectral Dagger",
+     "cd": [
+      22,
+      20,
+      18,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "spectre_shadow_step",
+     "name": "Shadow Step",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "spectre_reality",
+     "name": "Reality",
+     "cd": [
+      1.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "spectre_haunt",
+     "name": "Haunt",
+     "cd": [
+      160,
+      150,
+      140
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "spirit_breaker": {
+   "name": "Spirit Breaker",
+   "skills": [
+    {
+     "id": "spirit_breaker_charge_of_darkness",
+     "name": "Charge of Darkness",
+     "cd": [
+      22,
+      19,
+      16,
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "spirit_breaker_bulldoze",
+     "name": "Bulldoze",
+     "cd": [
+      22,
+      20,
+      18,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "spirit_breaker_planar_pocket",
+     "name": "Planar Pocket",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "spirit_breaker_nether_strike",
+     "name": "Nether Strike",
+     "cd": [
+      75,
+      55,
+      35
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "storm_spirit": {
+   "name": "Storm Spirit",
+   "skills": [
+    {
+     "id": "storm_spirit_static_remnant",
+     "name": "Static Remnant",
+     "cd": [
+      3.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "storm_spirit_electric_vortex",
+     "name": "Electric Vortex",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": true
+    }
+   ]
+  },
+  "sven": {
+   "name": "Sven",
+   "skills": [
+    {
+     "id": "sven_storm_bolt",
+     "name": "Storm Hammer",
+     "cd": [
+      21,
+      18,
+      15,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "sven_warcry",
+     "name": "Warcry",
+     "cd": [
+      36,
+      32,
+      28,
+      24
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "sven_gods_strength",
+     "name": "God's Strength",
+     "cd": [
+      110,
+      105,
+      100
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "techies": {
+   "name": "Techies",
+   "skills": [
+    {
+     "id": "techies_sticky_bomb",
+     "name": "Sticky Bomb",
+     "cd": [
+      16,
+      13,
+      10,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "techies_reactive_tazer",
+     "name": "Reactive Tazer",
+     "cd": [
+      26,
+      22,
+      18,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "techies_suicide",
+     "name": "Blast Off!",
+     "cd": [
+      40,
+      35,
+      30,
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "techies_minefield_sign",
+     "name": "Minefield Sign",
+     "cd": [
+      60
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "techies_land_mines",
+     "name": "Proximity Mines",
+     "cd": [
+      0.2
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "techies_reactive_tazer_stop",
+     "name": "Detonate Tazer",
+     "cd": [
+      0.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "techies_focused_detonate",
+     "name": "Detonate M.A.D.",
+     "cd": [
+      1
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "templar_assassin": {
+   "name": "Templar Assassin",
+   "skills": [
+    {
+     "id": "templar_assassin_refraction",
+     "name": "Refraction",
+     "cd": [
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "templar_assassin_meld",
+     "name": "Meld",
+     "cd": [
+      11,
+      9,
+      7,
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "templar_assassin_trap",
+     "name": "Trap",
+     "cd": [
+      0.5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "templar_assassin_trap_teleport",
+     "name": "Psionic Projection",
+     "cd": [
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "templar_assassin_psionic_trap",
+     "name": "Psionic Trap",
+     "cd": [
+      11,
+      8,
+      5
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "terrorblade": {
+   "name": "Terrorblade",
+   "skills": [
+    {
+     "id": "terrorblade_reflection",
+     "name": "Reflection",
+     "cd": [
+      23,
+      20,
+      17,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "terrorblade_conjure_image",
+     "name": "Conjure Image",
+     "cd": [
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "terrorblade_metamorphosis",
+     "name": "Metamorphosis",
+     "cd": [
+      145,
+      140,
+      135,
+      130
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "terrorblade_demon_zeal",
+     "name": "Demon Zeal",
+     "cd": [
+      45
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "terrorblade_terror_wave",
+     "name": "Terror Wave",
+     "cd": [
+      85
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "terrorblade_sunder",
+     "name": "Sunder",
+     "cd": [
+      110,
+      75,
+      40
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "tidehunter": {
+   "name": "Tidehunter",
+   "skills": [
+    {
+     "id": "tidehunter_gush",
+     "name": "Gush",
+     "cd": [
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tidehunter_kraken_shell",
+     "name": "Kraken Shell",
+     "cd": [
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tidehunter_anchor_smash",
+     "name": "Anchor Smash",
+     "cd": [
+      7,
+      6,
+      5,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tidehunter_dead_in_the_water",
+     "name": "Dead in the Water",
+     "cd": [
+      35
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tidehunter_ravage",
+     "name": "Ravage",
+     "cd": [
+      150,
+      145,
+      140
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "shredder": {
+   "name": "Timbersaw",
+   "skills": [
+    {
+     "id": "shredder_whirling_death",
+     "name": "Whirling Death",
+     "cd": [
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shredder_timber_chain",
+     "name": "Timber Chain",
+     "cd": [
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "shredder_flamethrower",
+     "name": "Flamethrower",
+     "cd": [
+      20
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "shredder_chakram",
+     "name": "Chakram",
+     "cd": [
+      8
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "tinker": {
+   "name": "Tinker",
+   "skills": [
+    {
+     "id": "tinker_laser",
+     "name": "Laser",
+     "cd": [
+      19,
+      18,
+      17,
+      16
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tinker_march_of_the_machines",
+     "name": "March of the Machines",
+     "cd": [
+      35,
+      33,
+      31,
+      29
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tinker_deploy_turrets",
+     "name": "Deploy Turrets",
+     "cd": [
+      24,
+      22,
+      20,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tinker_warp_grenade",
+     "name": "Warp Flare",
+     "cd": [
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tinker_keen_teleport",
+     "name": "Keen Conveyance",
+     "cd": [
+      50
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "tinker_rearm",
+     "name": "Rearm",
+     "cd": [
+      5.5,
+      5,
+      4.5
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "tiny": {
+   "name": "Tiny",
+   "skills": [
+    {
+     "id": "tiny_avalanche",
+     "name": "Avalanche",
+     "cd": [
+      23,
+      20,
+      17,
+      14
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "tiny_toss",
+     "name": "Toss",
+     "cd": [
+      20,
+      17,
+      14,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tiny_tree_grab",
+     "name": "Tree Grab",
+     "cd": [
+      16,
+      13,
+      10,
+      7
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tiny_tree_channel",
+     "name": "Tree Volley",
+     "cd": [
+      17
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "treant": {
+   "name": "Treant Protector",
+   "skills": [
+    {
+     "id": "treant_natures_grasp",
+     "name": "Nature's Grasp",
+     "cd": [
+      23,
+      21,
+      19,
+      17
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "treant_leech_seed",
+     "name": "Leech Seed",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "treant_living_armor",
+     "name": "Living Armor",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "treant_overgrowth",
+     "name": "Overgrowth",
+     "cd": [
+      110,
+      100,
+      90
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "troll_warlord": {
+   "name": "Troll Warlord",
+   "skills": [
+    {
+     "id": "troll_warlord_whirling_axes_ranged",
+     "name": "Whirling Axes (Ranged)",
+     "cd": [
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "troll_warlord_whirling_axes_melee",
+     "name": "Whirling Axes (Melee)",
+     "cd": [
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "troll_warlord_battle_trance",
+     "name": "Battle Trance",
+     "cd": [
+      90,
+      80,
+      70
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "tusk": {
+   "name": "Tusk",
+   "skills": [
+    {
+     "id": "tusk_ice_shards",
+     "name": "Ice Shards",
+     "cd": [
+      23,
+      20,
+      17,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tusk_snowball",
+     "name": "Snowball",
+     "cd": [
+      21,
+      19,
+      17,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tusk_tag_team",
+     "name": "Tag Team",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tusk_drinking_buddies",
+     "name": "Drinking Buddies",
+     "cd": [
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tusk_walrus_kick",
+     "name": "Walrus Kick",
+     "cd": [
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "tusk_walrus_punch",
+     "name": "Walrus PUNCH!",
+     "cd": [
+      16,
+      13,
+      10
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "abyssal_underlord": {
+   "name": "Underlord",
+   "skills": [
+    {
+     "id": "abyssal_underlord_firestorm",
+     "name": "Firestorm",
+     "cd": [
+      16,
+      15,
+      14,
+      13
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "abyssal_underlord_pit_of_malice",
+     "name": "Pit of Malice",
+     "cd": [
+      30,
+      25,
+      20,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "abyssal_underlord_dark_portal",
+     "name": "Fiend's Gate",
+     "cd": [
+      115,
+      105,
+      95
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "undying": {
+   "name": "Undying",
+   "skills": [
+    {
+     "id": "undying_decay",
+     "name": "Decay",
+     "cd": [
+      13,
+      10,
+      7,
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "undying_soul_rip",
+     "name": "Soul Rip",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "undying_tombstone",
+     "name": "Tombstone",
+     "cd": [
+      80
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "undying_bite",
+     "name": "Zombie Bite",
+     "cd": [
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "undying_flesh_golem",
+     "name": "Flesh Golem",
+     "cd": [
+      140
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "ursa": {
+   "name": "Ursa",
+   "skills": [
+    {
+     "id": "ursa_earthshock",
+     "name": "Earthshock",
+     "cd": [
+      15,
+      13,
+      11,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ursa_overpower",
+     "name": "Overpower",
+     "cd": [
+      12,
+      11,
+      10,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "ursa_enrage",
+     "name": "Enrage",
+     "cd": [
+      60,
+      45,
+      30
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "vengefulspirit": {
+   "name": "Vengeful Spirit",
+   "skills": [
+    {
+     "id": "vengefulspirit_magic_missile",
+     "name": "Magic Missile",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "vengefulspirit_wave_of_terror",
+     "name": "Wave of Terror",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "vengefulspirit_nether_swap",
+     "name": "Nether Swap",
+     "cd": [
+      46,
+      38,
+      30
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "venomancer": {
+   "name": "Venomancer",
+   "skills": [
+    {
+     "id": "venomancer_venomous_gale",
+     "name": "Venomous Gale",
+     "cd": [
+      21,
+      20,
+      19,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "venomancer_snakebite",
+     "name": "Snakebite",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "venomancer_plague_ward",
+     "name": "Plague Ward",
+     "cd": [
+      5
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "venomancer_noxious_plague",
+     "name": "Noxious Plague",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "viper": {
+   "name": "Viper",
+   "skills": [
+    {
+     "id": "viper_nethertoxin",
+     "name": "Nethertoxin",
+     "cd": [
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "viper_nose_dive",
+     "name": "Nosedive",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "viper_viper_strike",
+     "name": "Viper Strike",
+     "cd": [
+      50,
+      40,
+      30
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "visage": {
+   "name": "Visage",
+   "skills": [
+    {
+     "id": "visage_grave_chill",
+     "name": "Grave Chill",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "visage_soul_assumption",
+     "name": "Soul Assumption",
+     "cd": [
+      4
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "visage_summon_familiars",
+     "name": "Summon Familiars",
+     "cd": [
+      120,
+      110,
+      100
+     ],
+     "ult": true,
+     "big": true
+    },
+    {
+     "id": "visage_summon_familiars_stone_form",
+     "name": "Stone Form",
+     "cd": [
+      11
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "void_spirit": {
+   "name": "Void Spirit",
+   "skills": [
+    {
+     "id": "void_spirit_aether_remnant",
+     "name": "Aether Remnant",
+     "cd": [
+      17,
+      15,
+      13,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "void_spirit_dissimilate",
+     "name": "Dissimilate",
+     "cd": [
+      20,
+      17,
+      14,
+      11
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "void_spirit_resonant_pulse",
+     "name": "Resonant Pulse",
+     "cd": [
+      18
+     ],
+     "ult": false,
+     "big": false
+    }
+   ]
+  },
+  "warlock": {
+   "name": "Warlock",
+   "skills": [
+    {
+     "id": "warlock_fatal_bonds",
+     "name": "Fatal Bonds",
+     "cd": [
+      42,
+      34,
+      26,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "warlock_shadow_word",
+     "name": "Shadow Word",
+     "cd": [
+      15,
+      14,
+      13,
+      12
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "warlock_upheaval",
+     "name": "Upheaval",
+     "cd": [
+      45,
+      40,
+      35,
+      30
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "warlock_rain_of_chaos",
+     "name": "Chaotic Offering",
+     "cd": [
+      165
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "weaver": {
+   "name": "Weaver",
+   "skills": [
+    {
+     "id": "weaver_the_swarm",
+     "name": "The Swarm",
+     "cd": [
+      44,
+      36,
+      28,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "weaver_shukuchi",
+     "name": "Shukuchi",
+     "cd": [
+      15,
+      12,
+      9,
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "weaver_geminate_attack",
+     "name": "Geminate Attack",
+     "cd": [
+      9,
+      7,
+      5,
+      3
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "weaver_time_lapse",
+     "name": "Time Lapse",
+     "cd": [
+      70,
+      55,
+      40
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "windrunner": {
+   "name": "Windranger",
+   "skills": [
+    {
+     "id": "windrunner_shackleshot",
+     "name": "Shackleshot",
+     "cd": [
+      16,
+      14,
+      12,
+      10
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "windrunner_powershot",
+     "name": "Powershot",
+     "cd": [
+      12,
+      11,
+      10,
+      9
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "windrunner_windrun",
+     "name": "Windrun",
+     "cd": [
+      14,
+      13,
+      12,
+      11
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "windrunner_gale_force",
+     "name": "Gale Force",
+     "cd": [
+      25
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "windrunner_focusfire",
+     "name": "Focus Fire",
+     "cd": [
+      50,
+      40,
+      30
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "winter_wyvern": {
+   "name": "Winter Wyvern",
+   "skills": [
+    {
+     "id": "winter_wyvern_arctic_burn",
+     "name": "Arctic Burn",
+     "cd": [
+      29,
+      26,
+      23,
+      20
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "winter_wyvern_splinter_blast",
+     "name": "Splinter Blast",
+     "cd": [
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "winter_wyvern_cold_embrace",
+     "name": "Cold Embrace",
+     "cd": [
+      24,
+      21,
+      18,
+      15
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "winter_wyvern_winters_curse",
+     "name": "Winter's Curse",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "witch_doctor": {
+   "name": "Witch Doctor",
+   "skills": [
+    {
+     "id": "witch_doctor_paralyzing_cask",
+     "name": "Paralyzing Cask",
+     "cd": [
+      20,
+      18,
+      16,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "witch_doctor_maledict",
+     "name": "Maledict",
+     "cd": [
+      30,
+      26,
+      22,
+      18
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "witch_doctor_voodoo_switcheroo",
+     "name": "Voodoo Switcheroo",
+     "cd": [
+      50
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "witch_doctor_death_ward",
+     "name": "Death Ward",
+     "cd": [
+      100,
+      90,
+      80
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "skeleton_king": {
+   "name": "Wraith King",
+   "skills": [
+    {
+     "id": "skeleton_king_hellfire_blast",
+     "name": "Wraithfire Blast",
+     "cd": [
+      14,
+      12,
+      10,
+      8
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "skeleton_king_bone_guard",
+     "name": "Bone Guard",
+     "cd": [
+      45
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "skeleton_king_reincarnation",
+     "name": "Reincarnation",
+     "cd": [
+      180,
+      150,
+      120
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  },
+  "zuus": {
+   "name": "Zeus",
+   "skills": [
+    {
+     "id": "zuus_arc_lightning",
+     "name": "Arc Lightning",
+     "cd": [
+      1.6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "zuus_lightning_bolt",
+     "name": "Lightning Bolt",
+     "cd": [
+      6
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "zuus_heavenly_jump",
+     "name": "Heavenly Jump",
+     "cd": [
+      26,
+      22,
+      18,
+      14
+     ],
+     "ult": false,
+     "big": false
+    },
+    {
+     "id": "zuus_cloud",
+     "name": "Nimbus",
+     "cd": [
+      45
+     ],
+     "ult": false,
+     "big": true
+    },
+    {
+     "id": "zuus_thundergods_wrath",
+     "name": "Thundergod's Wrath",
+     "cd": [
+      130
+     ],
+     "ult": true,
+     "big": true
+    }
+   ]
+  }
+ }
+}

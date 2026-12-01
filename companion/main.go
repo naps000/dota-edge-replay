@@ -34,6 +34,9 @@ var indexHTML []byte
 //go:embed web/overlay.html
 var overlayHTML []byte
 
+//go:embed abilities.json
+var abilitiesJSON []byte
+
 //go:embed rules.json
 var defaultRules []byte
 
@@ -52,8 +55,60 @@ type server struct {
 	hero     string
 	lastSeen time.Time
 	cds      []Cooldown
+	heroes   map[string]HeroSkills // abilities.json
+	enemies  []string              // hero keys the player picked for this match
+	match    string
 	subs     map[chan []byte]bool
 	dump     io.Writer
+}
+
+// HeroSkills is one hero's entry in abilities.json.
+type HeroSkills struct {
+	Name   string  `json:"name"`
+	Skills []Skill `json:"skills"`
+}
+
+func loadHeroes() map[string]HeroSkills {
+	var f struct {
+		Heroes map[string]HeroSkills `json:"heroes"`
+	}
+	if err := json.Unmarshal(abilitiesJSON, &f); err != nil {
+		log.Fatalf("abilities.json: %v", err)
+	}
+	return f.Heroes
+}
+
+// enemyView is what the widgets draw: each picked enemy with its big skills and any running countdown.
+func (s *server) enemyView() []map[string]any {
+	timers := s.engine.EnemyTimers()
+	out := []map[string]any{}
+	for _, key := range s.enemies {
+		skills := []map[string]any{}
+		for _, k := range s.heroes[key].Skills {
+			if !k.Big {
+				continue
+			}
+			m := map[string]any{"id": k.ID, "name": k.Name, "ult": k.Ult, "cd": k.AssumedCooldown(s.clock)}
+			if t, ok := timers[k.ID]; ok {
+				m["left"], m["total"] = t[0], t[1]
+			}
+			skills = append(skills, m)
+		}
+		out = append(out, map[string]any{"hero": key, "name": s.heroes[key].Name, "skills": skills})
+	}
+	return out
+}
+
+// findSkill looks an ability up among the picked enemies only.
+func (s *server) findSkill(id string) (Skill, bool) {
+	for _, key := range s.enemies {
+		for _, k := range s.heroes[key].Skills {
+			if k.ID == id {
+				return k, true
+			}
+		}
+	}
+	return Skill{}, false
 }
 
 func loadConfig() (config, string) {
@@ -187,7 +242,7 @@ func (s *server) publish(kind string, v any) {
 
 func (s *server) status() map[string]any {
 	return map[string]any{
-		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds,
+		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(),
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
 	}
 }
@@ -200,6 +255,12 @@ func (s *server) handle(snap *Snapshot) {
 		s.state = "menu"
 		s.publish("status", s.status())
 		return
+	}
+	if snap.Map.MatchID != s.match { // a new match: forget the previous enemy lineup
+		if s.match != "" {
+			s.enemies = nil
+		}
+		s.match = snap.Map.MatchID
 	}
 	s.clock, s.state = snap.Map.Clock, snap.Map.GameState
 	if snap.Hero != nil {
@@ -269,6 +330,65 @@ func (s *server) routes(mux *http.ServeMux) {
 		s.publish("status", s.status())
 		s.mu.Unlock()
 	})
+	mux.HandleFunc("/api/heroes", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(abilitiesJSON)
+	})
+	// jsonPost decodes a same-origin JSON POST (other sites cannot send one without a CORS preflight).
+	jsonPost := func(w http.ResponseWriter, r *http.Request, v any) bool {
+		if r.Method != http.MethodPost || r.Header.Get("Content-Type") != "application/json" || json.NewDecoder(r.Body).Decode(v) != nil {
+			http.Error(w, "bad request", http.StatusBadRequest)
+			return false
+		}
+		return true
+	}
+	mux.HandleFunc("/api/enemies", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Heroes []string `json:"heroes"`
+		}
+		if !jsonPost(w, r, &in) {
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.enemies = nil
+		for _, h := range in.Heroes {
+			if _, ok := s.heroes[h]; ok && len(s.enemies) < 5 {
+				s.enemies = append(s.enemies, h)
+			}
+		}
+		s.publish("status", s.status())
+	})
+	// {"id": "enigma_black_hole"} starts that countdown (again = cancel); {"slot": 2} is the second enemy's ultimate.
+	mux.HandleFunc("/api/cast", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			ID   string `json:"id"`
+			Slot int    `json:"slot"`
+		}
+		if !jsonPost(w, r, &in) {
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if in.ID == "" && in.Slot >= 1 && in.Slot <= len(s.enemies) {
+			for _, k := range s.heroes[s.enemies[in.Slot-1]].Skills {
+				if k.Big && (k.Ult || in.ID == "") {
+					in.ID = k.ID
+				}
+			}
+		}
+		k, ok := s.findSkill(in.ID)
+		if !ok {
+			http.Error(w, "not one of the picked enemies' abilities", http.StatusNotFound)
+			return
+		}
+		if _, running := s.engine.EnemyTimers()[k.ID]; running && in.Slot == 0 {
+			s.engine.Cancel(k.ID)
+		} else {
+			s.engine.Cast(k)
+		}
+		s.publish("status", s.status())
+	})
 	mux.HandleFunc("/events", func(w http.ResponseWriter, r *http.Request) {
 		fl, ok := w.(http.Flusher)
 		if !ok {
@@ -301,6 +421,9 @@ func (s *server) routes(mux *http.ServeMux) {
 // simulate plays a fake match so the widget can be tried without Dota.
 func (s *server) simulate() {
 	alive, dead := true, false
+	s.mu.Lock()
+	s.enemies = []string{"enigma", "tidehunter", "faceless_void", "lion", "sniper"}
+	s.mu.Unlock()
 	for clock := -60; clock <= 1700; clock++ {
 		time.Sleep(50 * time.Millisecond)
 		snap := &Snapshot{}
@@ -340,7 +463,7 @@ func main() {
 	log.SetFlags(log.Ltime)
 
 	cfg, cfgPath := loadConfig()
-	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting"}
+	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", heroes: loadHeroes()}
 	s.saveConfig()
 
 	if path, err := install(*dota, *port, cfg.Token); err != nil {

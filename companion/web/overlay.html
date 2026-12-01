@@ -21,22 +21,99 @@
   .chip.ult { border-left: 3px solid #e3b34f; } .chip.ready b { color: #3ec46d; }
   .chip.soon { background: rgba(227,179,79,.22); }
   .sep { height: 4px; }
+  .chip img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; align-self: center; }
+  /* enemy big skills: the only clickable part of the overlay */
+  .clickable { pointer-events: auto; }
+  #enemies { position: absolute; left: 10px; top: 30%; display: grid; gap: 5px; }
+  .erow { display: flex; gap: 4px; align-items: center; }
+  .erow > img { width: 26px; height: 26px; border-radius: 50%; background: rgba(10,12,15,.6); }
+  .skill { position: relative; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; overflow: hidden; background: #111; cursor: pointer; opacity: .8; }
+  .skill:hover { opacity: 1; border-color: #e3b34f; }
+  .skill img { width: 100%; height: 100%; display: block; }
+  .skill span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 "Segoe UI", system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; }
+  .skill.run { opacity: 1; border-color: #e0503c; } .skill.run img { filter: grayscale(1) brightness(.45); }
+  .skill.soon { border-color: #e3b34f; box-shadow: 0 0 10px rgba(227,179,79,.8); }
+  .skill .fill { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(224,80,60,.35); }
+  #pickbtn { justify-self: start; padding: 3px 9px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 7px; cursor: pointer; }
+  #picker { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(760px, 92vw); max-height: 80vh; overflow: auto; padding: 14px; display: none;
+    background: rgba(10,12,15,.94); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #picker.open { display: block; }
+  #picker h2 { margin: 0 0 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  #picker h2 button { padding: 4px 14px; font: inherit; color: #14100a; background: #e3b34f; border: 0; border-radius: 7px; cursor: pointer; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; }
+  #grid button { aspect-ratio: 1; overflow: hidden; color: #cfd3d8; font: 600 9px/1.1 "Segoe UI", system-ui, sans-serif; padding: 2px; background: none; border: 2px solid transparent; border-radius: 8px; cursor: pointer; opacity: .75; }
+  #grid button:hover { opacity: 1; } #grid button.on { border-color: #e0503c; opacity: 1; background: rgba(224,80,60,.2); }
+  #grid img { width: 100%; height: 100%; object-fit: contain; display: block; }
 </style>
-<div id="hud"><div id="toast"></div><div id="strip"></div></div>
+<div id="hud"><div id="toast"></div><div id="strip"></div><div id="enemies"></div>
+  <div id="picker" class="clickable"><h2><span id="picktitle">Pick the five enemy heroes</span><button id="pickdone">Done</button></h2><div id="grid"></div></div>
+</div>
 <script>
 const q = new URLSearchParams(location.search);
 if (q.has("preview")) document.body.classList.add("preview");   // visible background for trying it in a browser
 let rules = [], st = { clock: 0, role: 5, connected: false, state: "", cooldowns: [] }, hideAt = 0;
 const fmt = (t) => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
 const nextAt = (r, c) => { let at = r.first; if (c > r.first) { if (!r.every) return null; at = r.first + Math.ceil((c - r.first) / r.every) * r.every; } return r.until && at > r.until ? null : at; };
-const chip = (cls, text, val) => { const d = document.createElement("div"), b = document.createElement("b"); d.className = "chip " + cls; d.textContent = text; b.textContent = val; d.append(b); return d; };
+const CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react";
+// Real ability / item / hero art from Valve's CDN; a broken image just disappears and the text stays.
+const icon = (src) => { const i = document.createElement("img"); i.src = src; i.alt = ""; i.onerror = () => i.remove(); return i; };
+const skillIcon = (id) => icon(`${CDN}/${id.startsWith("item_") ? "items/" + id.slice(5) : "abilities/" + id}.png`);
+const heroIcon = (key) => icon(`${CDN}/heroes/icons/${key}.png`);
+const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const chip = (cls, text, val, img) => { const d = document.createElement("div"), b = document.createElement("b"); d.className = "chip " + cls; d.textContent = text; if (img) d.prepend(img); b.textContent = val; d.append(b); return d; };
+
+let heroes = null, picked = [];
+function renderEnemies(live) {
+  const box = document.getElementById("enemies"); box.innerHTML = "";
+  if (!live) { document.getElementById("picker").classList.remove("open"); return; }
+  for (const e of st.enemies || []) {
+    const row = document.createElement("div"); row.className = "erow"; row.append(heroIcon(e.hero));
+    for (const k of e.skills) {
+      const b = document.createElement("button"), run = k.left > 0;
+      b.className = "skill clickable" + (run ? " run" : "") + (run && k.left <= 15 ? " soon" : "");
+      b.title = `${e.name}: ${k.name} (${k.cd}s). Click when you see it used.`;
+      b.append(skillIcon(k.id));
+      if (run) { const f = document.createElement("i"), s = document.createElement("span"); f.className = "fill"; f.style.height = (100 * k.left / k.total) + "%"; s.textContent = k.left; b.append(f, s); }
+      b.onclick = () => post("/api/cast", { id: k.id });
+      row.append(b);
+    }
+    box.append(row);
+  }
+  const pb = document.createElement("button"); pb.id = "pickbtn"; pb.className = "clickable";
+  pb.textContent = (st.enemies || []).length ? "Change enemies" : "Set enemy heroes";
+  pb.onclick = openPicker; box.append(pb);
+}
+async function openPicker() {
+  if (!heroes) heroes = (await (await fetch("/api/heroes")).json()).heroes;
+  picked = (st.enemies || []).map((e) => e.hero);
+  const grid = document.getElementById("grid"); grid.innerHTML = "";
+  for (const [key, h] of Object.entries(heroes)) {
+    const b = document.createElement("button"); b.title = h.name; b.className = picked.includes(key) ? "on" : "";
+    const im = heroIcon(key); im.onerror = () => { im.remove(); b.textContent = h.name; };   // no icon yet (new hero): show the name
+    b.append(im);
+    b.onclick = () => {
+      if (picked.includes(key)) picked = picked.filter((x) => x !== key); else if (picked.length < 5) picked.push(key);
+      b.className = picked.includes(key) ? "on" : "";
+      document.getElementById("picktitle").textContent = `Pick the five enemy heroes (${picked.length}/5)`;
+    };
+    grid.append(b);
+  }
+  document.getElementById("picktitle").textContent = `Pick the five enemy heroes (${picked.length}/5)`;
+  document.getElementById("picker").classList.add("open");
+}
+window.openPicker = openPicker;
+document.getElementById("pickdone").onclick = () => { document.getElementById("picker").classList.remove("open"); post("/api/enemies", { heroes: picked }); setClickable(false); };
+// In the desktop overlay the window ignores the mouse except while the cursor is over a .clickable element.
+const setClickable = (on) => window.overlayShell && window.overlayShell.setClickable(on);
+addEventListener("mousemove", (e) => setClickable(!!(e.target.closest && e.target.closest(".clickable"))));
 
 function render() {
   const live = st.connected && /IN_PROGRESS|PRE_GAME/.test(st.state);
   document.getElementById("hud").classList.toggle("live", live);
   const strip = document.getElementById("strip"); strip.innerHTML = "";
+  renderEnemies(live);
   if (!live) return;
-  for (const c of (st.cooldowns || []).slice(0, 4)) strip.append(chip((c.ult ? "ult " : "") + (c.seconds ? "" : "ready"), c.label, c.seconds ? fmt(c.seconds) : "ready"));
+  for (const c of (st.cooldowns || []).slice(0, 4)) strip.append(chip((c.ult ? "ult " : "") + (c.seconds ? "" : "ready"), c.label, c.seconds ? fmt(c.seconds) : "ready", skillIcon(c.name)));
   const up = rules.filter((r) => !r.off && (!r.roles || !r.roles.length || r.roles.includes(st.role)))
     .map((r) => ({ r, at: nextAt(r, st.clock) })).filter((x) => x.at !== null && x.at - st.clock <= 300).sort((a, b) => a.at - b.at).slice(0, 3);
   if (up.length && strip.children.length) { const s = document.createElement("div"); s.className = "sep"; strip.append(s); }

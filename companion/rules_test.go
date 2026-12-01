@@ -141,3 +141,28 @@ func TestCooldownsAndReadyAlert(t *testing.T) {
 		t.Fatalf("repeated: %+v", got)
 	}
 }
+
+func TestEnemyTimer(t *testing.T) {
+	bh := Skill{ID: "enigma_black_hole", Name: "Black Hole", CD: []float64{180, 170, 160}, Ult: true}
+	if bh.AssumedCooldown(300) != 180 || bh.AssumedCooldown(800) != 170 || bh.AssumedCooldown(2000) != 160 {
+		t.Fatalf("assumed cooldowns wrong: %d %d %d", bh.AssumedCooldown(300), bh.AssumedCooldown(800), bh.AssumedCooldown(2000))
+	}
+	e := &Engine{}
+	e.Update(snap(1000))
+	e.Cast(bh)
+	if tm := e.EnemyTimers()["enigma_black_hole"]; tm != [2]int{170, 170} {
+		t.Fatalf("timer = %v", tm)
+	}
+	var texts []string
+	for c := 1001; c <= 1175; c++ {
+		for _, a := range e.Update(snap(c)) {
+			texts = append(texts, a.Text)
+		}
+	}
+	if len(texts) != 2 || texts[0] != "Black Hole could be back in 15 seconds" || texts[1] != "Black Hole could be ready again" {
+		t.Fatalf("got %v", texts)
+	}
+	if len(e.EnemyTimers()) != 0 {
+		t.Fatal("timer not cleared")
+	}
+}

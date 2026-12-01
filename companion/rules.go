@@ -117,6 +117,58 @@ type Engine struct {
 	started   bool
 	cds       map[string]int // ability / item name -> last seen cooldown
 	midasIdle int            // clock when Hand of Midas became ready, -1 if not tracked
+	enemy     map[string]*enemyTimer
+}
+
+// enemyTimer counts down an enemy ability the player reported seeing (button, hotkey).
+type enemyTimer struct {
+	name         string
+	start, ready int // game clock
+	warned       bool
+}
+
+// Skill is one ability from abilities.json.
+type Skill struct {
+	ID   string    `json:"id"`
+	Name string    `json:"name"`
+	CD   []float64 `json:"cd"`
+	Ult  bool      `json:"ult"`
+	Big  bool      `json:"big"`
+}
+
+// AssumedCooldown picks a cooldown for an enemy ability whose level we cannot see: the level a hero
+// typically has at this game time, so the estimate errs towards "back sooner".
+func (k Skill) AssumedCooldown(clock int) int {
+	if len(k.CD) == 0 {
+		return 0
+	}
+	lvl := 0
+	switch {
+	case len(k.CD) == 3: // ultimate: levels 6 / 12 / 18
+		lvl = min(2, max(0, clock/720))
+	case len(k.CD) > 1: // basic ability: maxed around 8-10 minutes
+		lvl = min(len(k.CD)-1, max(0, clock/150))
+	}
+	return int(k.CD[lvl] + 0.5)
+}
+
+// Cast starts (or restarts) the countdown for an enemy ability at the current game time.
+func (e *Engine) Cast(k Skill) {
+	if e.enemy == nil {
+		e.enemy = map[string]*enemyTimer{}
+	}
+	e.enemy[k.ID] = &enemyTimer{name: k.Name, start: e.lastClock, ready: e.lastClock + k.AssumedCooldown(e.lastClock)}
+}
+
+func (e *Engine) Cancel(id string) { delete(e.enemy, id) }
+
+// EnemyTimers returns seconds left and total per tracked ability id.
+func (e *Engine) EnemyTimers() map[string][2]int {
+	out := map[string][2]int{}
+	for id, t := range e.enemy {
+		out[id] = [2]int{max(0, t.ready-e.lastClock), t.ready - t.start}
+	}
+	return out
 }
 
 // Cooldown is one of the player's own long cooldowns, for the overlay.
@@ -179,7 +231,7 @@ func Cooldowns(s *Snapshot) []Cooldown {
 
 func (e *Engine) reset(match string) {
 	e.match, e.fired, e.towers, e.wardCD, e.wasAlive, e.started = match, map[string]int{}, nil, -1, true, true
-	e.cds, e.midasIdle = nil, -1
+	e.cds, e.midasIdle, e.enemy = nil, -1, nil
 }
 
 // once reports whether key may fire now: never fired, or last fired at least `again` seconds ago (again > 0).
@@ -278,6 +330,24 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 	if s.Hero != nil && s.Hero.BuybackCost != nil && s.Player != nil && clock >= 1500 && s.Hero.BuybackCooldown == 0 {
 		if short := *s.Hero.BuybackCost - s.Player.Gold; short > 0 && e.once("no_buyback", clock, 240) {
 			say("no_buyback", "state", fmt.Sprintf("No buyback: you are %d gold short", short))
+		}
+	}
+
+	// enemy abilities the player reported
+	ids := make([]string, 0, len(e.enemy))
+	for id := range e.enemy {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		t := e.enemy[id]
+		switch left := t.ready - clock; {
+		case left <= 0:
+			say("enemy_ready", "enemy", t.name+" could be ready again")
+			delete(e.enemy, id)
+		case left <= 15 && !t.warned && t.ready-t.start > 30:
+			t.warned = true
+			say("enemy_soon", "enemy", fmt.Sprintf("%s could be back in %d seconds", t.name, left))
 		}
 	}
 
