@@ -19,8 +19,8 @@ on:
         description: Number of recent top-bracket matches for the stats dataset only
         default: "60"
       patch:
-        description: Patch prefix (7.42 also covers 7.42a/b/...)
-        default: "7.42"
+        description: Patch (7.42 = whole family, 7.42a = from that letter patch on)
+        default: "7.42a"
       max_matches:
         description: Keep only the newest N pro/high-MMR matches
         default: "150"

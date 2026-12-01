@@ -44,11 +44,11 @@ OpenDota API (match lists, cluster, replay_salt, patch) ──► Valve replay C
 ## Getting matches
 Requirements: Go ≥ 1.22, Python 3.10+, Node 20+ (Pillow only for the alignment check).
 ```bash
-# recent professional matches on 7.42 (the prefix also covers 7.42a/b/...)
-python3 pipeline/build_matches.py --pro --limit 20 --patch 7.42
+# recent professional matches from 7.42a on (use 7.42 for the whole 7.42 family)
+python3 pipeline/build_matches.py --pro --limit 20 --patch 7.42a
 
 # recent top-bracket (Divine/Immortal average) ranked pubs
-python3 pipeline/build_matches.py --high-mmr --limit 20 --patch 7.42
+python3 pipeline/build_matches.py --high-mmr --limit 20 --patch 7.42a
 
 # specific matches, or the recent ranked games of one account (marks the focus hero; the id is NOT written to output)
 python3 pipeline/build_matches.py 9111733545 9111693695 --account <steam32_account_id>
@@ -69,7 +69,10 @@ Notes:
 - Matches already built with the current schema are skipped, so the commands are safe to re-run. `--since YYYY-MM-DD` narrows by date.
 - `.github/workflows/ingest.yml` runs the pro and high-MMR ingest from the GitHub Actions tab and commits the result.
   It keeps a capped set of playback matches and adds a larger batch to the stats dataset. It is manual by default.
-- OpenDota reports patches without letters, so 7.42a/b/c are all "7.42". Its top public bracket is "tier 75" (Divine 5 / Immortal average).
+- **Letter patches:** OpenDota reports patches without letters, so `pipeline/patches.py` holds the release time of each letter patch
+  (7.42a: 2026-11-24 23:39 UTC) and matches are labelled by start time. `--patch 7.42a` picks only matches from that release on.
+  When a new letter patch ships, add one line to that table and run `python3 pipeline/patches.py` to relabel existing data.
+- OpenDota's top public bracket is "tier 75" (Divine 5 / Immortal average).
 - Fresh public matches have no replay location yet; the pipeline asks OpenDota to look the match up and waits.
 - Valve still names replays `.dem.bz2` but serves **zstd** for recent matches. `cmd/decompress` checks the magic bytes.
 - The replay CDN is **http-only**. If plain HTTP is blocked on your network, set `REPLAY_RELAY` to an HTTPS relay you control.

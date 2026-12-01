@@ -17,7 +17,8 @@ Every built match also gets one line in the stats dataset (data/stats/<patch>.js
 With --stats-only that line is all that is kept (about 6 KB compressed instead of 0.2-0.5 MB), which is how
 the dataset can grow to thousands of matches.
 
---patch matches by prefix, so "7.42" also covers 7.42a/b/c (OpenDota does not split letter patches).
+--patch 7.42 covers 7.42 and all its letter patches; --patch 7.42a only matches from 7.42a on.
+OpenDota does not know letter patches, so they are dated in pipeline/patches.py and matches are labelled by start time.
 Matches already built with the current schema are skipped unless --force is given.
 
 Privacy: the account id is used only to pick matches and to mark the "focus" hero slot.
@@ -32,6 +33,7 @@ Environment:
 import argparse, gzip, json, os, subprocess, sys, time, urllib.request
 from datetime import datetime, timezone
 
+import patches as letter
 import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -96,7 +98,7 @@ def build(mid, bindir, patches, focus_account, prev, tier, keep_replays, stats_o
                 break
         else:
             raise RuntimeError("OpenDota still has no replay_salt after 2 minutes; try again later")
-    patch = next((p["name"] for p in patches if p["id"] == meta.get("patch")), "")
+    patch = letter.label(next((p["name"] for p in patches if p["id"] == meta.get("patch")), ""), meta.get("start_time"))
     os.makedirs(CACHE, exist_ok=True)
     dem = os.path.join(CACHE, f"{mid}.dem")
     comp = os.path.join(CACHE, f"{mid}.dem.compressed")
@@ -155,13 +157,16 @@ def build(mid, bindir, patches, focus_account, prev, tier, keep_replays, stats_o
 
 
 def patch_ids(patches, prefix):
-    return {p["id"] for p in patches if p["name"].startswith(prefix)} if prefix else None
+    """OpenDota patch ids for a --patch value; a letter patch (7.42a) maps to its base patch (7.42)."""
+    return {p["id"] for p in patches if p["name"].startswith(letter.base_of(prefix))} if prefix else None
 
 
 def pick_matches(a, patches):
     """Returns (ids, tier) for the chosen source, newest first."""
     want = patch_ids(patches, a.patch)
     since = datetime.fromisoformat(a.since).replace(tzinfo=timezone.utc).timestamp() if a.since else 0
+    if a.patch and letter.release_ts(a.patch):  # --patch 7.42a: only matches from that letter patch on
+        since = max(since, letter.release_ts(a.patch))
     ids = []
 
     def take(rows, check_patch):
@@ -214,7 +219,7 @@ def main():
     ap.add_argument("--account", help="Steam32 account id: picks recent ranked matches and marks the focus hero")
     ap.add_argument("--limit", type=int, default=5, help="how many matches to pick from a source (default 5)")
     ap.add_argument("--pages", type=int, default=5, help="max listing pages to scan for --pro/--high-mmr (100 matches each)")
-    ap.add_argument("--patch", help="only matches whose patch name starts with this, e.g. 7.42")
+    ap.add_argument("--patch", help="base patch (7.42 = all of 7.42x) or letter patch (7.42a = from its release on)")
     ap.add_argument("--since", help="only matches started on or after this UTC date, e.g. 2026-11-20")
     ap.add_argument("--rebuild", action="store_true", help="re-extract every match in the index (replays must still exist)")
     ap.add_argument("--force", action="store_true", help="rebuild matches that are already up to date")
