@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Cinzel } from "next/font/google";
+import { Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
-const display = Cinzel({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0a0c0f" };
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={display.variable}>
+    <html lang="en" className={inter.variable}>
       <body>
         <header className="top">
           <Link href="/" className="brand" aria-label="DOTA EDGE home">

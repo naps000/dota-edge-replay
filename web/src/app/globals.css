@@ -1,14 +1,14 @@
 :root {
   --bg: #0a0c0f; --panel: #12161b; --panel-2: #181d24; --line: #232a33; --line-2: #2f3843;
   --txt: #ece9e4; --mut: #8b939d; --gold: #e3b34f; --rad: #3ec46d; --dire: #e0503c;
-  --display: var(--font-display), "Trajan Pro", Georgia, serif;
+  --sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); }
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--txt);
-  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
   /* the map's diagonal: Radiant bottom-left, Dire top-right */
   background:
     radial-gradient(900px 600px at 0% 100%, rgba(62,196,109,.07), transparent 70%),
@@ -31,7 +31,7 @@ button:hover, select:hover { border-color: #56616e; }
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px;
   background: rgba(10,12,15,.78); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--gold); font: 700 16px/1 var(--display); letter-spacing: .14em; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--gold); font: 800 15px/1 var(--sans); letter-spacing: .12em; }
 .brand:hover { text-decoration: none; } .brand span { color: var(--txt); }
 .top nav { display: flex; gap: 4px; }
 .top nav a { color: var(--mut); padding: 6px 12px; border-radius: 8px; } .top nav a:hover { color: var(--txt); background: var(--panel-2); text-decoration: none; }
@@ -44,7 +44,7 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 16px 20
 
 /* home */
 .hero-band { padding: 28px 0 22px; }
-.hero-band h1 { margin: 0; font: 700 clamp(26px, 4.6vw, 44px)/1.1 var(--display); letter-spacing: .02em; }
+.hero-band h1 { margin: 0; font: 800 clamp(28px, 4.6vw, 46px)/1.08 var(--sans); letter-spacing: -.03em; }
 .hero-band h1 em { font-style: normal; color: var(--gold); }
 .hero-band p { margin: 10px 0 0; max-width: 560px; color: var(--mut); font-size: 15px; }
 .facts { display: flex; gap: 28px; margin: 20px 0 0; }
@@ -121,7 +121,7 @@ canvas.chart { display: block; cursor: ew-resize; touch-action: none; background
 
 /* about */
 .prose { max-width: 700px; margin: 0 auto; font-size: 15px; line-height: 1.65; }
-.prose h1 { font: 700 30px/1.2 var(--display); margin: 20px 0 8px; } .prose h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--gold); margin: 28px 0 6px; }
+.prose h1 { font: 800 30px/1.2 var(--sans); letter-spacing: -.02em; margin: 20px 0 8px; } .prose h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--gold); margin: 28px 0 6px; }
 .prose li { margin: 5px 0; } .prose ul, .prose ol { padding-left: 20px; }
 kbd, code { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 5px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
 

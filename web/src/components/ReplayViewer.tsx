@@ -17,6 +17,9 @@ const CHART_H = 64;
 const MAX_ZOOM = 6;
 const CREEP_COLOR = ["rgba(120,230,150,.9)", "rgba(255,130,110,.9)", "rgba(240,200,80,.85)"];
 
+// Canvas text uses the page font (next/font gives it a generated family name, so read it from the body).
+let FONT = "system-ui, sans-serif";
+
 const imgCache = new Map<string, HTMLImageElement>();
 function img(src: string, onLoad?: () => void): HTMLImageElement {
   let im = imgCache.get(src);
@@ -173,7 +176,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
         g.fill(); g.stroke();
       } else if (s.kind === "outpost" || s.kind === "twin_gate" || s.kind === "lotus_pool" || s.kind === "wisdom_shrine") {
         const [ch, col] = s.kind === "outpost" ? ["◆", "#f2cc60"] : s.kind === "twin_gate" ? ["⛩", "#b691ff"] : s.kind === "lotus_pool" ? ["✿", "#ff9bd2"] : ["✦", "#7fd6ff"];
-        g.font = `bold ${Math.round(R)}px system-ui`;
+        g.font = `bold ${Math.round(R)}px ${FONT}`;
         g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.8)"; g.strokeText(ch, px, py); g.fillStyle = col; g.fillText(ch, px, py);
       } else if (L.camps && s.kind === "neutral_camp") {
         g.strokeStyle = "rgba(255,215,0,.7)"; g.lineWidth = 1.5; g.beginPath(); g.arc(px, py, R * 0.5, 0, 7); g.stroke();
@@ -195,7 +198,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
           const rosh = kind === CreepKind.Roshan, big = R * 0.8;
           g.fillStyle = rosh ? "#ff7b72" : "#d2a8ff"; g.strokeStyle = "#000"; g.lineWidth = 2;
           g.beginPath(); g.arc(px, py, big, 0, 7); g.fill(); g.stroke();
-          g.fillStyle = "#000"; g.font = `bold ${Math.round(big * 1.2)}px system-ui`; g.fillText(rosh ? "R" : "T", px, py + 1);
+          g.fillStyle = "#000"; g.font = `bold ${Math.round(big * 1.2)}px ${FONT}`; g.fillText(rosh ? "R" : "T", px, py + 1);
         } else {
           g.fillStyle = CREEP_COLOR[kind];
           g.beginPath(); g.arc(px, py, Math.max(1.5, R * (C.big[id] ? 0.3 : 0.2)), 0, 7); g.fill();
@@ -257,7 +260,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
         g.fillStyle = "#3fb950"; g.fillRect(px - HR, py + HR + 2, (2 * HR * st.hp) / st.maxHp, 4);
       }
       if (labels && st.alive) {
-        g.font = `600 ${Math.round(Math.max(11, HR * 0.8))}px system-ui`; g.textBaseline = "alphabetic";
+        g.font = `600 ${Math.round(Math.max(11, HR * 0.8))}px ${FONT}`; g.textBaseline = "alphabetic";
         const lbl = heroShort(h.name);
         g.lineWidth = 3; g.strokeStyle = "#000"; g.strokeText(lbl, px, py - HR - 4); g.fillStyle = "#fff"; g.fillText(lbl, px, py - HR - 4);
         g.textBaseline = "middle";
@@ -285,6 +288,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       if (!cv || !cc) return;
       const S = Math.floor(Math.max(280, Math.min(stage.clientWidth, window.innerHeight - 190)));
       const dpr = Math.min(2, window.devicePixelRatio || 1);
+      FONT = getComputedStyle(document.body).fontFamily || FONT;
       sizeRef.current = { s: S, dpr };
       cv.width = cv.height = Math.round(S * dpr); cv.style.width = cv.style.height = S + "px";
       cc.width = Math.round(S * dpr); cc.height = Math.round(CHART_H * dpr); cc.style.width = S + "px"; cc.style.height = CHART_H + "px";
@@ -497,7 +501,7 @@ function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number
   for (let i = 0; i < T.length; i++) max = Math.max(max, Math.abs(nw[i]), Math.abs(xp[i]));
   const Y = (v: number) => H / 2 - (v / max) * (H / 2 - 8 * dpr);
   g.clearRect(0, 0, W, H);
-  g.font = `${10 * dpr}px system-ui`;
+  g.font = `500 ${10 * dpr}px ${FONT}`;
   for (let m = 0; m <= t1; m += 600) { g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(X(m), 0, dpr, H); g.fillStyle = "#6b737d"; g.fillText(`${m / 60}m`, X(m) + 3 * dpr, H - 3 * dpr); }
   g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(0, H / 2, W, dpr);
   const step = Math.max(1, Math.floor(T.length / W));
