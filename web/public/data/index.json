@@ -1,0 +1,275 @@
+{
+ "matches": [
+  {
+   "match_id": "9112853441",
+   "patch": "7.42",
+   "start_time": 1796111481,
+   "duration": 3147,
+   "radiant_win": false,
+   "radiant_score": 40,
+   "dire_score": 49,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_gyrocopter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 3
+    }
+   ],
+   "focus_slot": 4,
+   "file": "matches/9112853441.json.gz",
+   "bytes": 1066430
+  },
+  {
+   "match_id": "9112825145",
+   "patch": "7.42",
+   "start_time": 1796108666,
+   "duration": 1578,
+   "radiant_win": true,
+   "radiant_score": 34,
+   "dire_score": 10,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 3
+    }
+   ],
+   "focus_slot": 2,
+   "file": "matches/9112825145.json.gz",
+   "bytes": 481806
+  },
+  {
+   "match_id": "9112020612",
+   "patch": "7.42",
+   "start_time": 1796050115,
+   "duration": 2959,
+   "radiant_win": false,
+   "radiant_score": 30,
+   "dire_score": 41,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_oracle",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_centaur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 3
+    }
+   ],
+   "focus_slot": 8,
+   "file": "matches/9112020612.json.gz",
+   "bytes": 964759
+  },
+  {
+   "match_id": "9111733545",
+   "patch": "7.42",
+   "start_time": 1796035779,
+   "duration": 2427,
+   "radiant_win": false,
+   "radiant_score": 24,
+   "dire_score": 41,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dawnbreaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_skywrath_mage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 3
+    }
+   ],
+   "focus_slot": 9,
+   "file": "matches/9111733545.json.gz",
+   "bytes": 756152
+  },
+  {
+   "match_id": "9111693695",
+   "patch": "7.42",
+   "start_time": 1796032889,
+   "duration": 2280,
+   "radiant_win": true,
+   "radiant_score": 50,
+   "dire_score": 26,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_nyx_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 3
+    }
+   ],
+   "focus_slot": 4,
+   "file": "matches/9111693695.json.gz",
+   "bytes": 710383
+  }
+ ],
+ "generated_at": "2026-12-01T18:28:37+00:00"
+}

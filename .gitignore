@@ -1,0 +1,12 @@
+node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+*.tsbuildinfo
+parser/bin/
+*.dem
+*.dem.*
+*.extract.json
+.vercel
+.env*
+.DS_Store

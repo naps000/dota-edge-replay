@@ -1,0 +1,781 @@
+// extract: parse a Dota 2 Source 2 replay (.dem) with dotabuff/manta into a compact,
+// columnar per-match JSON used by the DOTA EDGE replay viewer.
+//
+// Usage: extract -in replay.dem -out match.json [-match ID] [-patch 7.42] [-focus-steam STEAMID64]
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"math"
+	"os"
+	"sort"
+	"strings"
+
+	"github.com/dotabuff/manta"
+	"github.com/dotabuff/manta/dota"
+)
+
+const (
+	ticksPerSec   = 30
+	nullHandle    = 16777215
+	heroEvery     = 30 // ticks (1 s)
+	creepEvery    = 60 // ticks (2 s)
+	schemaVersion = 2
+)
+
+// ---------- helpers ----------
+
+func num(e *manta.Entity, k string) float64 {
+	v := e.Get(k)
+	switch t := v.(type) {
+	case int32:
+		return float64(t)
+	case uint32:
+		return float64(t)
+	case uint64:
+		return float64(t)
+	case int64:
+		return float64(t)
+	case float32:
+		return float64(t)
+	case bool:
+		if t {
+			return 1
+		}
+		return 0
+	case nil:
+		return math.NaN()
+	}
+	var f float64
+	if _, err := fmt.Sscan(fmt.Sprint(v), &f); err == nil {
+		return f
+	}
+	return math.NaN()
+}
+
+func worldXY(e *manta.Entity) (float64, float64, bool) {
+	cx, cy := num(e, "CBodyComponent.m_cellX"), num(e, "CBodyComponent.m_cellY")
+	vx, vy := num(e, "CBodyComponent.m_vecX"), num(e, "CBodyComponent.m_vecY")
+	if math.IsNaN(cx) || math.IsNaN(cy) || math.IsNaN(vx) || math.IsNaN(vy) {
+		return 0, 0, false
+	}
+	return cx*128 + vx - 16384, cy*128 + vy - 16384, true
+}
+
+// handles are networked as uint32 or uint64 depending on field
+func handleOf(e *manta.Entity, k string) uint64 {
+	v := num(e, k)
+	if math.IsNaN(v) || v < 0 {
+		return nullHandle
+	}
+	return uint64(v)
+}
+
+func r1(v float64) float64 { return math.Round(v*10) / 10 }
+
+// ---------- output types ----------
+
+type Hero struct {
+	Slot     int    `json:"slot"`
+	Name     string `json:"name"`
+	Team     int    `json:"team"`
+	PlayerID int32  `json:"player_id"`
+	steamID  uint64
+	entIdx   int32
+	dataIdx  int // index into team data vector
+}
+
+// Columnar per-hero series aligned to frames.t
+type HeroSeries struct {
+	X, Y, HP, MaxHP, Mana, MaxMana, Level, Alive, NetWorth, Gold, XP, LH, DN []int32
+}
+
+type StaticEnt struct {
+	Kind     string   `json:"kind"`
+	Name     string   `json:"name"`
+	Team     int      `json:"team"`
+	X        float64  `json:"x"`
+	Y        float64  `json:"y"`
+	DeathT   *float64 `json:"death_t,omitempty"`
+	entIdx   int32
+	rawDeath float64
+}
+
+type Ward struct {
+	Type       string   `json:"type"` // obs | sentry
+	Team       int      `json:"team"`
+	X          float64  `json:"x"`
+	Y          float64  `json:"y"`
+	T0         float64  `json:"t0"`
+	T1         *float64 `json:"t1"` // removal time (expired or killed); null if alive at end
+	Killed     bool     `json:"killed"`
+	Owner      int      `json:"owner"` // hero slot or -1
+	raw0, raw1 float64
+	entIdx     int32
+}
+
+type Event struct {
+	T      float64 `json:"t"`
+	Type   string  `json:"type"`
+	Hero   int     `json:"hero"`           // primary hero slot (killer/caster/buyer/picker), -1 none
+	Target int     `json:"target"`         // victim/target hero slot, -1 none
+	Name   string  `json:"name,omitempty"` // item/ability/building/unit
+	Team   int     `json:"team,omitempty"` // team credited
+	X      float64 `json:"x,omitempty"`
+	Y      float64 `json:"y,omitempty"`
+	Extra  string  `json:"extra,omitempty"`
+	raw    float64
+	useRaw bool
+}
+
+type InvChange struct {
+	T     float64  `json:"t"`
+	Items []string `json:"items"` // slots 0-5 main, 6-8 backpack, 9 = TP slot, 10 = neutral, 11 = neutral enchant
+}
+
+func main() {
+	in := flag.String("in", "", "replay .dem")
+	out := flag.String("out", "", "output json")
+	matchID := flag.String("match", "", "match id")
+	patch := flag.String("patch", "", "patch name, e.g. 7.42")
+	focus := flag.String("focus-steam", "", "steam id64 of the focus player (stored only as a slot index)")
+	flag.Parse()
+	f, err := os.Open(*in)
+	if err != nil {
+		log.Fatal(err)
+	}
+	p, err := manta.NewStreamParser(f)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var (
+		heroes      []*Hero
+		heroByName  = map[string]*Hero{}
+		heroByEnt   = map[int32]*Hero{}
+		gr, pr      *manta.Entity
+		dataTeam    = map[int]*manta.Entity{} // 2 radiant, 3 dire
+		gameStart   float64
+		gameEnd     float64
+		offsets     []float64
+		frameRaw    []float64
+		frameTick   []uint32
+		series      []*HeroSeries
+		creepSamp   [][]int32 // per creep sample: flattened [typeIdx, team, x, y, hpPct]
+		creepRaw    []float64
+		unitTypes   []string
+		unitTypeIdx = map[string]int{}
+		creeps      = map[int32]*manta.Entity{}
+		statics     []*StaticEnt
+		staticByIdx = map[int32]*StaticEnt{}
+		wards       = map[int32]*Ward{}
+		wardList    []*Ward
+		events      []*Event
+		inv         = map[int][]InvChange{}
+		invRaw      = map[int][]float64{}
+		lastInv     = map[int]string{}
+		nextHero    uint32
+		nextCreep   uint32
+		bounds      = map[string][]float64{}
+		focusSlot   = -1
+	)
+
+	paused := func() bool {
+		if gr == nil {
+			return false
+		}
+		b, _ := gr.GetBool("m_pGameRules.m_bGamePaused")
+		return b
+	}
+	pausedTicks := func() float64 {
+		if gr == nil {
+			return 0
+		}
+		v := num(gr, "m_pGameRules.m_nTotalPausedTicks")
+		if math.IsNaN(v) {
+			return 0
+		}
+		return v
+	}
+	rawTime := func() float64 { return (float64(p.Tick) - pausedTicks()) / ticksPerSec }
+	unitName := func(e *manta.Entity) string {
+		i := num(e, "m_iUnitNameStringTableIndex")
+		if !math.IsNaN(i) && i >= 0 {
+			if s, ok := p.LookupStringByIndex("UnitNames", int32(i)); ok {
+				return s
+			}
+		}
+		i = num(e, "m_pEntity.m_nameStringTableIndex")
+		if !math.IsNaN(i) && i >= 0 {
+			s, _ := p.LookupStringByIndex("EntityNames", int32(i))
+			return s
+		}
+		return ""
+	}
+	entName := func(e *manta.Entity) string {
+		i := num(e, "m_pEntity.m_nameStringTableIndex")
+		if math.IsNaN(i) || i < 0 {
+			return ""
+		}
+		s, _ := p.LookupStringByIndex("EntityNames", int32(i))
+		return s
+	}
+	typeIdx := func(n string) int {
+		if i, ok := unitTypeIdx[n]; ok {
+			return i
+		}
+		unitTypeIdx[n] = len(unitTypes)
+		unitTypes = append(unitTypes, n)
+		return unitTypeIdx[n]
+	}
+	clName := func(i uint32) string { s, _ := p.LookupStringByIndex("CombatLogNames", int32(i)); return s }
+	slotOf := func(name string) int {
+		if h, ok := heroByName[name]; ok {
+			return h.Slot
+		}
+		return -1
+	}
+	// Chat events and combat-log assist lists use compact player ids (0..9), while
+	// entities in current replays carry m_iPlayerID = 2*compact (0,2,..,18).
+	slotByPlayerID := func(id int32) int {
+		doubled := true
+		for _, h := range heroes {
+			if h.PlayerID%2 != 0 || h.PlayerID > 18 {
+				doubled = false
+			}
+		}
+		want := id
+		if doubled {
+			want = id * 2
+		}
+		for _, h := range heroes {
+			if h.PlayerID == want {
+				return h.Slot
+			}
+		}
+		return -1
+	}
+	addEvent := func(e *Event) { events = append(events, e) }
+
+	resolveHeroes := func() {
+		if pr == nil || len(heroes) == 10 {
+			return
+		}
+		var hs []*Hero
+		for i := 0; i < 24; i++ {
+			h, ok := pr.GetUint64(fmt.Sprintf("m_vecPlayerTeamData.%04d.m_hSelectedHero", i))
+			if !ok || h == nullHandle || h == 0 {
+				continue
+			}
+			he := p.FindEntityByHandle(h)
+			if he == nil {
+				return
+			}
+			sid, _ := pr.GetUint64(fmt.Sprintf("m_vecPlayerData.%04d.m_iPlayerSteamID", i))
+			hs = append(hs, &Hero{Name: entName(he), Team: int(num(he, "m_iTeamNum")), PlayerID: int32(num(he, "m_iPlayerID")), steamID: sid, entIdx: he.GetIndex(), dataIdx: -1})
+		}
+		if len(hs) != 10 {
+			return
+		}
+		var ord []*Hero
+		for _, t := range []int{2, 3} {
+			for _, h := range hs {
+				if h.Team == t {
+					ord = append(ord, h)
+				}
+			}
+		}
+		if len(ord) != 10 {
+			return
+		}
+		for i, h := range ord {
+			h.Slot = i
+			heroByName[h.Name] = h
+			heroByEnt[h.entIdx] = h
+			if *focus != "" && fmt.Sprint(h.steamID) == *focus {
+				focusSlot = i
+			}
+		}
+		heroes = ord
+		for range heroes {
+			series = append(series, &HeroSeries{})
+		}
+	}
+
+	findData := func(h *Hero) (*manta.Entity, string) {
+		d := dataTeam[h.Team]
+		if d == nil {
+			return nil, ""
+		}
+		if h.dataIdx < 0 {
+			for i := 0; i < 5; i++ {
+				if int32(num(d, fmt.Sprintf("m_vecDataTeam.%04d.m_nPlayerID", i))) == h.PlayerID {
+					h.dataIdx = i
+				}
+			}
+		}
+		if h.dataIdx < 0 {
+			return nil, ""
+		}
+		return d, fmt.Sprintf("m_vecDataTeam.%04d.", h.dataIdx)
+	}
+
+	itemName := func(handle uint64) string {
+		if handle == nullHandle || handle == 0 {
+			return ""
+		}
+		ie := p.FindEntityByHandle(handle)
+		if ie == nil {
+			return ""
+		}
+		return strings.TrimPrefix(entName(ie), "item_")
+	}
+
+	sampleHeroes := func() {
+		frameRaw = append(frameRaw, rawTime())
+		frameTick = append(frameTick, p.Tick)
+		for i, h := range heroes {
+			s := series[i]
+			e := p.FindEntity(h.entIdx)
+			var x, y, hp, mhp, mana, mmana, lvl, alive float64
+			if e != nil {
+				x, y, _ = worldXY(e)
+				hp, mhp = num(e, "m_iHealth"), num(e, "m_iMaxHealth")
+				mana, mmana = num(e, "m_flMana"), num(e, "m_flMaxMana")
+				lvl = num(e, "m_iCurrentLevel")
+				if num(e, "m_lifeState") == 0 {
+					alive = 1
+				}
+			}
+			var nw, gold, xp, lh, dn float64
+			if d, pre := findData(h); d != nil {
+				nw = num(d, pre+"m_iNetWorth")
+				gold = num(d, pre+"m_iReliableGold") + num(d, pre+"m_iUnreliableGold")
+				xp = num(d, pre+"m_iTotalEarnedXP")
+				lh = num(d, pre+"m_iLastHitCount")
+				dn = num(d, pre+"m_iDenyCount")
+			}
+			z := func(v float64) int32 {
+				if math.IsNaN(v) {
+					return 0
+				}
+				return int32(math.Round(v))
+			}
+			s.X = append(s.X, z(x))
+			s.Y = append(s.Y, z(y))
+			s.HP = append(s.HP, z(hp))
+			s.MaxHP = append(s.MaxHP, z(mhp))
+			s.Mana = append(s.Mana, z(mana))
+			s.MaxMana = append(s.MaxMana, z(mmana))
+			s.Level = append(s.Level, z(lvl))
+			s.Alive = append(s.Alive, z(alive))
+			s.NetWorth = append(s.NetWorth, z(nw))
+			s.Gold = append(s.Gold, z(gold))
+			s.XP = append(s.XP, z(xp))
+			s.LH = append(s.LH, z(lh))
+			s.DN = append(s.DN, z(dn))
+			// inventory
+			if e != nil {
+				items := make([]string, 12)
+				for slot := 0; slot < 9; slot++ {
+					items[slot] = itemName(handleOf(e, fmt.Sprintf("m_hItems.%04d", slot)))
+				}
+				for j, slot := range []int{15, 16, 17} {
+					items[9+j] = itemName(handleOf(e, fmt.Sprintf("m_hItems.%04d", slot)))
+				}
+				key := strings.Join(items, ",")
+				if key != lastInv[i] {
+					lastInv[i] = key
+					inv[i] = append(inv[i], InvChange{Items: items})
+					invRaw[i] = append(invRaw[i], rawTime())
+				}
+			}
+		}
+	}
+
+	sampleCreeps := func() {
+		idxs := make([]int32, 0, len(creeps))
+		for k := range creeps {
+			idxs = append(idxs, k)
+		}
+		sort.Slice(idxs, func(a, b int) bool { return idxs[a] < idxs[b] })
+		row := make([]int32, 0, len(idxs)*5)
+		for _, k := range idxs {
+			e := creeps[k]
+			if num(e, "m_lifeState") != 0 {
+				continue
+			}
+			x, y, ok := worldXY(e)
+			if !ok {
+				continue
+			}
+			hp, mhp := num(e, "m_iHealth"), num(e, "m_iMaxHealth")
+			pct := int32(100)
+			if mhp > 0 {
+				pct = int32(math.Round(100 * hp / mhp))
+			}
+			row = append(row, int32(typeIdx(unitName(e))), int32(num(e, "m_iTeamNum")), int32(math.Round(x)), int32(math.Round(y)), pct)
+		}
+		creepSamp = append(creepSamp, row)
+		creepRaw = append(creepRaw, rawTime())
+	}
+
+	staticKinds := map[string]string{
+		"CDOTA_BaseNPC_Tower": "tower", "CDOTA_BaseNPC_Barracks": "barracks", "CDOTA_BaseNPC_Fort": "ancient",
+		"CDOTA_Unit_Fountain": "fountain", "CDOTA_BaseNPC_Shop": "shop", "CDOTA_BaseNPC_Watch_Tower": "outpost",
+		"CDOTA_NPC_Lantern": "watcher", "CDOTA_BaseNPC_LotusPool": "lotus_pool", "CDOTA_BaseNPC_XP_Fountain": "wisdom_shrine",
+		"CDOTA_Unit_Twin_Gate": "twin_gate", "CDOTA_MinibossSpawner": "tormentor_spawner", "CDOTA_RoshanSpawner": "roshan_spawner",
+		"CDOTA_NeutralSpawner": "neutral_camp", "CDOTA_BaseNPC_NeutralItemStash": "neutral_stash", "CInfoPlayerStartDota": "marker",
+		"CDOTA_BaseNPC_Effigy_Statue": "effigy", "CDOTA_BaseNPC_Filler": "filler",
+	}
+
+	p.OnEntity(func(e *manta.Entity, op manta.EntityOp) error {
+		cn := e.GetClassName()
+		idx := e.GetIndex()
+		switch {
+		case cn == "CDOTAGamerulesProxy":
+			gr = e
+			if v := num(e, "m_pGameRules.m_flGameStartTime"); v > 0 {
+				gameStart = v
+			}
+			if v := num(e, "m_pGameRules.m_flGameEndTime"); v > 0 {
+				gameEnd = v
+			}
+		case cn == "CDOTA_PlayerResource":
+			pr = e
+		case cn == "CDOTA_DataRadiant":
+			dataTeam[2] = e
+		case cn == "CDOTA_DataDire":
+			dataTeam[3] = e
+		case cn == "CDOTACameraBounds" && op.Flag(manta.EntityOpCreated):
+			if mn, ok := e.Get("m_vecBoundsMin").([]float32); ok && len(mn) >= 2 {
+				bounds["camera_min"] = []float64{float64(mn[0]), float64(mn[1])}
+			}
+			if mx, ok := e.Get("m_vecBoundsMax").([]float32); ok && len(mx) >= 2 {
+				bounds["camera_max"] = []float64{float64(mx[0]), float64(mx[1])}
+			}
+		case cn == "CDOTA_BaseNPC_Creep_Lane" || cn == "CDOTA_BaseNPC_Creep_Neutral" || cn == "CDOTA_BaseNPC_Creep_Siege":
+			if op.Flag(manta.EntityOpDeleted) {
+				delete(creeps, idx)
+			} else {
+				creeps[idx] = e
+			}
+		case cn == "CDOTA_NPC_Observer_Ward" || cn == "CDOTA_NPC_Observer_Ward_TrueSight":
+			w := wards[idx]
+			if op.Flag(manta.EntityOpCreated) && w == nil {
+				x, y, _ := worldXY(e)
+				typ := "obs"
+				if strings.HasSuffix(cn, "TrueSight") {
+					typ = "sentry"
+				}
+				owner := -1
+				if pid := num(e, "m_nPlayerOwnerID"); !math.IsNaN(pid) {
+					for _, h := range heroes {
+						if float64(h.PlayerID) == pid {
+							owner = h.Slot
+						}
+					}
+				}
+				w = &Ward{Type: typ, Team: int(num(e, "m_iTeamNum")), X: math.Round(x), Y: math.Round(y), raw0: rawTime(), Owner: owner, entIdx: idx}
+				wards[idx] = w
+				wardList = append(wardList, w)
+			}
+			if w != nil {
+				if num(e, "m_lifeState") != 0 || num(e, "m_iHealth") <= 0 {
+					w.Killed = true
+				}
+				if op.Flag(manta.EntityOpDeleted) {
+					w.raw1 = rawTime()
+					delete(wards, idx)
+				}
+			}
+		case cn == "CDOTA_Unit_Roshan" || cn == "CDOTA_Unit_Miniboss":
+			// also sampled with creeps so the viewer shows Roshan moving between day/night pits
+			if op.Flag(manta.EntityOpDeleted) {
+				delete(creeps, idx)
+			} else {
+				creeps[idx] = e
+			}
+			if op.Flag(manta.EntityOpCreated) {
+				x, y, _ := worldXY(e)
+				n := "roshan"
+				if cn == "CDOTA_Unit_Miniboss" {
+					n = "tormentor"
+				}
+				addEvent(&Event{Type: n + "_spawn", Hero: -1, Target: -1, Name: n, Team: int(num(e, "m_iTeamNum")), X: math.Round(x), Y: math.Round(y), raw: rawTime(), useRaw: true})
+			}
+		}
+		if kind, ok := staticKinds[cn]; ok {
+			s := staticByIdx[idx]
+			if s == nil && !op.Flag(manta.EntityOpDeleted) {
+				x, y, ok := worldXY(e)
+				if ok {
+					n := entName(e)
+					if n == "" || kind == "outpost" || kind == "watcher" || kind == "lotus_pool" || kind == "wisdom_shrine" || kind == "twin_gate" {
+						if un := unitName(e); un != "" && n == "" {
+							n = un
+						}
+					}
+					s = &StaticEnt{Kind: kind, Name: n, Team: int(num(e, "m_iTeamNum")), X: math.Round(x), Y: math.Round(y), entIdx: idx}
+					staticByIdx[idx] = s
+					statics = append(statics, s)
+				}
+			}
+			if s != nil && (kind == "tower" || kind == "barracks" || kind == "ancient") && s.rawDeath == 0 {
+				if op.Flag(manta.EntityOpDeleted) || num(e, "m_lifeState") != 0 || num(e, "m_iHealth") <= 0 {
+					s.rawDeath = rawTime()
+				}
+			}
+		}
+		if p.Tick >= nextHero {
+			nextHero = p.Tick + heroEvery
+			resolveHeroes()
+			if len(heroes) == 10 && !paused() {
+				sampleHeroes()
+			}
+		}
+		if p.Tick >= nextCreep {
+			nextCreep = p.Tick + creepEvery
+			if len(heroes) == 10 && !paused() {
+				sampleCreeps()
+			}
+		}
+		return nil
+	})
+
+	p.Callbacks.OnCDOTAUserMsg_ChatEvent(func(m *dota.CDOTAUserMsg_ChatEvent) error {
+		typ := ""
+		switch m.GetType() {
+		case dota.DOTA_CHAT_MESSAGE_CHAT_MESSAGE_AEGIS:
+			typ = "aegis_pickup"
+		case dota.DOTA_CHAT_MESSAGE_CHAT_MESSAGE_AEGIS_STOLEN:
+			typ = "aegis_stolen"
+		case dota.DOTA_CHAT_MESSAGE_CHAT_MESSAGE_DENIED_AEGIS:
+			typ = "aegis_denied"
+		case dota.DOTA_CHAT_MESSAGE_CHAT_MESSAGE_ROSHAN_KILL:
+			typ = "roshan_kill_chat"
+		default:
+			return nil
+		}
+		ev := &Event{Type: typ, Hero: slotByPlayerID(m.GetPlayerid_1()), Target: -1, Name: "aegis", raw: rawTime(), useRaw: true}
+		if typ == "roshan_kill_chat" {
+			ev.Team = int(m.GetPlayerid_1())
+			ev.Hero = -1
+		}
+		addEvent(ev)
+		return nil
+	})
+
+	p.Callbacks.OnCMsgDOTACombatLogEntry(func(m *dota.CMsgDOTACombatLogEntry) error {
+		ts := float64(m.GetTimestamp())
+		if ts > 0 && len(offsets) < 50 {
+			offsets = append(offsets, ts-rawTime())
+		}
+		switch m.GetType() {
+		case dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH:
+			victim, killer := clName(m.GetTargetName()), clName(m.GetAttackerName())
+			if m.GetIsTargetHero() && !m.GetIsTargetIllusion() && strings.HasPrefix(victim, "npc_dota_hero_") {
+				ev := &Event{T: ts, Type: "kill", Hero: slotOf(killer), Target: slotOf(victim), Name: killer}
+				if h, ok := heroByName[victim]; ok {
+					if e := p.FindEntity(h.entIdx); e != nil {
+						x, y, _ := worldXY(e)
+						ev.X, ev.Y = math.Round(x), math.Round(y)
+					}
+					ev.Team = 5 - h.Team
+				}
+				if m.GetWillReincarnate() {
+					ev.Extra = "reincarnated"
+				}
+				var as []string
+				for _, a := range m.GetAssistPlayers() {
+					if s := slotByPlayerID(a); s >= 0 {
+						as = append(as, fmt.Sprint(s))
+					}
+				}
+				if len(as) > 0 {
+					ev.Extra = strings.TrimPrefix(ev.Extra+";assists="+strings.Join(as, ","), ";")
+				}
+				addEvent(ev)
+			} else if victim == "npc_dota_roshan" {
+				addEvent(&Event{T: ts, Type: "roshan_kill", Hero: slotOf(killer), Target: -1, Name: "roshan", Team: int(m.GetAttackerTeam())})
+			} else if victim == "npc_dota_miniboss" {
+				addEvent(&Event{T: ts, Type: "tormentor_kill", Hero: slotOf(killer), Target: -1, Name: "tormentor", Team: int(m.GetAttackerTeam())})
+			} else if m.GetIsTargetBuilding() && (strings.Contains(victim, "tower") || strings.Contains(victim, "rax") || strings.Contains(victim, "fort")) {
+				addEvent(&Event{T: ts, Type: "building_kill", Hero: slotOf(killer), Target: -1, Name: victim, Team: int(m.GetAttackerTeam()), Extra: killer})
+			} else if strings.Contains(victim, "ward") && strings.HasPrefix(killer, "npc_dota_hero_") {
+				addEvent(&Event{T: ts, Type: "deward", Hero: slotOf(killer), Target: -1, Name: victim})
+			}
+		case dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_PURCHASE:
+			who := clName(m.GetTargetName())
+			item := strings.TrimPrefix(clName(m.GetValue()), "item_")
+			if s := slotOf(who); s >= 0 {
+				addEvent(&Event{T: ts, Type: "purchase", Hero: s, Target: -1, Name: item})
+			}
+		case dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ABILITY, dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ITEM:
+			if m.GetIsAttackerIllusion() {
+				return nil
+			}
+			caster := clName(m.GetAttackerName())
+			s := slotOf(caster)
+			if s < 0 {
+				return nil
+			}
+			typ := "ability"
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_ITEM {
+				typ = "item_use"
+			}
+			ev := &Event{T: ts, Type: typ, Hero: s, Target: slotOf(clName(m.GetTargetName())), Name: strings.TrimPrefix(clName(m.GetInflictorName()), "item_")}
+			if lvl := m.GetAbilityLevel(); lvl > 0 && typ == "ability" {
+				ev.Extra = fmt.Sprintf("lvl=%d", lvl)
+			}
+			addEvent(ev)
+		}
+		return nil
+	})
+
+	if err := p.Start(); err != nil {
+		log.Fatal(err)
+	}
+	if len(offsets) == 0 || len(heroes) != 10 {
+		log.Fatalf("parse incomplete: offsets=%d heroes=%d", len(offsets), len(heroes))
+	}
+	sort.Float64s(offsets)
+	off := offsets[len(offsets)/2]
+	clock := func(raw float64) float64 { return r1(raw + off - gameStart) }
+	endT := r1(gameEnd - gameStart)
+	if gameEnd == 0 {
+		endT = clock(frameRaw[len(frameRaw)-1])
+	}
+	keep := func(t float64) bool { return t >= -90 && t <= endT+3 }
+
+	// frames
+	var tArr []float64
+	var keepIdx []int
+	for i, raw := range frameRaw {
+		t := clock(raw)
+		if keep(t) {
+			tArr = append(tArr, t)
+			keepIdx = append(keepIdx, i)
+		}
+	}
+	pick := func(a []int32) []int32 {
+		o := make([]int32, len(keepIdx))
+		for j, i := range keepIdx {
+			o[j] = a[i]
+		}
+		return o
+	}
+	heroSeries := make([]map[string][]int32, 10)
+	for i, s := range series {
+		heroSeries[i] = map[string][]int32{
+			"x": pick(s.X), "y": pick(s.Y), "hp": pick(s.HP), "max_hp": pick(s.MaxHP), "mana": pick(s.Mana), "max_mana": pick(s.MaxMana),
+			"level": pick(s.Level), "alive": pick(s.Alive), "net_worth": pick(s.NetWorth), "gold": pick(s.Gold), "xp": pick(s.XP), "lh": pick(s.LH), "dn": pick(s.DN),
+		}
+	}
+	// creeps
+	var cT []float64
+	var cS [][]int32
+	for i, raw := range creepRaw {
+		t := clock(raw)
+		if keep(t) {
+			cT = append(cT, t)
+			cS = append(cS, creepSamp[i])
+		}
+	}
+	// wards
+	for _, w := range wardList {
+		w.T0 = clock(w.raw0)
+		if w.raw1 > 0 {
+			t := clock(w.raw1)
+			if t <= endT+1 {
+				w.T1 = &t
+			}
+		}
+	}
+	// statics
+	for _, s := range statics {
+		if s.rawDeath > 0 {
+			t := clock(s.rawDeath)
+			if t <= endT+1 {
+				s.DeathT = &t
+			}
+		}
+	}
+	// events -> game clock
+	for _, e := range events {
+		if e.useRaw {
+			e.T = clock(e.raw)
+		} else {
+			e.T = r1(e.T - gameStart)
+		}
+	}
+	sort.SliceStable(events, func(a, b int) bool { return events[a].T < events[b].T })
+	// inventory
+	invOut := make([][]InvChange, 10)
+	for i := range heroes {
+		for j, c := range inv[i] {
+			c.T = clock(invRaw[i][j])
+			if c.T <= endT+3 {
+				invOut[i] = append(invOut[i], c)
+			}
+		}
+	}
+	// observed extents (all heroes + creeps) for bounds sanity
+	minX, minY, maxX, maxY := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
+	for _, s := range heroSeries {
+		for j := range s["x"] {
+			x, y := float64(s["x"][j]), float64(s["y"][j])
+			if x == 0 && y == 0 {
+				continue
+			}
+			minX, maxX, minY, maxY = math.Min(minX, x), math.Max(maxX, x), math.Min(minY, y), math.Max(maxY, y)
+		}
+	}
+	for _, row := range cS {
+		for k := 0; k+4 < len(row); k += 5 {
+			x, y := float64(row[k+2]), float64(row[k+3])
+			minX, maxX, minY, maxY = math.Min(minX, x), math.Max(maxX, x), math.Min(minY, y), math.Max(maxY, y)
+		}
+	}
+	bounds["observed_min"] = []float64{minX, minY}
+	bounds["observed_max"] = []float64{maxX, maxY}
+
+	if wardList == nil {
+		wardList = []*Ward{}
+	}
+	outObj := map[string]interface{}{
+		"schema": schemaVersion,
+		"meta": map[string]interface{}{
+			"match_id": *matchID, "patch": *patch, "game_build": p.GameBuild, "parser": "github.com/dotabuff/manta v1.5.2",
+			"tick_rate": ticksPerSec, "game_end_t": endT, "focus_slot": focusSlot, "bounds": bounds,
+			"coord_formula": "world = cell*128 + vec - 16384",
+			"time_note":     "t = game clock seconds (0 = horn); pauses not sampled",
+			"creep_row":     "[unit_type_idx, team, x, y, hp_pct] repeated",
+			"inventory":     "slots 0-5 main, 6-8 backpack, 9 TP, 10 neutral, 11 neutral enchantment",
+		},
+		"heroes":    heroes,
+		"frames":    map[string]interface{}{"t": tArr, "heroes": heroSeries},
+		"creeps":    map[string]interface{}{"t": cT, "rows": cS, "unit_types": unitTypes},
+		"static":    statics,
+		"wards":     wardList,
+		"events":    events,
+		"inventory": invOut,
+	}
+	of, err := os.Create(*out)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := json.NewEncoder(of).Encode(outObj); err != nil {
+		log.Fatal(err)
+	}
+	of.Close()
+	cnt := map[string]int{}
+	for _, e := range events {
+		cnt[e.Type]++
+	}
+	log.Printf("match=%s build=%d frames=%d creepSamples=%d unitTypes=%d wards=%d statics=%d events=%v focus=%d offset=%.3f end=%.1f",
+		*matchID, p.GameBuild, len(tArr), len(cT), len(unitTypes), len(wardList), len(statics), cnt, focusSlot, off, endT)
+}
