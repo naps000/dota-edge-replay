@@ -13,7 +13,7 @@ const LAYERS: [LayerKey, string][] = [
 ];
 const FEED_TYPES = new Set(["kill", "building_kill", "roshan_kill", "aegis_pickup", "aegis_stolen", "aegis_denied", "tormentor_kill"]);
 const SPEEDS = [1, 2, 4, 8, 16];
-const CHART_H = 72;
+const CHART_H = 64;
 const MAX_ZOOM = 6;
 const CREEP_COLOR = ["rgba(120,230,150,.9)", "rgba(255,130,110,.9)", "rgba(240,200,80,.85)"];
 
@@ -99,6 +99,8 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       feed: d.events.filter((e) => FEED_TYPES.has(e.type)),
       kills: d.events.filter((e) => e.type === "kill" && !e.extra?.includes("reincarnated")),
       kda: kdaTimes(d),
+      // kill times per team (index 0 Radiant, 1 Dire) for the live score
+      score: [2, 3].map((tm) => d.events.filter((e) => e.type === "kill" && !e.extra?.includes("reincarnated") && d.heroes[e.target]?.team !== tm).map((e) => e.t)),
       backdropImg: map.backdrop ? img(map.backdrop.src, redraw) : null,
     };
   }, [d, redraw]);
@@ -140,7 +142,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
     const wx0 = vb.x0 + vb.size / 2 + v.cx - span / 2, wy0 = vb.y0 + vb.size / 2 + v.cy - span / 2;
     const k = S / span; // px per world unit
     const P = (x: number, y: number): [number, number] => [(x - wx0) * k, S - (y - wy0) * k];
-    g.fillStyle = "#14201a"; g.fillRect(0, 0, S, S);
+    g.fillStyle = "#0e1512"; g.fillRect(0, 0, S, S);
 
     if (L.backdrop && map.backdrop && derived.backdropImg?.complete && derived.backdropImg.naturalWidth) {
       const b = map.backdrop, [px, py] = P(b.x0, b.y0 + b.h);
@@ -268,6 +270,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
     if (cc && base) {
       const c = cc.getContext("2d")!, T = d.frames.t, W = cc.width;
       c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, W, cc.height);
       c.drawImage(base, 0, 0);
       c.fillStyle = "#fff"; c.fillRect(((t - T[0]) / (T.at(-1)! - T[0])) * W - dpr, 0, 2 * dpr, cc.height);
     }
@@ -392,13 +395,14 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
     if (el && row) el.scrollTop = row.offsetTop - el.offsetTop - el.clientHeight + row.clientHeight + 6;
   }, [feedIdx]);
 
-  if (err) return <div className="panel">Could not load this match: {err}</div>;
-  if (!d || !derived) return <div className="panel mut">Loading match {summary.match_id}…</div>;
+  if (err) return <div className="panel center">Could not load this match: {err}</div>;
+  if (!d || !derived) return <div className="panel center mut"><span className="spin" />Loading replay…</div>;
 
   const t = tick, fi = idxAt(d.frames.t, t);
   const nw = derived.nwAdv[fi], xa = derived.xpAdv[fi];
   const adv = (v: number) => <b style={{ color: TEAM_COLOR[v >= 0 ? 2 : 3] }}>{v >= 0 ? "Radiant" : "Dire"} +{Math.abs(v).toLocaleString()}</b>;
-  const title = d.meta.teams ? `${d.meta.teams[0]} vs ${d.meta.teams[1]}` : `Match ${d.meta.match_id}`;
+  const names = d.meta.teams ?? ["Radiant", "Dire"];
+  const won = (team: number) => d.meta.radiant_win != null && (team === 2) === d.meta.radiant_win;
 
   return (
     <div className="viewer">
@@ -414,12 +418,14 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
           </details>
         </div>
         <div className="controls">
-          <button className="play" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>
+          <button className="play" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{playing ? <path d="M3 2h4v12H3zM9 2h4v12H9z" /> : <path d="M4 2l10 6-10 6z" />}</svg>
+          </button>
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Playback speed">
             {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
           </select>
           <span className="clock">{fmtClock(t)} <span className="mut">/ {fmtClock(d.meta.game_end_t)}</span></span>
-          <span className="adv">Gold {adv(nw)} <span className="mut">·</span> XP {adv(xa)}</span>
+          <span className="adv"><i className="dot gold" />Gold {adv(nw)}<i className="dot xp" />XP {adv(xa)}</span>
           <button onClick={() => {
             const u = new URL(window.location.href); u.searchParams.set("t", String(Math.round(tRef.current)));
             navigator.clipboard?.writeText(u.toString()); setCopied(true); setTimeout(() => setCopied(false), 1500);
@@ -430,12 +436,15 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       </div>
 
       <aside className="side">
-        <div className="mtitle"><b>{title}</b><span className="mut">{[d.meta.league, d.meta.patch && `patch ${d.meta.patch}`].filter(Boolean).join(" · ")}</span></div>
+        <div className="scoreboard">
+          <div className="sb-team rad"><span>{names[0]}</span>{won(2) && <i>Winner</i>}</div>
+          <div className="sb-score"><b className="rad">{countUpTo(derived.score[0], t)}</b><span>{fmtClock(t)}</span><b className="dire">{countUpTo(derived.score[1], t)}</b></div>
+          <div className="sb-team dire"><span>{names[1]}</span>{won(3) && <i>Winner</i>}</div>
+        </div>
+        <div className="mmeta">{[d.meta.league, `Match ${d.meta.match_id}`, d.meta.patch && `Patch ${d.meta.patch}`].filter(Boolean).join(" · ")}</div>
         {[2, 3].map((team) => (
-          <div key={team} className="team">
-            <h3 style={{ color: TEAM_COLOR[team] }}>
-              {d.meta.teams?.[team - 2] || (team === 2 ? "Radiant" : "Dire")}{d.meta.radiant_win != null && (team === 2) === d.meta.radiant_win ? " · won" : ""}
-            </h3>
+          <div key={team} className={`team ${team === 2 ? "rad" : "dire"}`}>
+            <h3>{names[team - 2]}</h3>
             {d.heroes.filter((h) => h.team === team).map((h) => {
               const st = heroAt(d, h.slot, t), inv = inventoryAt(d, h.slot, t), kda = derived.kda[h.slot];
               const me = h.slot === d.meta.focus_slot;
@@ -462,7 +471,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
             })}
           </div>
         ))}
-        <h3>Kills &amp; objectives</h3>
+        <h3 className="feed-h">Kills &amp; objectives</h3>
         <div className="feed" ref={feedRef}>
           {derived.feed.map((e, i) => {
             const col = e.type === "kill" ? TEAM_COLOR[d.heroes[e.target]?.team === 2 ? 3 : 2] : e.team ? TEAM_COLOR[e.team] : "#d2a8ff";
@@ -487,10 +496,10 @@ function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number
   let max = 1000;
   for (let i = 0; i < T.length; i++) max = Math.max(max, Math.abs(nw[i]), Math.abs(xp[i]));
   const Y = (v: number) => H / 2 - (v / max) * (H / 2 - 8 * dpr);
-  g.fillStyle = "#0d1117"; g.fillRect(0, 0, W, H);
+  g.clearRect(0, 0, W, H);
   g.font = `${10 * dpr}px system-ui`;
-  for (let m = 0; m <= t1; m += 600) { g.fillStyle = "#30363d"; g.fillRect(X(m), 0, dpr, H); g.fillStyle = "#6e7681"; g.fillText(`${m / 60}m`, X(m) + 3 * dpr, H - 3 * dpr); }
-  g.fillStyle = "#30363d"; g.fillRect(0, H / 2, W, dpr);
+  for (let m = 0; m <= t1; m += 600) { g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(X(m), 0, dpr, H); g.fillStyle = "#6b737d"; g.fillText(`${m / 60}m`, X(m) + 3 * dpr, H - 3 * dpr); }
+  g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(0, H / 2, W, dpr);
   const step = Math.max(1, Math.floor(T.length / W));
   const path = (arr: number[]) => { g.beginPath(); for (let i = 0; i < T.length; i += step) g.lineTo(X(T[i]), Y(arr[i])); };
   path(nw); g.lineTo(X(t1), H / 2); g.lineTo(X(t0), H / 2); g.closePath();
@@ -498,7 +507,7 @@ function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number
   gr.addColorStop(0, "rgba(62,196,109,.4)"); gr.addColorStop(0.5, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(224,80,60,.4)");
   g.fillStyle = gr; g.fill();
   g.lineWidth = 1.5 * dpr;
-  path(nw); g.strokeStyle = "#f2cc60"; g.stroke();
+  path(nw); g.strokeStyle = "#e3b34f"; g.stroke();
   path(xp); g.strokeStyle = "#58a6ff"; g.stroke();
   for (const k of kills) { g.fillStyle = TEAM_COLOR[d.heroes[k.target]?.team === 2 ? 3 : 2] || "#fff"; g.fillRect(X(k.t), 0, 2 * dpr, 5 * dpr); }
   return cv;
