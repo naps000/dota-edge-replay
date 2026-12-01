@@ -166,3 +166,22 @@ func TestEnemyTimer(t *testing.T) {
 		t.Fatal("timer not cleared")
 	}
 }
+
+func TestRoshanAndRefresher(t *testing.T) {
+	e := &Engine{}
+	e.Update(snap(1200))
+	e.RoshanKilled()
+	e.Start("x", "X", 100, 0, "", "X done")
+	e.Refreshed([]string{"x"})
+	var texts []string
+	for c := 1201; c <= 1200+660; c++ {
+		for _, a := range e.Update(snap(c)) {
+			texts = append(texts, clockStr(c)+" "+a.Text)
+		}
+	}
+	want := []string{"24:30 Aegis expires in 30 seconds", "25:00 Aegis has expired", "28:00 Roshan can respawn from now",
+		"30:30 Roshan is up within 30 seconds", "31:00 Roshan is up"}
+	if fmt.Sprint(texts) != fmt.Sprint(want) {
+		t.Fatalf("got %v", texts)
+	}
+}

@@ -31,11 +31,27 @@ cooldowns and the next timers. It appears when a match starts and is invisible i
 The game feed does not tell a player who the enemies are or what they cast, so this part is a stopwatch you drive:
 
 1. Press `Ctrl+Alt+E` (or click "Set enemy heroes" on the overlay) and click the five enemy heroes.
-2. Each enemy gets a button for its big skills, with the real skill icon. Click it when you see the skill used, or press
-   `Ctrl+Alt+1` … `Ctrl+Alt+5` for "enemy 1–5 used their ultimate". Click a running timer to cancel it.
-3. The button counts down, and the overlay says "Black Hole could be back in 15 seconds" and "… could be ready again".
+2. Each enemy gets a row of buttons. Click one when you see it used; click a running timer to cancel it.
+   - **Big skills**, with the real skill icon.
+   - **Items** you add with the `+` button once you see the enemy carries them: BKB, Aeon Disk, Linken's, Refresher,
+     Lotus Orb, Satanic, Hex and others (24 in total, up to 4 per enemy). Clicking an enemy's **Refresher** also
+     clears that enemy's running skill and item timers.
+   - **BB** for buyback (8:00 cooldown).
+3. **Roshan died** starts three timers: Aegis expiry (5:00), earliest respawn (8:00) and latest respawn (11:00).
+4. The buttons count down, and the overlay says things like "Black Hole could be back in 15 seconds",
+   "Enigma has buyback again" or "Aegis expires in 30 seconds".
 
-Cooldowns come from `abilities.json`: every hero's active abilities and cooldown per level (127 heroes, 525 abilities),
+| Hotkey | Action |
+|---|---|
+| `Ctrl+Alt+1` … `5` | Enemy 1–5 used their ultimate |
+| `Ctrl+Alt+Shift+1` … `5` | Enemy 1–5 bought back |
+| `Ctrl+Alt+R` | Roshan died |
+| `Ctrl+Alt+E` | Pick the enemy heroes |
+| `Ctrl+Shift+M` | Mute or unmute the voice |
+| `Ctrl+Shift+O` | Hide or show the overlay |
+
+Cooldowns come from `abilities.json`: every hero's active abilities and cooldown per level (127 heroes, 525 abilities)
+plus the 24 trackable items,
 generated from OpenDota's export of the game's data files by `tools/gen_abilities.py`. Re-run it after a balance patch.
 The enemy's skill level and cooldown-reducing items are not visible, so the timer assumes the level typical for the
 game time (ultimate level 2 from 12:00, level 3 from 24:00) and ignores items: treat it as an estimate.

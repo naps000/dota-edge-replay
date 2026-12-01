@@ -57,6 +57,8 @@ type server struct {
 	cds      []Cooldown
 	heroes   map[string]HeroSkills // abilities.json
 	enemies  []string              // hero keys the player picked for this match
+	items    map[string]Item       // abilities.json: trackable enemy items
+	carried  map[string][]string   // enemy hero -> item keys the player added
 	match    string
 	subs     map[chan []byte]bool
 	dump     io.Writer
@@ -68,47 +70,110 @@ type HeroSkills struct {
 	Skills []Skill `json:"skills"`
 }
 
-func loadHeroes() map[string]HeroSkills {
+// Item is a trackable enemy item from abilities.json.
+type Item struct {
+	Name string  `json:"name"`
+	CD   float64 `json:"cd"`
+}
+
+const buybackCooldown = 480
+
+func loadHeroes() (map[string]HeroSkills, map[string]Item) {
 	var f struct {
 		Heroes map[string]HeroSkills `json:"heroes"`
+		Items  map[string]Item       `json:"items"`
 	}
 	if err := json.Unmarshal(abilitiesJSON, &f); err != nil {
 		log.Fatalf("abilities.json: %v", err)
 	}
-	return f.Heroes
+	return f.Heroes, f.Items
 }
 
-// enemyView is what the widgets draw: each picked enemy with its big skills and any running countdown.
+func contains(list []string, v string) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+// trackables lists everything with a button for one enemy: big skills, added items, then buyback.
+// Item and buyback ids carry the hero ("item_black_king_bar:enigma", "buyback:enigma") so each enemy has its own timer.
+func (s *server) trackables(hero string) []map[string]any {
+	out := []map[string]any{}
+	for _, k := range s.heroes[hero].Skills {
+		if k.Big {
+			out = append(out, map[string]any{"id": k.ID, "kind": "skill", "icon": k.ID, "name": k.Name, "ult": k.Ult, "cd": k.AssumedCooldown(s.clock)})
+		}
+	}
+	for _, it := range s.carried[hero] {
+		out = append(out, map[string]any{"id": "item_" + it + ":" + hero, "kind": "item", "icon": "item_" + it, "name": s.items[it].Name, "cd": int(s.items[it].CD)})
+	}
+	return append(out, map[string]any{"id": "buyback:" + hero, "kind": "buyback", "name": "Buyback", "cd": buybackCooldown})
+}
+
+// enemyView is what the widgets draw: each picked enemy with its buttons and any running countdown.
 func (s *server) enemyView() []map[string]any {
 	timers := s.engine.EnemyTimers()
 	out := []map[string]any{}
 	for _, key := range s.enemies {
-		skills := []map[string]any{}
-		for _, k := range s.heroes[key].Skills {
-			if !k.Big {
-				continue
-			}
-			m := map[string]any{"id": k.ID, "name": k.Name, "ult": k.Ult, "cd": k.AssumedCooldown(s.clock)}
-			if t, ok := timers[k.ID]; ok {
+		ts := s.trackables(key)
+		for _, m := range ts {
+			if t, ok := timers[m["id"].(string)]; ok {
 				m["left"], m["total"] = t[0], t[1]
 			}
-			skills = append(skills, m)
 		}
-		out = append(out, map[string]any{"hero": key, "name": s.heroes[key].Name, "skills": skills})
+		out = append(out, map[string]any{"hero": key, "name": s.heroes[key].Name, "skills": ts, "items": s.carried[key]})
 	}
 	return out
 }
 
-// findSkill looks an ability up among the picked enemies only.
-func (s *server) findSkill(id string) (Skill, bool) {
-	for _, key := range s.enemies {
-		for _, k := range s.heroes[key].Skills {
-			if k.ID == id {
-				return k, true
-			}
+// globalTimers are the running timers that belong to no enemy (Roshan, Aegis).
+func (s *server) globalTimers() []map[string]any {
+	out := []map[string]any{}
+	t := s.engine.EnemyTimers()
+	for _, g := range [][2]string{{"aegis", "Aegis expires"}, {"rosh_min", "Roshan earliest"}, {"rosh_max", "Roshan latest"}} {
+		if v, ok := t[g[0]]; ok {
+			out = append(out, map[string]any{"id": g[0], "label": g[1], "left": v[0]})
 		}
 	}
-	return Skill{}, false
+	return out
+}
+
+// start begins the countdown for one trackable id of a picked enemy. ok=false if the id is unknown.
+func (s *server) start(id string) bool {
+	for _, hero := range s.enemies {
+		for _, m := range s.trackables(hero) {
+			if m["id"] != id {
+				continue
+			}
+			who, name, cd := s.heroes[hero].Name, m["name"].(string), m["cd"].(int)
+			switch m["kind"] {
+			case "skill":
+				for _, k := range s.heroes[hero].Skills {
+					if k.ID == id {
+						s.engine.Cast(k)
+					}
+				}
+			case "buyback":
+				s.engine.Start(id, who+" buyback", cd, 30, who+" has buyback again in 30 seconds", who+" has buyback again")
+			default:
+				if id == "item_refresher:"+hero { // Refresher resets that hero's other cooldowns
+					var ids []string
+					for _, o := range s.trackables(hero) {
+						if o["kind"] != "buyback" && o["id"] != id {
+							ids = append(ids, o["id"].(string))
+						}
+					}
+					s.engine.Refreshed(ids)
+				}
+				s.engine.Cast(Skill{ID: id, Name: who + " " + name, CD: []float64{float64(cd)}})
+			}
+			return true
+		}
+	}
+	return false
 }
 
 func loadConfig() (config, string) {
@@ -242,7 +307,7 @@ func (s *server) publish(kind string, v any) {
 
 func (s *server) status() map[string]any {
 	return map[string]any{
-		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(),
+		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
 	}
 }
@@ -258,7 +323,7 @@ func (s *server) handle(snap *Snapshot) {
 	}
 	if snap.Map.MatchID != s.match { // a new match: forget the previous enemy lineup
 		if s.match != "" {
-			s.enemies = nil
+			s.enemies, s.carried = nil, map[string][]string{}
 		}
 		s.match = snap.Map.MatchID
 	}
@@ -359,33 +424,70 @@ func (s *server) routes(mux *http.ServeMux) {
 		}
 		s.publish("status", s.status())
 	})
-	// {"id": "enigma_black_hole"} starts that countdown (again = cancel); {"slot": 2} is the second enemy's ultimate.
+	// {"id": "enigma_black_hole"} starts that countdown (again = cancel). {"slot": 2} is the second enemy's
+	// ultimate, {"slot": 2, "buyback": true} their buyback. {"roshan": true} starts the Roshan timers.
 	mux.HandleFunc("/api/cast", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
-			ID   string `json:"id"`
-			Slot int    `json:"slot"`
+			ID      string `json:"id"`
+			Slot    int    `json:"slot"`
+			Buyback bool   `json:"buyback"`
+			Roshan  bool   `json:"roshan"`
 		}
 		if !jsonPost(w, r, &in) {
 			return
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		if in.ID == "" && in.Slot >= 1 && in.Slot <= len(s.enemies) {
-			for _, k := range s.heroes[s.enemies[in.Slot-1]].Skills {
-				if k.Big && (k.Ult || in.ID == "") {
-					in.ID = k.ID
+		defer func() { s.publish("status", s.status()) }()
+		if in.Roshan {
+			if _, running := s.engine.EnemyTimers()["rosh_max"]; running && in.ID == "toggle" {
+				s.engine.Refreshed([]string{"aegis", "rosh_min", "rosh_max"})
+			} else {
+				s.engine.RoshanKilled()
+			}
+			return
+		}
+		hotkey := in.ID == ""
+		if hotkey && in.Slot >= 1 && in.Slot <= len(s.enemies) {
+			for _, m := range s.trackables(s.enemies[in.Slot-1]) {
+				if (in.Buyback && m["kind"] == "buyback") || (!in.Buyback && m["kind"] == "skill" && (in.ID == "" || m["ult"] == true)) {
+					in.ID = m["id"].(string)
 				}
 			}
 		}
-		k, ok := s.findSkill(in.ID)
-		if !ok {
-			http.Error(w, "not one of the picked enemies' abilities", http.StatusNotFound)
+		if _, running := s.engine.EnemyTimers()[in.ID]; running && !hotkey { // clicking a running timer cancels it
+			s.engine.Cancel(in.ID)
 			return
 		}
-		if _, running := s.engine.EnemyTimers()[k.ID]; running && in.Slot == 0 {
-			s.engine.Cancel(k.ID)
-		} else {
-			s.engine.Cast(k)
+		if !s.start(in.ID) {
+			http.Error(w, "not one of the picked enemies' buttons", http.StatusNotFound)
+		}
+	})
+	// {"hero": "enigma", "item": "black_king_bar"} adds that item's button to an enemy, or removes it if present.
+	mux.HandleFunc("/api/enemy_item", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Hero, Item string
+		}
+		if !jsonPost(w, r, &in) {
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if _, ok := s.items[in.Item]; !ok || !contains(s.enemies, in.Hero) {
+			http.Error(w, "unknown hero or item", http.StatusNotFound)
+			return
+		}
+		if contains(s.carried[in.Hero], in.Item) {
+			var keep []string
+			for _, it := range s.carried[in.Hero] {
+				if it != in.Item {
+					keep = append(keep, it)
+				}
+			}
+			s.carried[in.Hero] = keep
+			s.engine.Cancel("item_" + in.Item + ":" + in.Hero)
+		} else if len(s.carried[in.Hero]) < 4 {
+			s.carried[in.Hero] = append(s.carried[in.Hero], in.Item)
 		}
 		s.publish("status", s.status())
 	})
@@ -423,6 +525,7 @@ func (s *server) simulate() {
 	alive, dead := true, false
 	s.mu.Lock()
 	s.enemies = []string{"enigma", "tidehunter", "faceless_void", "lion", "sniper"}
+	s.carried = map[string][]string{"enigma": {"black_king_bar", "refresher"}, "faceless_void": {"black_king_bar"}, "sniper": {"aeon_disk"}}
 	s.mu.Unlock()
 	for clock := -60; clock <= 1700; clock++ {
 		time.Sleep(50 * time.Millisecond)
@@ -463,7 +566,8 @@ func main() {
 	log.SetFlags(log.Ltime)
 
 	cfg, cfgPath := loadConfig()
-	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", heroes: loadHeroes()}
+	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", carried: map[string][]string{}}
+	s.heroes, s.items = loadHeroes()
 	s.saveConfig()
 
 	if path, err := install(*dota, *port, cfg.Token); err != nil {

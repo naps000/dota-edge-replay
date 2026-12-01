@@ -34,7 +34,19 @@
   .skill.run { opacity: 1; border-color: #e0503c; } .skill.run img { filter: grayscale(1) brightness(.45); }
   .skill.soon { border-color: #e3b34f; box-shadow: 0 0 10px rgba(227,179,79,.8); }
   .skill .fill { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(224,80,60,.35); }
-  #pickbtn { justify-self: start; padding: 3px 9px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 7px; cursor: pointer; }
+  .skill.item { width: 34px; height: 26px; border-radius: 5px; } .skill.item span { font-size: 12px; }
+  .skill.bb { width: 30px; height: 26px; border-radius: 5px; background: rgba(10,12,15,.75); color: #e3b34f; font: 800 11px/1 "Segoe UI", system-ui, sans-serif; }
+  .skill.bb.run { color: #fff; } .skill.bb span { font-size: 12px; }
+  .add { width: 22px; height: 26px; padding: 0; border: 1px dashed rgba(255,255,255,.3); border-radius: 5px; background: rgba(10,12,15,.5); color: #cfd3d8; cursor: pointer; opacity: .6; font: 700 14px/1 system-ui; }
+  .add:hover { opacity: 1; border-color: #e3b34f; }
+  #tools { display: flex; gap: 5px; }
+  #tools button, #pickbtn { padding: 3px 9px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 7px; cursor: pointer; }
+  #tools button:hover { border-color: #e3b34f; } #tools button.run { border-color: #e0503c; }
+  #itemmenu { position: absolute; left: 230px; top: 30%; width: 232px; padding: 8px; display: none; background: rgba(10,12,15,.94); border: 1px solid #2f3843; border-radius: 10px; }
+  #itemmenu.open { display: block; } #itemmenu b { display: block; font-size: 12px; margin-bottom: 6px; }
+  #itemmenu div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  #itemmenu button { padding: 0; height: 30px; border: 2px solid transparent; border-radius: 5px; background: #111; overflow: hidden; cursor: pointer; color: #cfd3d8; font: 600 8px/1 system-ui; }
+  #itemmenu button.on { border-color: #e3b34f; } #itemmenu img { width: 100%; height: 100%; object-fit: cover; display: block; }
   #picker { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(760px, 92vw); max-height: 80vh; overflow: auto; padding: 14px; display: none;
     background: rgba(10,12,15,.94); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   #picker.open { display: block; }
@@ -46,6 +58,7 @@
   #grid img { width: 100%; height: 100%; object-fit: contain; display: block; }
 </style>
 <div id="hud"><div id="toast"></div><div id="strip"></div><div id="enemies"></div>
+  <div id="itemmenu" class="clickable"><b id="itemtitle"></b><div id="itemgrid"></div></div>
   <div id="picker" class="clickable"><h2><span id="picktitle">Pick the five enemy heroes</span><button id="pickdone">Done</button></h2><div id="grid"></div></div>
 </div>
 <script>
@@ -62,29 +75,55 @@ const heroIcon = (key) => icon(`${CDN}/heroes/icons/${key}.png`);
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const chip = (cls, text, val, img) => { const d = document.createElement("div"), b = document.createElement("b"); d.className = "chip " + cls; d.textContent = text; if (img) d.prepend(img); b.textContent = val; d.append(b); return d; };
 
-let heroes = null, picked = [];
+let heroes = null, itemsData = null, picked = [], menuHero = null, muted = false;
+async function loadData() { if (!heroes) { const j = await (await fetch("/api/heroes")).json(); heroes = j.heroes; itemsData = j.items; } }
 function renderEnemies(live) {
   const box = document.getElementById("enemies"); box.innerHTML = "";
-  if (!live) { document.getElementById("picker").classList.remove("open"); return; }
+  if (!live) { document.getElementById("picker").classList.remove("open"); closeItemMenu(); return; }
   for (const e of st.enemies || []) {
     const row = document.createElement("div"); row.className = "erow"; row.append(heroIcon(e.hero));
     for (const k of e.skills) {
       const b = document.createElement("button"), run = k.left > 0;
-      b.className = "skill clickable" + (run ? " run" : "") + (run && k.left <= 15 ? " soon" : "");
-      b.title = `${e.name}: ${k.name} (${k.cd}s). Click when you see it used.`;
-      b.append(skillIcon(k.id));
-      if (run) { const f = document.createElement("i"), s = document.createElement("span"); f.className = "fill"; f.style.height = (100 * k.left / k.total) + "%"; s.textContent = k.left; b.append(f, s); }
+      b.className = "skill clickable " + (k.kind === "item" ? "item" : k.kind === "buyback" ? "bb" : "") + (run ? " run" : "") + (run && k.left <= 15 ? " soon" : "");
+      b.title = `${e.name}: ${k.name} (${k.cd}s). Click when you see it used; click again to cancel.`;
+      if (k.kind === "buyback") { if (!run) b.textContent = "BB"; } else b.append(skillIcon(k.icon));
+      if (run) { const f = document.createElement("i"), s = document.createElement("span"); f.className = "fill"; f.style.height = (100 * k.left / k.total) + "%"; s.textContent = k.left > 99 ? fmt(k.left) : k.left; b.append(f, s); }
       b.onclick = () => post("/api/cast", { id: k.id });
       row.append(b);
     }
+    const add = document.createElement("button"); add.className = "add clickable"; add.textContent = "+"; add.title = `Add an item ${e.name} carries (BKB, Aeon Disk, Refresher…)`;
+    add.onclick = () => openItemMenu(e.hero);
+    row.append(add);
     box.append(row);
   }
-  const pb = document.createElement("button"); pb.id = "pickbtn"; pb.className = "clickable";
-  pb.textContent = (st.enemies || []).length ? "Change enemies" : "Set enemy heroes";
-  pb.onclick = openPicker; box.append(pb);
+  const tools = document.createElement("div"); tools.id = "tools";
+  const pb = document.createElement("button"); pb.className = "clickable";
+  pb.textContent = (st.enemies || []).length ? "Enemies" : "Set enemy heroes"; pb.onclick = openPicker;
+  const rosh = document.createElement("button"), roshRun = (st.timers || []).length > 0; rosh.className = "clickable" + (roshRun ? " run" : "");
+  rosh.textContent = roshRun ? "Roshan ✕" : "Roshan died"; rosh.title = "Start the Aegis and Roshan respawn timers (Ctrl+Alt+R)";
+  rosh.onclick = () => post("/api/cast", { roshan: true, id: "toggle" });
+  tools.append(pb, rosh); box.append(tools);
+  if (menuHero) drawItemMenu();
+}
+async function openItemMenu(hero) { await loadData(); menuHero = menuHero === hero ? null : hero; drawItemMenu(); }
+function closeItemMenu() { menuHero = null; document.getElementById("itemmenu").classList.remove("open"); }
+function drawItemMenu() {
+  const e = (st.enemies || []).find((x) => x.hero === menuHero), menu = document.getElementById("itemmenu");
+  if (!e || !itemsData) return closeItemMenu();
+  document.getElementById("itemtitle").textContent = `${e.name}'s items (up to 4)`;
+  const grid = document.getElementById("itemgrid"); grid.innerHTML = "";
+  for (const [key, it] of Object.entries(itemsData)) {
+    const b = document.createElement("button"); b.title = `${it.name} (${it.cd}s)`; b.className = (e.items || []).includes(key) ? "on" : "";
+    const im = skillIcon("item_" + key); im.onerror = () => { im.remove(); b.textContent = it.name; }; b.append(im);
+    b.onclick = () => post("/api/enemy_item", { hero: menuHero, item: key });
+    grid.append(b);
+  }
+  const done = document.createElement("button"); done.textContent = "Close"; done.style.cssText = "grid-column: span 5; height: 24px; font-size: 12px; background: #e3b34f; color: #14100a;";
+  done.onclick = () => { closeItemMenu(); setClickable(false); }; grid.append(done);
+  menu.classList.add("open");
 }
 async function openPicker() {
-  if (!heroes) heroes = (await (await fetch("/api/heroes")).json()).heroes;
+  await loadData(); closeItemMenu();
   picked = (st.enemies || []).map((e) => e.hero);
   const grid = document.getElementById("grid"); grid.innerHTML = "";
   for (const [key, h] of Object.entries(heroes)) {
@@ -102,6 +141,7 @@ async function openPicker() {
   document.getElementById("picker").classList.add("open");
 }
 window.openPicker = openPicker;
+window.toggleMute = () => { muted = !muted; if (muted && "speechSynthesis" in window) speechSynthesis.cancel(); const t = document.getElementById("toast"); t.textContent = muted ? "Voice muted" : "Voice on"; t.classList.add("on"); hideAt = Date.now() + 2000; setTimeout(() => { if (Date.now() >= hideAt) t.classList.remove("on"); }, 2050); };
 document.getElementById("pickdone").onclick = () => { document.getElementById("picker").classList.remove("open"); post("/api/enemies", { heroes: picked }); setClickable(false); };
 // In the desktop overlay the window ignores the mouse except while the cursor is over a .clickable element.
 const setClickable = (on) => window.overlayShell && window.overlayShell.setClickable(on);
@@ -114,6 +154,7 @@ function render() {
   renderEnemies(live);
   if (!live) return;
   for (const c of (st.cooldowns || []).slice(0, 4)) strip.append(chip((c.ult ? "ult " : "") + (c.seconds ? "" : "ready"), c.label, c.seconds ? fmt(c.seconds) : "ready", skillIcon(c.name)));
+  for (const g of st.timers || []) strip.append(chip(g.left <= 30 ? "soon" : "", g.label, fmt(g.left)));
   const up = rules.filter((r) => !r.off && (!r.roles || !r.roles.length || r.roles.includes(st.role)))
     .map((r) => ({ r, at: nextAt(r, st.clock) })).filter((x) => x.at !== null && x.at - st.clock <= 300).sort((a, b) => a.at - b.at).slice(0, 3);
   if (up.length && strip.children.length) { const s = document.createElement("div"); s.className = "sep"; strip.append(s); }
@@ -122,7 +163,7 @@ function render() {
 function toast(text) {
   const t = document.getElementById("toast"); t.textContent = text; t.classList.add("on");
   hideAt = Date.now() + 6000; setTimeout(() => { if (Date.now() >= hideAt) t.classList.remove("on"); }, 6050);
-  if (q.get("voice") !== "0" && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(text.replace(/(\d+):00/g, "$1 minutes")); u.rate = 1.05; speechSynthesis.speak(u); }
+  if (q.get("voice") !== "0" && !muted && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(text.replace(/(\d+):00/g, "$1 minutes")); u.rate = 1.05; speechSynthesis.speak(u); }
 }
 function load() { fetch("/api/state").then((r) => r.json()).then((j) => { rules = j.rules; st = j.status; render(); }).catch(() => setTimeout(load, 2000)); }
 function connect() {

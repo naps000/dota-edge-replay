@@ -60,6 +60,7 @@ function menu() {
   return Menu.buildFromTemplate([
     { label: visible ? "Hide overlay  (Ctrl+Shift+O)" : "Show overlay  (Ctrl+Shift+O)", click: toggle },
     { label: "Pick enemy heroes  (Ctrl+Alt+E)", click: () => win && win.webContents.executeJavaScript("openPicker()") },
+    { label: "Mute / unmute voice  (Ctrl+Shift+M)", click: () => win && win.webContents.executeJavaScript("toggleMute()") },
     { label: "Settings and role…", click: () => shell.openExternal(URL) },
     { type: "separator" },
     { label: "Quit", click: () => app.quit() },
@@ -76,12 +77,16 @@ else app.whenReady().then(async () => {
   tray.setToolTip("DOTA EDGE Overlay");
   tray.setContextMenu(menu());
   globalShortcut.register("Control+Shift+O", toggle);
-  // Ctrl+Alt+1..5: "enemy N just used their ultimate". Ctrl+Alt+E: pick the enemy heroes.
+  // Ctrl+Alt+1..5: "enemy N just used their ultimate" (with Shift: bought back). Ctrl+Alt+R: Roshan died.
+  // Ctrl+Alt+E: pick the enemy heroes. Ctrl+Shift+M: mute or unmute the voice.
   const post = (pathname, body) => {
     const req = http.request(`${URL}${pathname}`, { method: "POST", headers: { "Content-Type": "application/json" } });
     req.on("error", () => {}); req.end(JSON.stringify(body));
   };
   for (let n = 1; n <= 5; n++) globalShortcut.register(`Control+Alt+${n}`, () => post("/api/cast", { slot: n }));
+  for (let n = 1; n <= 5; n++) globalShortcut.register(`Control+Alt+Shift+${n}`, () => post("/api/cast", { slot: n, buyback: true }));
+  globalShortcut.register("Control+Alt+R", () => post("/api/cast", { roshan: true }));
+  globalShortcut.register("Control+Shift+M", () => win && win.webContents.executeJavaScript("toggleMute()"));
   globalShortcut.register("Control+Alt+E", () => win && win.webContents.executeJavaScript("openPicker()"));
   try { await whenReady(); createWindow(); } catch (e) { console.error(e.message); app.quit(); }
 });

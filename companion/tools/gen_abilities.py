@@ -10,6 +10,10 @@ from datetime import date
 OD = "https://api.opendota.com/api/constants/"
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "abilities.json")
 BIG = 40  # seconds: abilities with at least this cooldown get an enemy-tracking button
+# Enemy items worth timing: defensive saves and fight-deciding actives.
+ITEMS = ["black_king_bar", "aeon_disk", "sphere", "refresher", "lotus_orb", "satanic", "sheepstick", "abyssal_blade", "nullifier",
+         "cyclone", "wind_waker", "glimmer_cape", "force_staff", "ghost", "manta", "shivas_guard", "guardian_greaves", "pipe",
+         "crimson_guard", "bloodthorn", "hand_of_midas", "silver_edge", "blade_mail", "ethereal_blade", "helm_of_the_overlord"]
 
 
 def get(name):
@@ -29,7 +33,15 @@ def cooldowns(v):
 
 
 def main():
-    abilities, hero_abilities, heroes = get("abilities"), get("hero_abilities"), get("heroes")
+    abilities, hero_abilities, heroes, items = get("abilities"), get("hero_abilities"), get("heroes"), get("items")
+    item_out = {}
+    for key in ITEMS:
+        it = items.get(key) or {}
+        cd = cooldowns(it.get("cd"))
+        if cd and it.get("dname"):
+            item_out[key] = {"name": it["dname"], "cd": cd[0]}
+        else:
+            print(f"  skipped item {key}: no cooldown in the data")
     out = {}
     for h in sorted(heroes.values(), key=lambda h: h["localized_name"]):
         skills = []
@@ -56,9 +68,9 @@ def main():
             s["big"] = s is ult or min(s["cd"]) >= BIG or (ult is None and s is longest)
         out[h["name"].replace("npc_dota_hero_", "")] = {"name": h["localized_name"], "skills": skills}
     with open(OUT, "w") as f:
-        json.dump({"generated": date.today().isoformat(), "source": "OpenDota constants (game data files)", "heroes": out}, f, indent=1)
+        json.dump({"generated": date.today().isoformat(), "source": "OpenDota constants (game data files)", "heroes": out, "items": item_out}, f, indent=1)
     n = sum(len(h["skills"]) for h in out.values())
-    print(f"wrote {OUT}: {len(out)} heroes, {n} abilities, {sum(s['big'] for h in out.values() for s in h['skills'])} tracked as big")
+    print(f"wrote {OUT}: {len(out)} heroes, {len(item_out)} items, {n} abilities, {sum(s['big'] for h in out.values() for s in h['skills'])} tracked as big")
 
 
 if __name__ == "__main__":

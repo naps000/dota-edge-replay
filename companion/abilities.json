@@ -6309,5 +6309,103 @@
     }
    ]
   }
+ },
+ "items": {
+  "black_king_bar": {
+   "name": "Black King Bar",
+   "cd": 95
+  },
+  "aeon_disk": {
+   "name": "Aeon Disk",
+   "cd": 105
+  },
+  "sphere": {
+   "name": "Linken's Sphere",
+   "cd": 14
+  },
+  "refresher": {
+   "name": "Refresher Orb",
+   "cd": 180
+  },
+  "lotus_orb": {
+   "name": "Lotus Orb",
+   "cd": 15
+  },
+  "satanic": {
+   "name": "Satanic",
+   "cd": 40
+  },
+  "sheepstick": {
+   "name": "Scythe of Vyse",
+   "cd": 20
+  },
+  "abyssal_blade": {
+   "name": "Abyssal Blade",
+   "cd": 35
+  },
+  "nullifier": {
+   "name": "Nullifier",
+   "cd": 10
+  },
+  "cyclone": {
+   "name": "Eul's Scepter of Divinity",
+   "cd": 23
+  },
+  "wind_waker": {
+   "name": "Wind Waker",
+   "cd": 19
+  },
+  "glimmer_cape": {
+   "name": "Glimmer Cape",
+   "cd": 15
+  },
+  "force_staff": {
+   "name": "Force Staff",
+   "cd": 19
+  },
+  "ghost": {
+   "name": "Ghost Scepter",
+   "cd": 22
+  },
+  "manta": {
+   "name": "Manta Style",
+   "cd": 34
+  },
+  "shivas_guard": {
+   "name": "Shiva's Guard",
+   "cd": 27
+  },
+  "guardian_greaves": {
+   "name": "Guardian Greaves",
+   "cd": 45
+  },
+  "pipe": {
+   "name": "Pipe of Insight",
+   "cd": 50
+  },
+  "crimson_guard": {
+   "name": "Crimson Guard",
+   "cd": 40
+  },
+  "bloodthorn": {
+   "name": "Bloodthorn",
+   "cd": 15
+  },
+  "silver_edge": {
+   "name": "Silver Edge",
+   "cd": 23
+  },
+  "blade_mail": {
+   "name": "Blade Mail",
+   "cd": 25
+  },
+  "ethereal_blade": {
+   "name": "Ethereal Blade",
+   "cd": 20
+  },
+  "helm_of_the_overlord": {
+   "name": "Helm of the Overlord",
+   "cd": 40
+  }
  }
 }

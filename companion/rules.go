@@ -120,10 +120,13 @@ type Engine struct {
 	enemy     map[string]*enemyTimer
 }
 
-// enemyTimer counts down an enemy ability the player reported seeing (button, hotkey).
+// enemyTimer counts down something the player reported seeing (button, hotkey): an enemy ability,
+// item or buyback, or a Roshan timer.
 type enemyTimer struct {
 	name         string
 	start, ready int // game clock
+	lead         int // announce this many seconds before ready (0 = no early warning)
+	soon, done   string
 	warned       bool
 }
 
@@ -152,12 +155,36 @@ func (k Skill) AssumedCooldown(clock int) int {
 	return int(k.CD[lvl] + 0.5)
 }
 
-// Cast starts (or restarts) the countdown for an enemy ability at the current game time.
+// Cast starts (or restarts) the countdown for an enemy ability or item at the current game time.
 func (e *Engine) Cast(k Skill) {
+	cd := k.AssumedCooldown(e.lastClock)
+	lead := 0
+	if cd > 30 {
+		lead = 15
+	}
+	e.Start(k.ID, k.Name, cd, lead, k.Name+" could be back in 15 seconds", k.Name+" could be ready again")
+}
+
+// Start begins a countdown of `seconds` game seconds; soon is spoken `lead` seconds before the end, done at the end.
+func (e *Engine) Start(id, name string, seconds, lead int, soon, done string) {
 	if e.enemy == nil {
 		e.enemy = map[string]*enemyTimer{}
 	}
-	e.enemy[k.ID] = &enemyTimer{name: k.Name, start: e.lastClock, ready: e.lastClock + k.AssumedCooldown(e.lastClock)}
+	e.enemy[id] = &enemyTimer{name: name, start: e.lastClock, ready: e.lastClock + seconds, lead: lead, soon: soon, done: done}
+}
+
+// Roshan timers (standard values): Aegis lasts 5:00; Roshan respawns 8:00 to 11:00 after dying.
+func (e *Engine) RoshanKilled() {
+	e.Start("aegis", "Aegis", 300, 30, "Aegis expires in 30 seconds", "Aegis has expired")
+	e.Start("rosh_min", "Roshan earliest", 480, 0, "", "Roshan can respawn from now")
+	e.Start("rosh_max", "Roshan latest", 660, 30, "Roshan is up within 30 seconds", "Roshan is up")
+}
+
+// Refreshed clears every running timer of one enemy hero (they used Refresher).
+func (e *Engine) Refreshed(ids []string) {
+	for _, id := range ids {
+		delete(e.enemy, id)
+	}
 }
 
 func (e *Engine) Cancel(id string) { delete(e.enemy, id) }
@@ -343,11 +370,11 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 		t := e.enemy[id]
 		switch left := t.ready - clock; {
 		case left <= 0:
-			say("enemy_ready", "enemy", t.name+" could be ready again")
+			say("timer_done", "enemy", t.done)
 			delete(e.enemy, id)
-		case left <= 15 && !t.warned && t.ready-t.start > 30:
+		case t.lead > 0 && left <= t.lead && !t.warned:
 			t.warned = true
-			say("enemy_soon", "enemy", fmt.Sprintf("%s could be back in %d seconds", t.name, left))
+			say("timer_soon", "enemy", t.soon)
 		}
 	}
 
