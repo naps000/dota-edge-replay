@@ -1,7 +1,7 @@
-# Builds recent pro and top-bracket (Divine/Immortal) matches and commits them to the repo.
-# "Playback" matches are watchable on the site (0.2-0.5 MB each, capped by max_matches).
-# "Stats" matches only add a line to data/stats (about 6 KB compressed each), so those can be large.
-# Manual by default; add an `on.schedule` entry to run it regularly.
+# Builds recent pro and top-bracket (Divine/Immortal) matches, uploads DETL timelines to Vercel Blob,
+# and commits the updated index plus stats lines. Manual only.
+# Playback timelines go to Vercel Blob (needs repo secret BLOB_READ_WRITE_TOKEN and variable BLOB_BASE_URL).
+# Stats-only matches add a compact line to data/stats/ (no Blob upload).
 name: Ingest matches
 on:
   workflow_dispatch:
@@ -32,6 +32,8 @@ jobs:
     timeout-minutes: 300
     env:
       REPLAY_CACHE: ${{ runner.temp }}/replays
+      DOTA_EDGE_DATA: ${{ runner.temp }}/data
+      BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
       PRO: ${{ inputs.pro }}
       HIGH: ${{ inputs.high_mmr }}
       SPRO: ${{ inputs.stats_pro }}
@@ -43,11 +45,18 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: parser/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install numpy zstandard && npm install --no-save @vercel/blob
       - run: |
           [ "$PRO" -gt 0 ] && python3 pipeline/build_matches.py --pro --limit "$PRO" --patch "$PATCH" --max-matches "$MAX" || true
           [ "$HIGH" -gt 0 ] && python3 pipeline/build_matches.py --high-mmr --limit "$HIGH" --patch "$PATCH" --max-matches "$MAX" || true
           [ "$SPRO" -gt 0 ] && python3 pipeline/build_matches.py --pro --limit "$SPRO" --patch "$PATCH" --stats-only --pages 10 || true
           [ "$SHIGH" -gt 0 ] && python3 pipeline/build_matches.py --high-mmr --limit "$SHIGH" --patch "$PATCH" --stats-only --pages 10 || true
+          python3 pipeline/dataset/convert_timelines.py
+          node pipeline/dataset/upload_blob.mjs "$DOTA_EDGE_DATA/derived/detl" timelines/v2/ "$DOTA_EDGE_DATA/derived/blob_urls.json"
+          python3 pipeline/dataset/publish_index.py --base "${{ vars.BLOB_BASE_URL }}" --merge-existing
           python3 pipeline/check_data.py
       - run: |
           git config user.name "github-actions[bot]"

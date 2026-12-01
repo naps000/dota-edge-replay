@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CreepKind, type GameEvent, type MatchData, type MatchSummary } from "@/lib/types";
-import { loadMatch } from "@/lib/load";
+import { loadCreeps, loadMatch } from "@/lib/load";
 import { mapForPatch } from "@/lib/maps";
 import { advantage, countUpTo, heroAt, idxAt, inventoryAt, kdaTimes, viewBounds } from "@/lib/timeline";
 import { TEAM_COLOR, fmtClock, heroIcon, heroShort, itemIcon, unitShort } from "@/lib/dota";
@@ -84,13 +84,19 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
   useEffect(() => { layersRef.current = layers; redraw(); }, [layers, redraw]);
 
   useEffect(() => {
-    loadMatch(summary.file).then((m) => {
+    let live = true;
+    loadMatch(summary).then((m) => {
+      if (!live) return;
       const q = Number(new URLSearchParams(window.location.search).get("t"));
       tRef.current = Math.max(m.frames.t[0], Math.min(Number.isFinite(q) ? q : 0, m.frames.t.at(-1)!));
       setTick(tRef.current);
       setD(m);
-    }).catch((e) => setErr(String(e.message || e)));
-  }, [summary.file]);
+      // Creeps arrive second (separate, larger file) and are swapped in when ready.
+      loadCreeps(summary).then((c) => { if (live && c) setD((cur) => (cur ? { ...cur, creeps: c } : cur)); })
+        .catch((e) => console.warn("creep layer failed to load", e));
+    }).catch((e) => { if (live) setErr(String(e.message || e)); });
+    return () => { live = false; };
+  }, [summary]);
 
   const derived = useMemo(() => {
     if (!d) return null;

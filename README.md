@@ -24,9 +24,11 @@ OpenDota API (match lists, cluster, replay_salt, patch) ──► Valve replay C
           ▼                                                      ▼
  pipeline/build_matches.py ──► parser/cmd/decompress ──► parser/cmd/extract (Go + dotabuff/manta)
                                                          ▼
-                          web/public/data/matches/<id>.json.gz  +  web/public/data/index.json
+                schema-3 JSON (data folder, not git) ──► pipeline/dataset/convert_timelines.py ──► DETL v2 core + creeps
                                                          ▼
-                 web/ (Next.js static export) ── canvas 2D renderer, gunzipped and decoded in the browser
+               Vercel Blob (timelines/v2/<id>.{core,creeps}.detl)  +  web/public/data/index.json (URLs, in git)
+                                                         ▼
+                 web/ (Next.js static export) ── canvas 2D renderer; lib/detl.ts decodes in the browser, creeps load lazily
 ```
 
 - **Parser** (`parser/`): Go, `github.com/dotabuff/manta` v1.5.2. A full 40-minute replay parses in a few seconds.
@@ -39,6 +41,11 @@ OpenDota API (match lists, cluster, replay_salt, patch) ──► Valve replay C
   - `creeps.tracks`: one entry per creep life, `[unit_type_idx, team, first_sample, x[], y[], hp_pct[]]`, positions in units of `creeps.quant` (8).
   - Plus static map entities, wards, events and inventory change lists.
   - A match is about **0.2–0.5 MB gzipped** (schema 2 was 0.5–1.1 MB).
+- **Published format** (DETL v2, `docs/DATASET.md`): the same schema-3 content as compact binary, lossless. A core file (heroes, events,
+  wards, items) is ≈115 KB median and a creeps file ≈119 KB, stored on **Vercel Blob**, not in git. `web/src/lib/detl.ts` decodes it
+  (with `fzstd`). The core loads first and the creep layer follows.
+- **Dataset** (`pipeline/dataset/`, `docs/DATASET.md`): pro and Immortal/Divine 7.42a summaries, per hero+role benchmarks
+  (`web/public/data/benchmarks/`), and the replay sample published as DETL timelines.
 - **Web** (`web/`): Next.js static export, no runtime dependencies beyond React. Each match page is pre-rendered from `index.json`.
 
 ## Getting matches
@@ -60,7 +67,8 @@ python3 pipeline/build_matches.py --rebuild
 # cap the library: keep the newest 150 pro/high-MMR matches (personal ones are never pruned)
 python3 pipeline/build_matches.py --pro --limit 20 --max-matches 150
 
-python3 pipeline/check_data.py          # offline sanity check of every published match (also runs in CI)
+python3 pipeline/dataset/convert_timelines.py && node pipeline/dataset/upload_blob.mjs ... && python3 pipeline/dataset/publish_index.py ...  # see docs/DATASET.md
+python3 pipeline/check_data.py          # index check (CI); --fetch decodes every published timeline
 python3 pipeline/validate_opendota.py   # cross-check against OpenDota's own parse
 
 cd web && npm ci && npm run build       # static site in web/out
@@ -68,7 +76,7 @@ cd web && npm ci && npm run build       # static site in web/out
 Notes:
 - Matches already built with the current schema are skipped, so the commands are safe to re-run. `--since YYYY-MM-DD` narrows by date.
 - `.github/workflows/ingest.yml` runs the pro and high-MMR ingest from the GitHub Actions tab and commits the result.
-  It keeps a capped set of playback matches and adds a larger batch to the stats dataset. It is manual by default.
+  It is manual on purpose. Playback timelines go to Vercel Blob and only `index.json` is committed (needs the `BLOB_READ_WRITE_TOKEN` secret). Stats-only matches add a compact line to `data/stats/`.
 - **Letter patches:** OpenDota reports patches without letters, so `pipeline/patches.py` holds the release time of each letter patch
   (7.42a: 2026-11-24 23:39 UTC) and matches are labelled by start time. `--patch 7.42a` picks only matches from that release on.
   When a new letter patch ships, add one line to that table and run `python3 pipeline/patches.py` to relabel existing data.

@@ -1,4 +1,5 @@
-import { CreepKind, type Creeps, type MatchData, type SeriesKey } from "./types";
+import { CreepKind, type Creeps, type MatchData, type MatchSummary, type SeriesKey } from "./types";
+import { decodeCoreJson, decodeCreepsJson } from "./detl";
 
 const SCHEMA = 3;
 
@@ -59,8 +60,13 @@ function decodeCreeps(c: any): Creeps {
   return out;
 }
 
-export async function loadMatch(file: string): Promise<MatchData> {
-  const j = await fetchJson(file);
+async function fetchBytes(url: string): Promise<Uint8Array> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+function toMatch(j: any, creeps: Creeps): MatchData {
   if (j.schema !== SCHEMA) throw new Error(`match file has schema ${j.schema}, this viewer needs ${SCHEMA}; rebuild it with pipeline/build_matches.py`);
   return {
     meta: j.meta, heroes: j.heroes, static: j.static, wards: j.wards, events: j.events, inventory: j.inventory,
@@ -69,6 +75,23 @@ export async function loadMatch(file: string): Promise<MatchData> {
       heroes: j.frames.heroes.map((h: Record<SeriesKey, number[]>) =>
         Object.fromEntries(Object.entries(h).map(([k, v]) => [k, undelta(v)])) as Record<SeriesKey, Int32Array>),
     },
-    creeps: decodeCreeps(j.creeps),
+    creeps,
   };
+}
+
+export const NO_CREEPS: Creeps = decodeCreeps({ t: [], tracks: [], unit_types: [], quant: 1 });
+
+// Loads the hero/event timeline. Matches published as DETL (summary.core, on Vercel Blob) come back with no creeps:
+// call loadCreeps() afterwards. Legacy schema-3 JSON files (summary.file under /data) include creeps.
+export async function loadMatch(s: MatchSummary): Promise<MatchData> {
+  if (s.core) return toMatch(decodeCoreJson(await fetchBytes(s.core)), NO_CREEPS);
+  if (!s.file) throw new Error(`match ${s.match_id} has no timeline file`);
+  const j = await fetchJson(s.file);
+  return toMatch(j, decodeCreeps(j.creeps));
+}
+
+// Lazily loads the creep/Roshan/Tormentor layer of a DETL match.
+export async function loadCreeps(s: MatchSummary): Promise<Creeps | null> {
+  if (!s.creeps) return null;
+  return decodeCreeps(decodeCreepsJson(await fetchBytes(s.creeps)));
 }
