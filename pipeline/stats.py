@@ -23,6 +23,7 @@ Line format (v2), times in game-clock seconds, positions in world units:
           B own base, S safe lane, M mid lane, O off lane, J own jungle, E enemy jungle, R river, X enemy base, D dead
     inv: times of every kill or assist (kill involvement)
     smokes: times the hero used Smoke of Deceit
+    ult: times the hero cast its ultimate (only in lines built from a full timeline; absent otherwise)
   kills [[t, killer_slot (-1 = not a hero), victim_slot, x, y], ...]
   wards [[t, slot, type (0 obs, 1 sentry), x, y, lifetime_s or -1], ...]
   objectives [[t, type, team, name], ...]   type: building_kill | roshan_kill | tormentor_kill | aegis_*
@@ -62,6 +63,19 @@ def zone_of(x, y, team):
     return "J" if x + y < 0 else "E"
 
 
+_ULTS = None
+
+
+def ult_of(hero):
+    """Ability id of a hero's ultimate, from companion/abilities.json."""
+    global _ULTS
+    if _ULTS is None:
+        path = os.path.join(ROOT, "companion", "abilities.json")
+        heroes = json.load(open(path))["heroes"] if os.path.exists(path) else {}
+        _ULTS = {k: next((s["id"] for s in h["skills"] if s["ult"]), None) for k, h in heroes.items()}
+    return _ULTS.get(hero.replace("npc_dota_hero_", ""))
+
+
 def summarize(d):
     """Build the stats line from a decoded-on-disk (schema 3) match dict."""
     meta, T = d["meta"], d["frames"]["t"]
@@ -78,6 +92,12 @@ def summarize(d):
     for e in d["events"]:
         if e["type"] == "item_use" and e.get("name") == "smoke_of_deceit" and e["hero"] >= 0:
             smokes[e["hero"]].append(round(e["t"]))
+    ults = [[] for _ in range(10)]
+    ult_ids = [ult_of(h["name"]) for h in d["heroes"]]
+    for e in d["events"]:
+        if e["type"] == "ability" and 0 <= e["hero"] < 10 and e.get("name") == ult_ids[e["hero"]]:
+            if not ults[e["hero"]] or e["t"] - ults[e["hero"]][-1] > 2:  # one cast can log several rows
+                ults[e["hero"]].append(round(e["t"]))
     half = [next((k for k, t in enumerate(T) if t >= m * 60 + 30), None) for m in range(int(meta["game_end_t"] // 60))]
     kills = []
     for e in d["events"]:
@@ -116,7 +136,7 @@ def summarize(d):
             "lh": [s["lh"][k] for k in marks], "dn": [s["dn"][k] for k in marks],
             "items": items, "final": final, "neutral": neutral,
             "obs": sum(w["type"] == "obs" for w in own), "sentry": sum(w["type"] == "sentry" for w in own),
-            "lvl6": lvl6, "zone": zone, "inv": inv[h["slot"]], "smokes": smokes[h["slot"]],
+            "lvl6": lvl6, "zone": zone, "inv": inv[h["slot"]], "smokes": smokes[h["slot"]], "ult": ults[h["slot"]],
         })
     for team in ("radiant", "dire"):
         pos, ranked = position_of([p for p in players if p["team"] == team])

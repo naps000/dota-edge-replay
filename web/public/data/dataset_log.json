@@ -28,6 +28,11 @@
  "history": [
   {
    "date": "2026-12-02",
+   "commit": "9ddfcb6",
+   "summary": "Hotkey settings, data-timed tips, Data page, dataset at 1,020 matches"
+  },
+  {
+   "date": "2026-12-02",
    "commit": "660bd90",
    "summary": "Overlay draft mode: fed picks and bans, ban and pick suggestions for ranked All Pick"
   },

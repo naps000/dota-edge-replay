@@ -124,7 +124,7 @@
    "enemy": [
     {
      "at": 473,
-     "text": "Abaddon usually reaches level 6 around 8:23. Borrowed Time will be available"
+     "text": "Abaddon usually reaches level 6 around 8:23 and first uses Borrowed Time about 8 minutes later. 60% of their Borrowed Time casts come in a fight with a kill, so expect it the moment a fight starts (40 games)"
     },
     {
      "at": 1006,
@@ -167,7 +167,7 @@
       },
       {
        "at": 435,
-       "text": "Abaddon as carry usually reaches level 6 around 7:45. Borrowed Time will be available"
+       "text": "Abaddon as carry usually reaches level 6 around 7:45 and first uses Borrowed Time about 13 minutes later. 100% of their Borrowed Time casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
       {
        "at": 744,
@@ -206,7 +206,7 @@
      "enemy": [
       {
        "at": 471,
-       "text": "Abaddon as offlane usually reaches level 6 around 8:21. Borrowed Time will be available"
+       "text": "Abaddon as offlane usually reaches level 6 around 8:21 and first uses Borrowed Time about 6 minutes later. 66% of their Borrowed Time casts come in a fight with a kill, so expect it the moment a fight starts (22 games)"
       },
       {
        "at": 1006,
@@ -423,7 +423,7 @@
    "enemy": [
     {
      "at": 455,
-     "text": "Alchemist usually reaches level 6 around 8:05. Chemical Rage will be available"
+     "text": "Alchemist usually reaches level 6 around 8:05 and first uses Chemical Rage almost at once. Only 20% of their Chemical Rage casts come with a kill: it is mostly used to farm, push or escape (10 games)"
     },
     {
      "at": 682,
@@ -611,7 +611,7 @@
     },
     {
      "at": 436,
-     "text": "Anti-Mage usually reaches level 6 around 7:46. Mana Void will be available"
+     "text": "Anti-Mage usually reaches level 6 around 7:46 and first uses Mana Void almost at once. 86% of their Mana Void casts come in a fight with a kill, so expect it the moment a fight starts (37 games)"
     },
     {
      "at": 811,
@@ -654,7 +654,7 @@
       },
       {
        "at": 436,
-       "text": "Anti-Mage as carry usually reaches level 6 around 7:46. Mana Void will be available"
+       "text": "Anti-Mage as carry usually reaches level 6 around 7:46 and first uses Mana Void about 1 minute later. 82% of their Mana Void casts come in a fight with a kill, so expect it the moment a fight starts (26 games)"
       },
       {
        "at": 600,
@@ -697,7 +697,7 @@
      "enemy": [
       {
        "at": 461,
-       "text": "Anti-Mage as offlane usually reaches level 6 around 8:11. Mana Void will be available"
+       "text": "Anti-Mage as offlane usually reaches level 6 around 8:11 and first uses Mana Void almost at once. 86% of their Mana Void casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
       {
        "at": 946,
@@ -746,7 +746,7 @@
    "enemy": [
     {
      "at": 329,
-     "text": "Arc Warden usually reaches level 6 around 5:59. Tempest Double will be available"
+     "text": "Arc Warden usually reaches level 6 around 5:59 and first uses Tempest Double almost at once (19 games)"
     },
     {
      "at": 413,
@@ -781,7 +781,7 @@
      "enemy": [
       {
        "at": 322,
-       "text": "Arc Warden as mid usually reaches level 6 around 5:52. Tempest Double will be available"
+       "text": "Arc Warden as mid usually reaches level 6 around 5:52 and first uses Tempest Double almost at once (15 games)"
       },
       {
        "at": 413,
@@ -827,7 +827,7 @@
    "enemy": [
     {
      "at": 458,
-     "text": "Axe usually reaches level 6 around 8:08. Culling Blade will be available"
+     "text": "Axe usually reaches level 6 around 8:08 and first uses Culling Blade about 3 minutes later. 100% of their Culling Blade casts come in a fight with a kill, so expect it the moment a fight starts (97 games)"
     },
     {
      "at": 796,
@@ -866,7 +866,7 @@
      "enemy": [
       {
        "at": 422,
-       "text": "Axe as carry usually reaches level 6 around 7:32. Culling Blade will be available"
+       "text": "Axe as carry usually reaches level 6 around 7:32 and first uses Culling Blade about 2 minutes later. 100% of their Culling Blade casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
       },
       {
        "at": 790,
@@ -905,7 +905,7 @@
      "enemy": [
       {
        "at": 458,
-       "text": "Axe as offlane usually reaches level 6 around 8:08. Culling Blade will be available"
+       "text": "Axe as offlane usually reaches level 6 around 8:08 and first uses Culling Blade about 3 minutes later. 100% of their Culling Blade casts come in a fight with a kill, so expect it the moment a fight starts (70 games)"
       },
       {
        "at": 796,
@@ -1066,7 +1066,7 @@
    "enemy": [
     {
      "at": 417,
-     "text": "Batrider usually reaches level 6 around 7:27. Flaming Lasso will be available"
+     "text": "Batrider usually reaches level 6 around 7:27 and first uses Flaming Lasso about 3 minutes later. 77% of their Flaming Lasso casts come in a fight with a kill, so expect it the moment a fight starts (51 games)"
     },
     {
      "at": 917,
@@ -1136,7 +1136,7 @@
      "enemy": [
       {
        "at": 319,
-       "text": "Batrider as mid usually reaches level 6 around 5:49. Flaming Lasso will be available"
+       "text": "Batrider as mid usually reaches level 6 around 5:49 and first uses Flaming Lasso about 1 minute later. 83% of their Flaming Lasso casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
       },
       {
        "at": 917,
@@ -1179,7 +1179,7 @@
       },
       {
        "at": 456,
-       "text": "Batrider as offlane usually reaches level 6 around 8:06. Flaming Lasso will be available"
+       "text": "Batrider as offlane usually reaches level 6 around 8:06 and first uses Flaming Lasso about 3 minutes later. 80% of their Flaming Lasso casts come in a fight with a kill, so expect it the moment a fight starts (14 games)"
       },
       {
        "at": 649,
@@ -1214,7 +1214,7 @@
       },
       {
        "at": 564,
-       "text": "Batrider as soft support usually reaches level 6 around 9:54. Flaming Lasso will be available"
+       "text": "Batrider as soft support usually reaches level 6 around 9:54 and first uses Flaming Lasso about 2 minutes later (9 games)"
       },
       {
        "at": 1001,
@@ -1294,7 +1294,7 @@
     },
     {
      "at": 409,
-     "text": "Beastmaster usually reaches level 6 around 7:19. Primal Roar will be available"
+     "text": "Beastmaster usually reaches level 6 around 7:19 and first uses Primal Roar about 3 minutes later. 67% of their Primal Roar casts come in a fight with a kill, so expect it the moment a fight starts (38 games)"
     },
     {
      "at": 836,
@@ -1329,7 +1329,7 @@
      "enemy": [
       {
        "at": 431,
-       "text": "Beastmaster as carry usually reaches level 6 around 7:41. Primal Roar will be available"
+       "text": "Beastmaster as carry usually reaches level 6 around 7:41 and first uses Primal Roar about 3 minutes later. 68% of their Primal Roar casts come in a fight with a kill, so expect it the moment a fight starts (12 games)"
       },
       {
        "at": 811,
@@ -1368,7 +1368,7 @@
      "enemy": [
       {
        "at": 323,
-       "text": "Beastmaster as mid usually reaches level 6 around 5:53. Primal Roar will be available"
+       "text": "Beastmaster as mid usually reaches level 6 around 5:53 and first uses Primal Roar about 3 minutes later. 69% of their Primal Roar casts come in a fight with a kill, so expect it the moment a fight starts (12 games)"
       },
       {
        "at": 880,
@@ -1407,7 +1407,7 @@
       },
       {
        "at": 438,
-       "text": "Beastmaster as offlane usually reaches level 6 around 7:48. Primal Roar will be available"
+       "text": "Beastmaster as offlane usually reaches level 6 around 7:48 and first uses Primal Roar about 2 minutes later. 64% of their Primal Roar casts come in a fight with a kill, so expect it the moment a fight starts (13 games)"
       },
       {
        "at": 836,
@@ -1576,6 +1576,10 @@
      "text": "Bounty Hunter is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (91 high-level games)"
     },
     {
+     "at": 367,
+     "text": "Bounty Hunter leaves lane to gank: in 36% of 91 high-level games they join a kill in another lane before 10:00, first around 7:37, most often mid lane. Watch for them going missing"
+    },
+    {
      "at": 1021,
      "text": "Bounty Hunter usually has Ancient Janggo around 17:46 (44% of 45 games)"
     },
@@ -1607,6 +1611,10 @@
        "text": "Bounty Hunter as soft support usually has Tranquil Boots around 4:25 (89% of 45 games)"
       },
       {
+       "at": 367,
+       "text": "Bounty Hunter as soft support leaves lane to gank: in 40% of 43 high-level games they join a kill in another lane before 10:00, first around 7:37, most often mid lane. Watch for them going missing"
+      },
+      {
        "at": 1021,
        "text": "Bounty Hunter as soft support usually has Ancient Janggo around 17:46 (44% of 45 games)"
       },
@@ -1636,6 +1644,10 @@
       {
        "at": 30,
        "text": "Bounty Hunter as hard support wins the lane in 53% of 15 top-bracket games. Play the lane safely and ask for help"
+      },
+      {
+       "at": 383,
+       "text": "Bounty Hunter as hard support leaves lane to gank: in 34% of 47 high-level games they join a kill in another lane before 10:00, first around 7:53. Watch for them going missing"
       },
       {
        "at": 411,
@@ -1682,7 +1694,7 @@
     },
     {
      "at": 478,
-     "text": "Brewmaster usually reaches level 6 around 8:28. Primal Split will be available"
+     "text": "Brewmaster usually reaches level 6 around 8:28 and first uses Primal Split almost at once (10 games)"
     },
     {
      "at": 1297,
@@ -1713,7 +1725,7 @@
       },
       {
        "at": 481,
-       "text": "Brewmaster as offlane usually reaches level 6 around 8:31. Primal Split will be available"
+       "text": "Brewmaster as offlane usually reaches level 6 around 8:31 and first uses Primal Split almost at once (10 games)"
       },
       {
        "at": 1297,
@@ -2043,7 +2055,7 @@
    "enemy": [
     {
      "at": 467,
-     "text": "Chaos Knight usually reaches level 6 around 8:17. Phantasm will be available"
+     "text": "Chaos Knight usually reaches level 6 around 8:17 and first uses Phantasm almost at once (159 games)"
     },
     {
      "at": 692,
@@ -2078,7 +2090,7 @@
      "enemy": [
       {
        "at": 431,
-       "text": "Chaos Knight as carry usually reaches level 6 around 7:41. Phantasm will be available"
+       "text": "Chaos Knight as carry usually reaches level 6 around 7:41 and first uses Phantasm almost at once (46 games)"
       },
       {
        "at": 600,
@@ -2152,7 +2164,7 @@
      "enemy": [
       {
        "at": 483,
-       "text": "Chaos Knight as offlane usually reaches level 6 around 8:33. Phantasm will be available"
+       "text": "Chaos Knight as offlane usually reaches level 6 around 8:33 and first uses Phantasm almost at once (98 games)"
       },
       {
        "at": 728,
@@ -2187,7 +2199,7 @@
      "enemy": [
       {
        "at": 561,
-       "text": "Chaos Knight as soft support usually reaches level 6 around 9:51. Phantasm will be available"
+       "text": "Chaos Knight as soft support usually reaches level 6 around 9:51 and first uses Phantasm almost at once (8 games)"
       },
       {
        "at": 1216,
@@ -2227,7 +2239,7 @@
     },
     {
      "at": 544,
-     "text": "Chen usually reaches level 6 around 9:34. Hand of God will be available"
+     "text": "Chen usually reaches level 6 around 9:34 and first uses Hand of God about 1 minute later (16 games)"
     },
     {
      "at": 691,
@@ -2266,7 +2278,7 @@
       },
       {
        "at": 545,
-       "text": "Chen as soft support usually reaches level 6 around 9:35. Hand of God will be available"
+       "text": "Chen as soft support usually reaches level 6 around 9:35 and first uses Hand of God about 1 minute later (11 games)"
       },
       {
        "at": 729,
@@ -2514,7 +2526,7 @@
     },
     {
      "at": 543,
-     "text": "Crystal Maiden usually reaches level 6 around 9:33. Freezing Field will be available"
+     "text": "Crystal Maiden usually reaches level 6 around 9:33 and first uses Freezing Field about 1 minute later. 78% of their Freezing Field casts come in a fight with a kill, so expect it the moment a fight starts (29 games)"
     },
     {
      "at": 987,
@@ -2549,7 +2561,7 @@
       },
       {
        "at": 530,
-       "text": "Crystal Maiden as soft support usually reaches level 6 around 9:20. Freezing Field will be available"
+       "text": "Crystal Maiden as soft support usually reaches level 6 around 9:20 and first uses Freezing Field about 2 minutes later. 75% of their Freezing Field casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
       {
        "at": 979,
@@ -2592,7 +2604,7 @@
       },
       {
        "at": 550,
-       "text": "Crystal Maiden as hard support usually reaches level 6 around 9:40. Freezing Field will be available"
+       "text": "Crystal Maiden as hard support usually reaches level 6 around 9:40 and first uses Freezing Field about 1 minute later. 81% of their Freezing Field casts come in a fight with a kill, so expect it the moment a fight starts (20 games)"
       },
       {
        "at": 987,
@@ -2631,7 +2643,7 @@
    "enemy": [
     {
      "at": 420,
-     "text": "Dark Seer usually reaches level 6 around 7:30. Wall of Replica will be available"
+     "text": "Dark Seer usually reaches level 6 around 7:30 and first uses Wall of Replica about 3 minutes later. 62% of their Wall of Replica casts come in a fight with a kill, so expect it the moment a fight starts (15 games)"
     },
     {
      "at": 503,
@@ -2709,7 +2721,7 @@
      "enemy": [
       {
        "at": 432,
-       "text": "Dark Seer as offlane usually reaches level 6 around 7:42. Wall of Replica will be available"
+       "text": "Dark Seer as offlane usually reaches level 6 around 7:42 and first uses Wall of Replica about 3 minutes later (9 games)"
       },
       {
        "at": 503,
@@ -2761,7 +2773,7 @@
     },
     {
      "at": 555,
-     "text": "Dark Willow usually reaches level 6 around 9:45. Terrorize will be available"
+     "text": "Dark Willow usually reaches level 6 around 9:45 and first uses Terrorize about 2 minutes later (34 games)"
     },
     {
      "at": 731,
@@ -2796,7 +2808,7 @@
       },
       {
        "at": 553,
-       "text": "Dark Willow as soft support usually reaches level 6 around 9:43. Terrorize will be available"
+       "text": "Dark Willow as soft support usually reaches level 6 around 9:43 and first uses Terrorize about 1 minute later. 64% of their Terrorize casts come in a fight with a kill, so expect it the moment a fight starts (12 games)"
       },
       {
        "at": 731,
@@ -2839,7 +2851,7 @@
       },
       {
        "at": 579,
-       "text": "Dark Willow as hard support usually reaches level 6 around 10:09. Terrorize will be available"
+       "text": "Dark Willow as hard support usually reaches level 6 around 10:09 and first uses Terrorize about 2 minutes later (21 games)"
       },
       {
        "at": 806,
@@ -2875,7 +2887,7 @@
    "enemy": [
     {
      "at": 438,
-     "text": "Dawnbreaker usually reaches level 6 around 7:48. Solar Guardian will be available"
+     "text": "Dawnbreaker usually reaches level 6 around 7:48 and first uses Solar Guardian about 1 minute later. 75% of their Solar Guardian casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
     },
     {
      "at": 600,
@@ -2961,7 +2973,7 @@
      "enemy": [
       {
        "at": 441,
-       "text": "Dawnbreaker as offlane usually reaches level 6 around 7:51. Solar Guardian will be available"
+       "text": "Dawnbreaker as offlane usually reaches level 6 around 7:51 and first uses Solar Guardian about 1 minute later. 75% of their Solar Guardian casts come in a fight with a kill, so expect it the moment a fight starts (12 games)"
       },
       {
        "at": 600,
@@ -3021,7 +3033,7 @@
     },
     {
      "at": 544,
-     "text": "Dazzle usually reaches level 6 around 9:34. Nothl Projection will be available"
+     "text": "Dazzle usually reaches level 6 around 9:34 and first uses Nothl Projection about 1 minute later (72 games)"
     },
     {
      "at": 649,
@@ -3056,7 +3068,7 @@
       },
       {
        "at": 526,
-       "text": "Dazzle as soft support usually reaches level 6 around 9:16. Nothl Projection will be available"
+       "text": "Dazzle as soft support usually reaches level 6 around 9:16 and first uses Nothl Projection about 1 minute later. 62% of their Nothl Projection casts come in a fight with a kill, so expect it the moment a fight starts (33 games)"
       },
       {
        "at": 605,
@@ -3091,7 +3103,7 @@
       },
       {
        "at": 567,
-       "text": "Dazzle as hard support usually reaches level 6 around 9:57. Nothl Projection will be available"
+       "text": "Dazzle as hard support usually reaches level 6 around 9:57 and first uses Nothl Projection about 2 minutes later (39 games)"
       },
       {
        "at": 649,
@@ -3136,7 +3148,7 @@
     },
     {
      "at": 386,
-     "text": "Death Prophet usually reaches level 6 around 6:56. Exorcism will be available"
+     "text": "Death Prophet usually reaches level 6 around 6:56 and first uses Exorcism almost at once (16 games)"
     },
     {
      "at": 955,
@@ -3198,7 +3210,11 @@
       },
       {
        "at": 310,
-       "text": "Death Prophet as mid usually reaches level 6 around 5:40. Exorcism will be available"
+       "text": "Death Prophet as mid usually reaches level 6 around 5:40 and first uses Exorcism almost at once (9 games)"
+      },
+      {
+       "at": 359,
+       "text": "Death Prophet as mid leaves lane to gank: in 36% of 25 high-level games they join a kill in another lane before 10:00, first around 7:29, most often their safe lane, which is your off lane. Watch for them going missing"
       },
       {
        "at": 955,
@@ -3277,7 +3293,7 @@
     },
     {
      "at": 543,
-     "text": "Disruptor usually reaches level 6 around 9:33. Static Storm will be available"
+     "text": "Disruptor usually reaches level 6 around 9:33 and first uses Static Storm about 1 minute later. 70% of their Static Storm casts come in a fight with a kill, so expect it the moment a fight starts (33 games)"
     },
     {
      "at": 701,
@@ -3303,8 +3319,12 @@
      "games": 24,
      "enemy": [
       {
+       "at": 356,
+       "text": "Disruptor as soft support leaves lane to gank: in 33% of 24 high-level games they join a kill in another lane before 10:00, first around 7:26. Watch for them going missing"
+      },
+      {
        "at": 574,
-       "text": "Disruptor as soft support usually reaches level 6 around 10:04. Static Storm will be available"
+       "text": "Disruptor as soft support usually reaches level 6 around 10:04 and first uses Static Storm about 1 minute later. 71% of their Static Storm casts come in a fight with a kill, so expect it the moment a fight starts (8 games)"
       },
       {
        "at": 678,
@@ -3343,7 +3363,7 @@
       },
       {
        "at": 537,
-       "text": "Disruptor as hard support usually reaches level 6 around 9:27. Static Storm will be available"
+       "text": "Disruptor as hard support usually reaches level 6 around 9:27 and first uses Static Storm about 1 minute later. 69% of their Static Storm casts come in a fight with a kill, so expect it the moment a fight starts (25 games)"
       },
       {
        "at": 701,
@@ -3382,7 +3402,7 @@
     },
     {
      "at": 447,
-     "text": "Doom usually reaches level 6 around 7:57. Doom will be available"
+     "text": "Doom usually reaches level 6 around 7:57 and first uses Doom about 1 minute later. 78% of their Doom casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
     },
     {
      "at": 651,
@@ -3509,7 +3529,7 @@
     },
     {
      "at": 424,
-     "text": "Dragon Knight usually reaches level 6 around 7:34. Elder Dragon Form will be available"
+     "text": "Dragon Knight usually reaches level 6 around 7:34 and first uses Elder Dragon Form almost at once. Only 30% of their Elder Dragon Form casts come with a kill: it is mostly used to farm, push or escape (58 games)"
     },
     {
      "at": 771,
@@ -3552,7 +3572,7 @@
       },
       {
        "at": 445,
-       "text": "Dragon Knight as carry usually reaches level 6 around 7:55. Elder Dragon Form will be available"
+       "text": "Dragon Knight as carry usually reaches level 6 around 7:55 and first uses Elder Dragon Form almost at once. Only 30% of their Elder Dragon Form casts come with a kill: it is mostly used to farm, push or escape (15 games)"
       },
       {
        "at": 752,
@@ -3591,7 +3611,7 @@
      "enemy": [
       {
        "at": 318,
-       "text": "Dragon Knight as mid usually reaches level 6 around 5:48. Elder Dragon Form will be available"
+       "text": "Dragon Knight as mid usually reaches level 6 around 5:48 and first uses Elder Dragon Form almost at once (10 games)"
       },
       {
        "at": 711,
@@ -3630,7 +3650,7 @@
       },
       {
        "at": 440,
-       "text": "Dragon Knight as offlane usually reaches level 6 around 7:50. Elder Dragon Form will be available"
+       "text": "Dragon Knight as offlane usually reaches level 6 around 7:50 and first uses Elder Dragon Form almost at once. Only 29% of their Elder Dragon Form casts come with a kill: it is mostly used to farm, push or escape (32 games)"
       },
       {
        "at": 771,
@@ -3800,12 +3820,16 @@
    },
    "enemy": [
     {
+     "at": 360,
+     "text": "Earth Spirit leaves lane to gank: in 38% of 37 high-level games they join a kill in another lane before 10:00, first around 7:30, most often their off lane, which is your safe lane. Watch for them going missing"
+    },
+    {
      "at": 361,
      "text": "Earth Spirit usually has Urn of Shadows around 6:46 (90% of 10 games)"
     },
     {
      "at": 469,
-     "text": "Earth Spirit usually reaches level 6 around 8:19. Magnetize will be available"
+     "text": "Earth Spirit usually reaches level 6 around 8:19 and first uses Magnetize almost at once. 69% of their Magnetize casts come in a fight with a kill, so expect it the moment a fight starts (16 games)"
     },
     {
      "at": 967,
@@ -3834,6 +3858,10 @@
     "2": {
      "games": 17,
      "enemy": [
+      {
+       "at": 319,
+       "text": "Earth Spirit as mid leaves lane to gank: in 35% of 17 high-level games they join a kill in another lane before 10:00, first around 6:49, most often their off lane, which is your safe lane. Watch for them going missing"
+      },
       {
        "at": 331,
        "text": "Earth Spirit as mid usually reaches level 6 around 6:01. Magnetize will be available"
@@ -3960,7 +3988,7 @@
    "enemy": [
     {
      "at": 364,
-     "text": "Earthshaker usually reaches level 6 around 6:34. Echo Slam will be available"
+     "text": "Earthshaker usually reaches level 6 around 6:34 and first uses Echo Slam about 2 minutes later. 77% of their Echo Slam casts come in a fight with a kill, so expect it the moment a fight starts (87 games)"
     },
     {
      "at": 680,
@@ -4042,7 +4070,7 @@
       },
       {
        "at": 334,
-       "text": "Earthshaker as mid usually reaches level 6 around 6:04. Echo Slam will be available"
+       "text": "Earthshaker as mid usually reaches level 6 around 6:04 and first uses Echo Slam about 2 minutes later. 78% of their Echo Slam casts come in a fight with a kill, so expect it the moment a fight starts (63 games)"
       },
       {
        "at": 680,
@@ -4128,7 +4156,7 @@
       },
       {
        "at": 573,
-       "text": "Earthshaker as soft support usually reaches level 6 around 10:03. Echo Slam will be available"
+       "text": "Earthshaker as soft support usually reaches level 6 around 10:03 and first uses Echo Slam about 2 minutes later. 65% of their Echo Slam casts come in a fight with a kill, so expect it the moment a fight starts (8 games)"
       },
       {
        "at": 997,
@@ -4477,7 +4505,7 @@
     },
     {
      "at": 485,
-     "text": "Enigma usually reaches level 6 around 8:35. Black Hole will be available"
+     "text": "Enigma usually reaches level 6 around 8:35 and first uses Black Hole about 2 minutes later. 80% of their Black Hole casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
     },
     {
      "at": 600,
@@ -4563,7 +4591,7 @@
    "enemy": [
     {
      "at": 444,
-     "text": "Faceless Void usually reaches level 6 around 7:54. Chronosphere will be available"
+     "text": "Faceless Void usually reaches level 6 around 7:54 and first uses Chronosphere about 1 minute later. 79% of their Chronosphere casts come in a fight with a kill, so expect it the moment a fight starts (27 games)"
     },
     {
      "at": 890,
@@ -4598,7 +4626,7 @@
      "enemy": [
       {
        "at": 452,
-       "text": "Faceless Void as carry usually reaches level 6 around 8:02. Chronosphere will be available"
+       "text": "Faceless Void as carry usually reaches level 6 around 8:02 and first uses Chronosphere about 1 minute later. 79% of their Chronosphere casts come in a fight with a kill, so expect it the moment a fight starts (21 games)"
       },
       {
        "at": 890,
@@ -4690,8 +4718,12 @@
      "text": "Nature's Prophet usually has Urn of Shadows around 3:30 (42% of 12 games)"
     },
     {
+     "at": 359,
+     "text": "Nature's Prophet leaves lane to gank: in 38% of 42 high-level games they join a kill in another lane before 10:00, first around 7:29. Watch for them going missing"
+    },
+    {
      "at": 442,
-     "text": "Nature's Prophet usually reaches level 6 around 7:52. Wrath of Nature will be available"
+     "text": "Nature's Prophet usually reaches level 6 around 7:52 and first uses Wrath of Nature almost at once (22 games)"
     },
     {
      "at": 496,
@@ -4729,8 +4761,12 @@
      "games": 15,
      "enemy": [
       {
+       "at": 333,
+       "text": "Nature's Prophet as carry leaves lane to gank: in 40% of 15 high-level games they join a kill in another lane before 10:00, first around 7:03, most often their off lane, which is your safe lane. Watch for them going missing"
+      },
+      {
        "at": 427,
-       "text": "Nature's Prophet as carry usually reaches level 6 around 7:37. Wrath of Nature will be available"
+       "text": "Nature's Prophet as carry usually reaches level 6 around 7:37 and first uses Wrath of Nature almost at once. Only 29% of their Wrath of Nature casts come with a kill: it is mostly used to farm, push or escape (8 games)"
       },
       {
        "at": 600,
@@ -4864,7 +4900,7 @@
     },
     {
      "at": 534,
-     "text": "Grimstroke usually reaches level 6 around 9:24. Soulbind will be available"
+     "text": "Grimstroke usually reaches level 6 around 9:24 and first uses Soulbind about 2 minutes later (73 games)"
     },
     {
      "at": 600,
@@ -4891,7 +4927,7 @@
      "enemy": [
       {
        "at": 518,
-       "text": "Grimstroke as soft support usually reaches level 6 around 9:08. Soulbind will be available"
+       "text": "Grimstroke as soft support usually reaches level 6 around 9:08 and first uses Soulbind about 1 minute later. 67% of their Soulbind casts come in a fight with a kill, so expect it the moment a fight starts (39 games)"
       },
       {
        "at": 618,
@@ -4930,7 +4966,7 @@
       },
       {
        "at": 542,
-       "text": "Grimstroke as hard support usually reaches level 6 around 9:32. Soulbind will be available"
+       "text": "Grimstroke as hard support usually reaches level 6 around 9:32 and first uses Soulbind about 2 minutes later (33 games)"
       },
       {
        "at": 600,
@@ -4967,7 +5003,7 @@
    "enemy": [
     {
      "at": 459,
-     "text": "Gyrocopter usually reaches level 6 around 8:09. Call Down will be available"
+     "text": "Gyrocopter usually reaches level 6 around 8:09 and first uses Call Down about 1 minute later (18 games)"
     },
     {
      "at": 831,
@@ -5006,7 +5042,7 @@
       },
       {
        "at": 430,
-       "text": "Gyrocopter as carry usually reaches level 6 around 7:40. Call Down will be available"
+       "text": "Gyrocopter as carry usually reaches level 6 around 7:40 and first uses Call Down about 1 minute later (8 games)"
       },
       {
        "at": 831,
@@ -5371,6 +5407,10 @@
        "text": "Invoker as soft support usually has Urn of Shadows around 6:49 (61% of 23 games)"
       },
       {
+       "at": 452,
+       "text": "Invoker as soft support leaves lane to gank: in 46% of 24 high-level games they join a kill in another lane before 10:00, first around 9:02. Watch for them going missing"
+      },
+      {
        "at": 1481,
        "text": "Invoker as soft support usually has Aghanim's Shard around 25:26 (48% of 23 games)"
       }
@@ -5393,6 +5433,10 @@
     "5": {
      "games": 17,
      "enemy": [
+      {
+       "at": 460,
+       "text": "Invoker as hard support leaves lane to gank: in 41% of 17 high-level games they join a kill in another lane before 10:00, first around 9:10. Watch for them going missing"
+      },
       {
        "at": 483,
        "text": "Invoker as hard support usually has Urn of Shadows around 8:48 (100% of 7 games)"
@@ -5443,7 +5487,7 @@
     },
     {
      "at": 562,
-     "text": "Jakiro usually reaches level 6 around 9:52. Macropyre will be available"
+     "text": "Jakiro usually reaches level 6 around 9:52 and first uses Macropyre about 1 minute later. 62% of their Macropyre casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
     },
     {
      "at": 624,
@@ -5474,7 +5518,7 @@
      "enemy": [
       {
        "at": 562,
-       "text": "Jakiro as soft support usually reaches level 6 around 9:52. Macropyre will be available"
+       "text": "Jakiro as soft support usually reaches level 6 around 9:52 and first uses Macropyre about 2 minutes later (12 games)"
       },
       {
        "at": 641,
@@ -5556,7 +5600,7 @@
    "enemy": [
     {
      "at": 451,
-     "text": "Juggernaut usually reaches level 6 around 8:01. Omnislash will be available"
+     "text": "Juggernaut usually reaches level 6 around 8:01 and first uses Omnislash about 2 minutes later. 73% of their Omnislash casts come in a fight with a kill, so expect it the moment a fight starts (22 games)"
     },
     {
      "at": 863,
@@ -5595,7 +5639,7 @@
      "enemy": [
       {
        "at": 445,
-       "text": "Juggernaut as carry usually reaches level 6 around 7:55. Omnislash will be available"
+       "text": "Juggernaut as carry usually reaches level 6 around 7:55 and first uses Omnislash about 3 minutes later. 71% of their Omnislash casts come in a fight with a kill, so expect it the moment a fight starts (15 games)"
       },
       {
        "at": 600,
@@ -5690,7 +5734,11 @@
     },
     {
      "at": 341,
-     "text": "Keeper of the Light usually reaches level 6 around 6:11. Spirit Form will be available"
+     "text": "Keeper of the Light usually reaches level 6 around 6:11 and first uses Spirit Form almost at once (12 games)"
+    },
+    {
+     "at": 392,
+     "text": "Keeper of the Light leaves lane to gank: in 27% of 30 high-level games they join a kill in another lane before 10:00, first around 8:02, most often their safe lane, which is your off lane. Watch for them going missing"
     },
     {
      "at": 571,
@@ -5725,7 +5773,11 @@
       },
       {
        "at": 310,
-       "text": "Keeper of the Light as mid usually reaches level 6 around 5:40. Spirit Form will be available"
+       "text": "Keeper of the Light as mid usually reaches level 6 around 5:40 and first uses Spirit Form almost at once (8 games)"
+      },
+      {
+       "at": 399,
+       "text": "Keeper of the Light as mid leaves lane to gank: in 33% of 18 high-level games they join a kill in another lane before 10:00, first around 8:09, most often their safe lane, which is your off lane. Watch for them going missing"
       },
       {
        "at": 571,
@@ -5950,7 +6002,7 @@
    "enemy": [
     {
      "at": 381,
-     "text": "Kunkka usually reaches level 6 around 6:51. Ghostship will be available"
+     "text": "Kunkka usually reaches level 6 around 6:51 and first uses Ghostship almost at once. 70% of their Ghostship casts come in a fight with a kill, so expect it the moment a fight starts (13 games)"
     },
     {
      "at": 1264,
@@ -6152,7 +6204,7 @@
    "enemy": [
     {
      "at": 457,
-     "text": "Legion Commander usually reaches level 6 around 8:07. Duel will be available"
+     "text": "Legion Commander usually reaches level 6 around 8:07 and first uses Duel about 2 minutes later. 93% of their Duel casts come in a fight with a kill, so expect it the moment a fight starts (13 games)"
     },
     {
      "at": 600,
@@ -6238,7 +6290,7 @@
      "enemy": [
       {
        "at": 463,
-       "text": "Legion Commander as offlane usually reaches level 6 around 8:13. Duel will be available"
+       "text": "Legion Commander as offlane usually reaches level 6 around 8:13 and first uses Duel about 1 minute later. 86% of their Duel casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
       {
        "at": 600,
@@ -6372,7 +6424,7 @@
     },
     {
      "at": 526,
-     "text": "Lich usually reaches level 6 around 9:16. Chain Frost will be available"
+     "text": "Lich usually reaches level 6 around 9:16 and first uses Chain Frost about 1 minute later. 73% of their Chain Frost casts come in a fight with a kill, so expect it the moment a fight starts (52 games)"
     },
     {
      "at": 1153,
@@ -6411,7 +6463,7 @@
       },
       {
        "at": 487,
-       "text": "Lich as soft support usually reaches level 6 around 8:37. Chain Frost will be available"
+       "text": "Lich as soft support usually reaches level 6 around 8:37 and first uses Chain Frost about 1 minute later. 73% of their Chain Frost casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
       },
       {
        "at": 872,
@@ -6454,7 +6506,7 @@
       },
       {
        "at": 546,
-       "text": "Lich as hard support usually reaches level 6 around 9:36. Chain Frost will be available"
+       "text": "Lich as hard support usually reaches level 6 around 9:36 and first uses Chain Frost about 1 minute later. 71% of their Chain Frost casts come in a fight with a kill, so expect it the moment a fight starts (33 games)"
       },
       {
        "at": 1153,
@@ -6493,7 +6545,7 @@
    "enemy": [
     {
      "at": 452,
-     "text": "Lifestealer usually reaches level 6 around 8:02. Infest will be available"
+     "text": "Lifestealer usually reaches level 6 around 8:02 and first uses Infest about 2 minutes later (40 games)"
     },
     {
      "at": 772,
@@ -6528,7 +6580,7 @@
      "enemy": [
       {
        "at": 447,
-       "text": "Lifestealer as carry usually reaches level 6 around 7:57. Infest will be available"
+       "text": "Lifestealer as carry usually reaches level 6 around 7:57 and first uses Infest about 1 minute later (24 games)"
       },
       {
        "at": 772,
@@ -6563,7 +6615,7 @@
      "enemy": [
       {
        "at": 460,
-       "text": "Lifestealer as offlane usually reaches level 6 around 8:10. Infest will be available"
+       "text": "Lifestealer as offlane usually reaches level 6 around 8:10 and first uses Infest about 3 minutes later (16 games)"
       },
       {
        "at": 600,
@@ -6615,7 +6667,7 @@
    "enemy": [
     {
      "at": 324,
-     "text": "Lina usually reaches level 6 around 5:54. Laguna Blade will be available"
+     "text": "Lina usually reaches level 6 around 5:54 and first uses Laguna Blade about 1 minute later. 69% of their Laguna Blade casts come in a fight with a kill, so expect it the moment a fight starts (13 games)"
     },
     {
      "at": 552,
@@ -6650,7 +6702,7 @@
      "enemy": [
       {
        "at": 317,
-       "text": "Lina as mid usually reaches level 6 around 5:47. Laguna Blade will be available"
+       "text": "Lina as mid usually reaches level 6 around 5:47 and first uses Laguna Blade about 1 minute later. 71% of their Laguna Blade casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
       },
       {
        "at": 552,
@@ -6699,7 +6751,7 @@
     },
     {
      "at": 539,
-     "text": "Lion usually reaches level 6 around 9:29. Finger of Death will be available"
+     "text": "Lion usually reaches level 6 around 9:29 and first uses Finger of Death almost at once. 86% of their Finger of Death casts come in a fight with a kill, so expect it the moment a fight starts (66 games)"
     },
     {
      "at": 1025,
@@ -6761,7 +6813,7 @@
       },
       {
        "at": 525,
-       "text": "Lion as soft support usually reaches level 6 around 9:15. Finger of Death will be available"
+       "text": "Lion as soft support usually reaches level 6 around 9:15 and first uses Finger of Death almost at once. 86% of their Finger of Death casts come in a fight with a kill, so expect it the moment a fight starts (27 games)"
       },
       {
        "at": 947,
@@ -6788,7 +6840,7 @@
       },
       {
        "at": 568,
-       "text": "Lion as hard support usually reaches level 6 around 9:58. Finger of Death will be available"
+       "text": "Lion as hard support usually reaches level 6 around 9:58 and first uses Finger of Death about 1 minute later. 83% of their Finger of Death casts come in a fight with a kill, so expect it the moment a fight starts (35 games)"
       },
       {
        "at": 1025,
@@ -6820,7 +6872,7 @@
    "enemy": [
     {
      "at": 428,
-     "text": "Lone Druid usually reaches level 6 around 7:38. True Form will be available"
+     "text": "Lone Druid usually reaches level 6 around 7:38 and first uses True Form about 5 minutes later (11 games)"
     },
     {
      "at": 600,
@@ -6910,7 +6962,7 @@
    "enemy": [
     {
      "at": 443,
-     "text": "Luna usually reaches level 6 around 7:53. Eclipse will be available"
+     "text": "Luna usually reaches level 6 around 7:53 and first uses Eclipse about 5 minutes later. 75% of their Eclipse casts come in a fight with a kill, so expect it the moment a fight starts (42 games)"
     },
     {
      "at": 571,
@@ -6953,7 +7005,7 @@
      "enemy": [
       {
        "at": 437,
-       "text": "Luna as carry usually reaches level 6 around 7:47. Eclipse will be available"
+       "text": "Luna as carry usually reaches level 6 around 7:47 and first uses Eclipse about 5 minutes later. 75% of their Eclipse casts come in a fight with a kill, so expect it the moment a fight starts (37 games)"
       },
       {
        "at": 571,
@@ -7217,7 +7269,7 @@
    "enemy": [
     {
      "at": 428,
-     "text": "Magnus usually reaches level 6 around 7:38. Reverse Polarity will be available"
+     "text": "Magnus usually reaches level 6 around 7:38 and first uses Reverse Polarity about 2 minutes later. 75% of their Reverse Polarity casts come in a fight with a kill, so expect it the moment a fight starts (55 games)"
     },
     {
      "at": 600,
@@ -7260,7 +7312,7 @@
      "enemy": [
       {
        "at": 432,
-       "text": "Magnus as carry usually reaches level 6 around 7:42. Reverse Polarity will be available"
+       "text": "Magnus as carry usually reaches level 6 around 7:42 and first uses Reverse Polarity about 4 minutes later. 78% of their Reverse Polarity casts come in a fight with a kill, so expect it the moment a fight starts (8 games)"
       },
       {
        "at": 550,
@@ -7303,7 +7355,7 @@
       },
       {
        "at": 319,
-       "text": "Magnus as mid usually reaches level 6 around 5:49. Reverse Polarity will be available"
+       "text": "Magnus as mid usually reaches level 6 around 5:49 and first uses Reverse Polarity about 2 minutes later. 73% of their Reverse Polarity casts come in a fight with a kill, so expect it the moment a fight starts (22 games)"
       },
       {
        "at": 679,
@@ -7338,7 +7390,7 @@
      "enemy": [
       {
        "at": 453,
-       "text": "Magnus as offlane usually reaches level 6 around 8:03. Reverse Polarity will be available"
+       "text": "Magnus as offlane usually reaches level 6 around 8:03 and first uses Reverse Polarity about 3 minutes later. 82% of their Reverse Polarity casts come in a fight with a kill, so expect it the moment a fight starts (15 games)"
       },
       {
        "at": 600,
@@ -7442,7 +7494,7 @@
     },
     {
      "at": 435,
-     "text": "Marci usually reaches level 6 around 7:45. Unleash will be available"
+     "text": "Marci usually reaches level 6 around 7:45 and first uses Unleash almost at once. 72% of their Unleash casts come in a fight with a kill, so expect it the moment a fight starts (20 games)"
     },
     {
      "at": 1036,
@@ -7481,7 +7533,11 @@
       },
       {
        "at": 326,
-       "text": "Marci as mid usually reaches level 6 around 5:56. Unleash will be available"
+       "text": "Marci as mid usually reaches level 6 around 5:56 and first uses Unleash almost at once. 77% of their Unleash casts come in a fight with a kill, so expect it the moment a fight starts (13 games)"
+      },
+      {
+       "at": 419,
+       "text": "Marci as mid leaves lane to gank: in 24% of 25 high-level games they join a kill in another lane before 10:00, first around 8:29, most often their off lane, which is your safe lane. Watch for them going missing"
       },
       {
        "at": 1036,
@@ -7583,7 +7639,7 @@
    "enemy": [
     {
      "at": 458,
-     "text": "Mars usually reaches level 6 around 8:08. Arena Of Blood will be available"
+     "text": "Mars usually reaches level 6 around 8:08 and first uses Arena Of Blood about 2 minutes later. 78% of their Arena Of Blood casts come in a fight with a kill, so expect it the moment a fight starts (17 games)"
     },
     {
      "at": 600,
@@ -7669,7 +7725,7 @@
      "enemy": [
       {
        "at": 459,
-       "text": "Mars as offlane usually reaches level 6 around 8:09. Arena Of Blood will be available"
+       "text": "Mars as offlane usually reaches level 6 around 8:09 and first uses Arena Of Blood about 2 minutes later. 73% of their Arena Of Blood casts come in a fight with a kill, so expect it the moment a fight starts (13 games)"
       },
       {
        "at": 600,
@@ -7720,7 +7776,7 @@
    "enemy": [
     {
      "at": 452,
-     "text": "Medusa usually reaches level 6 around 8:02. Stone Gaze will be available"
+     "text": "Medusa usually reaches level 6 around 8:02 and first uses Stone Gaze about 10 minutes later (8 games)"
     },
     {
      "at": 600,
@@ -7902,12 +7958,16 @@
    },
    "enemy": [
     {
+     "at": 406,
+     "text": "Mirana leaves lane to gank: in 33% of 63 high-level games they join a kill in another lane before 10:00, first around 8:16. Watch for them going missing"
+    },
+    {
      "at": 433,
      "text": "Mirana usually has Urn of Shadows around 7:58 (59% of 27 games)"
     },
     {
      "at": 518,
-     "text": "Mirana usually reaches level 6 around 9:08. Moonlight Shadow will be available"
+     "text": "Mirana usually reaches level 6 around 9:08 and first uses Moonlight Shadow almost at once (32 games)"
     },
     {
      "at": 771,
@@ -7942,7 +8002,7 @@
       },
       {
        "at": 517,
-       "text": "Mirana as soft support usually reaches level 6 around 9:07. Moonlight Shadow will be available"
+       "text": "Mirana as soft support usually reaches level 6 around 9:07 and first uses Moonlight Shadow almost at once (16 games)"
       },
       {
        "at": 771,
@@ -7976,12 +8036,16 @@
        "text": "Mirana as hard support usually has Urn of Shadows around 6:42 (62% of 13 games)"
       },
       {
+       "at": 391,
+       "text": "Mirana as hard support leaves lane to gank: in 38% of 21 high-level games they join a kill in another lane before 10:00, first around 8:01. Watch for them going missing"
+      },
+      {
        "at": 566,
        "text": "Mirana as hard support usually has Arcane Boots around 10:11 (46% of 13 games)"
       },
       {
        "at": 575,
-       "text": "Mirana as hard support usually reaches level 6 around 10:05. Moonlight Shadow will be available"
+       "text": "Mirana as hard support usually reaches level 6 around 10:05 and first uses Moonlight Shadow about 1 minute later (13 games)"
       },
       {
        "at": 1299,
@@ -8020,7 +8084,7 @@
    "enemy": [
     {
      "at": 435,
-     "text": "Monkey King usually reaches level 6 around 7:45. Wukong's Command will be available"
+     "text": "Monkey King usually reaches level 6 around 7:45 and first uses Wukong's Command about 7 minutes later. 67% of their Wukong's Command casts come in a fight with a kill, so expect it the moment a fight starts (86 games)"
     },
     {
      "at": 805,
@@ -8055,7 +8119,7 @@
      "enemy": [
       {
        "at": 435,
-       "text": "Monkey King as carry usually reaches level 6 around 7:45. Wukong's Command will be available"
+       "text": "Monkey King as carry usually reaches level 6 around 7:45 and first uses Wukong's Command about 7 minutes later. 71% of their Wukong's Command casts come in a fight with a kill, so expect it the moment a fight starts (40 games)"
       },
       {
        "at": 805,
@@ -8089,8 +8153,12 @@
      "games": 44,
      "enemy": [
       {
+       "at": 318,
+       "text": "Monkey King as mid leaves lane to gank: in 34% of 44 high-level games they join a kill in another lane before 10:00, first around 6:48, most often their off lane, which is your safe lane. Watch for them going missing"
+      },
+      {
        "at": 331,
-       "text": "Monkey King as mid usually reaches level 6 around 6:01. Wukong's Command will be available"
+       "text": "Monkey King as mid usually reaches level 6 around 6:01 and first uses Wukong's Command about 8 minutes later. 75% of their Wukong's Command casts come in a fight with a kill, so expect it the moment a fight starts (18 games)"
       },
       {
        "at": 677,
@@ -8125,7 +8193,7 @@
      "enemy": [
       {
        "at": 474,
-       "text": "Monkey King as offlane usually reaches level 6 around 8:24. Wukong's Command will be available"
+       "text": "Monkey King as offlane usually reaches level 6 around 8:24 and first uses Wukong's Command about 7 minutes later. 62% of their Wukong's Command casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
       },
       {
        "at": 1020,
@@ -8222,7 +8290,7 @@
    "enemy": [
     {
      "at": 435,
-     "text": "Morphling usually reaches level 6 around 7:45. Morph will be available"
+     "text": "Morphling usually reaches level 6 around 7:45 and first uses Morph about 10 minutes later. 68% of their Morph casts come in a fight with a kill, so expect it the moment a fight starts (16 games)"
     },
     {
      "at": 600,
@@ -8261,7 +8329,7 @@
      "enemy": [
       {
        "at": 426,
-       "text": "Morphling as carry usually reaches level 6 around 7:36. Morph will be available"
+       "text": "Morphling as carry usually reaches level 6 around 7:36 and first uses Morph about 9 minutes later. 64% of their Morph casts come in a fight with a kill, so expect it the moment a fight starts (8 games)"
       },
       {
        "at": 600,
@@ -8537,7 +8605,7 @@
    "enemy": [
     {
      "at": 370,
-     "text": "Necrophos usually reaches level 6 around 6:40. Reaper's Scythe will be available"
+     "text": "Necrophos usually reaches level 6 around 6:40 and first uses Reaper's Scythe about 2 minutes later. 87% of their Reaper's Scythe casts come in a fight with a kill, so expect it the moment a fight starts (16 games)"
     },
     {
      "at": 697,
@@ -8615,7 +8683,7 @@
      "enemy": [
       {
        "at": 320,
-       "text": "Necrophos as mid usually reaches level 6 around 5:50. Reaper's Scythe will be available"
+       "text": "Necrophos as mid usually reaches level 6 around 5:50 and first uses Reaper's Scythe about 2 minutes later. 90% of their Reaper's Scythe casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
       },
       {
        "at": 697,
@@ -8702,7 +8770,7 @@
    "enemy": [
     {
      "at": 325,
-     "text": "Shadow Fiend usually reaches level 6 around 5:55. Requiem of Souls will be available"
+     "text": "Shadow Fiend usually reaches level 6 around 5:55 and first uses Requiem of Souls about 4 minutes later. 62% of their Requiem of Souls casts come in a fight with a kill, so expect it the moment a fight starts (25 games)"
     },
     {
      "at": 760,
@@ -8768,7 +8836,7 @@
      "enemy": [
       {
        "at": 323,
-       "text": "Shadow Fiend as mid usually reaches level 6 around 5:53. Requiem of Souls will be available"
+       "text": "Shadow Fiend as mid usually reaches level 6 around 5:53 and first uses Requiem of Souls about 5 minutes later (23 games)"
       },
       {
        "at": 760,
@@ -8812,7 +8880,7 @@
    "enemy": [
     {
      "at": 441,
-     "text": "Night Stalker usually reaches level 6 around 7:51. Dark Ascension will be available"
+     "text": "Night Stalker usually reaches level 6 around 7:51 and first uses Dark Ascension about 1 minute later. 67% of their Dark Ascension casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
     },
     {
      "at": 600,
@@ -8898,7 +8966,7 @@
      "enemy": [
       {
        "at": 452,
-       "text": "Night Stalker as offlane usually reaches level 6 around 8:02. Dark Ascension will be available"
+       "text": "Night Stalker as offlane usually reaches level 6 around 8:02 and first uses Dark Ascension about 1 minute later. 65% of their Dark Ascension casts come in a fight with a kill, so expect it the moment a fight starts (14 games)"
       },
       {
        "at": 600,
@@ -8955,7 +9023,7 @@
     },
     {
      "at": 545,
-     "text": "Nyx Assassin usually reaches level 6 around 9:35. Vendetta will be available"
+     "text": "Nyx Assassin usually reaches level 6 around 9:35 and first uses Vendetta almost at once (40 games)"
     },
     {
      "at": 1535,
@@ -8990,7 +9058,7 @@
       },
       {
        "at": 559,
-       "text": "Nyx Assassin as soft support usually reaches level 6 around 9:49. Vendetta will be available"
+       "text": "Nyx Assassin as soft support usually reaches level 6 around 9:49 and first uses Vendetta almost at once (19 games)"
       },
       {
        "at": 1535,
@@ -9021,7 +9089,7 @@
      "enemy": [
       {
        "at": 568,
-       "text": "Nyx Assassin as hard support usually reaches level 6 around 9:58. Vendetta will be available"
+       "text": "Nyx Assassin as hard support usually reaches level 6 around 9:58 and first uses Vendetta almost at once. Only 28% of their Vendetta casts come with a kill: it is mostly used to farm, push or escape (18 games)"
       },
       {
        "at": 628,
@@ -9069,7 +9137,7 @@
    "enemy": [
     {
      "at": 334,
-     "text": "Outworld Devourer usually reaches level 6 around 6:04. Sanity's Eclipse will be available"
+     "text": "Outworld Devourer usually reaches level 6 around 6:04 and first uses Sanity's Eclipse about 2 minutes later. 80% of their Sanity's Eclipse casts come in a fight with a kill, so expect it the moment a fight starts (24 games)"
     },
     {
      "at": 806,
@@ -9104,7 +9172,7 @@
      "enemy": [
       {
        "at": 328,
-       "text": "Outworld Devourer as mid usually reaches level 6 around 5:58. Sanity's Eclipse will be available"
+       "text": "Outworld Devourer as mid usually reaches level 6 around 5:58 and first uses Sanity's Eclipse about 2 minutes later. 80% of their Sanity's Eclipse casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
       },
       {
        "at": 806,
@@ -9309,7 +9377,7 @@
    "enemy": [
     {
      "at": 459,
-     "text": "Omniknight usually reaches level 6 around 8:09. Guardian Angel will be available"
+     "text": "Omniknight usually reaches level 6 around 8:09 and first uses Guardian Angel about 7 minutes later (39 games)"
     },
     {
      "at": 855,
@@ -9348,7 +9416,7 @@
      "enemy": [
       {
        "at": 413,
-       "text": "Omniknight as carry usually reaches level 6 around 7:23. Guardian Angel will be available"
+       "text": "Omniknight as carry usually reaches level 6 around 7:23 and first uses Guardian Angel about 9 minutes later (8 games)"
       },
       {
        "at": 900,
@@ -9426,7 +9494,7 @@
      "enemy": [
       {
        "at": 467,
-       "text": "Omniknight as offlane usually reaches level 6 around 8:17. Guardian Angel will be available"
+       "text": "Omniknight as offlane usually reaches level 6 around 8:17 and first uses Guardian Angel about 7 minutes later (17 games)"
       },
       {
        "at": 855,
@@ -9479,6 +9547,10 @@
      "games": 12,
      "enemy": [
       {
+       "at": 405,
+       "text": "Omniknight as hard support leaves lane to gank: in 58% of 12 high-level games they join a kill in another lane before 10:00, first around 8:15. Watch for them going missing"
+      },
+      {
        "at": 556,
        "text": "Omniknight as hard support usually reaches level 6 around 9:46. Guardian Angel will be available"
       },
@@ -9516,7 +9588,7 @@
    "enemy": [
     {
      "at": 540,
-     "text": "Oracle usually reaches level 6 around 9:30. False Promise will be available"
+     "text": "Oracle usually reaches level 6 around 9:30 and first uses False Promise about 2 minutes later (17 games)"
     },
     {
      "at": 634,
@@ -9570,7 +9642,7 @@
      "enemy": [
       {
        "at": 575,
-       "text": "Oracle as hard support usually reaches level 6 around 10:05. False Promise will be available"
+       "text": "Oracle as hard support usually reaches level 6 around 10:05 and first uses False Promise about 2 minutes later (10 games)"
       },
       {
        "at": 634,
@@ -9606,7 +9678,7 @@
    "enemy": [
     {
      "at": 379,
-     "text": "Pangolier usually reaches level 6 around 6:49. Rolling Thunder will be available"
+     "text": "Pangolier usually reaches level 6 around 6:49 and first uses Rolling Thunder about 3 minutes later. 68% of their Rolling Thunder casts come in a fight with a kill, so expect it the moment a fight starts (18 games)"
     },
     {
      "at": 728,
@@ -9680,7 +9752,7 @@
       },
       {
        "at": 330,
-       "text": "Pangolier as mid usually reaches level 6 around 6:00. Rolling Thunder will be available"
+       "text": "Pangolier as mid usually reaches level 6 around 6:00 and first uses Rolling Thunder about 4 minutes later. 70% of their Rolling Thunder casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
       },
       {
        "at": 728,
@@ -10007,7 +10079,7 @@
     },
     {
      "at": 516,
-     "text": "Phoenix usually reaches level 6 around 9:06. Supernova will be available"
+     "text": "Phoenix usually reaches level 6 around 9:06 and first uses Supernova almost at once. 67% of their Supernova casts come in a fight with a kill, so expect it the moment a fight starts (15 games)"
     },
     {
      "at": 593,
@@ -10046,7 +10118,7 @@
       },
       {
        "at": 526,
-       "text": "Phoenix as soft support usually reaches level 6 around 9:16. Supernova will be available"
+       "text": "Phoenix as soft support usually reaches level 6 around 9:16 and first uses Supernova about 1 minute later. 65% of their Supernova casts come in a fight with a kill, so expect it the moment a fight starts (12 games)"
       },
       {
        "at": 1028,
@@ -10194,6 +10266,10 @@
      "games": 54,
      "enemy": [
       {
+       "at": 393,
+       "text": "Primal Beast as mid leaves lane to gank: in 26% of 54 high-level games they join a kill in another lane before 10:00, first around 8:03, most often their off lane, which is your safe lane. Watch for them going missing"
+      },
+      {
        "at": 807,
        "text": "Primal Beast as mid usually has Blink Dagger around 14:12 (67% of 46 games)"
       },
@@ -10269,7 +10345,7 @@
    "enemy": [
     {
      "at": 329,
-     "text": "Puck usually reaches level 6 around 5:59. Dream Coil will be available"
+     "text": "Puck usually reaches level 6 around 5:59 and first uses Dream Coil about 1 minute later. 72% of their Dream Coil casts come in a fight with a kill, so expect it the moment a fight starts (22 games)"
     },
     {
      "at": 841,
@@ -10304,7 +10380,7 @@
      "enemy": [
       {
        "at": 329,
-       "text": "Puck as mid usually reaches level 6 around 5:59. Dream Coil will be available"
+       "text": "Puck as mid usually reaches level 6 around 5:59 and first uses Dream Coil about 1 minute later. 72% of their Dream Coil casts come in a fight with a kill, so expect it the moment a fight starts (22 games)"
       },
       {
        "at": 841,
@@ -10664,7 +10740,7 @@
    "enemy": [
     {
      "at": 335,
-     "text": "Queen of Pain usually reaches level 6 around 6:05. Sonic Wave will be available"
+     "text": "Queen of Pain usually reaches level 6 around 6:05 and first uses Sonic Wave about 1 minute later. 73% of their Sonic Wave casts come in a fight with a kill, so expect it the moment a fight starts (48 games)"
     },
     {
      "at": 776,
@@ -10699,7 +10775,7 @@
      "enemy": [
       {
        "at": 330,
-       "text": "Queen of Pain as mid usually reaches level 6 around 6:00. Sonic Wave will be available"
+       "text": "Queen of Pain as mid usually reaches level 6 around 6:00 and first uses Sonic Wave about 1 minute later. 73% of their Sonic Wave casts come in a fight with a kill, so expect it the moment a fight starts (42 games)"
       },
       {
        "at": 776,
@@ -10782,7 +10858,7 @@
     },
     {
      "at": 526,
-     "text": "Clockwerk usually reaches level 6 around 9:16. Hookshot will be available"
+     "text": "Clockwerk usually reaches level 6 around 9:16 and first uses Hookshot almost at once (15 games)"
     }
    ],
    "own": [
@@ -10861,7 +10937,7 @@
    "enemy": [
     {
      "at": 408,
-     "text": "Razor usually reaches level 6 around 7:18. Eye of the Storm will be available"
+     "text": "Razor usually reaches level 6 around 7:18 and first uses Eye of the Storm about 2 minutes later. 67% of their Eye of the Storm casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
     },
     {
      "at": 1436,
@@ -11042,6 +11118,10 @@
        "text": "Riki as mid loses the lane in 42% of 24 top-bracket games. Pressure them early"
       },
       {
+       "at": 404,
+       "text": "Riki as mid leaves lane to gank: in 23% of 43 high-level games they join a kill in another lane before 10:00, first around 8:14, most often their safe lane, which is your off lane. Watch for them going missing"
+      },
+      {
        "at": 940,
        "text": "Riki as mid usually has Diffusal Blade around 16:25 (96% of 24 games)"
       },
@@ -11141,7 +11221,7 @@
    "enemy": [
     {
      "at": 569,
-     "text": "Ring Master usually reaches level 6 around 9:59. Wheel of Wonder will be available"
+     "text": "Ring Master usually reaches level 6 around 9:59 and first uses Wheel of Wonder about 1 minute later (39 games)"
     },
     {
      "at": 668,
@@ -11168,7 +11248,7 @@
      "enemy": [
       {
        "at": 554,
-       "text": "Ring Master as soft support usually reaches level 6 around 9:44. Wheel of Wonder will be available"
+       "text": "Ring Master as soft support usually reaches level 6 around 9:44 and first uses Wheel of Wonder almost at once (15 games)"
       },
       {
        "at": 715,
@@ -11187,7 +11267,7 @@
      "enemy": [
       {
        "at": 577,
-       "text": "Ring Master as hard support usually reaches level 6 around 10:07. Wheel of Wonder will be available"
+       "text": "Ring Master as hard support usually reaches level 6 around 10:07 and first uses Wheel of Wonder about 1 minute later. 62% of their Wheel of Wonder casts come in a fight with a kill, so expect it the moment a fight starts (24 games)"
       },
       {
        "at": 668,
@@ -11361,7 +11441,7 @@
     },
     {
      "at": 356,
-     "text": "Sand King usually reaches level 6 around 6:26. Epicenter will be available"
+     "text": "Sand King usually reaches level 6 around 6:26 and first uses Epicenter about 5 minutes later. 75% of their Epicenter casts come in a fight with a kill, so expect it the moment a fight starts (79 games)"
     },
     {
      "at": 943,
@@ -11396,7 +11476,7 @@
      "enemy": [
       {
        "at": 432,
-       "text": "Sand King as carry usually reaches level 6 around 7:42. Epicenter will be available"
+       "text": "Sand King as carry usually reaches level 6 around 7:42 and first uses Epicenter about 8 minutes later. 75% of their Epicenter casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
       {
        "at": 900,
@@ -11439,7 +11519,7 @@
       },
       {
        "at": 325,
-       "text": "Sand King as mid usually reaches level 6 around 5:55. Epicenter will be available"
+       "text": "Sand King as mid usually reaches level 6 around 5:55 and first uses Epicenter about 5 minutes later. 78% of their Epicenter casts come in a fight with a kill, so expect it the moment a fight starts (49 games)"
       },
       {
        "at": 943,
@@ -11482,7 +11562,7 @@
       },
       {
        "at": 466,
-       "text": "Sand King as offlane usually reaches level 6 around 8:16. Epicenter will be available"
+       "text": "Sand King as offlane usually reaches level 6 around 8:16 and first uses Epicenter about 4 minutes later. 75% of their Epicenter casts come in a fight with a kill, so expect it the moment a fight starts (21 games)"
       },
       {
        "at": 970,
@@ -11526,7 +11606,7 @@
    "enemy": [
     {
      "at": 574,
-     "text": "Shadow Demon usually reaches level 6 around 10:04. Demonic Purge will be available"
+     "text": "Shadow Demon usually reaches level 6 around 10:04 and first uses Demonic Purge about 1 minute later. 63% of their Demonic Purge casts come in a fight with a kill, so expect it the moment a fight starts (40 games)"
     },
     {
      "at": 622,
@@ -11561,7 +11641,7 @@
      "enemy": [
       {
        "at": 558,
-       "text": "Shadow Demon as soft support usually reaches level 6 around 9:48. Demonic Purge will be available"
+       "text": "Shadow Demon as soft support usually reaches level 6 around 9:48 and first uses Demonic Purge almost at once. 62% of their Demonic Purge casts come in a fight with a kill, so expect it the moment a fight starts (23 games)"
       },
       {
        "at": 622,
@@ -11595,8 +11675,12 @@
      "games": 45,
      "enemy": [
       {
+       "at": 353,
+       "text": "Shadow Demon as hard support leaves lane to gank: in 38% of 45 high-level games they join a kill in another lane before 10:00, first around 7:23. Watch for them going missing"
+      },
+      {
        "at": 598,
-       "text": "Shadow Demon as hard support usually reaches level 6 around 10:28. Demonic Purge will be available"
+       "text": "Shadow Demon as hard support usually reaches level 6 around 10:28 and first uses Demonic Purge about 1 minute later. 68% of their Demonic Purge casts come in a fight with a kill, so expect it the moment a fight starts (16 games)"
       },
       {
        "at": 641,
@@ -11640,7 +11724,7 @@
    "enemy": [
     {
      "at": 549,
-     "text": "Shadow Shaman usually reaches level 6 around 9:39. Mass Serpent Ward will be available"
+     "text": "Shadow Shaman usually reaches level 6 around 9:39 and first uses Mass Serpent Ward almost at once (33 games)"
     },
     {
      "at": 663,
@@ -11679,7 +11763,7 @@
       },
       {
        "at": 529,
-       "text": "Shadow Shaman as soft support usually reaches level 6 around 9:19. Mass Serpent Ward will be available"
+       "text": "Shadow Shaman as soft support usually reaches level 6 around 9:19 and first uses Mass Serpent Ward almost at once (11 games)"
       },
       {
        "at": 649,
@@ -11714,7 +11798,7 @@
      "enemy": [
       {
        "at": 553,
-       "text": "Shadow Shaman as hard support usually reaches level 6 around 9:43. Mass Serpent Ward will be available"
+       "text": "Shadow Shaman as hard support usually reaches level 6 around 9:43 and first uses Mass Serpent Ward almost at once (21 games)"
       },
       {
        "at": 663,
@@ -11932,7 +12016,7 @@
     },
     {
      "at": 517,
-     "text": "Silencer usually reaches level 6 around 9:07. Global Silence will be available"
+     "text": "Silencer usually reaches level 6 around 9:07 and first uses Global Silence about 2 minutes later (25 games)"
     },
     {
      "at": 787,
@@ -11993,8 +12077,12 @@
        "text": "Silencer as soft support usually has Bloodslinger around 5:14 (50% of 20 games)"
       },
       {
+       "at": 409,
+       "text": "Silencer as soft support leaves lane to gank: in 40% of 35 high-level games they join a kill in another lane before 10:00, first around 8:19. Watch for them going missing"
+      },
+      {
        "at": 542,
-       "text": "Silencer as soft support usually reaches level 6 around 9:32. Global Silence will be available"
+       "text": "Silencer as soft support usually reaches level 6 around 9:32 and first uses Global Silence about 2 minutes later (11 games)"
       },
       {
        "at": 1205,
@@ -12029,7 +12117,7 @@
       },
       {
        "at": 515,
-       "text": "Silencer as hard support usually reaches level 6 around 9:05. Global Silence will be available"
+       "text": "Silencer as hard support usually reaches level 6 around 9:05 and first uses Global Silence about 2 minutes later. 67% of their Global Silence casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
       },
       {
        "at": 787,
@@ -12232,6 +12320,10 @@
       {
        "at": 300,
        "text": "Skywrath Mage as mid is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (12 high-level games)"
+      },
+      {
+       "at": 365,
+       "text": "Skywrath Mage as mid leaves lane to gank: in 50% of 12 high-level games they join a kill in another lane before 10:00, first around 7:35, most often their off lane, which is your safe lane. Watch for them going missing"
       },
       {
        "at": 613,
@@ -12499,6 +12591,10 @@
      "games": 22,
      "enemy": [
       {
+       "at": 437,
+       "text": "Slark as mid leaves lane to gank: in 32% of 22 high-level games they join a kill in another lane before 10:00, first around 8:47, most often their safe lane, which is your off lane. Watch for them going missing"
+      },
+      {
        "at": 809,
        "text": "Slark as mid usually has Diffusal Blade around 14:14 (92% of 13 games)"
       },
@@ -12584,7 +12680,7 @@
     },
     {
      "at": 520,
-     "text": "Snapfire usually reaches level 6 around 9:10. Mortimer Kisses will be available"
+     "text": "Snapfire usually reaches level 6 around 9:10 and first uses Mortimer Kisses about 1 minute later. 67% of their Mortimer Kisses casts come in a fight with a kill, so expect it the moment a fight starts (24 games)"
     },
     {
      "at": 631,
@@ -12654,7 +12750,7 @@
       },
       {
        "at": 586,
-       "text": "Snapfire as soft support usually reaches level 6 around 10:16. Mortimer Kisses will be available"
+       "text": "Snapfire as soft support usually reaches level 6 around 10:16 and first uses Mortimer Kisses about 1 minute later. 76% of their Mortimer Kisses casts come in a fight with a kill, so expect it the moment a fight starts (8 games)"
       },
       {
        "at": 631,
@@ -12689,7 +12785,7 @@
       },
       {
        "at": 585,
-       "text": "Snapfire as hard support usually reaches level 6 around 10:15. Mortimer Kisses will be available"
+       "text": "Snapfire as hard support usually reaches level 6 around 10:15 and first uses Mortimer Kisses about 1 minute later (10 games)"
       },
       {
        "at": 684,
@@ -12851,7 +12947,7 @@
    "enemy": [
     {
      "at": 448,
-     "text": "Spectre usually reaches level 6 around 7:58. Haunt will be available"
+     "text": "Spectre usually reaches level 6 around 7:58 and first uses Haunt almost at once. 86% of their Haunt casts come in a fight with a kill, so expect it the moment a fight starts (15 games)"
     },
     {
      "at": 600,
@@ -12989,8 +13085,12 @@
    },
    "enemy": [
     {
+     "at": 301,
+     "text": "Spirit Breaker leaves lane to gank: in 50% of 105 high-level games they join a kill in another lane before 10:00, first around 6:31, most often mid lane. Watch for them going missing"
+    },
+    {
      "at": 575,
-     "text": "Spirit Breaker usually reaches level 6 around 10:05. Nether Strike will be available"
+     "text": "Spirit Breaker usually reaches level 6 around 10:05 and first uses Nether Strike almost at once. 75% of their Nether Strike casts come in a fight with a kill, so expect it the moment a fight starts (40 games)"
     },
     {
      "at": 1387,
@@ -13039,8 +13139,12 @@
      "games": 64,
      "enemy": [
       {
+       "at": 286,
+       "text": "Spirit Breaker as soft support leaves lane to gank: in 50% of 64 high-level games they join a kill in another lane before 10:00, first around 6:16, most often mid lane. Watch for them going missing"
+      },
+      {
        "at": 575,
-       "text": "Spirit Breaker as soft support usually reaches level 6 around 10:05. Nether Strike will be available"
+       "text": "Spirit Breaker as soft support usually reaches level 6 around 10:05 and first uses Nether Strike almost at once. 75% of their Nether Strike casts come in a fight with a kill, so expect it the moment a fight starts (27 games)"
       },
       {
        "at": 1387,
@@ -13060,6 +13164,10 @@
       {
        "at": 300,
        "text": "Spirit Breaker as hard support is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (28 high-level games)"
+      },
+      {
+       "at": 346,
+       "text": "Spirit Breaker as hard support leaves lane to gank: in 57% of 28 high-level games they join a kill in another lane before 10:00, first around 7:16. Watch for them going missing"
       },
       {
        "at": 668,
@@ -13088,6 +13196,10 @@
     "2": 1.0
    },
    "enemy": [
+    {
+     "at": 356,
+     "text": "Storm Spirit leaves lane to gank: in 24% of 75 high-level games they join a kill in another lane before 10:00, first around 7:26, most often their off lane, which is your safe lane. Watch for them going missing"
+    },
     {
      "at": 996,
      "text": "Storm Spirit usually has Witch Blade around 17:21 (80% of 55 games)"
@@ -13119,6 +13231,10 @@
     "2": {
      "games": 73,
      "enemy": [
+      {
+       "at": 356,
+       "text": "Storm Spirit as mid leaves lane to gank: in 25% of 73 high-level games they join a kill in another lane before 10:00, first around 7:26, most often their off lane, which is your safe lane. Watch for them going missing"
+      },
       {
        "at": 996,
        "text": "Storm Spirit as mid usually has Witch Blade around 17:21 (80% of 55 games)"
@@ -13164,7 +13280,7 @@
     },
     {
      "at": 439,
-     "text": "Sven usually reaches level 6 around 7:49. God's Strength will be available"
+     "text": "Sven usually reaches level 6 around 7:49 and first uses God's Strength almost at once (61 games)"
     },
     {
      "at": 563,
@@ -13207,7 +13323,7 @@
       },
       {
        "at": 435,
-       "text": "Sven as carry usually reaches level 6 around 7:45. God's Strength will be available"
+       "text": "Sven as carry usually reaches level 6 around 7:45 and first uses God's Strength almost at once (53 games)"
       },
       {
        "at": 563,
@@ -13250,7 +13366,7 @@
       },
       {
        "at": 474,
-       "text": "Sven as offlane usually reaches level 6 around 8:24. God's Strength will be available"
+       "text": "Sven as offlane usually reaches level 6 around 8:24 and first uses God's Strength almost at once (8 games)"
       },
       {
        "at": 900,
@@ -13462,7 +13578,7 @@
     },
     {
      "at": 449,
-     "text": "Terrorblade usually reaches level 6 around 7:59. Sunder will be available"
+     "text": "Terrorblade usually reaches level 6 around 7:59 and first uses Sunder about 4 minutes later (8 games)"
     },
     {
      "at": 682,
@@ -13564,7 +13680,7 @@
     },
     {
      "at": 454,
-     "text": "Tidehunter usually reaches level 6 around 8:04. Ravage will be available"
+     "text": "Tidehunter usually reaches level 6 around 8:04 and first uses Ravage about 2 minutes later. 79% of their Ravage casts come in a fight with a kill, so expect it the moment a fight starts (14 games)"
     },
     {
      "at": 756,
@@ -13642,7 +13758,7 @@
      "enemy": [
       {
        "at": 476,
-       "text": "Tidehunter as offlane usually reaches level 6 around 8:26. Ravage will be available"
+       "text": "Tidehunter as offlane usually reaches level 6 around 8:26 and first uses Ravage about 2 minutes later. 71% of their Ravage casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
       {
        "at": 600,
@@ -13999,7 +14115,7 @@
     },
     {
      "at": 427,
-     "text": "Troll Warlord usually reaches level 6 around 7:37. Battle Trance will be available"
+     "text": "Troll Warlord usually reaches level 6 around 7:37 and first uses Battle Trance about 2 minutes later. 65% of their Battle Trance casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
     },
     {
      "at": 805,
@@ -14122,6 +14238,10 @@
    },
    "enemy": [
     {
+     "at": 295,
+     "text": "Tusk leaves lane to gank: in 33% of 66 high-level games they join a kill in another lane before 10:00, first around 6:25, most often mid lane. Watch for them going missing"
+    },
+    {
      "at": 300,
      "text": "Tusk is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (66 high-level games)"
     },
@@ -14172,6 +14292,10 @@
      "games": 39,
      "enemy": [
       {
+       "at": 298,
+       "text": "Tusk as hard support leaves lane to gank: in 41% of 39 high-level games they join a kill in another lane before 10:00, first around 6:28, most often mid lane. Watch for them going missing"
+      },
+      {
        "at": 300,
        "text": "Tusk as hard support is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (39 high-level games)"
       },
@@ -14211,7 +14335,7 @@
    "enemy": [
     {
      "at": 483,
-     "text": "Undying usually reaches level 6 around 8:33. Flesh Golem will be available"
+     "text": "Undying usually reaches level 6 around 8:33 and first uses Flesh Golem about 1 minute later. 67% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (63 games)"
     },
     {
      "at": 600,
@@ -14246,7 +14370,7 @@
      "enemy": [
       {
        "at": 429,
-       "text": "Undying as carry usually reaches level 6 around 7:39. Flesh Golem will be available"
+       "text": "Undying as carry usually reaches level 6 around 7:39 and first uses Flesh Golem almost at once. 71% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
       },
       {
        "at": 781,
@@ -14269,7 +14393,7 @@
      "enemy": [
       {
        "at": 461,
-       "text": "Undying as offlane usually reaches level 6 around 8:11. Flesh Golem will be available"
+       "text": "Undying as offlane usually reaches level 6 around 8:11 and first uses Flesh Golem about 1 minute later. 65% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (20 games)"
       },
       {
        "at": 600,
@@ -14304,7 +14428,7 @@
      "enemy": [
       {
        "at": 516,
-       "text": "Undying as soft support usually reaches level 6 around 9:06. Flesh Golem will be available"
+       "text": "Undying as soft support usually reaches level 6 around 9:06 and first uses Flesh Golem about 1 minute later. 62% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (18 games)"
       },
       {
        "at": 666,
@@ -14331,7 +14455,7 @@
      "enemy": [
       {
        "at": 526,
-       "text": "Undying as hard support usually reaches level 6 around 9:16. Flesh Golem will be available"
+       "text": "Undying as hard support usually reaches level 6 around 9:16 and first uses Flesh Golem almost at once. 70% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (15 games)"
       },
       {
        "at": 625,
@@ -14368,7 +14492,7 @@
    "enemy": [
     {
      "at": 441,
-     "text": "Ursa usually reaches level 6 around 7:51. Enrage will be available"
+     "text": "Ursa usually reaches level 6 around 7:51 and first uses Enrage about 1 minute later. 61% of their Enrage casts come in a fight with a kill, so expect it the moment a fight starts (24 games)"
     },
     {
      "at": 792,
@@ -14407,7 +14531,7 @@
      "enemy": [
       {
        "at": 441,
-       "text": "Ursa as carry usually reaches level 6 around 7:51. Enrage will be available"
+       "text": "Ursa as carry usually reaches level 6 around 7:51 and first uses Enrage about 1 minute later. 62% of their Enrage casts come in a fight with a kill, so expect it the moment a fight starts (22 games)"
       },
       {
        "at": 792,
@@ -14594,7 +14718,7 @@
     },
     {
      "at": 539,
-     "text": "Venomancer usually reaches level 6 around 9:29. Noxious Plague will be available"
+     "text": "Venomancer usually reaches level 6 around 9:29 and first uses Noxious Plague about 1 minute later. 67% of their Noxious Plague casts come in a fight with a kill, so expect it the moment a fight starts (17 games)"
     },
     {
      "at": 660,
@@ -14637,7 +14761,7 @@
       },
       {
        "at": 539,
-       "text": "Venomancer as soft support usually reaches level 6 around 9:29. Noxious Plague will be available"
+       "text": "Venomancer as soft support usually reaches level 6 around 9:29 and first uses Noxious Plague about 1 minute later. 60% of their Noxious Plague casts come in a fight with a kill, so expect it the moment a fight starts (12 games)"
       },
       {
        "at": 746,
@@ -14808,7 +14932,7 @@
     },
     {
      "at": 447,
-     "text": "Visage usually reaches level 6 around 7:57. Summon Familiars will be available"
+     "text": "Visage usually reaches level 6 around 7:57 and first uses Summon Familiars almost at once (8 games)"
     },
     {
      "at": 604,
@@ -14953,6 +15077,10 @@
        "text": "Void Spirit as mid usually has Urn of Shadows around 6:47 (55% of 71 games)"
       },
       {
+       "at": 419,
+       "text": "Void Spirit as mid leaves lane to gank: in 26% of 93 high-level games they join a kill in another lane before 10:00, first around 8:29, most often their safe lane, which is your off lane. Watch for them going missing"
+      },
+      {
        "at": 752,
        "text": "Void Spirit as mid usually has Spirit Vessel around 13:17 (49% of 71 games)"
       },
@@ -15029,7 +15157,7 @@
    "enemy": [
     {
      "at": 571,
-     "text": "Warlock usually reaches level 6 around 10:01. Chaotic Offering will be available"
+     "text": "Warlock usually reaches level 6 around 10:01 and first uses Chaotic Offering almost at once (40 games)"
     },
     {
      "at": 639,
@@ -15056,7 +15184,7 @@
      "enemy": [
       {
        "at": 576,
-       "text": "Warlock as soft support usually reaches level 6 around 10:06. Chaotic Offering will be available"
+       "text": "Warlock as soft support usually reaches level 6 around 10:06 and first uses Chaotic Offering almost at once (21 games)"
       },
       {
        "at": 734,
@@ -15091,7 +15219,7 @@
      "enemy": [
       {
        "at": 569,
-       "text": "Warlock as hard support usually reaches level 6 around 9:59. Chaotic Offering will be available"
+       "text": "Warlock as hard support usually reaches level 6 around 9:59 and first uses Chaotic Offering about 1 minute later (19 games)"
       },
       {
        "at": 639,
@@ -15134,7 +15262,7 @@
     },
     {
      "at": 501,
-     "text": "Weaver usually reaches level 6 around 8:51. Time Lapse will be available"
+     "text": "Weaver usually reaches level 6 around 8:51 and first uses Time Lapse about 2 minutes later (35 games)"
     },
     {
      "at": 909,
@@ -15161,7 +15289,7 @@
       },
       {
        "at": 436,
-       "text": "Weaver as carry usually reaches level 6 around 7:46. Time Lapse will be available"
+       "text": "Weaver as carry usually reaches level 6 around 7:46 and first uses Time Lapse about 4 minutes later (12 games)"
       },
       {
        "at": 600,
@@ -15247,7 +15375,7 @@
       },
       {
        "at": 557,
-       "text": "Weaver as soft support usually reaches level 6 around 9:47. Time Lapse will be available"
+       "text": "Weaver as soft support usually reaches level 6 around 9:47 and first uses Time Lapse about 3 minutes later (11 games)"
       },
       {
        "at": 909,
@@ -15525,7 +15653,7 @@
     },
     {
      "at": 557,
-     "text": "Winter Wyvern usually reaches level 6 around 9:47. Winter's Curse will be available"
+     "text": "Winter Wyvern usually reaches level 6 around 9:47 and first uses Winter's Curse about 1 minute later. 67% of their Winter's Curse casts come in a fight with a kill, so expect it the moment a fight starts (21 games)"
     },
     {
      "at": 698,
@@ -15556,7 +15684,7 @@
      "enemy": [
       {
        "at": 560,
-       "text": "Winter Wyvern as soft support usually reaches level 6 around 9:50. Winter's Curse will be available"
+       "text": "Winter Wyvern as soft support usually reaches level 6 around 9:50 and first uses Winter's Curse about 2 minutes later. 73% of their Winter's Curse casts come in a fight with a kill, so expect it the moment a fight starts (11 games)"
       },
       {
        "at": 627,
@@ -15595,7 +15723,7 @@
       },
       {
        "at": 561,
-       "text": "Winter Wyvern as hard support usually reaches level 6 around 9:51. Winter's Curse will be available"
+       "text": "Winter Wyvern as hard support usually reaches level 6 around 9:51 and first uses Winter's Curse almost at once. 60% of their Winter's Curse casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
       {
        "at": 698,
@@ -15636,7 +15764,7 @@
    "enemy": [
     {
      "at": 480,
-     "text": "Io usually reaches level 6 around 8:30. Relocate will be available"
+     "text": "Io usually reaches level 6 around 8:30 and first uses Relocate about 1 minute later (20 games)"
     },
     {
      "at": 1045,
@@ -15729,7 +15857,7 @@
      "enemy": [
       {
        "at": 545,
-       "text": "Io as hard support usually reaches level 6 around 9:35. Relocate will be available"
+       "text": "Io as hard support usually reaches level 6 around 9:35 and first uses Relocate about 1 minute later (12 games)"
       },
       {
        "at": 1045,
@@ -15774,7 +15902,7 @@
     },
     {
      "at": 569,
-     "text": "Witch Doctor usually reaches level 6 around 9:59. Death Ward will be available"
+     "text": "Witch Doctor usually reaches level 6 around 9:59 and first uses Death Ward about 1 minute later. 67% of their Death Ward casts come in a fight with a kill, so expect it the moment a fight starts (66 games)"
     },
     {
      "at": 653,
@@ -15805,7 +15933,7 @@
      "enemy": [
       {
        "at": 562,
-       "text": "Witch Doctor as soft support usually reaches level 6 around 9:52. Death Ward will be available"
+       "text": "Witch Doctor as soft support usually reaches level 6 around 9:52 and first uses Death Ward about 1 minute later. 67% of their Death Ward casts come in a fight with a kill, so expect it the moment a fight starts (25 games)"
       },
       {
        "at": 694,
@@ -15848,7 +15976,7 @@
       },
       {
        "at": 576,
-       "text": "Witch Doctor as hard support usually reaches level 6 around 10:06. Death Ward will be available"
+       "text": "Witch Doctor as hard support usually reaches level 6 around 10:06 and first uses Death Ward about 2 minutes later. 67% of their Death Ward casts come in a fight with a kill, so expect it the moment a fight starts (39 games)"
       },
       {
        "at": 653,
@@ -15889,7 +16017,7 @@
    "enemy": [
     {
      "at": 505,
-     "text": "Zeus usually reaches level 6 around 8:55. Thundergod's Wrath will be available"
+     "text": "Zeus usually reaches level 6 around 8:55 and first uses Thundergod's Wrath about 1 minute later. 78% of their Thundergod's Wrath casts come in a fight with a kill, so expect it the moment a fight starts (25 games)"
     },
     {
      "at": 537,
@@ -15924,7 +16052,7 @@
      "enemy": [
       {
        "at": 324,
-       "text": "Zeus as mid usually reaches level 6 around 5:54. Thundergod's Wrath will be available"
+       "text": "Zeus as mid usually reaches level 6 around 5:54 and first uses Thundergod's Wrath about 1 minute later. 77% of their Thundergod's Wrath casts come in a fight with a kill, so expect it the moment a fight starts (11 games)"
       },
       {
        "at": 362,
@@ -15963,7 +16091,7 @@
       },
       {
        "at": 544,
-       "text": "Zeus as soft support usually reaches level 6 around 9:34. Thundergod's Wrath will be available"
+       "text": "Zeus as soft support usually reaches level 6 around 9:34 and first uses Thundergod's Wrath about 2 minutes later. 79% of their Thundergod's Wrath casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
       },
       {
        "at": 1107,

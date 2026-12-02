@@ -76,6 +76,38 @@ def phase_stats(p, a, b):
     return zones, sum(a * 60 <= t < b * 60 for t in p["inv"]) / (b - a), (p["lh"][b] - p["lh"][a]) / (b - a)
 
 
+LANES = "SMO"
+# An enemy's lane seen from the listener's side of the map.
+YOUR_LANE = {"S": "their safe lane, which is your off lane", "O": "their off lane, which is your safe lane", "M": "mid lane"}
+
+
+def rotation(p):
+    """(time, destination lane) of the hero's first kill involvement in another lane before 10:00, or None.
+
+    The hero's own lane is where it spends minutes 1-4. Jungle and river kills next to the lane do not count.
+    """
+    early = Counter(z for z in p["zone"][1:5] if z in LANES)
+    if not early:
+        return None
+    home = early.most_common(1)[0][0]
+    for t in sorted(p["inv"]):
+        m = int(t // 60)
+        if 120 <= t < 600 and m < len(p["zone"]) and p["zone"][m] in LANES and p["zone"][m] != home:
+            return t, p["zone"][m]
+    return None
+
+
+def ult_use(p):
+    """(delay of the first ultimate after level 6, share of ultimate casts within 15 s of a kill the hero joined), or None."""
+    if not p.get("ult") or p["lvl6"] <= 0:
+        return None
+    casts = [t for t in p["ult"] if t >= p["lvl6"] - 5]
+    if not casts:
+        return None
+    fights = sum(any(abs(t - k) <= 15 for k in p["inv"]) for t in casts)
+    return casts[0] - p["lvl6"], fights / len(casts), len(casts) / max(1, (len(p["zone"]) * 60 - p["lvl6"]) / 600)
+
+
 def main():
     min_games = int(sys.argv[sys.argv.index("--min-games") + 1]) if "--min-games" in sys.argv else 8
     rows = [r for r in stats.load_all().values() if r.get("v") == stats.VERSION and r["tier"] in ("pro", "high_mmr")]
@@ -94,6 +126,12 @@ def main():
                 if st:
                     base[p["pos"]][(a, b)].append(st[1:])
     avg = {pos: {ph: (median(x[0] for x in v), median(x[1] for x in v)) for ph, v in d.items()} for pos, d in base.items()}
+
+    by_pos = defaultdict(list)
+    for r in rows:
+        for p in r["players"]:
+            by_pos[p["pos"]].append(rotation(p) is not None)
+    rot_base = {pos: sum(v) / len(v) for pos, v in by_pos.items() if v}
 
     out = {}
     wide, wide_role = hero_role_rows()
@@ -147,12 +185,34 @@ def main():
         for t, label, share, games_n in items[:3]:
             enemy.append({"at": max(0, int(t) - 45), "text": f"{name} usually has {label} around {mmss(t)} ({round(100 * share)}% of {games_n} games)"})
             own.append({"at": max(0, int(t) - 150), "text": f"High-level {name} players have {label} by {mmss(t)}"})
+        # ganks: how often and when the hero shows up for a kill in another lane during the laning stage
+        if len(ps) >= min_games:
+            rots = [x for x in (rotation(p) for p in ps) if x]
+            share = len(rots) / len(ps)
+            if share >= max(0.22, 1.3 * rot_base.get(pos, 1)) and len(rots) >= 5:  # clearly more than others in that position
+                first = median(t for t, _ in rots)
+                to, cnt = Counter(z for _, z in rots).most_common(1)[0]
+                where = f", most often {YOUR_LANE[to]}" if cnt / len(rots) >= 0.5 else ""
+                enemy.append({"at": max(90, int(first) - 90), "text": f"{name} leaves lane to gank: in {round(100 * share)}% of {len(ps)} high-level games they join a kill "
+                              f"in another lane before 10:00, first around {mmss(first)}{where}. Watch for them going missing"})
         # level 6, for heroes whose ultimate is worth a warning
         six = [p["lvl6"] for p in ps if p["lvl6"] > 0]
         big_ult = any(s["ult"] and max(s["cd"]) >= 60 for s in heroes[hero]["skills"])
         if big_ult and ps and len(six) >= min_games:
             ult = next(s["name"] for s in heroes[hero]["skills"] if s["ult"])
-            enemy.append({"at": int(median(six)) - 30, "text": f"{name} usually reaches level 6 around {mmss(median(six))}. {ult} will be available"})
+            text = f"{name} usually reaches level 6 around {mmss(median(six))}. {ult} will be available"
+            # how the ultimate is actually used, from games with a full timeline
+            uses = [u for u in (ult_use(p) for p in ps) if u]
+            if len(uses) >= min_games:
+                delay, in_fight = median(u[0] for u in uses), median(u[1] for u in uses)
+                soon = "almost at once" if delay <= 45 else f"about {round(delay / 60) or 1} minute{'s' if round(delay / 60) > 1 else ''} later"
+                text = f"{name} usually reaches level 6 around {mmss(median(six))} and first uses {ult} {soon}"
+                if in_fight >= 0.6:
+                    text += f". {round(100 * in_fight)}% of their {ult} casts come in a fight with a kill, so expect it the moment a fight starts"
+                elif in_fight <= 0.3:
+                    text += f". Only {round(100 * in_fight)}% of their {ult} casts come with a kill: it is mostly used to farm, push or escape"
+                text += f" ({len(uses)} games)"
+            enemy.append({"at": int(median(six)) - 30, "text": text})
         return sorted(enemy, key=lambda x: x["at"]), sorted(own, key=lambda x: x["at"])
 
     for hero in sorted(heroes):

@@ -141,6 +141,12 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
   - "Grimstroke is very active between 5 and 10 minutes, joining a kill about every 2 minutes"
   - "Earthshaker usually has Blink Dagger around 10:42" and "… reaches level 6 around 5:56. Echo Slam will be available"
   - "High-level teams use their first smoke around 12:20"
+  - **Ganks**: "Death Prophet as mid leaves lane to gank: in 36% of 25 high-level games they join a kill in another lane
+    before 10:00, first around 7:29, most often their safe lane, which is your off lane". Measured as kill involvement in
+    a lane other than the one the hero spent minutes 1-4 in; shown for heroes that do it clearly more than others in that position.
+  - **How the ultimate is used**: "Doom usually reaches level 6 around 7:57 and first uses Doom about 1 minute later. 78% of
+    their Doom casts come in a fight with a kill, so expect it the moment a fight starts". From ultimate casts in matches
+    with a full timeline (the 394 published replays; matches ingested as stats only do not carry casts).
 
   Every note states how many games it comes from. All 127 heroes have notes: item timings and lane results come from
   the wide OpenDota-parsed sample (`web/public/data/benchmarks/hero_role_benchmarks.json`), and the farm/fight/level-6
