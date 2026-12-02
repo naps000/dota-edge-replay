@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </svg>
             <span>DOTA EDGE</span>
           </Link>
-          <nav><Link href="/prepare/">Prepare</Link><Link href="/review/">Review</Link><Link href="/replays/">Replays</Link><Link href="/heroes/">Heroes</Link><Link href="/meta/">Meta</Link></nav>
+          <nav><Link href="/prepare/">Prepare</Link><Link href="/review/">Review</Link><Link href="/replays/">Replays</Link><Link href="/heroes/">Heroes</Link><Link href="/meta/">Meta</Link><Link href="/players/">Players</Link><Link href="/stats/heroes/">Hero stats</Link></nav>
         </header>
         <main>{children}</main>
         <footer className="foot">
