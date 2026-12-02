@@ -30,10 +30,10 @@ export default function Home() {
       <p className="mut more-links">Also here: <Link href="/heroes/">a guide for every hero</Link> and <Link href="/meta/">the meta by role</Link>.</p>
 
       {/* listed so teams can see where this is going; nothing in it works yet */}
-      <section className="teams" aria-disabled="true" aria-label="Team analytics, not available yet">
+      <section className="teams" aria-disabled="true" aria-label="Team analytics, private and not open yet">
         <div className="teams-head">
-          <h2>Team analytics</h2><span className="soon">Not available yet</span>
-          <p>Planned for teams and coaches: the same data, organised around a roster and an opponent. Nothing here works yet.</p>
+          <h2>Team analytics</h2><span className="soon">Private</span>
+          <p>Planned for teams and coaches: the same data, organised around a roster and an opponent. Private, and not open yet.</p>
         </div>
         <div className="teamgrid" aria-hidden="true">
           {[["Opponent scouting", "Hero pools, lanes and timings of the team you play next."], ["Draft room", "Bans and picks against one opponent, from their recent games."],

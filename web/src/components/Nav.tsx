@@ -8,7 +8,7 @@ const LINKS: [string, string, string[]][] = [
   ["/heroes/", "Heroes", ["/heroes", "/hero/"]], ["/meta/", "Meta", ["/meta"]],
 ];
 
-// Main menu. The current section is marked; Teams is listed but not available yet.
+// Main menu. The current section is marked; Teams is listed but private and not open.
 export default function Nav() {
   const path = usePathname() || "/";
   return (
@@ -17,7 +17,7 @@ export default function Nav() {
         const on = roots.some((r) => path.startsWith(r));
         return <Link key={href} href={href} aria-current={on ? "page" : undefined}>{label}</Link>;
       })}
-      <span className="navsoon" aria-disabled="true" title="Team analytics is not available yet">Teams<i>Soon</i></span>
+      <span className="navsoon" aria-disabled="true" title="Team analytics is private and not open yet">Teams<i>Private</i></span>
     </nav>
   );
 }
