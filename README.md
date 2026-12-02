@@ -18,7 +18,9 @@ professional and top-bracket matches, and a pipeline to keep adding more.
 - **Match statistics** under every replay: a scoreboard (level, K/D/A, last hits and denies, net worth, GPM, XPM, hero and tower
   damage, healing, damage taken, stuns, stacks, wards); **graphs over time** for net worth, XP, level, last hits, denies, gold, and
   hero damage, tower damage and healing per minute; **item and neutral item timings** per hero; and **damage and healing** with each
-  hero's biggest damage sources. Positions, levels, farm and items come from the replay; damage, healing and a few totals are
+  hero's biggest damage sources. Graphs can also show **growth per minute**, the **team gap** (Radiant minus Dire) or the **gap
+  between two heroes**; a **Gaps** table sets each position against its opposite number at 5, 10, 15, 20 minutes and the end; and
+  **Item progression** shows what every hero carried at each mark. Positions, levels, farm and items come from the replay; damage, healing and a few totals are
   fetched from OpenDota's parse of the same match by the browser.
 - **Hero guides** for all 127 heroes: last-hit curve against the position's norm, item timings, where the hero spends each phase,
   against / with / as notes per position, a sortable matchup table, and links to replays of that hero.

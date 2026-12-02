@@ -243,3 +243,8 @@ canvas.graph { width: 100%; height: 260px; display: block; cursor: crosshair; ba
 .srcs { white-space: normal !important; font-size: 12px; color: var(--mut); } .srcs span { margin-right: 10px; white-space: nowrap; } .srcs b { color: var(--txt); font-weight: 500; text-transform: capitalize; }
 @media (max-width: 700px) { .irow { grid-template-columns: 1fr; } .irow .neut { grid-column: 1; } }
 .mstats { min-width: 0; overflow: hidden; } .mstats .wide { overflow-x: auto; }
+.gapnow { margin: 10px 0 0; font-size: 14px; } .mstats .tabs .tabs, .mstats .filters .tabs { margin: 0; }
+table.prog td { vertical-align: top; cursor: pointer; } table.prog td.future { opacity: .4; } table.prog td:hover { background: var(--panel-2); }
+.inv { display: grid; grid-template-columns: repeat(3, 26px); gap: 2px; min-height: 40px; position: relative; padding-right: 22px; }
+.inv img { width: 26px; height: 19px; border-radius: 3px; display: block; object-fit: cover; } .inv img.nt { position: absolute; right: 0; top: 10px; width: 19px; height: 19px; border-radius: 50%; }
+table.prog small { font-size: 10.5px; font-variant-numeric: tabular-nums; }

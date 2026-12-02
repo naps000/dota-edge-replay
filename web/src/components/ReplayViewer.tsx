@@ -67,7 +67,7 @@ function describe(e: GameEvent, d: MatchData): string {
   }
 }
 
-export default function ReplayViewer({ summary, insights = [], heroIds = {} }: { summary: MatchSummary; insights?: Insight[]; heroIds?: Record<string, string> }) {
+export default function ReplayViewer({ summary, insights = [], heroIds = {}, roles = "" }: { summary: MatchSummary; insights?: Insight[]; heroIds?: Record<string, string>; roles?: string }) {
   const [sel, setSel] = useState<number | null>(null);   // selected hero slot: timeline, follow camera
   const [follow, setFollow] = useState(false);
   const [vision, setVision] = useState<Vision>("off");
@@ -635,7 +635,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {} }: {
         </div>
       </aside>
     </div>
-    <MatchStats d={d} t={t} seek={seek} heroIds={heroIds} />
+    <MatchStats d={d} t={t} seek={seek} heroIds={heroIds} roles={roles} />
     </>
   );
 }
