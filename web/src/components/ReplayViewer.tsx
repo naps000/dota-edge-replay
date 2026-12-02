@@ -7,6 +7,7 @@ import { mapForPatch } from "@/lib/maps";
 import { advantage, countUpTo, heroAt, idxAt, inventoryAt, kdaTimes, viewBounds } from "@/lib/timeline";
 import { TEAM_COLOR, fmtClock, heroIcon, heroShort, itemIcon, unitShort } from "@/lib/dota";
 import { findFights, findSmokes, heroTimeline, isNight, keyMoments, type Fight, type Moment, type Smoke } from "@/lib/study";
+import { explainMoments } from "@/lib/explain";
 import Link from "next/link";
 import MatchStats from "@/components/MatchStats";
 
@@ -69,7 +70,7 @@ function describe(e: GameEvent, d: MatchData): string {
   }
 }
 
-export default function ReplayViewer({ summary, insights = [], heroIds = {}, roles = "" }: { summary: MatchSummary; insights?: Insight[]; heroIds?: Record<string, string>; roles?: string }) {
+export default function ReplayViewer({ summary, insights = [], heroIds = {}, roles = "", typical = {} }: { summary: MatchSummary; insights?: Insight[]; heroIds?: Record<string, string>; roles?: string; typical?: Record<string, number> }) {
   const [sel, setSel] = useState<number | null>(null);   // selected hero slot: timeline, follow camera
   const [follow, setFollow] = useState(false);
   const [vision, setVision] = useState<Vision>("off");
@@ -145,6 +146,8 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
   const fightsRef = useRef<Fight[]>([]);
   const fights = useMemo(() => { const f = d && derived ? findFights(d, derived.kills, derived.nwAdv) : []; fightsRef.current = f; return f; }, [d, derived]);
   const timeline = useMemo(() => (d && sel != null ? heroTimeline(d, sel) : null), [d, sel]);
+  // "why did they do that?": the mechanic, the reasons read from the game state, and what came of it
+  const whys = useMemo(() => (d && derived ? explainMoments(d, derived.smokes, fights, derived.kills, derived.nwAdv, typical) : []), [d, derived, fights, typical]);
   useEffect(() => { timelineRef.current = timeline; redraw(); }, [timeline, redraw]);
   useEffect(() => { selRef.current = sel; followRef.current = follow && sel != null; visionRef.current = vision; redraw(); }, [sel, follow, vision, redraw]);
 
@@ -571,6 +574,19 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
             <div className="insights">
               {fight && <div className="ins fightnow"><b>{fmtClock(fight.t0)}</b>{fight.text}</div>}
               {near.map(([it, kind, text], i) => <div key={i} className={`ins ${it <= t ? "now" : ""}`} onClick={() => seek(it)}><b>{fmtClock(it)}</b><span className="mut">usually</span>{text}</div>)}
+            </div>
+          );
+        })()}
+        {(() => {
+          const w = whys.find((x) => t >= x.t0 - 3 && t <= x.t1 + 12);
+          return w && (
+            <div className={`why ${w.kind}`}>
+              <div className="why-head"><b>Why?</b><span>{w.title}</span><button onClick={() => seek(w.t0 - 5)}>Replay it</button></div>
+              <dl>
+                <dt>What it is</dt><dd>{w.what}</dd>
+                <dt>Why now</dt><dd><ul>{w.why.map((x, i) => <li key={i}>{x}</li>)}</ul></dd>
+                <dt>Result</dt><dd>{w.result}</dd>
+              </dl>
             </div>
           );
         })()}

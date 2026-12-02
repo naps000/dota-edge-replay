@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export interface SiteData {
+  typical?: Record<string, number>;   // usual times in high-level games, in seconds: first_smoke, first_roshan, first_tormentor, first_tower
   totals: { replays: number; analysed: number; draft: number; all: number; heroes: number; patch?: string; newest_match?: string; built?: string };
   roles: Record<string, string>;
   notes: Record<string, Record<string, [number, string, string][]>>;

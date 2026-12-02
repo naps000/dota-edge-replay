@@ -375,3 +375,12 @@ a.btn.ghost { clip-path: none; border-radius: 5px; }
 .itembar { height: 146px; }
 .strongcard .muchip span { text-align: left; }
 .itembar { height: 172px; }
+
+/* "Why?" card under the replay: the mechanic, the reasons, the result */
+.why { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line-2); border-left: 3px solid var(--acc); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; }
+.why.smoke { border-left-color: #c58bff; } .why.roshan { border-left-color: #ff7b72; } .why.tormentor { border-left-color: #d2a8ff; }
+.why-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .why-head b { font: 700 18px/1 var(--disp); letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
+.why-head span { font-weight: 600; } .why-head button { margin-left: auto; min-height: 30px; padding: 2px 10px; font-size: 13px; }
+.why dl { display: grid; grid-template-columns: 92px 1fr; gap: 6px 12px; margin: 0; } .why dt { font: 600 13px/1.7 var(--disp); letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+.why dd { margin: 0; } .why ul { margin: 0; padding-left: 18px; } .why li { margin: 2px 0; }
+@media (max-width: 760px) { .why dl { grid-template-columns: 1fr; gap: 2px; } .why dt { margin-top: 6px; } }

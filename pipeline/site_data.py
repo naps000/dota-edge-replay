@@ -66,7 +66,7 @@ def main():
               "patch": max((m["patch"] for m in index if m.get("patch")), default=""),
               "newest_match": datetime.fromtimestamp(newest, timezone.utc).strftime("%Y-%m-%d") if newest else "", "built": datetime.now(timezone.utc).strftime("%Y-%m-%d")}
     with open(os.path.join(OUT, "site.json"), "w") as f:
-        json.dump({"totals": totals, "roles": roles, "notes": notes, "bench": load("companion/benchmarks.json").get("last_hits", {}),
+        json.dump({"totals": totals, "typical": {k: v for k, v in profiles.get("general", {}).items() if isinstance(v, (int, float))}, "roles": roles, "notes": notes, "bench": load("companion/benchmarks.json").get("last_hits", {}),
                    "meta": {"heroes": heroes, "items": items}, "hero_ids": hero_ids}, f, separators=(",", ":"), ensure_ascii=False)
     shutil.copyfile(os.path.join(stats.ROOT, "companion", "draft.json"), os.path.join(OUT, "draft.json"))
     print(f"wrote site.json ({os.path.getsize(os.path.join(OUT, 'site.json')) // 1024} KB): totals {totals}, roles for {len(roles)} replays, notes for {len(notes)} heroes, {len(items)} items")
