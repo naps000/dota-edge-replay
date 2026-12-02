@@ -24,7 +24,7 @@ export default function MetaTable({ heroes }: { heroes: MetaHero[] }) {
     <>
       <div className="filters">
         <div className="tabs">{ROLES.map((r, i) => <button key={i} role="tab" aria-selected={role === i} onClick={() => setRole(i)}>{r}</button>)}</div>
-        <label className="mut" style={{ fontSize: 13 }}><input type="checkbox" checked={minPick} onChange={(e) => setMinPick(e.target.checked)} /> Only heroes picked in at least 2% of games</label>
+        <label className="mut check" style={{ fontSize: 13 }}><input type="checkbox" checked={minPick} onChange={(e) => setMinPick(e.target.checked)} /> Only heroes picked in at least 2% of games</label>
         <span className="mut count">{list.length} heroes</span>
       </div>
       <div className="scroll data" style={{ maxHeight: "none" }}>

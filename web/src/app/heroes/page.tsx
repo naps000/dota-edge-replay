@@ -3,7 +3,7 @@ import Link from "next/link";
 import { readGuides, ROLE } from "@/lib/guides";
 import { heroIcon } from "@/lib/dota";
 
-export const metadata: Metadata = { title: "Hero guides" };
+export const metadata: Metadata = { title: "Dota 2 hero guides from high-level games (patch 7.42a)", description: "A data-built guide for every Dota 2 hero: win rate, roles, last hits at 5, 10, 15 and 20 minutes, item build with timings, where the hero farms, counters and best partners." };
 
 export default function Heroes() {
   const { heroes, matches, draft_matches } = readGuides();

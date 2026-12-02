@@ -24,6 +24,10 @@ on:
       max_matches:
         description: Keep only the newest N pro/high-MMR matches
         default: "150"
+# One data job at a time: both this and parse-match.yml commit the index.
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:

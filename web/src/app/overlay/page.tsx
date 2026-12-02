@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Overlay" };
+export const metadata: Metadata = { title: "In-game overlay for Dota 2 (Windows, early version)", description: "A transparent Windows overlay for Dota 2 with rune and objective timers, your cooldowns, draft suggestions and notes on each enemy hero, built on the game's official Game State Integration." };
 
 const REPO = "https://github.com/naps000/dota-edge-replay";
 
@@ -90,8 +90,10 @@ export default function Overlay() {
       <h2>How it gets its information</h2>
       <ul>
         <li>From Dota&apos;s own <b>Game State Integration</b>: the game sends its clock and your own hero&apos;s state to a program on your PC.
-          The overlay does not read the game&apos;s memory, inject into it or watch your screen.</li>
-        <li>It only receives what you can already see. It does not know enemy positions, enemy cooldowns or the draft: enemy timers start when
+          The overlay does not read the game&apos;s memory or inject into it.</li>
+        <li>The one thing it looks at on screen: in strategy time and at the start of the game it takes a screenshot of the top bar and
+          matches the ten hero portraits, to fill in both teams. It does not record or watch the rest of your screen, and you can switch this off in the settings.</li>
+        <li>It only receives what you can already see. It does not know enemy positions or enemy cooldowns: enemy timers start when
           you click them, and are estimates because enemy skill levels and items are not visible to it.</li>
         <li>Valve decides what tools are acceptable and that can change. This overlay stays with public information for that reason, but we cannot
           promise how any overlay is treated.</li>

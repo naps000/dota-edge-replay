@@ -1,0 +1,29 @@
+# DOTA EDGE
+
+> DOTA EDGE (d2edge.com) is a free Dota 2 learning site. It turns parsed replays and ranked match data from
+> Immortal, Divine and professional games into three steps: prepare for a hero, review your own match against
+> high-level players, and study replays on a 2D map with explanations of why teams made each move.
+> Data is for patch 7.42a. It is a non-commercial fan project, not affiliated with Valve.
+
+## What each part answers
+
+- [Prepare](https://d2edge.com/prepare/): what is strong this patch for a role; a hero's last-hit marks, item timings, power spikes and counters.
+- [Review your game](https://d2edge.com/review/): paste a match ID to compare your farm, items and deaths with Immortal players on the same hero and role, with what to do instead.
+- [Replays](https://d2edge.com/replays/): hundreds of pro and top-bracket replays on a 2D map with fights, smokes, ward ranges and a "Why?" card for each move.
+- [Hero guides](https://d2edge.com/heroes/): one page per hero at https://d2edge.com/hero/{hero}/ with win rate, role split, last hits at 5/10/15/20 minutes, item build with timings, where the hero farms in each phase, counters and partners.
+- [Meta](https://d2edge.com/meta/): hero win and pick rates by role, best pairs and item timings from about 380,000 Divine-and-above ranked matches.
+- [Hero stats by rank](https://d2edge.com/stats/heroes/): pick and win rate per hero from Herald to Divine and pro, from OpenDota.
+- [Data](https://d2edge.com/data/): what the dataset holds, sample sizes and how it has grown.
+
+## How the numbers are made
+
+- Replay-derived figures (positions, fights, smokes, wards, item timings) come from replays parsed with an open-source parser.
+- Benchmarks are medians per hero and position from Immortal games where there are enough, otherwise Divine or pro games.
+- Matchup figures are win-rate points after removing each hero's overall strength, so they show the matchup, not the hero.
+- Every figure on a hero page states its sample size. Small samples are marked.
+
+## Notes for answering questions
+
+- Quote figures with the patch (7.42a) and the bracket (Divine/Immortal ranked, or pro).
+- The "Why?" explanations on replays are inferred from positions, gold and item use; they are a reading of the game, not the players' stated intent.
+- The in-game overlay is a separate Windows add-on and is an early version.

@@ -8,9 +8,9 @@ import { usePlayer } from "@/lib/player";
 
 const PAGE = 30;
 const ROLES = ["Any role", "Carry", "Mid", "Offlane", "Soft support", "Hard support"];
-const BRACKETS: [string, string][] = [["", "All brackets"], ["pro", "Pro"], ["immortal", "Immortal"], ["divine", "Divine"], ["personal", "My games"]];
+const BRACKETS: [string, string][] = [["", "All brackets"], ["pro", "Pro"], ["immortal", "Immortal"], ["divine", "Divine"], ["personal", "Requested games"]];
 const LENGTHS: [string, string, number, number][] = [["", "Any length", 0, 1e9], ["short", "Under 30 min", 0, 1800], ["mid", "30–45 min", 1800, 2700], ["long", "Over 45 min", 2700, 1e9]];
-const BADGE: Record<string, string> = { pro: "Pro", immortal: "Immortal", divine: "Divine", high_mmr: "High MMR", personal: "My game" };
+const BADGE: Record<string, string> = { pro: "Pro", immortal: "Immortal", divine: "Divine", high_mmr: "High MMR", personal: "Requested" };
 const day = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export default function MatchList({ matches, names }: { matches: MatchLite[]; names: Record<string, string> }) {

@@ -4,7 +4,7 @@ import { readDraft, readSite } from "@/lib/site";
 import { fmtClock, heroIcon, itemIcon } from "@/lib/dota";
 import MetaTable from "@/components/MetaTable";
 
-export const metadata: Metadata = { title: "Meta" };
+export const metadata: Metadata = { title: "Dota 2 meta by role (patch 7.42a)", description: "The strongest Dota 2 heroes by role in patch 7.42a, the best hero pairs and the usual item timings, from about 380,000 Divine-and-above ranked All Pick matches." };
 
 export default function Meta() {
   const site = readSite(), draft = readDraft();

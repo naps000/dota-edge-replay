@@ -28,6 +28,11 @@
  "history": [
   {
    "date": "2026-12-03",
+   "commit": "1950d8a",
+   "summary": "Fix patch labels of the 2026-12-02 ingest: 40 new replays and 37 stats lines are 7.42a"
+  },
+  {
+   "date": "2026-12-03",
    "commit": "12cd929",
    "summary": "Daily replay ingest: +40 (total 718)"
   },

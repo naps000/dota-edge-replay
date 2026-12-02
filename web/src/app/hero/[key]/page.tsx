@@ -5,6 +5,7 @@ import { readGuides, ROLE } from "@/lib/guides";
 import { readIndex } from "@/lib/index-data";
 import { readDraft, readSite } from "@/lib/site";
 import { fmtClock, heroIcon, itemIcon } from "@/lib/dota";
+import { PATCH, breadcrumbs, faqLd, heroFaq, jsonLd } from "@/lib/seo";
 import MatchupTable, { type MatchupRow } from "@/components/MatchupTable";
 
 export const dynamicParams = false;
@@ -16,7 +17,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { key } = await params;
-  return { title: `${readGuides().heroes[key]?.name ?? key} guide` };
+  const h = readGuides().heroes[key];
+  if (!h) return { title: `${key} guide` };
+  const role = (ROLE[String(h.main_role)] || "").toLowerCase(), c = h.roles[String(h.main_role)]?.charts as any;
+  const description = `${h.name} in Dota 2 patch ${PATCH}: ${h.win != null ? `${(h.win * 100).toFixed(1)}% win rate in Divine and Immortal games, ` : ""}played as ${role}.`
+    + `${c?.lh?.length === 4 ? ` Last hits ${c.lh[1]} at 10:00.` : ""}${c?.items?.length ? ` Build: ${c.items.slice(0, 3).map((i: any) => i.name).join(", ")}.` : ""} Counters, partners and replays.`;
+  return { title: `${h.name} guide: build, timings and counters (${PATCH})`, description, openGraph: { title: `${h.name} guide · DOTA EDGE`, description, type: "article", url: "./", siteName: "DOTA EDGE", images: [{ url: "/opengraph-image", width: 1200, height: 630 }] } };
 }
 
 // "Lane: wins it in ..." -> bold label before the colon
@@ -99,6 +105,7 @@ export default async function HeroPage({ params }: Props) {
   const h = readGuides().heroes[key];
   if (!h) notFound();
   const roles = Object.entries(h.roles).sort((a, b) => b[1].share - a[1].share);
+  const faq = heroFaq(h);
   const site = readSite(), draft = readDraft();
   // every other hero against / with this one
   let rows: MatchupRow[] = [];
@@ -114,6 +121,8 @@ export default async function HeroPage({ params }: Props) {
 
   return (
     <div className="prose guide">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs([["DOTA EDGE", "/"], ["Hero guides", "/heroes/"], [h.name, `/hero/${key}/`]])) }} />
+      {faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqLd(faq)) }} />}
       <p><Link href="/heroes/">← All heroes</Link></p>
       <h1><img src={heroIcon(key)} alt="" width={36} height={36} /> {h.name}</h1>
       <p className="mut">
@@ -151,6 +160,13 @@ export default async function HeroPage({ params }: Props) {
           </div>
         </section>
       ))}
+
+      {faq.length > 0 && (
+        <section className="faq">
+          <h2>Quick answers</h2>
+          <dl>{faq.map(({ q, a }) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+        </section>
+      )}
 
       {rows.length > 0 && (
         <section>

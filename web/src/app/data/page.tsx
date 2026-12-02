@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Data" };
+export const metadata: Metadata = { title: "The data behind DOTA EDGE", description: "What the DOTA EDGE dataset holds: parsed replays, match summaries, hero profiles and benchmarks, their sample sizes, sources and how the dataset has grown." };
 
 const REPO = "https://github.com/naps000/dota-edge-replay/blob/main";
 const read = (file: string) => {

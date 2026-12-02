@@ -25,7 +25,7 @@ interface M {
   patch?: number; players: P[]; league?: { name?: string } | null; radiant_team?: { name?: string } | null; dire_team?: { name?: string } | null;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: `Match ${(await params).id}` }; }
+export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: `Match ${(await params).id} scoreboard`, robots: { index: false, follow: true } }; }   // endless thin pages: the replay pages are the ones to index
 
 const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n ?? 0));
 

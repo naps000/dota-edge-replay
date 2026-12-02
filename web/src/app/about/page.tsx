@@ -1,3 +1,5 @@
+
+export const metadata = { title: "About DOTA EDGE", description: "How DOTA EDGE works: replays parsed with an open-source parser, benchmarks from Immortal and pro games, the controls of the replay viewer, and what the project is and is not." };
 export default function About() {
   return (
     <div className="prose">
