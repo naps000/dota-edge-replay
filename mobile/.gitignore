@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env.local
+.work/
+.vercel/
+# Valve-derived data and models stay out of git; deploy them from a local build
+public/a/
+scripts/node_modules/

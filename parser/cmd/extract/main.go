@@ -21,7 +21,6 @@ import (
 const (
 	ticksPerSec   = 30
 	nullHandle    = 16777215
-	heroEvery     = 30 // ticks (1 s)
 	creepEvery    = 60 // ticks (2 s)
 	schemaVersion = 3
 	posQuant      = 8 // creep positions are stored in units of 8 world units
@@ -112,7 +111,7 @@ type Hero struct {
 
 // Columnar per-hero series aligned to frames.t
 type HeroSeries struct {
-	X, Y, HP, MaxHP, Mana, MaxMana, Level, Alive, NetWorth, Gold, XP, LH, DN []int32
+	X, Y, HP, MaxHP, Mana, MaxMana, Level, Alive, NetWorth, Gold, XP, LH, DN, Yaw []int32
 }
 
 type StaticEnt struct {
@@ -164,7 +163,10 @@ func main() {
 	matchID := flag.String("match", "", "match id")
 	patch := flag.String("patch", "", "patch name, e.g. 7.42")
 	focus := flag.String("focus-steam", "", "steam id64 of the focus player (stored only as a slot index)")
+	heroEveryF := flag.Int("hero-every", 30, "hero sample interval in ticks (30 = 1 Hz, 10 = 3 Hz)")
+	facing := flag.Bool("facing", false, "also store each hero's facing (yaw, whole degrees) per sample")
 	flag.Parse()
+	heroEvery := uint32(*heroEveryF)
 	f, err := os.Open(*in)
 	if err != nil {
 		log.Fatal(err)
@@ -189,6 +191,7 @@ func main() {
 		tracks      []*creepTrack
 		openTrack   = map[int32]*creepTrack{} // entity index -> track being extended
 		lastXY      = map[int][2]float64{}    // hero slot -> last known position
+		lastYaw     = map[int]float64{}       // hero slot -> last known facing (degrees)
 		creepRaw    []float64
 		unitTypes   []string
 		unitTypeIdx = map[string]int{}
@@ -372,6 +375,9 @@ func main() {
 				hp, mhp = num(e, "m_iHealth"), num(e, "m_iMaxHealth")
 				mana, mmana = num(e, "m_flMana"), num(e, "m_flMaxMana")
 				lvl = num(e, "m_iCurrentLevel")
+				if a, ok := e.Get("CBodyComponent.m_angRotation").([]float32); ok && len(a) > 1 {
+					lastYaw[i] = float64(a[1])
+				}
 				if num(e, "m_lifeState") == 0 {
 					alive = 1
 				}
@@ -404,6 +410,7 @@ func main() {
 			s.XP = append(s.XP, z(xp))
 			s.LH = append(s.LH, z(lh))
 			s.DN = append(s.DN, z(dn))
+			s.Yaw = append(s.Yaw, z(lastYaw[i]))
 			// inventory
 			if e != nil {
 				items := make([]string, 12)
@@ -715,6 +722,9 @@ func main() {
 		heroSeries[i] = map[string][]int32{
 			"x": pick(s.X), "y": pick(s.Y), "hp": pick(s.HP), "max_hp": pick(s.MaxHP), "mana": pick(s.Mana), "max_mana": pick(s.MaxMana),
 			"level": pick(s.Level), "alive": pick(s.Alive), "net_worth": pick(s.NetWorth), "gold": pick(s.Gold), "xp": pick(s.XP), "lh": pick(s.LH), "dn": pick(s.DN),
+		}
+		if *facing {
+			heroSeries[i]["yaw"] = pick(s.Yaw)
 		}
 	}
 	// creeps: keep the contiguous range of samples inside the game window, trim tracks to it

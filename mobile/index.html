@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Replay</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M9 22l7-12 7 12z' fill='%23e8a33c'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <header id="top">
+      <div class="score"><span class="r" id="sr">0</span><span class="sep">:</span><span class="d" id="sd">0</span></div>
+      <div class="clock"><span id="clk">0:00</span><span id="dn" class="dn" title="day / night"></span></div>
+      <div class="seg" id="viewseg" role="tablist">
+        <button data-v="2d" class="on" aria-label="2D map">2D</button>
+        <button data-v="3d" aria-label="3D view">3D</button>
+      </div>
+    </header>
+    <main id="stage">
+      <canvas id="map"></canvas>
+      <div id="three" hidden></div>
+      <div class="stagebtns">
+        <button id="fogbtn" class="chip" aria-label="fog of war">Fog: off</button>
+        <button id="followbtn" class="chip" hidden>Follow</button>
+      </div>
+      <div id="toast" hidden></div>
+      <div id="load3d" hidden><div class="bar"><i></i></div><span>Loading 3D</span></div>
+    </main>
+    <section id="strip"></section>
+    <section id="tl">
+      <canvas id="timeline"></canvas>
+      <div class="controls">
+        <button id="prevf" class="ic" aria-label="previous fight"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button id="back10" class="ic" aria-label="back 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16.5" text-anchor="middle" font-size="6.5" font-weight="700">10</text></svg></button>
+        <button id="play" class="play" aria-label="play"><svg viewBox="0 0 24 24" id="playic"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="fwd10" class="ic" aria-label="forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="16.5" text-anchor="middle" font-size="6.5" font-weight="700">10</text></svg></button>
+        <button id="nextf" class="ic" aria-label="next fight"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <button id="speed" class="chip speed" aria-label="speed">4×</button>
+      </div>
+    </section>
+    <section id="panel">
+      <nav id="tabs">
+        <button data-tab="feed" class="on">Feed</button>
+        <button data-tab="fights">Fights</button>
+        <button data-tab="board">Board</button>
+      </nav>
+      <div id="tabbody"></div>
+      <div id="card" hidden></div>
+    </section>
+    <div id="splash"><div class="logo"></div><div class="bar"><i id="splashbar"></i></div><p id="splashmsg">Loading replay</p></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
