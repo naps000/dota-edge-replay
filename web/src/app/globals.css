@@ -446,3 +446,9 @@ label.check { display: inline-flex; align-items: center; gap: 8px; cursor: point
 }
 table.sortable th:nth-child(2), table.sortable td:nth-child(2) { text-align: left !important; }
 @media (max-width: 760px) { .stage > .controls { width: 100%; } }
+
+/* review: what the benchmark players do, and what to change */
+.coach { display: grid; grid-template-columns: 132px 1fr; gap: 4px 12px; margin: 8px 0 6px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--acc); border-radius: 0 8px 8px 0; font-size: 14px; }
+.coach dt { font: 600 13px/1.6 var(--disp); letter-spacing: .1em; text-transform: uppercase; color: var(--mut); } .coach dt:nth-of-type(2) { color: var(--acc); }
+.coach dd { margin: 0; } .coach p { margin: 0 0 4px; } .findings li { margin: 14px 0; }
+@media (max-width: 760px) { .coach { grid-template-columns: 1fr; } .coach dt:nth-of-type(2) { margin-top: 6px; } }
