@@ -31,7 +31,7 @@ CLONE="$DATA/daily_repo"
 REMOTE="https://github.com/naps000/dota-edge-replay.git"
 BLOB_BASE="${BLOB_BASE_URL:-https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/}"
 TOKEN_FILE="${BLOB_TOKEN_FILE:-/workspace/secrets/blob_token}"
-DAY="$(date +%Y%m%d)"
+DAY="${DAILY_DATE:-$(date +%Y%m%d)}"   # DAILY_DATE: rerun an earlier day (resumes that day's selection)
 LOG="$DATA/logs/daily_$DAY.log"
 START=$(date +%s)
 export DAILY_N="${DAILY_N:-100}" PRO_MAX="${PRO_MAX:-10}" DAILY_DATE="$DAY"
