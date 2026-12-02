@@ -6,7 +6,7 @@ import { loadCreeps, loadMatch } from "@/lib/load";
 import { mapForPatch } from "@/lib/maps";
 import { advantage, countUpTo, heroAt, idxAt, inventoryAt, kdaTimes, viewBounds } from "@/lib/timeline";
 import { TEAM_COLOR, fmtClock, heroIcon, heroShort, itemIcon, unitShort } from "@/lib/dota";
-import { findFights, heroTimeline, isNight, keyMoments, type Fight, type Moment } from "@/lib/study";
+import { findFights, findSmokes, heroTimeline, isNight, keyMoments, type Fight, type Moment, type Smoke } from "@/lib/study";
 import Link from "next/link";
 import MatchStats from "@/components/MatchStats";
 
@@ -14,11 +14,12 @@ import MatchStats from "@/components/MatchStats";
 export type Insight = [number, string, string];
 type Vision = "off" | "radiant" | "dire";
 
-type LayerKey = "backdrop" | "objectives" | "camps" | "creeps" | "wards" | "trails" | "labels";
+type LayerKey = "backdrop" | "objectives" | "camps" | "creeps" | "wards" | "smokes" | "trails" | "labels";
 const LAYERS: [LayerKey, string][] = [
-  ["backdrop", "Terrain"], ["objectives", "Gates, Roshan, Tormentor, shrines"], ["camps", "Neutral camps"], ["creeps", "Creeps"], ["wards", "Wards"],
+  ["backdrop", "Terrain"], ["objectives", "Gates, Roshan, Tormentor, shrines"], ["camps", "Neutral camps"], ["creeps", "Creeps"], ["wards", "Wards"], ["smokes", "Smoke of Deceit"],
   ["trails", "Trails"], ["labels", "Hero names"],
 ];
+const SMOKE_COLOR = "#c58bff";
 const FEED_TYPES = new Set(["kill", "building_kill", "roshan_kill", "aegis_pickup", "aegis_stolen", "aegis_denied", "tormentor_kill"]);
 const SPEEDS = [1, 2, 4, 8, 16];
 const CHART_H = 84;
@@ -62,6 +63,7 @@ function describe(e: GameEvent, d: MatchData): string {
     case "aegis_pickup": return `${hn(e.hero)} picked up the Aegis`;
     case "aegis_stolen": return `${hn(e.hero)} stole the Aegis`;
     case "aegis_denied": return `${hn(e.hero)} denied the Aegis`;
+    case "smoke": return e.extra || "Smoke of Deceit";
     case "tormentor_kill": return `Tormentor killed${e.hero >= 0 ? " by " + hn(e.hero) : ""}`;
     default: return e.type;
   }
@@ -79,7 +81,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
   const [tick, setTick] = useState(0); // throttled copy of tRef for the React panels
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(8);
-  const [layers, setLayers] = useState<Record<LayerKey, boolean>>({ backdrop: true, objectives: true, camps: true, creeps: true, wards: true, trails: true, labels: false });
+  const [layers, setLayers] = useState<Record<LayerKey, boolean>>({ backdrop: true, objectives: true, camps: true, creeps: true, wards: true, smokes: true, trails: true, labels: false });
   const [copied, setCopied] = useState(false);
   const tRef = useRef(0);
   const speedRef = useRef(speed);
@@ -122,13 +124,18 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
     if (!d) return null;
     const map = mapForPatch(d.meta.patch);
     d.heroes.forEach((h) => img(heroIcon(h.name), redraw));
+    const smokes = findSmokes(d);
+    // smokes join the feed as their own lines: who went, and how long it held
+    const smokeFeed: GameEvent[] = smokes.map((m) => ({ t: m.t, type: "smoke", hero: m.user, target: -1, team: m.team,
+      extra: `${m.team === 2 ? "Radiant" : "Dire"} smoke: ${m.heroes.map((h) => heroShort(d.heroes[h.slot].name)).join(", ")} (held about ${Math.round(m.end - m.t)}s)` }));
     return {
+      smokes,
       vb: viewBounds(d), map,
       nwAdv: advantage(d, "net_worth"), xpAdv: advantage(d, "xp"),
-      feed: d.events.filter((e) => FEED_TYPES.has(e.type)),
+      feed: [...d.events.filter((e) => FEED_TYPES.has(e.type)), ...smokeFeed].sort((a, b) => a.t - b.t),
       kills: d.events.filter((e) => e.type === "kill" && !e.extra?.includes("reincarnated")),
       kda: kdaTimes(d),
-      moments: keyMoments(d),
+      moments: [...keyMoments(d), ...smokes.map((m): Moment => ({ t: m.t, kind: "smoke", team: m.team, label: `${m.team === 2 ? "Radiant" : "Dire"} smoke` }))],
       // kill times per team (index 0 Radiant, 1 Dire) for the live score
       score: [2, 3].map((tm) => d.events.filter((e) => e.type === "kill" && !e.extra?.includes("reincarnated") && d.heroes[e.target]?.team !== tm).map((e) => e.t)),
       backdropImg: map.backdrop ? img(map.backdrop.src, redraw) : null,
@@ -338,6 +345,18 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fog, 0, 0); g.restore();
     }
 
+    // Smoke of Deceit: a cloud where it was used, then a purple ring that travels with each smoked hero until it breaks
+    const smoked = new Map<number, number>();   // hero slot -> seconds left
+    if (L.smokes) for (const m of derived.smokes) {
+      if (t < m.t || t > m.end) continue;
+      for (const h of m.heroes) if (t >= h.from && t < h.to) smoked.set(h.slot, h.to - t);
+      if (t - m.t < 4) {
+        const [px, py] = P(m.x, m.y), grow = Math.min(1, (t - m.t) / 1.2), r = 1200 * k * grow;
+        g.save(); g.globalAlpha = 0.55 * (1 - (t - m.t) / 4);
+        g.fillStyle = "rgba(197,139,255,.25)"; g.strokeStyle = SMOKE_COLOR; g.lineWidth = 2; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); g.stroke(); g.restore();
+      }
+    }
+
     // heroes (dead ones first so the living are on top)
     const HR = Math.max(10, 340 * mk), labels = L.labels || v.zoom >= 2;
     const states = d.heroes.map((h) => ({ h, st: heroAt(d, h.slot, t) })).sort((a, b) => Number(a.st.alive) - Number(b.st.alive));
@@ -350,6 +369,10 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
       g.restore();
       g.lineWidth = me ? 3.5 : 2.5; g.strokeStyle = me ? "#f2cc60" : TEAM_COLOR[h.team];
       g.beginPath(); g.arc(px, py, HR, 0, 7); g.stroke();
+      if (smoked.has(h.slot) && st.alive) {
+        g.save(); g.fillStyle = "rgba(197,139,255,.22)"; g.beginPath(); g.arc(px, py, HR + 7, 0, 7); g.fill();
+        g.lineWidth = 2.5; g.strokeStyle = SMOKE_COLOR; g.setLineDash([5, 4]); g.lineDashOffset = -t * 6; g.beginPath(); g.arc(px, py, HR + 7, 0, 7); g.stroke(); g.restore();
+      }
       if (h.slot === selRef.current) { g.lineWidth = 2; g.strokeStyle = "#fff"; g.setLineDash([4, 3]); g.beginPath(); g.arc(px, py, HR + 5, 0, 7); g.stroke(); g.setLineDash([]); }
       if (st.alive && st.maxHp > 0) {
         g.fillStyle = "#000"; g.fillRect(px - HR, py + HR + 2, 2 * HR, 4);
@@ -625,7 +648,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
         <h3 className="feed-h">Kills &amp; objectives</h3>
         <div className="feed" ref={feedRef}>
           {derived.feed.map((e, i) => {
-            const col = e.type === "kill" ? TEAM_COLOR[d.heroes[e.target]?.team === 2 ? 3 : 2] : e.team ? TEAM_COLOR[e.team] : "#d2a8ff";
+            const col = e.type === "smoke" ? SMOKE_COLOR : e.type === "kill" ? TEAM_COLOR[d.heroes[e.target]?.team === 2 ? 3 : 2] : e.team ? TEAM_COLOR[e.team] : "#d2a8ff";
             return (
               <div key={i} className={`ev${i <= feedIdx ? "" : " future"}`} onClick={() => seek(e.t - 5)}>
                 <span className="mut">{fmtClock(e.t)}</span> <span style={{ color: col }}>●</span> {e === derived.kills[0] && <b>First blood: </b>}{describe(e, d)}
@@ -690,7 +713,10 @@ function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number
   g.textAlign = "center"; g.font = `700 ${9 * dpr}px ${FONT}`;
   for (const m of moments) {
     const x = X(m.t);
-    if (m.kind === "roshan" || m.kind === "tormentor") {
+    if (m.kind === "smoke") {   // a small purple diamond in the half of the team that smoked
+      const y = m.team === 2 ? 7 * dpr : H - 30 * dpr, r = 3.5 * dpr;
+      g.fillStyle = SMOKE_COLOR; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill();
+    } else if (m.kind === "roshan" || m.kind === "tormentor") {
       g.fillStyle = m.kind === "roshan" ? "#ff7b72" : "#d2a8ff"; g.beginPath(); g.arc(x, H - 20 * dpr, 6 * dpr, 0, 7); g.fill();
       g.fillStyle = "#000"; g.fillText(m.kind === "roshan" ? "R" : "T", x, H - 17 * dpr);
     } else {

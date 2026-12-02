@@ -1,6 +1,6 @@
 // Study tools for the replay viewer: fights, key moments and per-hero timelines, all derived from the match itself.
 import type { GameEvent, MatchData } from "./types";
-import { idxAt } from "./timeline";
+import { heroAt, idxAt } from "./timeline";
 
 export interface Fight {
   t0: number; t1: number;
@@ -55,7 +55,43 @@ export function findFights(d: MatchData, kills: GameEvent[], nwAdv: number[]): F
   return out;
 }
 
-export interface Moment { t: number; kind: "roshan" | "tormentor" | "tower" | "barracks" | "aegis"; team: number; label: string }
+// Smoke of Deceit, from the game's item data: 50 seconds, applied to allies within 1200, broken within 1025 of an
+// enemy hero or tower; allies who come within 300 of a still-smoked caster get it too.
+const SMOKE = { duration: 50, apply: 1200, breaks: 1025, join: 300 };
+export interface Smoke { t: number; user: number; team: number; x: number; y: number; heroes: { slot: number; from: number; to: number }[]; end: number }
+
+// Every Smoke of Deceit used: who was under it and for how long. The replay records the use, not when the smoke
+// broke, so the end is worked out from positions (near an enemy hero or tower) and is approximate.
+export function findSmokes(d: MatchData): Smoke[] {
+  const out: Smoke[] = [], towers = d.static.filter((s) => s.kind === "tower");
+  const near = (ax: number, ay: number, bx: number, by: number, r: number) => (ax - bx) ** 2 + (ay - by) ** 2 <= r * r;
+  for (const e of d.events) {
+    if (e.type !== "item_use" || e.name !== "smoke_of_deceit" || e.hero < 0 || !d.heroes[e.hero]) continue;
+    const team = d.heroes[e.hero].team, at = heroAt(d, e.hero, e.t);
+    if (out.some((o) => o.user === e.hero && Math.abs(o.t - e.t) < 3)) continue;   // the second cast inside the same smoke
+    const on = new Map<number, { from: number; to: number }>();
+    for (const h of d.heroes) { if (h.team !== team) continue; const st = heroAt(d, h.slot, e.t); if (st.alive && near(st.x, st.y, at.x, at.y, SMOKE.apply)) on.set(h.slot, { from: e.t, to: e.t + SMOKE.duration }); }
+    const done = new Set<number>();
+    for (let t = e.t; t <= e.t + SMOKE.duration; t += 1) {
+      const st = d.heroes.map((h) => heroAt(d, h.slot, t));
+      const caster = on.get(e.hero), casterOn = !!caster && !done.has(e.hero);
+      for (const h of d.heroes) {
+        if (h.team !== team || !st[h.slot].alive) { if (on.has(h.slot) && !done.has(h.slot) && !st[h.slot].alive) { on.get(h.slot)!.to = t; done.add(h.slot); } continue; }
+        if (!on.has(h.slot) && casterOn && near(st[h.slot].x, st[h.slot].y, st[e.hero].x, st[e.hero].y, SMOKE.join)) on.set(h.slot, { from: t, to: e.t + SMOKE.duration });
+        if (!on.has(h.slot) || done.has(h.slot)) continue;
+        const me = st[h.slot];
+        const seen = d.heroes.some((o) => o.team !== team && st[o.slot].alive && near(me.x, me.y, st[o.slot].x, st[o.slot].y, SMOKE.breaks))
+          || towers.some((b) => b.team !== team && (b.death_t == null || t < b.death_t) && near(me.x, me.y, b.x, b.y, SMOKE.breaks));
+        if (seen) { on.get(h.slot)!.to = t; done.add(h.slot); }
+      }
+    }
+    const heroes = [...on].map(([slot, v]) => ({ slot, ...v })).filter((h) => h.to > h.from);
+    if (heroes.length) out.push({ t: e.t, user: e.hero, team, x: at.x, y: at.y, heroes, end: Math.max(...heroes.map((h) => h.to)) });
+  }
+  return out;
+}
+
+export interface Moment { t: number; kind: "roshan" | "tormentor" | "tower" | "barracks" | "aegis" | "smoke"; team: number; label: string }
 
 // Objectives worth a mark on the timeline.
 export function keyMoments(d: MatchData): Moment[] {
