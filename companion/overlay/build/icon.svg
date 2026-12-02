@@ -4,6 +4,6 @@
   </defs>
   <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#g)" stroke="#2b3541" stroke-width="4"/>
   <g transform="translate(34 34) scale(5.9)">
-    <path d="M10.2 5h19l-2 6h-19z" fill="#f3f5f7"/><path d="M7.5 13h14.7l-2 6H5.5z" fill="#d4ff3a"/><path d="M4.8 21h21.7l-2 6H2.8z" fill="#f3f5f7"/>
+    <path d="M10.2 5h19l-2 6h-19z" fill="#f3f5f7"/><path d="M7.5 13h14.7l-2 6H5.5z" fill="#45c8ff"/><path d="M4.8 21h21.7l-2 6H2.8z" fill="#f3f5f7"/>
   </g>
 </svg>

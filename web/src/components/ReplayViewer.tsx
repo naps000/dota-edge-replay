@@ -679,7 +679,7 @@ function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number
   g.fillStyle = gr; g.fill();
   g.lineWidth = 1.5 * dpr;
   path(nw); g.strokeStyle = "#e3b34f"; g.stroke();
-  path(xp); g.strokeStyle = "#58a6ff"; g.stroke();
+  path(xp); g.strokeStyle = "#b08cff"; g.stroke();
   for (const k of kills) { g.fillStyle = TEAM_COLOR[d.heroes[k.target]?.team === 2 ? 3 : 2] || "#fff"; g.fillRect(X(k.t), 0, 2 * dpr, 5 * dpr); }
   // fights: a band over their duration, in the winner's colour
   for (const f of fights) {

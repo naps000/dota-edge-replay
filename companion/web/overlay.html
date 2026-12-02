@@ -19,12 +19,12 @@
     font-weight: 500; font-size: 13px; background: rgba(10,12,15,.95); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   #guide.open { display: block; }
   #guide h2 { margin: 0 0 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; } #guide h2 small { font-weight: 500; color: #8b939d; font-size: 11px; }
-  #gclose { padding: 4px 12px; font: inherit; color: #0b0f02; background: #d4ff3a; border: 0; border-radius: 7px; cursor: pointer; }
+  #gclose { padding: 4px 12px; font: inherit; color: #03121b; background: #45c8ff; border: 0; border-radius: 7px; cursor: pointer; }
   #gtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
   #gtabs button { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; font: 600 12px "Edge Sans", "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 8px; cursor: pointer; }
-  #gtabs button.on { border-color: #d4ff3a; color: #f3efe8; } #gtabs img { width: 22px; height: 22px; }
-  #gtabs .against { box-shadow: inset 3px 0 #ff5a47; } #gtabs .with { box-shadow: inset 3px 0 #35d07f; } #gtabs .playing { box-shadow: inset 3px 0 #d4ff3a; }
-  #glines { margin: 0; padding-left: 18px; line-height: 1.5; } #glines li { margin: 5px 0; } #glines li b { color: #d4ff3a; font-weight: 700; }
+  #gtabs button.on { border-color: #45c8ff; color: #f3efe8; } #gtabs img { width: 22px; height: 22px; }
+  #gtabs .against { box-shadow: inset 3px 0 #ff5a47; } #gtabs .with { box-shadow: inset 3px 0 #35d07f; } #gtabs .playing { box-shadow: inset 3px 0 #45c8ff; }
+  #glines { margin: 0; padding-left: 18px; line-height: 1.5; } #glines li { margin: 5px 0; } #glines li b { color: #45c8ff; font-weight: 700; }
   /* draft panel: shown during hero selection, always clickable (you are not in a fight yet) */
   #draft { position: absolute; right: 14px; top: 6%; width: 500px; max-height: 90%; overflow: auto; padding: 12px; display: none; font-weight: 500; font-size: 12px;
     background: rgba(10,12,15,.93); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
@@ -33,32 +33,32 @@
   #draft h2 small { font-weight: 500; color: #8b939d; font-size: 11px; }
   #dtabs { display: flex; gap: 4px; margin-bottom: 6px; }
   #dtabs button, #dreset, #dguide { flex: 1; padding: 4px 0; font: 600 12px "Edge Sans", "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 7px; cursor: pointer; }
-  #dtabs button.on { color: #0b0f02; background: #d4ff3a; border-color: #d4ff3a; } #dreset { flex: 0 0 54px; }
+  #dtabs button.on { color: #03121b; background: #45c8ff; border-color: #45c8ff; } #dreset { flex: 0 0 54px; }
   #dgrid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1px; }
   #dgrid button { aspect-ratio: 1; padding: 1px; background: none; border: 2px solid transparent; border-radius: 6px; cursor: pointer; overflow: hidden; color: #cfd3d8; font: 600 7px/1 system-ui; }
   #dgrid img { width: 100%; height: 100%; object-fit: contain; display: block; }
   #dgrid button.enemy { border-color: #ff5a47; background: rgba(255,90,71,.25); } #dgrid button.ally { border-color: #35d07f; background: rgba(62,196,109,.22); }
-  #dgrid button.ban { opacity: .28; filter: grayscale(1); border-color: #555; } #dgrid button.want { border-color: #d4ff3a; background: rgba(212,255,58,.3); }
+  #dgrid button.ban { opacity: .28; filter: grayscale(1); border-color: #555; } #dgrid button.want { border-color: #45c8ff; background: rgba(69,200,255,.3); }
   .dcols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   .dcols h3 { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8b939d; }
   .sug { display: grid; grid-template-columns: 26px 1fr; gap: 6px; align-items: center; width: 100%; padding: 2px 4px; margin-bottom: 2px; text-align: left; color: #f3efe8; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font: inherit; }
-  .sug:hover { border-color: #d4ff3a; } .sug img { width: 26px; height: 26px; } .sug b { display: block; font-size: 12px; } .sug span { color: #8b939d; font-size: 10.5px; line-height: 1.2; display: block; }
+  .sug:hover { border-color: #45c8ff; } .sug img { width: 26px; height: 26px; } .sug b { display: block; font-size: 12px; } .sug span { color: #8b939d; font-size: 10.5px; line-height: 1.2; display: block; }
   body:not(.interact):not(.unlock) .clickable.always { pointer-events: auto !important; cursor: auto; }
   body.interact #hud.live { opacity: 1; }
   /* Locked (default): nothing on the overlay takes a click. Interact mode (hotkey) or the "always clickable" setting enables the buttons. */
   body:not(.interact):not(.unlock) .clickable:not(.always) { pointer-events: none !important; cursor: default; }
-  body.interact #enemies, body.interact #strip { outline: 1px dashed rgba(212,255,58,.6); outline-offset: 6px; border-radius: 8px; }
+  body.interact #enemies, body.interact #strip { outline: 1px dashed rgba(69,200,255,.6); outline-offset: 6px; border-radius: 8px; }
   #panel { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); width: 470px; max-height: 86%; overflow: auto; padding: 14px 16px; display: none; font-weight: 500; font-size: 13px;
-    background: rgba(10,12,15,.95); border: 1px solid #d4ff3a; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+    background: rgba(10,12,15,.95); border: 1px solid #45c8ff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   body.interact #panel { display: block; }
   #panel h2 { margin: 0 0 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
-  #panel h2 button { padding: 4px 12px; font: inherit; color: #0b0f02; background: #d4ff3a; border: 0; border-radius: 7px; cursor: pointer; }
+  #panel h2 button { padding: 4px 12px; font: inherit; color: #03121b; background: #45c8ff; border: 0; border-radius: 7px; cursor: pointer; }
   #panel label { display: grid; grid-template-columns: 90px 1fr 44px; gap: 8px; align-items: center; margin: 6px 0; }
-  #panel label.check { grid-template-columns: 18px 1fr; } #panel input[type=range] { width: 100%; accent-color: #d4ff3a; } #panel input[type=checkbox] { accent-color: #d4ff3a; }
+  #panel label.check { grid-template-columns: 18px 1fr; } #panel input[type=range] { width: 100%; accent-color: #45c8ff; } #panel input[type=checkbox] { accent-color: #45c8ff; }
   #cats { display: none; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 4px 0 8px; font-size: 12px; } #cats.on { display: grid; }
   #cats label { display: flex; gap: 6px; align-items: baseline; margin: 0; grid-template-columns: none; }
   #panel table { width: 100%; margin-top: 10px; border-top: 1px solid #2f3843; padding-top: 8px; border-spacing: 0 2px; font-size: 12px; color: #cfd3d8; }
-  #panel td:first-child { white-space: nowrap; padding-right: 12px; color: #d4ff3a; font-weight: 700; }
+  #panel td:first-child { white-space: nowrap; padding-right: 12px; color: #45c8ff; font-weight: 700; }
   /* tips: one small line of text in the lower right, above the shop button, that fades by itself */
   #toast {
     position: absolute; right: 14px; bottom: 27%; max-width: 300px; padding: 0 9px; border: solid transparent; border-width: 3px 0; text-align: right;
@@ -69,22 +69,22 @@
   #toast.on { opacity: .92; transition: opacity .25s; }
   #strip { position: absolute; top: 9%; right: 14px; display: grid; gap: 4px; justify-items: end; }
   .chip { display: flex; gap: 8px; align-items: baseline; padding: 3px 10px; font-size: 13px; background: rgba(10,12,15,.62); border-radius: 8px; text-shadow: 0 1px 2px #000; }
-  .chip b { font-variant-numeric: tabular-nums; color: #d4ff3a; min-width: 34px; text-align: right; }
-  .chip.ult { border-left: 3px solid #d4ff3a; } .chip.ready b { color: #35d07f; }
-  .chip.soon { background: rgba(212,255,58,.22); }
+  .chip b { font-variant-numeric: tabular-nums; color: #45c8ff; min-width: 34px; text-align: right; }
+  .chip.ult { border-left: 3px solid #45c8ff; } .chip.ready b { color: #35d07f; }
+  .chip.soon { background: rgba(69,200,255,.22); }
   .sep { height: 4px; }
   /* guide feed: the next hero notes, one line each, soonest first */
   #feed { position: absolute; left: 10px; top: 9%; display: grid; gap: 3px; justify-items: start; max-width: 34%; }
   #hud.draft #feed { display: none; }
   .fline { display: flex; gap: 8px; align-items: baseline; padding: 2px 9px; font-size: 12.5px; font-weight: 600; background: rgba(10,12,15,.6); border-radius: 7px; text-shadow: 0 1px 2px #000;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; border-left: 3px solid #ff5a47; }
-  .fline.own { border-left-color: #d4ff3a; } .fline.ally { border-left-color: #35d07f; }
-  .fline b { font-variant-numeric: tabular-nums; color: #d4ff3a; min-width: 30px; } .fline.now { background: rgba(212,255,58,.22); }
+  .fline.own { border-left-color: #45c8ff; } .fline.ally { border-left-color: #35d07f; }
+  .fline b { font-variant-numeric: tabular-nums; color: #45c8ff; min-width: 30px; } .fline.now { background: rgba(69,200,255,.22); }
   #build { display: flex; gap: 3px; margin: 4px 0; padding: 4px; background: rgba(10,12,15,.55); border-radius: 8px; }
   .bitem { position: relative; width: 34px; text-align: center; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; color: #cfd3d8; text-shadow: 0 1px 2px #000; }
   .bitem img { width: 34px; height: 25px; border-radius: 4px; display: block; object-fit: cover; }
   .bitem.done { opacity: .45; } .bitem.done span { color: #35d07f; }
-  .bitem.next img { outline: 2px solid #d4ff3a; } .bitem.next span { color: #d4ff3a; font-weight: 800; }
+  .bitem.next img { outline: 2px solid #45c8ff; } .bitem.next span { color: #45c8ff; font-weight: 800; }
   .chip img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; align-self: center; }
   /* enemy big skills: the only clickable part of the overlay */
   .clickable { pointer-events: auto; }
@@ -92,36 +92,36 @@
   .erow { display: flex; gap: 4px; align-items: center; }
   .who { position: relative; width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
   .who img { width: 26px; height: 26px; border-radius: 50%; background: rgba(10,12,15,.6); display: block; }
-  .who b { position: absolute; right: -3px; bottom: -3px; min-width: 13px; height: 13px; border-radius: 7px; background: #d4ff3a; color: #0b0f02; font: 800 9px/13px "Segoe UI", system-ui, sans-serif; text-align: center; }
+  .who b { position: absolute; right: -3px; bottom: -3px; min-width: 13px; height: 13px; border-radius: 7px; background: #45c8ff; color: #03121b; font: 800 9px/13px "Segoe UI", system-ui, sans-serif; text-align: center; }
   #myrole { display: flex; gap: 4px; align-items: center; font: 600 11px "Segoe UI", system-ui, sans-serif; color: rgba(243,239,232,.75); text-shadow: 0 1px 2px #000; }
   #myrole button { width: 22px; height: 20px; padding: 0; font: 700 11px "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 5px; cursor: pointer; }
-  #myrole button.on { background: #d4ff3a; border-color: #d4ff3a; color: #0b0f02; }
+  #myrole button.on { background: #45c8ff; border-color: #45c8ff; color: #03121b; }
   .skill { position: relative; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; overflow: hidden; background: #111; cursor: pointer; opacity: .8; }
-  .skill:hover { opacity: 1; border-color: #d4ff3a; }
+  .skill:hover { opacity: 1; border-color: #45c8ff; }
   .skill img { width: 100%; height: 100%; display: block; }
   .skill span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 "Segoe UI", system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; }
   .skill.run { opacity: 1; border-color: #ff5a47; } .skill.run img { filter: grayscale(1) brightness(.45); }
-  .skill.soon { border-color: #d4ff3a; box-shadow: 0 0 10px rgba(212,255,58,.8); }
+  .skill.soon { border-color: #45c8ff; box-shadow: 0 0 10px rgba(69,200,255,.8); }
   .skill .fill { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,90,71,.35); }
   .skill.item { width: 34px; height: 26px; border-radius: 5px; } .skill.item span { font-size: 12px; }
-  .skill.bb { width: 30px; height: 26px; border-radius: 5px; background: rgba(10,12,15,.75); color: #d4ff3a; font: 800 11px/1 "Segoe UI", system-ui, sans-serif; }
+  .skill.bb { width: 30px; height: 26px; border-radius: 5px; background: rgba(10,12,15,.75); color: #45c8ff; font: 800 11px/1 "Segoe UI", system-ui, sans-serif; }
   .skill.bb.run { color: #fff; } .skill.bb span { font-size: 12px; }
   .add { width: 22px; height: 26px; padding: 0; border: 1px dashed rgba(255,255,255,.3); border-radius: 5px; background: rgba(10,12,15,.5); color: #cfd3d8; cursor: pointer; opacity: .6; font: 700 14px/1 system-ui; }
-  .add:hover { opacity: 1; border-color: #d4ff3a; }
+  .add:hover { opacity: 1; border-color: #45c8ff; }
   #tools { display: flex; gap: 5px; }
   #datainfo { font: 500 11px "Segoe UI", system-ui, sans-serif; color: rgba(243,239,232,.6); text-shadow: 0 1px 2px #000; }
   #tools button, #pickbtn { padding: 3px 9px; font: 600 12px "Edge Sans", "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 7px; cursor: pointer; }
-  #tools button:hover { border-color: #d4ff3a; } #tools button.run { border-color: #ff5a47; }
+  #tools button:hover { border-color: #45c8ff; } #tools button.run { border-color: #ff5a47; }
   #itemmenu { position: absolute; left: 230px; top: 30%; width: 232px; padding: 8px; display: none; background: rgba(10,12,15,.94); border: 1px solid #2f3843; border-radius: 10px; }
   #itemmenu.open { display: block; } #itemmenu b { display: block; font-size: 12px; margin-bottom: 6px; }
   #itemmenu div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   #itemmenu button { padding: 0; height: 30px; border: 2px solid transparent; border-radius: 5px; background: #111; overflow: hidden; cursor: pointer; color: #cfd3d8; font: 600 8px/1 system-ui; }
-  #itemmenu button.on { border-color: #d4ff3a; } #itemmenu img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #itemmenu button.on { border-color: #45c8ff; } #itemmenu img { width: 100%; height: 100%; object-fit: cover; display: block; }
   #picker { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(760px, 92vw); max-height: 80vh; overflow: auto; padding: 14px; display: none;
     background: rgba(10,12,15,.94); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   #picker.open { display: block; }
   #picker h2 { margin: 0 0 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
-  #picker h2 button { padding: 4px 14px; font: inherit; color: #0b0f02; background: #d4ff3a; border: 0; border-radius: 7px; cursor: pointer; }
+  #picker h2 button { padding: 4px 14px; font: inherit; color: #03121b; background: #45c8ff; border: 0; border-radius: 7px; cursor: pointer; }
   #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; }
   #grid button { aspect-ratio: 1; overflow: hidden; color: #cfd3d8; font: 600 9px/1.1 "Segoe UI", system-ui, sans-serif; padding: 2px; background: none; border: 2px solid transparent; border-radius: 8px; cursor: pointer; opacity: .75; }
   #grid button:hover { opacity: 1; } #grid button.on { border-color: #ff5a47; opacity: 1; background: rgba(255,90,71,.2); }
@@ -229,7 +229,7 @@ function drawItemMenu() {
     b.onclick = () => post("/api/enemy_item", { hero: menuHero, item: key });
     grid.append(b);
   }
-  const done = document.createElement("button"); done.textContent = "Close"; done.style.cssText = "grid-column: span 5; height: 24px; font-size: 12px; background: #d4ff3a; color: #0b0f02;";
+  const done = document.createElement("button"); done.textContent = "Close"; done.style.cssText = "grid-column: span 5; height: 24px; font-size: 12px; background: #45c8ff; color: #03121b;";
   done.onclick = () => { closeItemMenu(); setClickable(false); }; grid.append(done);
   menu.classList.add("open");
 }

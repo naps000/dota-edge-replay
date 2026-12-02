@@ -12,6 +12,7 @@ const disp = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#06080b" };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://d2edge.com"),
   title: { default: "DOTA EDGE · Prepare, review, study", template: "%s · DOTA EDGE" },
   description: "Prepare with what high-level Dota 2 players do on your hero, review your own game against them, and study the replays that show how.",
 };
