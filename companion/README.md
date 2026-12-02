@@ -62,6 +62,15 @@ Your **own** cooldowns are exact, because the game reports them live.
 
 Skill, item and hero icons are loaded from Valve's CDN (not redistributed), so the overlay needs internet for the art.
 
+### Settings, click lock and reliability
+- **`Ctrl+Alt+Space` opens the overlay's settings panel** and makes the overlay clickable; press it again (or "Done") to lock it.
+  The panel has **Size** (60-180%) and **Opacity** (25-100%) sliders, the voice switch and the hotkey list. Settings are saved.
+- **Locked by default**: outside that mode the overlay takes no clicks at all, so a stray click always reaches the game.
+  Use the hotkeys for enemy ultimates, buybacks, Roshan and Tormentor, or tick "Buttons always clickable" in the panel.
+- The window can never take keyboard focus, cannot be closed except through Quit in the tray menu, and puts itself
+  back on top every few seconds. If the companion process or the page stops, it is restarted automatically.
+  A hotkey that another program already uses simply does not register.
+
 To see it without Dota, start it as `"DOTA EDGE Overlay.exe" --simulate`.
 The overlay is an ordinary desktop window above the game; nothing is injected into Dota.
 It has been checked headlessly on Linux, not yet on Windows over a live game.

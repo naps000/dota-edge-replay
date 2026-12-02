@@ -56,6 +56,18 @@ var defaultRules []byte
 type config struct {
 	Token string `json:"token"`
 	Role  int    `json:"role"`
+	// Overlay appearance and behaviour, changed from the overlay's settings panel.
+	Scale   float64 `json:"scale"`   // 0.6 - 1.8
+	Opacity float64 `json:"opacity"` // 0.25 - 1
+	Unlock  bool    `json:"unlock"`  // true: buttons are always clickable; false: only in interact mode
+	Voice   *bool   `json:"voice"`   // spoken reminders (default on)
+}
+
+func clamp(v, lo, hi, def float64) float64 {
+	if v == 0 {
+		return def
+	}
+	return max(lo, min(hi, v))
 }
 
 type server struct {
@@ -246,6 +258,7 @@ func loadConfig() (config, string) {
 	if c.Role < 1 || c.Role > 5 {
 		c.Role = 5
 	}
+	c.Scale, c.Opacity = clamp(c.Scale, 0.6, 1.8, 1), clamp(c.Opacity, 0.25, 1, 1)
 	return c, path
 }
 
@@ -460,7 +473,9 @@ func (s *server) publish(kind string, v any) {
 
 func (s *server) status() map[string]any {
 	return map[string]any{
-		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(), "build": s.buildView(), "buyback": s.buyback,
+		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
+		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice},
+		"build":    s.buildView(), "buyback": s.buyback,
 		"data":      map[string]int{"heroes": len(s.engine.Profiles), "matches": s.dataMatches},
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
 	}
@@ -656,6 +671,32 @@ func (s *server) routes(mux *http.ServeMux) {
 		if !s.start(in.ID) {
 			http.Error(w, "not one of the picked enemies' buttons", http.StatusNotFound)
 		}
+	})
+	// {"scale": 1.2, "opacity": 0.8, "unlock": false, "voice": true}: any subset; saved for next time.
+	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Scale, Opacity *float64
+			Unlock, Voice  *bool
+		}
+		if !jsonPost(w, r, &in) {
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if in.Scale != nil {
+			s.cfg.Scale = clamp(*in.Scale, 0.6, 1.8, 1)
+		}
+		if in.Opacity != nil {
+			s.cfg.Opacity = clamp(*in.Opacity, 0.25, 1, 1)
+		}
+		if in.Unlock != nil {
+			s.cfg.Unlock = *in.Unlock
+		}
+		if in.Voice != nil {
+			s.cfg.Voice = in.Voice
+		}
+		s.saveConfig()
+		s.publish("status", s.status())
 	})
 	// {"hero": "earthshaker", "role": 4} corrects the guessed position of an enemy.
 	mux.HandleFunc("/api/enemy_role", func(w http.ResponseWriter, r *http.Request) {

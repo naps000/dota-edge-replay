@@ -1,6 +1,12 @@
 // DOTA EDGE Overlay: a transparent, click-through, always-on-top window over the game.
 // It starts the companion (which receives Dota's Game State Integration feed) and shows its /overlay page.
 // The window is an ordinary desktop window; nothing is injected into Dota. Dota must run in borderless-windowed mode.
+//
+// Safety properties:
+//  - The window can never take keyboard focus (focusable: false), so a click on it cannot pull you out of the game.
+//  - It ignores the mouse entirely unless interact mode is on (Ctrl+Alt+Space) or "buttons always clickable" is set.
+//  - It cannot be closed by accident: closing is refused except through Quit in the tray menu.
+//  - If the companion process, the page or the renderer dies, it is restarted; the window stays on top.
 const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, nativeImage, screen, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
@@ -8,7 +14,10 @@ const http = require("node:http");
 
 const PORT = 4700;
 const URL = `http://127.0.0.1:${PORT}`;
-let win, tray, companion, visible = true;
+let win, tray, companion, visible = true, interact = false, quitting = false, restarts = 0;
+
+process.on("uncaughtException", (e) => console.error("overlay error:", e));   // never show a crash dialog over the game
+process.on("unhandledRejection", (e) => console.error("overlay error:", e));
 
 function startCompanion() {
   const exe = process.platform === "win32" ? "companion.exe" : "companion";
@@ -17,6 +26,11 @@ function startCompanion() {
   if (process.argv.includes("--simulate")) args.push("-simulate");   // fake match, to try the overlay without Dota
   companion = spawn(file, args, { stdio: "ignore", windowsHide: true });
   companion.on("error", (e) => console.error("could not start the companion:", e.message));
+  companion.on("exit", () => {            // keep it alive for the whole session
+    if (quitting) return;
+    restarts += 1;
+    setTimeout(startCompanion, Math.min(10000, 500 * restarts));
+  });
 }
 
 // Resolve once the companion answers, so the window never loads an error page.
@@ -28,69 +42,98 @@ function whenReady(tries = 50) {
   });
 }
 
+const js = (code) => win && !win.isDestroyed() && win.webContents.executeJavaScript(code).catch(() => {});
+
+function setInteract(on) {
+  interact = !!on;
+  if (!win || win.isDestroyed()) return;
+  if (!interact) win.setIgnoreMouseEvents(true, { forward: true });
+  js(`setInteract(${interact})`);
+  tray.setContextMenu(menu());
+}
+
 function createWindow() {
   const { bounds } = screen.getPrimaryDisplay();
   win = new BrowserWindow({
     ...bounds, transparent: true, frame: false, resizable: false, movable: false, focusable: false, skipTaskbar: true,
-    hasShadow: false, alwaysOnTop: true, show: false, backgroundColor: "#00000000",
+    minimizable: false, maximizable: false, closable: false, hasShadow: false, alwaysOnTop: true, show: false, backgroundColor: "#00000000",
     webPreferences: { backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required", preload: path.join(__dirname, "preload.js") },
   });
   win.setAlwaysOnTop(true, "screen-saver");   // above borderless-windowed games
   // Every click goes through to the game. Mouse moves are still forwarded to the page so it can ask to
-  // become clickable while the cursor is over an enemy-skill button (see preload.js).
+  // become clickable while the cursor is over a button and clicking is allowed (see preload.js).
   win.setIgnoreMouseEvents(true, { forward: true });
-  ipcMain.on("clickable", (_e, on) => win.setIgnoreMouseEvents(!on, { forward: true }));
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.on("close", (e) => { if (!quitting) e.preventDefault(); });               // no accidental close
+  win.on("closed", () => { win = null; if (!quitting) setTimeout(createWindow, 500); });
+  win.webContents.on("render-process-gone", () => { if (!quitting) setTimeout(() => win && !win.isDestroyed() && win.reload(), 500); });
+  win.webContents.on("did-fail-load", () => { if (!quitting) setTimeout(() => win && !win.isDestroyed() && win.loadURL(`${URL}/overlay`), 2000); });
+  win.webContents.on("did-finish-load", () => js(`setInteract(${interact})`));
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));             // the page never opens windows
+  win.webContents.on("will-navigate", (e, to) => { if (!to.startsWith(URL)) e.preventDefault(); });
   win.loadURL(`${URL}/overlay`);
-  win.once("ready-to-show", () => win.showInactive());
+  win.once("ready-to-show", () => { if (visible) win.showInactive(); });
   if (process.env.OVERLAY_SELFTEST) setTimeout(async () => {   // CI / headless check: page loaded and talking to the companion
-    const r = await win.webContents.executeJavaScript("JSON.stringify({live: document.getElementById('hud').className, chips: document.querySelectorAll('.chip').length, skills: document.querySelectorAll('.skill').length, shell: !!window.overlayShell, rules: rules.length})");
-    console.log("SELFTEST", r, "alwaysOnTop", win.isAlwaysOnTop(), "bounds", JSON.stringify(win.getBounds()));
-    app.quit();
+    const r = await win.webContents.executeJavaScript("JSON.stringify({live: document.getElementById('hud').className, chips: document.querySelectorAll('.chip').length, skills: document.querySelectorAll('.skill').length, shell: !!window.overlayShell, locked: !document.body.classList.contains('interact') && !document.body.classList.contains('unlock'), rules: rules.length})");
+    win.close();   // must be refused
+    console.log("SELFTEST", r, "alwaysOnTop", win.isAlwaysOnTop(), "stillOpenAfterClose", !win.isDestroyed(), "bounds", JSON.stringify(win.getBounds()));
+    quitting = true; app.quit();
   }, 6000);
 }
 
 function toggle() {
   visible = !visible;
-  if (visible) win.showInactive(); else win.hide();
+  if (win && !win.isDestroyed()) { if (visible) win.showInactive(); else win.hide(); }
   tray.setContextMenu(menu());
 }
 
 function menu() {
   return Menu.buildFromTemplate([
+    { label: (interact ? "Close" : "Open") + " overlay settings  (Ctrl+Alt+Space)", click: () => setInteract(!interact) },
     { label: visible ? "Hide overlay  (Ctrl+Shift+O)" : "Show overlay  (Ctrl+Shift+O)", click: toggle },
-    { label: "Pick enemy heroes  (Ctrl+Alt+E)", click: () => win && win.webContents.executeJavaScript("openPicker()") },
-    { label: "Mute / unmute voice  (Ctrl+Shift+M)", click: () => win && win.webContents.executeJavaScript("toggleMute()") },
-    { label: "Settings and role…", click: () => shell.openExternal(URL) },
+    { label: "Pick enemy heroes  (Ctrl+Alt+E)", click: () => { setInteract(true); js("openPicker()"); } },
+    { label: "Mute / unmute voice  (Ctrl+Shift+M)", click: () => js("toggleMute()") },
+    { label: "Settings page in browser…", click: () => shell.openExternal(URL) },
     { type: "separator" },
-    { label: "Quit", click: () => app.quit() },
+    { label: "Quit", click: () => { quitting = true; app.quit(); } },
   ]);
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => {
   startCompanion();
-  // 16x16 gold diamond for the tray
   const icon = nativeImage.createFromDataURL("data:image/svg+xml;utf8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M16 3 29 16 16 29 3 16Z" fill="#e3b34f"/></svg>'));
   tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon.resize({ width: 16, height: 16 }));
   tray.setToolTip("DOTA EDGE Overlay");
   tray.setContextMenu(menu());
-  globalShortcut.register("Control+Shift+O", toggle);
-  // Ctrl+Alt+1..5: "enemy N just used their ultimate" (with Shift: bought back). Ctrl+Alt+R: Roshan died.
-  // Ctrl+Alt+E: pick the enemy heroes. Ctrl+Shift+M: mute or unmute the voice.
+
   const post = (pathname, body) => {
     const req = http.request(`${URL}${pathname}`, { method: "POST", headers: { "Content-Type": "application/json" } });
     req.on("error", () => {}); req.end(JSON.stringify(body));
   };
-  for (let n = 1; n <= 5; n++) globalShortcut.register(`Control+Alt+${n}`, () => post("/api/cast", { slot: n }));
-  for (let n = 1; n <= 5; n++) globalShortcut.register(`Control+Alt+Shift+${n}`, () => post("/api/cast", { slot: n, buyback: true }));
-  globalShortcut.register("Control+Alt+R", () => post("/api/cast", { roshan: true }));
-  globalShortcut.register("Control+Alt+T", () => post("/api/cast", { tormentor: true }));
-  globalShortcut.register("Control+Shift+M", () => win && win.webContents.executeJavaScript("toggleMute()"));
-  globalShortcut.register("Control+Alt+E", () => win && win.webContents.executeJavaScript("openPicker()"));
-  try { await whenReady(); createWindow(); } catch (e) { console.error(e.message); app.quit(); }
+  // A hotkey another program already owns simply does not register; nothing breaks.
+  const key = (accel, fn) => { try { globalShortcut.register(accel, fn); } catch (e) { console.error("hotkey", accel, e.message); } };
+  key("Control+Alt+Space", () => setInteract(!interact));                // access the overlay: settings + clickable buttons
+  key("Control+Shift+O", toggle);
+  for (let n = 1; n <= 5; n++) {
+    key(`Control+Alt+${n}`, () => post("/api/cast", { slot: n }));                       // enemy N used their ultimate
+    key(`Control+Alt+Shift+${n}`, () => post("/api/cast", { slot: n, buyback: true }));  // enemy N bought back
+  }
+  key("Control+Alt+R", () => post("/api/cast", { roshan: true }));
+  key("Control+Alt+T", () => post("/api/cast", { tormentor: true }));
+  key("Control+Alt+E", () => { setInteract(true); js("openPicker()"); });
+  key("Control+Shift+M", () => js("toggleMute()"));
+
+  ipcMain.on("clickable", (_e, on) => win && !win.isDestroyed() && win.setIgnoreMouseEvents(!on, { forward: true }));
+  ipcMain.on("interact", (_e, on) => setInteract(on));
+  // Some games re-assert their own topmost state; put the overlay back on top regularly.
+  setInterval(() => { if (win && !win.isDestroyed() && visible) win.setAlwaysOnTop(true, "screen-saver"); }, 5000);
+
+  try { await whenReady(); createWindow(); } catch (e) { console.error(e.message); quitting = true; app.quit(); }
 });
 
-app.on("window-all-closed", () => {});      // keep running in the tray
+app.on("second-instance", () => {});         // a second launch does nothing; the first keeps running
+app.on("window-all-closed", () => {});       // keep running in the tray
+app.on("before-quit", () => { quitting = true; });
 app.on("will-quit", () => { globalShortcut.unregisterAll(); if (companion) companion.kill(); });
