@@ -16,7 +16,8 @@ import type { HeroStat } from "@/lib/opendota/constants";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const BUDGET_MS = 45_000;
+const BUDGET_MS = 40_000; // stop starting new steps after this
+const HARD_MS = 52_000; // no retry sleep may end after this (the function limit is 60 s)
 const GAP_MS = 1_100;
 const ORIGIN = process.env.CRON_SELF_ORIGIN || "https://d2edge.com"; // a public domain: *.vercel.app deployment URLs sit behind Vercel login
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -40,12 +41,14 @@ function stepFor(i: number, heroIds: number[]): Step | null {
   return { path: `/heroes/${h}/${(i - 2) % 2 === 0 ? "itemPopularity" : "matchups"}`, ttl: TTL.hero };
 }
 
-async function refresh(step: Step): Promise<"ok" | "missing" | "failed"> {
+// deadline: epoch ms after which no retry sleep may start, so a batch never runs past the 60 s function limit.
+async function refresh(step: Step, deadline: number): Promise<"ok" | "missing" | "failed"> {
   revalidateTag(`od:${step.path}`, { expire: 0 });
   for (let attempt = 0; attempt < 2; attempt++) {
     try { await od(step.path, step.ttl); return "ok"; } catch (e) {
       if (e instanceof OdError && e.status === 404) return "missing"; // some heroes have no matchup data; the page already copes
-      if (attempt === 0) await sleep(e instanceof OdError && e.status === 429 ? 20_000 : 4_000);
+      const pause = e instanceof OdError && e.status === 429 ? 20_000 : 4_000;
+      if (attempt === 0 && Date.now() + pause < deadline) await sleep(pause); else break;
     }
   }
   return "failed";
@@ -57,7 +60,7 @@ async function runBatch(from: number) {
   // The hero list comes from heroStats: from the data cache when it is warm (it is, after step 0), or one fresh call.
   let heroStats: HeroStat[];
   if (from === 0) {
-    const s = await refresh({ path: "/heroStats", ttl: TTL.heroStats });
+    const s = await refresh({ path: "/heroStats", ttl: TTL.heroStats }, t0 + HARD_MS);
     if (s === "failed") { out.failed.push("/heroStats"); out.ms = Date.now() - t0; return out; }
     out.ok++;
   }
@@ -71,7 +74,7 @@ async function runBatch(from: number) {
     const wait = GAP_MS - (Date.now() - last);
     if (wait > 0) await sleep(wait);
     last = Date.now();
-    const r = await refresh(step);
+    const r = await refresh(step, t0 + HARD_MS);
     if (r === "ok") out.ok++; else if (r === "missing") out.missing++; else out.failed.push(step.path);
   }
   out.next = i < out.total ? i : null;
