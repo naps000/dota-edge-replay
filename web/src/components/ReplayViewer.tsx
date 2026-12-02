@@ -7,9 +7,10 @@ import { mapForPatch } from "@/lib/maps";
 import { advantage, countUpTo, heroAt, idxAt, inventoryAt, kdaTimes, viewBounds } from "@/lib/timeline";
 import { TEAM_COLOR, fmtClock, heroIcon, heroShort, itemIcon, unitShort } from "@/lib/dota";
 
-type LayerKey = "backdrop" | "creeps" | "wards" | "trails" | "labels" | "camps";
+type LayerKey = "backdrop" | "objectives" | "camps" | "creeps" | "wards" | "trails" | "labels";
 const LAYERS: [LayerKey, string][] = [
-  ["backdrop", "Terrain"], ["creeps", "Creeps"], ["wards", "Wards"], ["trails", "Trails"], ["labels", "Names"], ["camps", "Camps"],
+  ["backdrop", "Terrain"], ["objectives", "Gates, Roshan, Tormentor, shrines"], ["camps", "Neutral camps"], ["creeps", "Creeps"], ["wards", "Wards"],
+  ["trails", "Trails"], ["labels", "Hero names"],
 ];
 const FEED_TYPES = new Set(["kill", "building_kill", "roshan_kill", "aegis_pickup", "aegis_stolen", "aegis_denied", "tormentor_kill"]);
 const SPEEDS = [1, 2, 4, 8, 16];
@@ -30,6 +31,12 @@ function img(src: string, onLoad?: () => void): HTMLImageElement {
     imgCache.set(src, im);
   }
   return im;
+}
+
+// Small outlined caption under a map object.
+function mapLabel(g: CanvasRenderingContext2D, text: string, x: number, y: number, color: string) {
+  g.font = `600 10px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y);
 }
 
 function buildingLabel(n: string): string {
@@ -59,7 +66,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
   const [tick, setTick] = useState(0); // throttled copy of tRef for the React panels
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(8);
-  const [layers, setLayers] = useState<Record<LayerKey, boolean>>({ backdrop: true, creeps: true, wards: true, trails: true, labels: false, camps: false });
+  const [layers, setLayers] = useState<Record<LayerKey, boolean>>({ backdrop: true, objectives: true, camps: true, creeps: true, wards: true, trails: true, labels: false });
   const [copied, setCopied] = useState(false);
   const tRef = useRef(0);
   const speedRef = useRef(speed);
@@ -180,12 +187,41 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
         g.beginPath();
         if (s.kind === "barracks") g.rect(px - r, py - r, 2 * r, 2 * r); else g.arc(px, py, r, 0, 7);
         g.fill(); g.stroke();
-      } else if (s.kind === "outpost" || s.kind === "twin_gate" || s.kind === "lotus_pool" || s.kind === "wisdom_shrine") {
-        const [ch, col] = s.kind === "outpost" ? ["◆", "#f2cc60"] : s.kind === "twin_gate" ? ["⛩", "#b691ff"] : s.kind === "lotus_pool" ? ["✿", "#ff9bd2"] : ["✦", "#7fd6ff"];
-        g.font = `bold ${Math.round(R)}px ${FONT}`;
-        g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.8)"; g.strokeText(ch, px, py); g.fillStyle = col; g.fillText(ch, px, py);
+      } else if (!L.objectives) {
+        continue;
+      } else if (s.kind === "twin_gate") {
+        // Twin Gate: a purple arch (two posts and a curved top). Since 7.42 they sit on the map rims.
+        const w = R * 0.75, h = R * 0.95;
+        g.lineCap = "round"; g.lineJoin = "round";
+        for (const [lw, col] of [[5.5, "rgba(0,0,0,.85)"], [2.8, "#c4a2ff"]] as const) {
+          g.lineWidth = lw; g.strokeStyle = col; g.beginPath();
+          g.moveTo(px - w, py + h); g.lineTo(px - w, py - h * 0.2); g.quadraticCurveTo(px, py - h * 1.5, px + w, py - h * 0.2); g.lineTo(px + w, py + h); g.stroke();
+        }
+        g.fillStyle = "rgba(196,162,255,.35)"; g.beginPath(); g.ellipse(px, py + h * 0.25, w * 0.55, h * 0.7, 0, 0, 7); g.fill();
+        mapLabel(g, "Gate", px, py + h + 9, "#c4a2ff");
+      } else if (s.kind === "outpost") {
+        g.fillStyle = "#f2cc60"; g.strokeStyle = "#000"; g.lineWidth = 1.5; const r = R * 0.5;
+        g.beginPath(); g.moveTo(px, py - r); g.lineTo(px + r, py); g.lineTo(px, py + r); g.lineTo(px - r, py); g.closePath(); g.fill(); g.stroke();
+      } else if (s.kind === "lotus_pool") {
+        g.fillStyle = "#ff9bd2"; g.strokeStyle = "#000"; g.lineWidth = 1.5; g.beginPath(); g.arc(px, py, R * 0.4, 0, 7); g.fill(); g.stroke();
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(px, py, R * 0.14, 0, 7); g.fill();
+      } else if (s.kind === "wisdom_shrine") {
+        // four-point star
+        const r = R * 0.55; g.fillStyle = "#7fd6ff"; g.strokeStyle = "#000"; g.lineWidth = 1.5; g.beginPath();
+        for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, rr = i % 2 ? r * 0.38 : r; g.lineTo(px + Math.sin(a) * rr, py - Math.cos(a) * rr); }
+        g.closePath(); g.fill(); g.stroke();
+      } else if (s.kind === "watcher") {
+        g.fillStyle = "rgba(230,237,243,.85)"; g.strokeStyle = "#000"; g.lineWidth = 1; g.beginPath(); g.arc(px, py, Math.max(2, R * 0.16), 0, 7); g.fill(); g.stroke();
+      } else if (s.kind === "marker" && /roshan_location|miniboss_location/.test(s.name)) {
+        // Roshan pits and Tormentor spots: a dashed ring that stays on the map; the unit itself is drawn over it while it is alive
+        const rosh = s.name.startsWith("roshan"), col = rosh ? "#ff7b72" : "#d2a8ff", r = R * 0.85;
+        g.setLineDash([4, 3]); g.lineWidth = 2; g.strokeStyle = col; g.beginPath(); g.arc(px, py, r, 0, 7); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "rgba(0,0,0,.35)"; g.fill();
+        mapLabel(g, rosh ? "Roshan" : "Tormentor", px, py + r + 9, col);
       } else if (L.camps && s.kind === "neutral_camp") {
-        g.strokeStyle = "rgba(255,215,0,.7)"; g.lineWidth = 1.5; g.beginPath(); g.arc(px, py, R * 0.5, 0, 7); g.stroke();
+        // neutral camp: small hollow gold square (wards are the filled triangles)
+        const r = Math.max(3.5, R * 0.3); g.fillStyle = "rgba(255,215,0,.18)"; g.strokeStyle = "rgba(255,215,0,.95)"; g.lineWidth = 1.5;
+        g.beginPath(); g.rect(px - r, py - r, 2 * r, 2 * r); g.fill(); g.stroke();
       }
     }
 

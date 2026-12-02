@@ -118,8 +118,10 @@ A match can only be added while Valve still hosts its replay (one to two weeks),
 ## Map handling (patch-versioned)
 Positions never depend on a map image. They come straight from the replay. On top of that:
 - **View bounds** come from the replay itself: `CDOTACameraBounds` ∪ observed unit extents ∪ static entities. There is no hard-coded ±8192.
-- **Static map entities** are read from each replay: towers, barracks, ancients, outposts, lotus pools, wisdom shrines, Twin Gates,
-  neutral camps, Roshan pits and Tormentor spots. Roshan's live position is sampled too, so the day/night pit switch shows up.
+- **Static map entities** are read from each replay, so they follow the patch: towers, barracks, ancients, outposts, lotus pools,
+  wisdom shrines, watchers, the **Twin Gates** (on the map rims since 7.42), all **neutral camps**, both **Roshan pits** and both
+  **Tormentor spots**. They are drawn as vector icons with captions, not font symbols, so they show on every device. Roshan and the
+  Tormentor are drawn over their spot while alive.
 - **Backdrops** are configured per patch in `web/src/lib/maps.ts` (`BACKDROPS`, `PATCH_MAPS`). 7.42 (and its letter patches) uses a calibrated 7.42 render;
   older replays use the 7.40 render. An unknown newer patch falls back to the latest render with a small note.
 - **Calibration check**: `python3 pipeline/check_map_alignment.py <match_id> [backdrop]` overlays replay coordinates on the image.
