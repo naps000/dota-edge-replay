@@ -171,7 +171,7 @@ export default function Review({ heroIds, names, replays }: { heroIds: Record<st
                   {study.length > 0 && (
                     <span className="studylinks">Study {f.study}:{" "}
                       {study.map(({ r, i: s }, k2) => (
-                        <Link key={r.id} href={`/match/${r.id}/?t=${Math.max(0, (f.t ?? 0) - 60)}`}>{names[heroKey]} {(s < 5) === r.rw ? "win" : "loss"}, {r.bracket}{f.t != null ? ` at ${fmtClock(Math.max(0, f.t - 60))}` : ""}{k2 < study.length - 1 ? "" : ""} →</Link>
+                        <Link key={r.id} href={`/match/${r.id}/?t=${Math.max(0, (f.t ?? 0) - 60)}`}>Replay {k2 + 1}: {names[heroKey]} {(s < 5) === r.rw ? "win" : "loss"}, {r.bracket}{f.t != null ? ` at ${fmtClock(Math.max(0, f.t - 60))}` : ""} →</Link>
                       ))}
                     </span>
                   )}
