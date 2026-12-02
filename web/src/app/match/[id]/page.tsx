@@ -27,5 +27,5 @@ export default async function MatchPage({ params }: Props) {
     const per = site.notes[h.name.replace("npc_dota_hero_", "")] || {};
     return (per[roles[i]] || per["0"] || []) as Insight[];
   }).sort((a: Insight, b: Insight) => a[0] - b[0]);
-  return <ReplayViewer summary={m} insights={insights} />;
+  return <ReplayViewer summary={m} insights={insights} heroIds={(site as any).hero_ids || {}} />;
 }

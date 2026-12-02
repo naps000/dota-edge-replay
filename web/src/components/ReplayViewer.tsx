@@ -8,6 +8,7 @@ import { advantage, countUpTo, heroAt, idxAt, inventoryAt, kdaTimes, viewBounds 
 import { TEAM_COLOR, fmtClock, heroIcon, heroShort, itemIcon, unitShort } from "@/lib/dota";
 import { findFights, heroTimeline, isNight, keyMoments, type Fight, type Moment } from "@/lib/study";
 import Link from "next/link";
+import MatchStats from "@/components/MatchStats";
 
 // A timed guide note for one of the ten heroes: [usual time, kind, one line].
 export type Insight = [number, string, string];
@@ -66,7 +67,7 @@ function describe(e: GameEvent, d: MatchData): string {
   }
 }
 
-export default function ReplayViewer({ summary, insights = [] }: { summary: MatchSummary; insights?: Insight[] }) {
+export default function ReplayViewer({ summary, insights = [], heroIds = {} }: { summary: MatchSummary; insights?: Insight[]; heroIds?: Record<string, string> }) {
   const [sel, setSel] = useState<number | null>(null);   // selected hero slot: timeline, follow camera
   const [follow, setFollow] = useState(false);
   const [vision, setVision] = useState<Vision>("off");
@@ -509,6 +510,7 @@ export default function ReplayViewer({ summary, insights = [] }: { summary: Matc
   const won = (team: number) => d.meta.radiant_win != null && (team === 2) === d.meta.radiant_win;
 
   return (
+    <>
     <div className="viewer">
       <div className="stage" ref={stageRef}>
         <div className="mapwrap">
@@ -633,6 +635,8 @@ export default function ReplayViewer({ summary, insights = [] }: { summary: Matc
         </div>
       </aside>
     </div>
+    <MatchStats d={d} t={t} seek={seek} heroIds={heroIds} />
+    </>
   );
 }
 

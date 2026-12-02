@@ -15,6 +15,11 @@ professional and top-bracket matches, and a pipeline to keep adding more.
   Study tools: detected **fights** with a summary and "Next fight" (`F`), **key moments** on the timeline (Roshan, Tormentor, towers,
   barracks, fight bands), a per-hero **item and ability timeline** with a **follow** camera (click a hero row), an approximate
   **vision** layer per team, and **guide insights** for the ten heroes shown at the time they usually apply.
+- **Match statistics** under every replay: a scoreboard (level, K/D/A, last hits and denies, net worth, GPM, XPM, hero and tower
+  damage, healing, damage taken, stuns, stacks, wards); **graphs over time** for net worth, XP, level, last hits, denies, gold, and
+  hero damage, tower damage and healing per minute; **item and neutral item timings** per hero; and **damage and healing** with each
+  hero's biggest damage sources. Positions, levels, farm and items come from the replay; damage, healing and a few totals are
+  fetched from OpenDota's parse of the same match by the browser.
 - **Hero guides** for all 127 heroes: last-hit curve against the position's norm, item timings, where the hero spends each phase,
   against / with / as notes per position, a sortable matchup table, and links to replays of that hero.
 - **Meta**: heroes by role with win and pick rates, strongest counters and partners, most-bought items.
