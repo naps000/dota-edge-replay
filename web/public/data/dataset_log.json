@@ -1,0 +1,105 @@
+{
+ "now": {
+  "replays": 394,
+  "replays_by_tier": {
+   "high_mmr": 340,
+   "personal": 5,
+   "pro": 49
+  },
+  "stats_matches": 1020,
+  "stats_detailed": 981,
+  "stats_by_tier": {
+   "pro": 99,
+   "personal": 5,
+   "high_mmr": 916
+  },
+  "stats_by_patch": {
+   "7.42": 61,
+   "7.42a": 959
+  },
+  "date_from": 1795185007,
+  "date_to": 1796158792,
+  "hero_profiles": 127,
+  "hero_role_profiles": 292,
+  "builds": 312,
+  "counter_heroes": 26,
+  "draft_matches": 379846
+ },
+ "history": [
+  {
+   "date": "2026-12-02",
+   "commit": "660bd90",
+   "summary": "Overlay draft mode: fed picks and bans, ban and pick suggestions for ranked All Pick"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "acad1ef",
+   "summary": "Overlay: item build panel, learned counter items, utility reminders"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "ae2d5ac",
+   "summary": "Overlay understands roles: per-position hero notes, enemy role badges, own role buttons"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "fc0630e",
+   "summary": "Merge main: Blob timelines and 7.42a dataset; hero notes for all 127 heroes"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "8cd3205",
+   "summary": "Learn per-hero play patterns from high-level games and speak them in the companion"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "3b605a9",
+   "summary": "Add compact stats lines for all 394 published Blob timelines"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "34d2ce6",
+   "summary": "Dataset merge: DETL v2 timelines on Vercel Blob, 7.42a pro/Immortal/Divine dataset and benchmarks"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "5ac32d3",
+   "summary": "Companion: Tormentor timer, situational tips, last-hit benchmarks, 7.42 Roshan timing"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "9e4c206",
+   "summary": "Label matches with letter patches (7.42a)"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "23a30f7",
+   "summary": "Add stats lines from the pro and top-bracket batch"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "2080bdd",
+   "summary": "Fix minute-mark count check for games ending just before a minute boundary"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "7836739",
+   "summary": "Redesign the site: new shell, home page, match cards and viewer styling"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "dc24080",
+   "summary": "Add stats dataset: one compact line per match, with a stats-only ingest mode"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "c73f420",
+   "summary": "Schema 3 data format, pro/high-MMR ingest, lighter viewer"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "4a9e003",
+   "summary": "DOTA EDGE Replay Studio: Manta extractor, batch pipeline, Next.js 2D viewer (Phase 2)"
+  }
+ ]
+}

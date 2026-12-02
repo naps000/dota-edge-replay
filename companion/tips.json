@@ -1,5 +1,5 @@
 {
- "_comment": "Situational tips. A tip fires when all of its conditions hold. enemy = any of these enemy heroes was picked ({enemy} becomes their names). hero = you play one of these. roles as in rules.json (empty = everyone). at = game-clock second to say it (omit = as soon as the enemy lineup is known). night = say it at nightfall instead, not before `after` seconds. Copy this file next to the program to edit it. The stack_* tips are assumptions from which heroes usually farm stacks; stacking itself is not measured in the replays. enemy_roles limits a tip to enemies playing those positions (the overlay guesses each enemy's position and lets you correct it).",
+ "_comment": "Situational tips. A tip fires when all of its conditions hold. enemy = any of these enemy heroes was picked ({enemy} becomes their names). hero = you play one of these. roles as in rules.json (empty = everyone). at = game-clock second to say it (omit = as soon as the enemy lineup is known). night = say it at nightfall instead, not before `after` seconds. Copy this file next to the program to edit it. The stack_* tips are assumptions from which heroes usually farm stacks; stacking itself is not measured in the replays. enemy_roles limits a tip to enemies playing those positions (the overlay guesses each enemy's position and lets you correct it). at_from ties a tip's time to the parsed data instead of a fixed second: 'general:<key>' or 'item:<key>' from profiles.json (first_smoke, first_tower, first_roshan, first_tormentor, carry_jungle_start, or the usual purchase time of an item), plus offset seconds; {t} in the text becomes that usual time. 'at' stays as the fallback when the data has no value.",
  "tips": [
   {
    "id": "night_smoke",
@@ -20,7 +20,9 @@
   {
    "id": "shard",
    "at": 870,
-   "text": "Aghanim's Shard is in the shop at 15:00"
+   "text": "High-level players usually have Aghanim's Shard around {t}. It has been in the shop since 15:00",
+   "at_from": "item:aghanims_shard",
+   "offset": -150
   },
   {
    "id": "invis",
@@ -57,7 +59,9 @@
     4,
     5
    ],
-   "text": "Check you have detection for {enemy} before the next fight"
+   "text": "Check you have detection for {enemy} before the next fight",
+   "at_from": "general:first_smoke",
+   "offset": -90
   },
   {
    "id": "big_ults",
@@ -128,7 +132,9 @@
     2,
     3
    ],
-   "text": "Against {enemy}, area damage wins fights. Think about an item that hits many units"
+   "text": "Against {enemy}, area damage wins fights. Think about an item that hits many units",
+   "at_from": "item:maelstrom",
+   "offset": -120
   },
   {
    "id": "healing",
@@ -144,7 +150,9 @@
     "oracle",
     "life_stealer"
    ],
-   "text": "{enemy} relies on healing. A healing-reduction item helps a lot"
+   "text": "{enemy} relies on healing. A healing-reduction item helps a lot",
+   "at_from": "item:spirit_vessel",
+   "offset": -150
   },
   {
    "id": "passives",
@@ -173,7 +181,9 @@
     "death_prophet",
     "chen"
    ],
-   "text": "{enemy} takes towers fast. Defend early instead of trading"
+   "text": "{enemy} takes towers fast, and the first tower usually falls around {t}. Defend early instead of trading",
+   "at_from": "general:first_tower",
+   "offset": -240
   },
   {
    "id": "silence",
@@ -192,7 +202,9 @@
     4,
     5
    ],
-   "text": "{enemy} can silence you. A dispel or spell-immunity item keeps you in the fight"
+   "text": "{enemy} can silence you. A dispel or spell-immunity item keeps you in the fight",
+   "at_from": "item:manta",
+   "offset": -150
   },
   {
    "id": "stack_support",
@@ -201,7 +213,9 @@
     4,
     5
    ],
-   "text": "When you are not needed in lane, stack a nearby camp at 53 seconds past the minute"
+   "text": "When you are not needed in lane, stack a nearby camp at 53 seconds past the minute",
+   "at_from": "general:carry_jungle_start",
+   "offset": -600
   },
   {
    "id": "stack_own",
@@ -231,7 +245,9 @@
     2,
     3
    ],
-   "text": "Your hero clears stacked camps quickly. Ask your supports to stack the big camps, and pull one yourself at 53 seconds when you pass by"
+   "text": "Your hero clears stacked camps quickly. Ask your supports to stack the big camps, and pull one yourself at 53 seconds when you pass by",
+   "at_from": "general:carry_jungle_start",
+   "offset": -540
   },
   {
    "id": "stack_enemy",
@@ -266,7 +282,9 @@
     1,
     2,
     3
-   ]
+   ],
+   "at_from": "general:carry_jungle_start",
+   "offset": -480
   },
   {
    "id": "stack_enemy_farm",
@@ -291,12 +309,26 @@
     "magnataur",
     "earthshaker"
    ],
-   "text": "{enemy} is likely clearing stacks in their jungle around now. A smoke into their jungle can catch them",
+   "text": "{enemy} is likely clearing stacks in their jungle around now: carries usually move into the jungle around {t}. A smoke there can catch them",
    "enemy_roles": [
     1,
     2,
     3
-   ]
+   ],
+   "at_from": "general:carry_jungle_start",
+   "offset": -60
+  },
+  {
+   "id": "roshan_window",
+   "at_from": "general:first_roshan",
+   "offset": -180,
+   "text": "High-level teams usually take the first Roshan around {t}. Get vision there and group up"
+  },
+  {
+   "id": "tormentor_window",
+   "at_from": "general:first_tormentor",
+   "offset": -150,
+   "text": "The first Tormentor usually falls around {t} in high-level games"
   }
  ]
 }

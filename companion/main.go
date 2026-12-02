@@ -65,6 +65,29 @@ type config struct {
 	Opacity float64 `json:"opacity"` // 0.25 - 1
 	Unlock  bool    `json:"unlock"`  // true: buttons are always clickable; false: only in interact mode
 	Voice   *bool   `json:"voice"`   // spoken reminders (default on)
+	// Hotkeys by action, as Electron accelerators ("Control+Alt+R"). "ult" and "buyback" are modifier
+	// prefixes: the overlay adds +1 … +5 for the five enemies.
+	Hotkeys map[string]string `json:"hotkeys"`
+}
+
+var defaultHotkeys = map[string]string{
+	"settings": "Control+Alt+Space", "toggle": "Control+Shift+O", "mute": "Control+Shift+M", "enemies": "Control+Alt+E",
+	"draft": "Control+Alt+D", "roshan": "Control+Alt+R", "tormentor": "Control+Alt+T", "ult": "Control+Alt", "buyback": "Control+Alt+Shift",
+}
+
+var hotkeyPattern = regexp.MustCompile(`^(Control|Alt|Shift)(\+(Control|Alt|Shift))*(\+([A-Z0-9]|F[0-9]{1,2}|Space|Tab|[\[\];',./\\=-]|` + "`" + `))?$`)
+
+// validHotkey accepts combinations that include Control or Alt, so a bare key can never be taken from the game.
+func validHotkey(action, v string) bool {
+	if _, known := defaultHotkeys[action]; !known || !hotkeyPattern.MatchString(v) || !(strings.Contains(v, "Control") || strings.Contains(v, "Alt")) {
+		return false
+	}
+	last := v[strings.LastIndex(v, "+")+1:]
+	isMod := last == "Control" || last == "Alt" || last == "Shift"
+	if action == "ult" || action == "buyback" {
+		return isMod // prefix only
+	}
+	return !isMod
 }
 
 func clamp(v, lo, hi, def float64) float64 {
@@ -268,6 +291,14 @@ func loadConfig() (config, string) {
 		c.Role = 5
 	}
 	c.Scale, c.Opacity = clamp(c.Scale, 0.6, 1.8, 1), clamp(c.Opacity, 0.25, 1, 1)
+	keys := map[string]string{}
+	for action, def := range defaultHotkeys {
+		keys[action] = def
+		if v := c.Hotkeys[action]; validHotkey(action, v) {
+			keys[action] = v
+		}
+	}
+	c.Hotkeys = keys
 	return c, path
 }
 
@@ -299,12 +330,24 @@ func loadRules() []Rule {
 	return f.Rules
 }
 
-func loadTips() []Tip {
+// loadTips reads tips.json and resolves data-driven times: a tip with at_from fires at the usual time of that
+// event or item purchase in the parsed high-level games (general), shifted by its offset.
+func loadTips(general map[string]int) []Tip {
 	var f struct {
 		Tips []Tip `json:"tips"`
 	}
 	if err := json.Unmarshal(override("tips.json", tipsJSON), &f); err != nil {
 		log.Fatalf("tips.json: %v", err)
+	}
+	for i := range f.Tips {
+		t := &f.Tips[i]
+		if usual, ok := general[t.AtFrom]; ok && t.AtFrom != "" {
+			at := max(0, usual+t.Offset)
+			t.At = &at
+			t.Text = strings.ReplaceAll(t.Text, "{t}", clockStr(usual))
+		} else if strings.Contains(t.Text, "{t}") { // no data for it: drop the sentence that quotes a time
+			t.Text = strings.TrimSpace(strings.Split(t.Text, "{t}")[0])
+		}
 	}
 	return f.Tips
 }
@@ -330,6 +373,7 @@ type Builds struct {
 		Lift   float64 `json:"lift"`
 		Bought int     `json:"bought"`
 		Games  int     `json:"games"`
+		T      int     `json:"t"`
 	} `json:"counters"`
 }
 
@@ -504,16 +548,28 @@ func toggleIn(list []string, h string, limit int) []string {
 	return list
 }
 
-func loadProfiles() (map[string]Profile, int, int) {
+// loadProfiles returns the hero profiles, the number of replays behind them, and the general timings
+// ("general:first_tower", "item:manta", ...) that tips refer to.
+func loadProfiles() (map[string]Profile, int, map[string]int) {
 	var f struct {
-		Matches int `json:"matches"`
-		General struct {
-			FirstSmoke int `json:"first_smoke"`
-		} `json:"general"`
-		Heroes map[string]Profile `json:"heroes"`
+		Matches int                        `json:"matches"`
+		General map[string]json.RawMessage `json:"general"`
+		Heroes  map[string]Profile         `json:"heroes"`
 	}
 	_ = json.Unmarshal(override("profiles.json", profilesJSON), &f)
-	return f.Heroes, f.General.FirstSmoke, f.Matches
+	general := map[string]int{}
+	for k, raw := range f.General {
+		var n int
+		var items map[string]int
+		if json.Unmarshal(raw, &n) == nil {
+			general["general:"+k] = n
+		} else if json.Unmarshal(raw, &items) == nil {
+			for item, t := range items {
+				general["item:"+item] = t
+			}
+		}
+	}
+	return f.Heroes, f.Matches, general
 }
 
 func loadBench() map[string]map[string]int {
@@ -610,7 +666,7 @@ func (s *server) publish(kind string, v any) {
 func (s *server) status() map[string]any {
 	return map[string]any{
 		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
-		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice},
+		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice, "hotkeys": s.cfg.Hotkeys},
 		"build":    s.buildView(), "buyback": s.buyback, "draft": s.draftView(),
 		"data":      map[string]int{"heroes": len(s.engine.Profiles), "matches": s.dataMatches},
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
@@ -865,6 +921,7 @@ func (s *server) routes(mux *http.ServeMux) {
 		var in struct {
 			Scale, Opacity *float64
 			Unlock, Voice  *bool
+			Hotkeys        map[string]string // action -> accelerator; "" or "default" restores the default
 		}
 		if !jsonPost(w, r, &in) {
 			return
@@ -882,6 +939,16 @@ func (s *server) routes(mux *http.ServeMux) {
 		}
 		if in.Voice != nil {
 			s.cfg.Voice = in.Voice
+		}
+		for action, v := range in.Hotkeys {
+			if def, ok := defaultHotkeys[action]; ok && (v == "" || v == "default") {
+				s.cfg.Hotkeys[action] = def
+			} else if validHotkey(action, v) {
+				s.cfg.Hotkeys[action] = v
+			} else {
+				http.Error(w, "hotkey for "+action+" must include Control or Alt, e.g. Control+Alt+R", http.StatusBadRequest)
+				return
+			}
 		}
 		s.saveConfig()
 		s.publish("status", s.status())
@@ -1020,11 +1087,13 @@ func main() {
 	cfg, cfgPath := loadConfig()
 	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", carried: map[string][]string{}, roles: map[string]int{}, announced: map[string]bool{}}
 	s.heroes, s.items = loadHeroes()
-	s.engine.Tips, s.engine.Bench, s.engine.EnemyNames = loadTips(), loadBench(), map[string]string{}
+	var general map[string]int
+	s.engine.Profiles, s.dataMatches, general = loadProfiles()
+	s.engine.FirstSmoke = general["general:first_smoke"]
+	s.engine.Tips, s.engine.Bench, s.engine.EnemyNames = loadTips(general), loadBench(), map[string]string{}
 	for k, h := range s.heroes {
 		s.engine.EnemyNames[k] = h.Name
 	}
-	s.engine.Profiles, s.engine.FirstSmoke, s.dataMatches = loadProfiles()
 	_ = json.Unmarshal(override("builds.json", buildsJSON), &s.builds)
 	_ = json.Unmarshal(draftJSON, &s.draft)
 	s.draft.idx = map[string]int{}
@@ -1034,8 +1103,10 @@ func main() {
 	s.engine.Counters = map[string][]Note{}
 	for hero, list := range s.builds.Counters {
 		for i, c := range list {
-			s.engine.Counters[hero] = append(s.engine.Counters[hero], Note{At: 540 + 240*i, Text: fmt.Sprintf(
-				"Against %s, high-level players buy %s %.1f times as often as usual (%d games)", s.heroes[hero].Name, s.builds.Items[c.Item].Name, c.Lift, c.Games)})
+			// spoken a few minutes before opponents usually have the item, so there is time to save for it
+			s.engine.Counters[hero] = append(s.engine.Counters[hero], Note{At: max(300, c.T-300) + 20*i, Text: fmt.Sprintf(
+				"Against %s, high-level players buy %s %.1f times as often as usual, typically by %s (%d games)",
+				s.heroes[hero].Name, s.builds.Items[c.Item].Name, c.Lift, clockStr(c.T), c.Games)})
 		}
 	}
 	log.Printf("learned notes for %d heroes from %d analysed replays", len(s.engine.Profiles), s.dataMatches)

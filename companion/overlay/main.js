@@ -112,20 +112,31 @@ else app.whenReady().then(async () => {
     const req = http.request(`${URL}${pathname}`, { method: "POST", headers: { "Content-Type": "application/json" } });
     req.on("error", () => {}); req.end(JSON.stringify(body));
   };
-  // A hotkey another program already owns simply does not register; nothing breaks.
-  const key = (accel, fn) => { try { globalShortcut.register(accel, fn); } catch (e) { console.error("hotkey", accel, e.message); } };
-  key("Control+Alt+Space", () => setInteract(!interact));                // access the overlay: settings + clickable buttons
-  key("Control+Shift+O", toggle);
-  for (let n = 1; n <= 5; n++) {
-    key(`Control+Alt+${n}`, () => post("/api/cast", { slot: n }));                       // enemy N used their ultimate
-    key(`Control+Alt+Shift+${n}`, () => post("/api/cast", { slot: n, buyback: true }));  // enemy N bought back
-  }
-  key("Control+Alt+R", () => post("/api/cast", { roshan: true }));
-  key("Control+Alt+T", () => post("/api/cast", { tormentor: true }));
-  key("Control+Alt+E", () => { setInteract(true); js("openPicker()"); });
-  key("Control+Shift+M", () => js("toggleMute()"));
-  let draftOpen = false;                                                  // manual draft panel, if the game does not report the draft phase
-  key("Control+Alt+D", () => { draftOpen = !draftOpen; post("/api/draft", { open: draftOpen }); });
+  // Hotkeys come from the saved settings (the page sends them whenever they change). A combination another
+  // program already owns simply does not register; nothing breaks.
+  let draftOpen = false;
+  const actions = {
+    settings: () => setInteract(!interact),                              // access the overlay: settings + clickable buttons
+    toggle,
+    mute: () => js("toggleMute()"),
+    enemies: () => { setInteract(true); js("openPicker()"); },
+    draft: () => { draftOpen = !draftOpen; post("/api/draft", { open: draftOpen }); },   // manual draft panel
+    roshan: () => post("/api/cast", { roshan: true }),
+    tormentor: () => post("/api/cast", { tormentor: true }),
+  };
+  const registerHotkeys = (keys) => {
+    globalShortcut.unregisterAll();
+    const key = (accel, fn) => { try { if (accel) globalShortcut.register(accel, fn); } catch (e) { console.error("hotkey", accel, e.message); } };
+    for (const [action, fn] of Object.entries(actions)) key(keys[action], fn);
+    for (let n = 1; n <= 5; n++) {
+      key(keys.ult && `${keys.ult}+${n}`, () => post("/api/cast", { slot: n }));                        // enemy N used their ultimate
+      key(keys.buyback && `${keys.buyback}+${n}`, () => post("/api/cast", { slot: n, buyback: true })); // enemy N bought back
+    }
+  };
+  registerHotkeys({ settings: "Control+Alt+Space", toggle: "Control+Shift+O", mute: "Control+Shift+M", enemies: "Control+Alt+E", draft: "Control+Alt+D",
+    roshan: "Control+Alt+R", tormentor: "Control+Alt+T", ult: "Control+Alt", buyback: "Control+Alt+Shift" });   // defaults until the page reports the saved ones
+  ipcMain.on("hotkeys", (_e, keys) => { if (keys && typeof keys === "object") registerHotkeys(keys); });
+  ipcMain.on("open-settings", () => shell.openExternal(`${URL}/#hotkeys`));
 
   ipcMain.on("clickable", (_e, on) => win && !win.isDestroyed() && win.setIgnoreMouseEvents(!on, { forward: true }));
   ipcMain.on("interact", (_e, on) => setInteract(on));

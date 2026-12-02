@@ -190,6 +190,29 @@ def main():
     general = {}
     if len(firsts) >= 20:
         general["first_smoke"] = int(median(firsts))
+    # When things usually happen in high-level games; tips.json refers to these so its timing follows the data.
+    towers = [min(t for t, kind, *_ in r["objectives"] if kind == "building_kill") for r in rows if any(o[1] == "building_kill" for o in r["objectives"])]
+    for key, kind in (("first_roshan", "roshan_kill"), ("first_tormentor", "tormentor_kill")):
+        ts = [min(o[0] for o in r["objectives"] if o[1] == kind) for r in rows if any(o[1] == kind for o in r["objectives"])]
+        if len(ts) >= 20:
+            general[key] = int(median(ts))
+    if len(towers) >= 20:
+        general["first_tower"] = int(median(towers))
+    # the minute a carry settles into the jungle: first run of two jungle minutes in a row
+    starts = []
+    for r in rows:
+        for p in r["players"]:
+            i = p["zone"].find("JJ") if p["pos"] == 1 else -1
+            if i >= 0:
+                starts.append(i * 60)
+    if len(starts) >= 20:
+        general["carry_jungle_start"] = int(median(starts))
+    # usual purchase time of each item, over every hero that buys it (wide sample: n-weighted median of hero medians)
+    per_item = defaultdict(list)
+    for row in wide_role.values():
+        for i in row["items"]:
+            per_item[i["item"]] += [i["median_t"]] * max(1, int(i["n"]))
+    general["item_t"] = {k: int(median(v)) for k, v in sorted(per_item.items()) if len(v) >= 30}
     with open(OUT, "w") as f:
         json.dump({"matches": len(rows), "min_games": min_games, "general": general, "heroes": out}, f, indent=1, ensure_ascii=False)
     behaviour = sum(h["games"] >= min_games for h in out.values())

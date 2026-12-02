@@ -46,6 +46,11 @@
       <button id="test">Test</button>
     </div>
   </div>
+  <div class="card" id="hotkeys">
+    <h2>Overlay hotkeys</h2>
+    <ul id="keylist"></ul>
+    <p class="hint" id="keyhint">Click Change, then press the new combination. It must include Ctrl or Alt.</p>
+  </div>
   <div class="card"><h2>Earlier</h2><ul id="log"><li class="hint">–</li></ul></div>
 </main>
 <script>
@@ -75,6 +80,7 @@ function render() {
     li.textContent = r.text.replace("{at}", fmt(at)); b.textContent = "in " + fmt(at - st.clock); li.append(b); $("next").append(li);
   }
   $("voice").textContent = voice ? "Voice on" : "Voice off"; $("voice").setAttribute("aria-pressed", voice);
+  renderKeys();
 }
 function alertNow(a) {
   const now = $("now");
@@ -89,6 +95,39 @@ function alertNow(a) {
 $("role").onchange = (e) => fetch("/api/role", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: Number(e.target.value) }) });
 $("voice").onclick = () => { voice = !voice; try { localStorage.setItem("voice", voice ? "1" : "0"); } catch {} render(); if (voice) alertNow({ text: "Voice reminders are on", clock: st.clock }); };
 $("test").onclick = () => alertNow({ text: "Power rune at 6:00", clock: st.clock });
+// ---- hotkey editor (this page can take the keyboard; the overlay never does) ----
+const KEYS = [["settings", "Open overlay settings"], ["ult", "Enemy used ultimate (then 1–5)", true], ["buyback", "Enemy bought back (then 1–5)", true],
+  ["roshan", "Roshan died"], ["tormentor", "Tormentor died"], ["enemies", "Pick enemy heroes"], ["draft", "Draft panel"], ["mute", "Mute voice"], ["toggle", "Hide / show overlay"]];
+let recording = null, shownKeys = "";
+const pretty = (v) => (v || "").replace(/Control/g, "Ctrl");
+function renderKeys() {
+  const keys = (st.settings && st.settings.hotkeys) || {}, sig = JSON.stringify(keys) + recording;
+  if (sig === shownKeys) return; shownKeys = sig;
+  const ul = $("keylist"); ul.innerHTML = "";
+  for (const [action, label, prefix] of KEYS) {
+    const li = document.createElement("li"), name = document.createElement("span"), right = document.createElement("span"), cur = document.createElement("b"), btn = document.createElement("button"), def = document.createElement("button");
+    name.textContent = label; cur.textContent = recording === action ? "press keys…" : pretty(keys[action]) + (prefix ? " + 1…5" : "");
+    btn.textContent = recording === action ? "Cancel" : "Change"; btn.onclick = () => { recording = recording === action ? null : action; renderKeys(); };
+    def.textContent = "Default"; def.onclick = () => saveKey(action, "default");
+    right.append(cur, " ", btn, " ", def); right.style.cssText = "display:flex;gap:6px;align-items:center"; li.append(name, right); ul.append(li);
+  }
+}
+async function saveKey(action, value) {
+  const r = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ hotkeys: { [action]: value } }) });
+  $("keyhint").textContent = r.ok ? "Saved. The overlay picks it up immediately." : (await r.text()).trim();
+  recording = null; shownKeys = "";
+}
+addEventListener("keydown", (e) => {
+  if (!recording) return;
+  e.preventDefault();
+  if (e.key === "Escape") { recording = null; renderKeys(); return; }
+  const mods = [e.ctrlKey && "Control", e.altKey && "Alt", e.shiftKey && "Shift"].filter(Boolean);
+  const prefix = KEYS.find((k) => k[0] === recording)[2];
+  let key = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : /^Digit\d$/.test(e.code) ? e.code.slice(5) : /^F\d{1,2}$/.test(e.code) ? e.code : e.code === "Space" ? "Space" : e.code === "Tab" ? "Tab" : "";
+  if (prefix) { if (/^Digit\d$/.test(e.code) && mods.length) saveKey(recording, mods.join("+")); return; }   // modifiers + any digit
+  if (key && mods.length) saveKey(recording, [...mods, key].join("+"));
+});
+
 fetch("/api/state").then((r) => r.json()).then((j) => { rules = j.rules; st = j.status; render(); });
 function connect() {
   const es = new EventSource("/events");

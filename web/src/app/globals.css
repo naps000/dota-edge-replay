@@ -133,3 +133,9 @@ kbd, code { background: var(--panel-2); border: 1px solid var(--line-2); border-
   .facts { gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* data page */
+.data .facts { flex-wrap: wrap; margin: 18px 0 6px; }
+.data table { width: 100%; border-collapse: collapse; font-size: 13px; } .data th, .data td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.data th { color: var(--mut); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.data .scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }

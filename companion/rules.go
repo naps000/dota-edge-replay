@@ -178,6 +178,8 @@ type Tip struct {
 	Hero       []string `json:"hero,omitempty"`
 	Roles      []int    `json:"roles,omitempty"`
 	At         *int     `json:"at,omitempty"`
+	AtFrom     string   `json:"at_from,omitempty"` // "general:first_tower" or "item:manta": take the time from the parsed data
+	Offset     int      `json:"offset,omitempty"`  // seconds added to the at_from time
 	Night      bool     `json:"night,omitempty"`
 	After      int      `json:"after,omitempty"`
 }

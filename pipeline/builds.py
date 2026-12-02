@@ -6,7 +6,7 @@ Writes companion/builds.json:
   components  {key: [all components, recursive]}  to see that owning Mjollnir covers Maelstrom, and what is left to pay
   builds      {hero: {position: [{item, t, rate}]}}   items bought in at least 35% of games, in buying order
                                                     (web/public/data/benchmarks/hero_role_benchmarks.json)
-  counters    {enemy hero: [{item, lift, bought, games}]}  items opponents buy clearly more often than those same heroes
+  counters    {enemy hero: [{item, lift, bought, games, t}]}   t = usual time opponents have the item  items opponents buy clearly more often than those same heroes
                                                     usually do (data/stats, pro and top-bracket matches)
 
 Usage: python3 pipeline/builds.py        (needs network for the item list)
@@ -66,6 +66,7 @@ def main():
             games[p["hero"]] += 1
             base[p["hero"]].update({x[1] for x in p["items"]})
     obs, exp, faced = defaultdict(Counter), defaultdict(Counter), Counter()
+    when = defaultdict(lambda: defaultdict(list))  # enemy hero -> item -> times opponents first carried it
     for r in rows:
         for team in ("radiant", "dire"):
             targets = [p for p in r["players"] if p["team"] == team]
@@ -73,16 +74,19 @@ def main():
             for e in targets:
                 faced[e["hero"]] += 1
                 for f in buyers:
-                    have = {x[1] for x in f["items"]}
+                    have = {x[1]: x[0] for x in f["items"]}
                     for i in COUNTER_ITEMS:
                         exp[e["hero"]][i] += base[f["hero"]][i] / games[f["hero"]]
                         obs[e["hero"]][i] += i in have
+                        if i in have:
+                            when[e["hero"]][i].append(have[i])
     counters = {}
     for hero in sorted(obs):
         found = sorted(((obs[hero][i] / exp[hero][i], i) for i in COUNTER_ITEMS
                         if i in items and faced[hero] >= 30 and exp[hero][i] >= 6 and obs[hero][i] - exp[hero][i] >= 6 and obs[hero][i] / exp[hero][i] >= 1.8), reverse=True)[:2]
         if found and hero in heroes:
-            counters[hero] = [{"item": i, "lift": round(l, 1), "bought": obs[hero][i], "games": faced[hero]} for l, i in found]
+            counters[hero] = [{"item": i, "lift": round(l, 1), "bought": obs[hero][i], "games": faced[hero],
+                               "t": int(sorted(when[hero][i])[len(when[hero][i]) // 2])} for l, i in found]
 
     with open(OUT, "w") as f:
         json.dump({"matches": len(rows), "items": items, "components": components, "builds": builds, "counters": counters}, f, separators=(",", ":"), ensure_ascii=False)

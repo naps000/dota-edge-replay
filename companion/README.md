@@ -85,6 +85,9 @@ games count as zero. They are averages over all skill-appropriate games, not a g
 ### Settings, click lock and reliability
 - **`Ctrl+Alt+Space` opens the overlay's settings panel** and makes the overlay clickable; press it again (or "Done") to lock it.
   The panel has **Size** (60-180%) and **Opacity** (25-100%) sliders, the voice switch and the hotkey list. Settings are saved.
+- **Hotkeys can be changed.** "Change hotkeys…" in the panel opens the settings page in your browser (the overlay itself
+  never takes the keyboard). Click Change next to an action and press the new combination; it must include Ctrl or Alt,
+  so a bare key can never be taken away from Dota. The overlay picks the change up immediately; Default restores one.
 - **Locked by default**: outside that mode the overlay takes no clicks at all, so a stray click always reaches the game.
   Use the hotkeys for enemy ultimates, buybacks, Roshan and Tormentor, or tick "Buttons always clickable" in the panel.
 - The window can never take keyboard focus, cannot be closed except through Quit in the tray menu, and puts itself
@@ -172,6 +175,12 @@ Blink around 12:05 as mid but 17:22 as soft support).
 - Notes then use the hero-in-that-position profile when there are enough games ("Earthshaker as mid mostly farms…"),
   and fall back to the hero's overall profile otherwise. Tips can also be limited to enemy positions (`enemy_roles`):
   the stacking tips only apply to enemy cores.
+
+- **Timing follows the data.** Tips that are about a stage of the game take their time from the parsed matches, not from a
+  fixed clock: `at_from` in `tips.json` points at the usual time of an event (`general:first_tower`, `first_roshan`,
+  `first_tormentor`, `first_smoke`, `carry_jungle_start`) or of an item purchase (`item:manta`), and `{t}` in the text
+  quotes it ("High-level teams usually take the first Roshan around 28:15"). Counter-item notes are spoken five minutes
+  before opponents usually have that item. Rule-based timers (runes, lotus, the 15:00 Tormentor spawn) stay on the game clock.
 
 Tips live in [`tips.json`](tips.json); copy it next to the program to edit, add or remove them. Each tip can be limited
 by role, by your own hero, by enemy heroes, and by time or nightfall. The hero advice is deliberately general and

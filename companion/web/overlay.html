@@ -111,16 +111,8 @@
     <label>Opacity <input type="range" id="opacity" min="0.25" max="1" step="0.05"><span id="opv"></span></label>
     <label class="check"><input type="checkbox" id="unlock"><span>Buttons always clickable (off: only while this panel is open)</span></label>
     <label class="check"><input type="checkbox" id="voice"><span>Spoken reminders</span></label>
-    <table>
-      <tr><td>Ctrl+Alt+Space</td><td>Open or close this panel (makes the overlay clickable)</td></tr>
-      <tr><td>Ctrl+Alt+1 … 5</td><td>Enemy 1–5 used their ultimate</td></tr>
-      <tr><td>Ctrl+Alt+Shift+1 … 5</td><td>Enemy 1–5 bought back</td></tr>
-      <tr><td>Ctrl+Alt+R / T</td><td>Roshan died / Tormentor died</td></tr>
-      <tr><td>Ctrl+Alt+E</td><td>Pick the enemy heroes</td></tr>
-      <tr><td>Ctrl+Alt+D</td><td>Show or hide the draft panel (it opens by itself during hero selection)</td></tr>
-      <tr><td>Ctrl+Shift+M</td><td>Mute or unmute the voice</td></tr>
-      <tr><td>Ctrl+Shift+O</td><td>Hide or show the overlay</td></tr>
-    </table>
+    <table id="keys"></table>
+    <button id="rebind" style="margin-top:8px;padding:4px 12px;font:inherit;color:#f3efe8;background:#181d24;border:1px solid #2f3843;border-radius:7px;cursor:pointer">Change hotkeys…</button>
   </div>
   <div id="draft" class="clickable always">
     <h2><span>Draft <small id="dsub"></small></span><span id="drole"></span></h2>
@@ -277,8 +269,25 @@ async function renderDraft() {
 // ---- settings: size, opacity, click lock, interact mode ----
 const inShell = !!window.overlayShell;
 let interact = !inShell;            // in a plain browser everything is clickable; in the desktop overlay it starts locked
+const KEY_LABELS = [["settings", "Open or close this panel (makes the overlay clickable)"], ["ult", "Enemy 1–5 used their ultimate", " + 1 … 5"],
+  ["buyback", "Enemy 1–5 bought back", " + 1 … 5"], ["roshan", "Roshan died"], ["tormentor", "Tormentor died"], ["enemies", "Pick the enemy heroes"],
+  ["draft", "Show or hide the draft panel"], ["mute", "Mute or unmute the voice"], ["toggle", "Hide or show the overlay"]];
+let keysSent = "";
+function applyHotkeys(keys) {
+  if (!keys) return;
+  const sig = JSON.stringify(keys);
+  if (sig === keysSent) return;
+  keysSent = sig;
+  if (window.overlayShell && window.overlayShell.setHotkeys) window.overlayShell.setHotkeys(keys);   // the window re-registers them
+  const t = document.getElementById("keys"); t.innerHTML = "";
+  for (const [action, label, suffix] of KEY_LABELS) {
+    const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
+    a.textContent = (keys[action] || "").replace(/Control/g, "Ctrl") + (suffix || ""); b.textContent = label; tr.append(a, b); t.append(tr);
+  }
+}
 function applySettings() {
   const set = st.settings || {};
+  applyHotkeys(set.hotkeys);
   document.getElementById("hud").style.zoom = set.scale || 1;
   document.body.style.setProperty("--op", set.opacity || 1);
   document.body.classList.toggle("unlock", !!set.unlock || !inShell);
@@ -296,6 +305,7 @@ document.getElementById("scale").oninput = (e) => saveSetting({ scale: Number(e.
 document.getElementById("opacity").oninput = (e) => saveSetting({ opacity: Number(e.target.value) });
 document.getElementById("unlock").onchange = (e) => saveSetting({ unlock: e.target.checked });
 document.getElementById("voice").onchange = (e) => saveSetting({ voice: e.target.checked });
+document.getElementById("rebind").onclick = () => window.overlayShell && window.overlayShell.openSettings && window.overlayShell.openSettings();
 document.getElementById("lock").onclick = () => { if (window.overlayShell) window.overlayShell.setInteract(false); window.setInteract(false); };
 
 function render() {
