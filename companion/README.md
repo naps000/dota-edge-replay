@@ -117,6 +117,21 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
   Camp stacking is not measured in the replays. Stacking tips are instead assumed from the hero: a hand-kept list of
   heroes that usually farm stacks (Sven, Luna, Medusa, Templar Assassin, Alchemist and others) in `tips.json`.
 
+### Items
+- **Build panel** (right side, under your cooldowns): the usual build for your hero in your role, from the hero-role
+  benchmark sample (items bought in at least 35% of games, in buying order, with the usual minute). Items you own, or
+  have built past, are ticked. The next one is outlined and shows the gold you still need, counting components you
+  already hold; when you can pay for it the overlay says "You can afford Blink Dagger".
+- **Counter items** learned from the dataset: for each enemy hero, the situational items their opponents buy at least
+  1.8 times as often as those same heroes normally do, for example Monkey King Bar against Phantom Assassin,
+  Force Staff against Riki, Linken's Sphere against Beastmaster or Batrider, Spirit Vessel against Morphling.
+  Spoken from 9:00 with the multiplier and the number of games. Only clear cases qualify (25 enemy heroes so far).
+- **Utilities**: a TP Scroll cooldown in the strip, a buyback chip from 20:00 ("ready" or the gold you are short),
+  "No detection in your inventory" for supports when the enemy has an invisibility hero, and a nudge at nightfall when
+  you are holding a Smoke of Deceit.
+
+Rebuild the item data with `python3 pipeline/builds.py` (writes `builds.json`).
+
 ### Roles
 Notes depend on position, because the same hero plays differently as a core or a support (in the data, Earthshaker has
 Blink around 12:05 as mid but 17:22 as soft support).

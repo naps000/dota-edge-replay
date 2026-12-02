@@ -23,6 +23,11 @@
   .chip.ult { border-left: 3px solid #e3b34f; } .chip.ready b { color: #3ec46d; }
   .chip.soon { background: rgba(227,179,79,.22); }
   .sep { height: 4px; }
+  #build { display: flex; gap: 3px; margin: 4px 0; padding: 4px; background: rgba(10,12,15,.55); border-radius: 8px; }
+  .bitem { position: relative; width: 34px; text-align: center; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; color: #cfd3d8; text-shadow: 0 1px 2px #000; }
+  .bitem img { width: 34px; height: 25px; border-radius: 4px; display: block; object-fit: cover; }
+  .bitem.done { opacity: .45; } .bitem.done span { color: #3ec46d; }
+  .bitem.next img { outline: 2px solid #e3b34f; } .bitem.next span { color: #e3b34f; font-weight: 800; }
   .chip img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; align-self: center; }
   /* enemy big skills: the only clickable part of the overlay */
   .clickable { pointer-events: auto; }
@@ -175,11 +180,22 @@ function render() {
   renderEnemies(live);
   if (!live) return;
   for (const c of (st.cooldowns || []).slice(0, 4)) strip.append(chip((c.ult ? "ult " : "") + (c.seconds ? "" : "ready"), c.label, c.seconds ? fmt(c.seconds) : "ready", skillIcon(c.name)));
+  if (st.buyback != null) strip.append(chip(st.buyback <= 0 ? "ready" : "soon", "Buyback", st.buyback <= 0 ? "ready" : st.buyback + " short"));
   for (const g of st.timers || []) strip.append(chip(g.left <= 30 ? "soon" : "", g.label, fmt(g.left)));
+  if (st.build && st.build.items.length) {     // usual build for this hero and role; the next item shows the gold still needed
+    const row = document.createElement("div"); row.id = "build"; row.title = `Usual build in ${st.build.games} high-level games`;
+    for (const it of st.build.items) {
+      const d = document.createElement("div"), isNext = st.build.next && st.build.next.item === it.item;
+      d.className = "bitem" + (it.done ? " done" : "") + (isNext ? " next" : ""); d.append(skillIcon("item_" + it.item));
+      const l = document.createElement("span"); l.textContent = it.done ? "✓" : isNext ? (st.build.next.need ? st.build.next.need : "buy") : fmt(it.t).replace(/:\d\d$/, "m"); d.append(l);
+      row.append(d);
+    }
+    strip.append(row);
+  }
   const up = rules.filter((r) => !r.off && (!r.roles || !r.roles.length || r.roles.includes(st.role)))
     .map((r) => ({ r, at: nextAt(r, st.clock) })).filter((x) => x.at !== null && x.at - st.clock <= 300).sort((a, b) => a.at - b.at).slice(0, 3);
   if (up.length && strip.children.length) { const s = document.createElement("div"); s.className = "sep"; strip.append(s); }
-  for (const { r, at } of up) strip.append(chip(at - st.clock <= r.lead ? "soon" : "", r.text.replace(" at {at}", "").replace("{at}", fmt(at)), fmt(at - st.clock)));
+  for (const { r, at } of up) strip.append(chip(at - st.clock <= r.lead ? "soon" : "", r.text.split(". ")[0].replace(" at {at}", "").replace("{at}", fmt(at)), fmt(at - st.clock)));
 }
 function toast(text, kind) {
   const t = document.getElementById("toast"); t.textContent = text; t.className = "on" + (kind === "tip" ? " tip" : "");

@@ -44,6 +44,9 @@ var tipsJSON []byte
 //go:embed profiles.json
 var profilesJSON []byte
 
+//go:embed builds.json
+var buildsJSON []byte
+
 //go:embed benchmarks.json
 var benchJSON []byte
 
@@ -72,6 +75,11 @@ type server struct {
 	carried     map[string][]string   // enemy hero -> item keys the player added
 	roles       map[string]int        // enemy hero -> position 1-5
 	roleSet     bool                  // the player's own role was chosen (by them or from their hero) this match
+	builds      Builds
+	owned       map[string]bool // items the player holds, from the last snapshot
+	gold        int
+	buyback     *int            // gold missing for buyback (<= 0 = available), nil before 20:00 or when unknown
+	announced   map[string]bool // "you can afford X" already said this match
 	match       string
 	subs        map[chan []byte]bool
 	dump        io.Writer
@@ -279,6 +287,74 @@ func loadTips() []Tip {
 	return f.Tips
 }
 
+// Builds is builds.json: item names and costs, component lists, the usual build per hero and position,
+// and counter items per enemy hero.
+type Builds struct {
+	Items map[string]struct {
+		Name string `json:"name"`
+		Cost int    `json:"cost"`
+	} `json:"items"`
+	Components map[string][]string `json:"components"`
+	Builds     map[string]map[string]struct {
+		Games int `json:"games"`
+		Items []struct {
+			Item string  `json:"item"`
+			T    int     `json:"t"`
+			Rate float64 `json:"rate"`
+		} `json:"items"`
+	} `json:"builds"`
+	Counters map[string][]struct {
+		Item   string  `json:"item"`
+		Lift   float64 `json:"lift"`
+		Bought int     `json:"bought"`
+		Games  int     `json:"games"`
+	} `json:"counters"`
+}
+
+// has reports whether the player owns the item or something built from it.
+func (b Builds) has(owned map[string]bool, item string) bool {
+	if owned[item] {
+		return true
+	}
+	for o := range owned {
+		if contains(b.Components[o], item) {
+			return true
+		}
+	}
+	return false
+}
+
+// buildView is the usual build for the player's hero and role with what is done, and the next item with the gold still needed.
+func (s *server) buildView() map[string]any {
+	hero := strings.TrimPrefix(s.hero, "npc_dota_hero_")
+	b, ok := s.builds.Builds[hero][fmt.Sprint(s.cfg.Role)]
+	if !ok {
+		if p, found := s.engine.Profiles[hero]; found {
+			b, ok = s.builds.Builds[hero][fmt.Sprint(p.Position)]
+		}
+	}
+	if !ok || s.owned == nil {
+		return nil
+	}
+	items := []map[string]any{}
+	var next map[string]any
+	for _, it := range b.Items {
+		done := s.builds.has(s.owned, it.Item)
+		m := map[string]any{"item": it.Item, "name": s.builds.Items[it.Item].Name, "t": it.T, "done": done}
+		if !done && next == nil {
+			need := s.builds.Items[it.Item].Cost
+			for o := range s.owned { // components already bought count towards it
+				if contains(s.builds.Components[it.Item], o) {
+					need -= s.builds.Items[o].Cost
+				}
+			}
+			next = map[string]any{"item": it.Item, "name": s.builds.Items[it.Item].Name, "need": max(0, need-s.gold), "cost": max(0, need)}
+		}
+		items = append(items, m)
+	}
+	return map[string]any{"games": b.Games, "items": items, "next": next}
+}
+
 func loadProfiles() (map[string]Profile, int, int) {
 	var f struct {
 		Matches int `json:"matches"`
@@ -384,7 +460,7 @@ func (s *server) publish(kind string, v any) {
 
 func (s *server) status() map[string]any {
 	return map[string]any{
-		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
+		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(), "build": s.buildView(), "buyback": s.buyback,
 		"data":      map[string]int{"heroes": len(s.engine.Profiles), "matches": s.dataMatches},
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
 	}
@@ -403,7 +479,7 @@ func (s *server) handle(snap *Snapshot) {
 		if s.match != "" {
 			s.enemies, s.carried, s.roles = nil, map[string][]string{}, map[string]int{}
 		}
-		s.roleSet = false
+		s.roleSet, s.announced, s.owned = false, map[string]bool{}, nil
 		s.match = snap.Map.MatchID
 	}
 	s.clock, s.state = snap.Map.Clock, snap.Map.GameState
@@ -420,8 +496,28 @@ func (s *server) handle(snap *Snapshot) {
 		}
 	}
 	s.cds = Cooldowns(snap)
+	s.buyback = nil
+	if snap.Player != nil {
+		s.gold = snap.Player.Gold
+		if snap.Hero != nil && snap.Hero.BuybackCost != nil && s.clock >= 1200 && snap.Hero.BuybackCooldown == 0 {
+			short := *snap.Hero.BuybackCost - s.gold
+			s.buyback = &short
+		}
+	}
+	if len(snap.Items) > 0 {
+		s.owned = Owned(snap)
+	}
 	s.engine.Role, s.engine.Enemies, s.engine.EnemyRoles = s.cfg.Role, s.enemies, s.roles
-	for _, a := range s.engine.Update(snap) {
+	alerts := s.engine.Update(snap)
+	// "you can afford the next item", once per item
+	if b := s.buildView(); b != nil && b["next"] != nil && len(alerts) == 0 {
+		next := b["next"].(map[string]any)
+		if key := next["item"].(string); next["need"].(int) == 0 && next["cost"].(int) >= 900 && !s.announced[key] && s.clock > 0 {
+			s.announced[key] = true
+			alerts = append(alerts, Alert{ID: "afford", Kind: "state", Clock: s.clock, Text: "You can afford " + next["name"].(string)})
+		}
+	}
+	for _, a := range alerts {
 		log.Printf("[%s] %s", clockStr(a.Clock), a.Text)
 		s.publish("alert", a)
 	}
@@ -650,11 +746,12 @@ func (s *server) simulate() {
 		_ = json.Unmarshal([]byte(fmt.Sprintf(`{"map":{"matchid":"sim","clock_time":%d,"game_state":"DOTA_GAMERULES_STATE_GAME_IN_PROGRESS","ward_purchase_cooldown":%d,"daytime":%t},
 			"player":{"gold":%d,"team_name":"radiant","last_hits":%d},"hero":{"name":"npc_dota_hero_crystal_maiden","buyback_cost":1400,"respawn_seconds":%d},
 			"abilities":{"ability3":{"name":"crystal_maiden_freezing_field","level":%d,"cooldown":%d,"ultimate":true}},
-			"items":{"teleport0":{"name":"%s"},"slot0":{"name":"item_glimmer_cape","cooldown":%d}},
+			"items":{"teleport0":{"name":"%s","cooldown":%d},"slot0":{"name":"item_glimmer_cape","cooldown":%d},"slot1":{"name":"%s"},"slot2":{"name":"item_smoke_of_deceit"}},
 			"buildings":{"radiant":{"dota_goodguys_tower1_mid":{"health":%d},"dota_goodguys_tower1_top":{"health":1800}}}}`,
 			clock, max(0, 500-clock)%130, clock < 0 || (clock/300)%2 == 0, 600+clock/2, max(0, clock)/11, map[bool]int{true: 32, false: 0}[clock >= 700 && clock < 732],
 			min(1, max(0, clock-300)), max(0, 90-(clock+200)%150),
-			map[bool]string{true: "empty", false: "item_tpscroll"}[clock > 400 && clock < 560], max(0, 14-(clock+500)%60), map[bool]int{true: 1800, false: 0}[clock < 640])), snap)
+			map[bool]string{true: "empty", false: "item_tpscroll"}[clock > 400 && clock < 560], max(0, 80-(clock+900)%300), max(0, 14-(clock+500)%60),
+			map[bool]string{true: "item_tranquil_boots", false: "item_boots"}[clock > 500], map[bool]int{true: 1800, false: 0}[clock < 640])), snap)
 		snap.Hero.Alive = &alive
 		if clock >= 700 && clock < 732 {
 			snap.Hero.Alive = &dead
@@ -683,13 +780,21 @@ func main() {
 	log.SetFlags(log.Ltime)
 
 	cfg, cfgPath := loadConfig()
-	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", carried: map[string][]string{}, roles: map[string]int{}}
+	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", carried: map[string][]string{}, roles: map[string]int{}, announced: map[string]bool{}}
 	s.heroes, s.items = loadHeroes()
 	s.engine.Tips, s.engine.Bench, s.engine.EnemyNames = loadTips(), loadBench(), map[string]string{}
 	for k, h := range s.heroes {
 		s.engine.EnemyNames[k] = h.Name
 	}
 	s.engine.Profiles, s.engine.FirstSmoke, s.dataMatches = loadProfiles()
+	_ = json.Unmarshal(override("builds.json", buildsJSON), &s.builds)
+	s.engine.Counters = map[string][]Note{}
+	for hero, list := range s.builds.Counters {
+		for i, c := range list {
+			s.engine.Counters[hero] = append(s.engine.Counters[hero], Note{At: 540 + 240*i, Text: fmt.Sprintf(
+				"Against %s, high-level players buy %s %.1f times as often as usual (%d games)", s.heroes[hero].Name, s.builds.Items[c.Item].Name, c.Lift, c.Games)})
+		}
+	}
 	log.Printf("learned notes for %d heroes from %d analysed replays", len(s.engine.Profiles), s.dataMatches)
 	s.saveConfig()
 

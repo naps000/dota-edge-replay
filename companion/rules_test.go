@@ -252,3 +252,30 @@ func TestNotesFollowEnemyRole(t *testing.T) {
 		t.Fatalf("support: %q", got)
 	}
 }
+
+func TestUtilitiesAndCounters(t *testing.T) {
+	e := &Engine{Role: 5, Enemies: []string{"riki"}, EnemyNames: map[string]string{"riki": "Riki"},
+		Counters: map[string][]Note{"riki": {{At: 540, Text: "Against Riki, buy Force Staff"}}}}
+	var texts []string
+	for c := 470; c <= 560; c++ {
+		s := snap(c)
+		_ = json.Unmarshal([]byte(`{"hero":{"alive":true},"items":{"slot0":{"name":"item_boots"},"teleport0":{"name":"item_tpscroll","cooldown":40}}}`), s)
+		for _, a := range e.Update(s) {
+			texts = append(texts, clockStr(c)+" "+a.Text)
+		}
+		if c == 470 {
+			if cds := Cooldowns(s); len(cds) != 1 || cds[0].Name != "item_tpscroll" {
+				t.Fatalf("TP cooldown missing: %+v", cds)
+			}
+		}
+	}
+	want := []string{"8:00 No detection in your inventory, and Riki can go invisible", "9:00 Against Riki, buy Force Staff"}
+	if fmt.Sprint(texts) != fmt.Sprint(want) {
+		t.Fatalf("got %q", texts)
+	}
+	s := snap(600)
+	_ = json.Unmarshal([]byte(`{"items":{"slot0":{"name":"item_dust"},"stash1":{"name":"item_blink"},"neutral0":{"name":"item_x"}}}`), s)
+	if o := Owned(s); !o["dust"] || !o["blink"] || o["x"] {
+		t.Fatalf("owned = %v", o)
+	}
+}

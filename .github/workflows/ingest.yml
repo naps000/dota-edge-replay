@@ -59,9 +59,10 @@ jobs:
           python3 pipeline/dataset/publish_index.py --base "${{ vars.BLOB_BASE_URL }}" --merge-existing
           python3 pipeline/stats.py --benchmarks
           python3 pipeline/profiles.py
+          python3 pipeline/builds.py
           python3 pipeline/check_data.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data data/stats companion/benchmarks.json companion/profiles.json
+          git add web/public/data data/stats companion/benchmarks.json companion/profiles.json companion/builds.json
           git diff --cached --quiet || { git commit -m "Ingest recent matches" && git push; }

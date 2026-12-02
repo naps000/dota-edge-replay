@@ -132,6 +132,7 @@ type Engine struct {
 	EnemyRoles map[string]int            // enemy hero key -> position 1-5 (guessed, then corrected by the player)
 	EnemyNames map[string]string         // hero key -> display name
 	Bench      map[string]map[string]int // position -> minute -> median last hits (benchmarks.json)
+	Counters   map[string][]Note         // enemy hero key -> counter-item notes (builds.json)
 	Profiles   map[string]Profile        // hero key -> what high-level games show (profiles.json)
 	FirstSmoke int                       // median time of a team's first smoke, 0 if unknown
 	wasDay     *bool
@@ -336,10 +337,13 @@ var bigItems = map[string]bool{
 	"item_refresher": true, "item_hand_of_midas": true, "item_sphere": true, "item_sheepstick": true, "item_shivas_guard": true,
 	"item_satanic": true, "item_aeon_disk": true, "item_manta": true, "item_lotus_orb": true, "item_glimmer_cape": true,
 	"item_force_staff": true, "item_cyclone": true, "item_wind_waker": true, "item_guardian_greaves": true, "item_mekansm": true,
-	"item_pipe": true, "item_crimson_guard": true, "item_nullifier": true, "item_abyssal_blade": true, "item_orchid": true, "item_bloodthorn": true,
+	"item_tpscroll": true, "item_pipe": true, "item_crimson_guard": true, "item_nullifier": true, "item_abyssal_blade": true, "item_orchid": true, "item_bloodthorn": true,
 }
 
 func pretty(name, hero string) string {
+	if name == "item_tpscroll" {
+		return "TP Scroll"
+	}
 	n := strings.TrimPrefix(name, "item_")
 	if h := strings.TrimPrefix(hero, "npc_dota_hero_"); h != "" {
 		n = strings.TrimPrefix(n, h+"_")
@@ -349,6 +353,22 @@ func pretty(name, hero string) string {
 		words[i] = strings.ToUpper(w[:1]) + w[1:]
 	}
 	return strings.Join(words, " ")
+}
+
+// Heroes with reliable invisibility: supports are nagged to carry detection against them.
+var invisHeroes = map[string]bool{"riki": true, "bounty_hunter": true, "clinkz": true, "weaver": true, "nyx_assassin": true, "templar_assassin": true}
+
+// Owned returns the item keys (without "item_") the player holds in inventory, backpack and stash.
+func Owned(s *Snapshot) map[string]bool {
+	out := map[string]bool{}
+	for slot, it := range s.Items {
+		if strings.HasPrefix(slot, "slot") || strings.HasPrefix(slot, "stash") {
+			if n := strings.TrimPrefix(it.Name, "item_"); n != "" && n != "empty" {
+				out[n] = true
+			}
+		}
+	}
+	return out
 }
 
 // Cooldowns lists the player's ultimate and big items, ultimate first, then longest remaining.
@@ -364,7 +384,10 @@ func Cooldowns(s *Snapshot) []Cooldown {
 		}
 	}
 	for slot, it := range s.Items {
-		if bigItems[it.Name] && (strings.HasPrefix(slot, "slot") || strings.HasPrefix(slot, "neutral")) {
+		if it.Name == "item_tpscroll" && it.Cooldown == 0 { // the TP scroll only matters while it is on cooldown
+			continue
+		}
+		if bigItems[it.Name] && (strings.HasPrefix(slot, "slot") || strings.HasPrefix(slot, "neutral") || strings.HasPrefix(slot, "teleport")) {
 			out = append(out, Cooldown{it.Name, pretty(it.Name, ""), it.Cooldown, false})
 		}
 	}
@@ -535,6 +558,32 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 			tip(t.ID, text)
 		}
 	}
+	// utilities: detection against invisible enemies, and a smoke in the bag at nightfall
+	if owned := Owned(s); len(s.Items) > 0 {
+		var hidden []string
+		for _, k := range e.Enemies {
+			if invisHeroes[k] {
+				hidden = append(hidden, e.EnemyNames[k])
+			}
+		}
+		if support && len(hidden) > 0 && clock >= 480 && alive && !owned["dust"] && !owned["ward_sentry"] && !owned["ward_dispenser"] && !owned["gem"] {
+			if e.once("no_detection", clock, 240) {
+				say("no_detection", "state", "No detection in your inventory, and "+joinNames(hidden)+" can go invisible")
+			}
+		}
+		if night && owned["smoke_of_deceit"] && clock >= 300 {
+			tip(fmt.Sprintf("smoke_held@%d", clock/300), "You are holding a Smoke of Deceit. Night is the time to use it")
+		}
+	}
+	// counter items: what high-level players buy against each enemy
+	for _, k := range e.Enemies {
+		for i, n := range e.Counters[k] {
+			if clock >= n.At && clock < n.At+20 {
+				tip(fmt.Sprintf("counter:%s:%d", k, i), n.Text)
+			}
+		}
+	}
+
 	// learned notes: what high-level games show about each enemy hero and about your own
 	for _, k := range e.Enemies {
 		notes, _ := e.Profiles[k].notesFor(e.EnemyRoles[k])
