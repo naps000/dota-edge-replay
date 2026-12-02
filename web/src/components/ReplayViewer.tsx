@@ -592,10 +592,11 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
             <div className={`why ${w.kind}`}>
               <div className="why-head"><b>Why?</b><span>{w.title}</span><button onClick={() => seek(w.t0 - 5)}>Replay it</button></div>
               <dl>
-                <dt>What it is</dt><dd>{w.what}</dd>
-                <dt>Why now</dt><dd><ul>{w.why.map((x, i) => <li key={i}>{x}</li>)}</ul></dd>
+                <dt>The plan</dt><dd>{w.plan}</dd>
+                <dt>The opening</dt><dd><ul>{w.why.map((x, i) => <li key={i}>{x}</li>)}</ul></dd>
                 <dt>Result</dt><dd>{w.result}</dd>
               </dl>
+              <details><summary>How it works</summary>{w.what}</details>
             </div>
           );
         })()}
