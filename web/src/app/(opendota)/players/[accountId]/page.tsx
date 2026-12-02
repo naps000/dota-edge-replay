@@ -106,7 +106,7 @@ export default async function PlayerPage({ params }: Props) {
       {priv && (
         <div className="panel od-empty">
           <h2>Match history is private</h2>
-          <p className="mut">This player has not turned on &quot;Expose Public Match Data&quot; in Dota 2 (Settings → Options → Social), so OpenDota has no games to show. Rank and profile come from Steam.</p>
+          <p className="mut">This player has not turned on &quot;Expose Public Match Data&quot; in Dota 2 (Settings → Options → Social), so OpenDota has no games to show.</p>
         </div>
       )}
 
