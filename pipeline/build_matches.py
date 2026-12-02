@@ -30,7 +30,8 @@ Environment:
   REPLAY_RELAY   HTTPS relay tried when the direct http:// download fails. Unset by default; point it at
                  your own relay (it receives the replay URL appended to this prefix).
 """
-import argparse, gzip, json, os, subprocess, sys, time, urllib.request
+import argparse, gzip, json, os, subprocess, sys, threading, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import patches as letter
@@ -45,6 +46,8 @@ STEAM64 = 76561197960265728
 UA = {"User-Agent": "dota-edge-replay-pipeline/0.3"}
 SCHEMA = 3
 TOP_BRACKET = 75  # OpenDota reports its highest public bracket (Divine 5 / Immortal average) as tier 75
+DOWNLOAD_LIMIT = 240  # seconds per replay
+SAVE_LOCK = threading.Lock()
 MIN_DURATION = 900  # seconds; shorter public games are stomps or abandons
 
 
@@ -63,12 +66,15 @@ def download(url, dest):
     tmp = dest + ".part"
     for u in [url] + ([RELAY + url] if RELAY else []):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=600) as r, open(tmp, "wb") as f:
+            start = time.time()
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r, open(tmp, "wb") as f:
                 while True:
                     b = r.read(1 << 20)
                     if not b:
                         break
                     f.write(b)
+                    if time.time() - start > DOWNLOAD_LIMIT:  # a trickling connection must not stall the whole run
+                        raise TimeoutError(f"download slower than {DOWNLOAD_LIMIT}s")
             if os.path.getsize(tmp) > 1_000_000:
                 os.replace(tmp, dest)
                 return u
@@ -91,13 +97,13 @@ def build(mid, bindir, patches, focus_account, prev, tier, keep_replays, stats_o
         # Fresh public matches have no replay location until OpenDota looks the match up: ask it to, then wait.
         print("  no replay_salt yet; requesting an OpenDota parse")
         urllib.request.urlopen(urllib.request.Request(f"{OD}/request/{mid}", method="POST", headers=UA), timeout=60).read()
-        for _ in range(12):
-            time.sleep(10)
+        for _ in range(6):
+            time.sleep(15)
             meta = get_json(f"{OD}/matches/{mid}")
             if meta.get("replay_salt"):
                 break
         else:
-            raise RuntimeError("OpenDota still has no replay_salt after 2 minutes; try again later")
+            raise RuntimeError("OpenDota still has no replay_salt after 90 seconds; try again later")
     patch = letter.label(next((p["name"] for p in patches if p["id"] == meta.get("patch")), ""), meta.get("start_time"))
     os.makedirs(CACHE, exist_ok=True)
     dem = os.path.join(CACHE, f"{mid}.dem")
@@ -138,7 +144,8 @@ def build(mid, bindir, patches, focus_account, prev, tier, keep_replays, stats_o
         "source": {"opendota": f"https://www.opendota.com/matches/{mid}", "replay": "Valve replay CDN (cluster %s)" % meta.get("cluster")},
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **extra,
     })
-    stats.save([stats.summarize(data)])
+    with SAVE_LOCK:
+        stats.save([stats.summarize(data)])
     if stats_only:
         print("  stats line written")
         return None
@@ -225,6 +232,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="rebuild matches that are already up to date")
     ap.add_argument("--max-matches", type=int, help="after building, keep only the newest N pro/high-MMR matches (personal ones are kept)")
     ap.add_argument("--stats-only", action="store_true", help="only add matches to the stats dataset; write no playback file")
+    ap.add_argument("--jobs", type=int, default=1, help="matches to download and extract in parallel (default 1)")
     ap.add_argument("--keep-replays", action="store_true", help="keep downloaded replay files in REPLAY_CACHE")
     a = ap.parse_args()
     patches = get_json(f"{OD}/constants/patch")
@@ -245,21 +253,32 @@ def main():
     bindir = ensure_bins()
     failures, built = [], 0
     have_stats = {k for k, r in stats.load_all().items() if r.get("v") == stats.VERSION}  # older lines get rebuilt
-    for n, mid in enumerate(ids, 1):
+
+    def one(job):
+        n, mid = job
         prev = by_id.get(str(mid))
         done = int(mid) in have_stats if a.stats_only else prev and prev.get("schema") == SCHEMA and int(mid) in have_stats
         if done and not a.force:
             print(f"[{n}/{len(ids)}] match {mid}: up to date")
-            continue
+            return None
         print(f"[{n}/{len(ids)}] match {mid}")
         try:
-            summary = build(mid, bindir, patches, a.account, prev, tier, a.keep_replays, a.stats_only)
+            return mid, build(mid, bindir, patches, a.account, prev, tier, a.keep_replays, a.stats_only), None
+        except Exception as e:
+            print(f"  FAILED {mid}: {e}", file=sys.stderr)
+            return mid, None, str(e)
+
+    with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
+        for res in pool.map(one, enumerate(ids, 1)):
+            if res is None:
+                continue
+            mid, summary, err = res
+            if err:
+                failures.append({"match_id": str(mid), "error": err})
+                continue
             if summary:
                 by_id[str(mid)] = summary
             built += 1
-        except Exception as e:
-            print(f"  FAILED: {e}", file=sys.stderr)
-            failures.append({"match_id": str(mid), "error": str(e)})
     matches = sorted(by_id.values(), key=lambda m: -(m.get("start_time") or 0))
     if a.max_matches is not None:
         seen, kept = 0, []
@@ -278,7 +297,9 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(idx_path, "w") as f:
         json.dump(index, f, indent=1)
-    print(f"index: {len(matches)} playback matches; stats dataset: {len(stats.load_all())} matches; built {built}; failures: {failures}")
+    print(f"index: {len(matches)} playback matches; stats dataset: {len(stats.load_all())} matches; built {built}; failed {len(failures)}")
+    for f in failures[:20]:
+        print(f"  failed {f['match_id']}: {f['error']}")
     sys.exit(1 if failures and not built else 0)
 
 

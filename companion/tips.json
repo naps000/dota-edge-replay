@@ -1,22 +1,289 @@
 {
-  "_comment": "Situational tips. A tip fires when all of its conditions hold. enemy = any of these enemy heroes was picked ({enemy} becomes their names). hero = you play one of these. roles as in rules.json (empty = everyone). at = game-clock second to say it (omit = as soon as the enemy lineup is known). night = say it at nightfall instead, not before `after` seconds. Copy this file next to the program to edit it.",
-  "tips": [
-    { "id": "night_smoke", "night": true, "after": 480, "text": "Night has fallen and vision is shorter. Good time to smoke with your team for a pickoff" },
-    { "id": "night_safe", "night": true, "after": 0, "roles": [1, 2], "text": "Night: you see less. Farm near your vision, not in the dark" },
-    { "id": "shard", "at": 870, "text": "Aghanim's Shard is in the shop at 15:00" },
-    { "id": "invis", "enemy": ["riki", "bounty_hunter", "clinkz", "weaver", "nyx_assassin", "templar_assassin", "sand_king", "invoker", "mirana", "broodmother"],
-      "roles": [3, 4, 5], "text": "{enemy} can go invisible. Carry Sentry Wards or Dust" },
-    { "id": "invis_again", "at": 600, "enemy": ["riki", "bounty_hunter", "clinkz", "weaver", "nyx_assassin"], "roles": [4, 5], "text": "Check you have detection for {enemy} before the next fight" },
-    { "id": "big_ults", "enemy": ["enigma", "tidehunter", "magnataur", "faceless_void", "earthshaker", "dark_seer", "warlock", "phoenix", "disruptor", "mars", "puck"],
-      "text": "{enemy} has a fight-winning ultimate. Spread out in fights and click its button when it is used" },
-    { "id": "hooks", "at": 20, "enemy": ["pudge", "mirana", "rattletrap"], "roles": [1, 2, 3, 4, 5], "text": "{enemy} needs a clear line to you. Stand behind your creeps" },
-    { "id": "night_stalker", "at": 270, "enemy": ["night_stalker"], "text": "Night Stalker is strongest at night, and the first night starts at 5:00. Stay near your tower" },
-    { "id": "globals", "enemy": ["zuus", "spectre", "furion", "ancient_apparition", "invoker", "gyrocopter"], "text": "{enemy} can hit you from anywhere on the map. Do not walk around on low health" },
-    { "id": "illusions", "at": 900, "enemy": ["phantom_lancer", "naga_siren", "chaos_knight", "terrorblade", "meepo"], "roles": [1, 2, 3], "text": "Against {enemy}, area damage wins fights. Think about an item that hits many units" },
-    { "id": "healing", "at": 720, "enemy": ["necrolyte", "huskar", "alchemist", "morphling", "wisp", "dazzle", "omniknight", "oracle", "life_stealer"],
-      "text": "{enemy} relies on healing. A healing-reduction item helps a lot" },
-    { "id": "passives", "at": 1080, "enemy": ["bristleback", "phantom_assassin", "spectre"], "roles": [1, 2, 3], "text": "Break disables {enemy}'s passive. Silver Edge is one way to get it" },
-    { "id": "pushers", "at": 480, "enemy": ["broodmother", "lycan", "furion", "shadow_shaman", "leshrac", "death_prophet", "chen"], "text": "{enemy} takes towers fast. Defend early instead of trading" },
-    { "id": "silence", "at": 1200, "enemy": ["silencer", "death_prophet", "skywrath_mage", "puck", "drow_ranger", "doom_bringer"], "roles": [2, 3, 4, 5], "text": "{enemy} can silence you. A dispel or spell-immunity item keeps you in the fight" }
-  ]
+ "_comment": "Situational tips. A tip fires when all of its conditions hold. enemy = any of these enemy heroes was picked ({enemy} becomes their names). hero = you play one of these. roles as in rules.json (empty = everyone). at = game-clock second to say it (omit = as soon as the enemy lineup is known). night = say it at nightfall instead, not before `after` seconds. Copy this file next to the program to edit it. The stack_* tips are assumptions from which heroes usually farm stacks; stacking itself is not measured in the replays.",
+ "tips": [
+  {
+   "id": "night_smoke",
+   "night": true,
+   "after": 480,
+   "text": "Night has fallen and vision is shorter. Good time to smoke with your team for a pickoff"
+  },
+  {
+   "id": "night_safe",
+   "night": true,
+   "after": 0,
+   "roles": [
+    1,
+    2
+   ],
+   "text": "Night: you see less. Farm near your vision, not in the dark"
+  },
+  {
+   "id": "shard",
+   "at": 870,
+   "text": "Aghanim's Shard is in the shop at 15:00"
+  },
+  {
+   "id": "invis",
+   "enemy": [
+    "riki",
+    "bounty_hunter",
+    "clinkz",
+    "weaver",
+    "nyx_assassin",
+    "templar_assassin",
+    "sand_king",
+    "invoker",
+    "mirana",
+    "broodmother"
+   ],
+   "roles": [
+    3,
+    4,
+    5
+   ],
+   "text": "{enemy} can go invisible. Carry Sentry Wards or Dust"
+  },
+  {
+   "id": "invis_again",
+   "at": 600,
+   "enemy": [
+    "riki",
+    "bounty_hunter",
+    "clinkz",
+    "weaver",
+    "nyx_assassin"
+   ],
+   "roles": [
+    4,
+    5
+   ],
+   "text": "Check you have detection for {enemy} before the next fight"
+  },
+  {
+   "id": "big_ults",
+   "enemy": [
+    "enigma",
+    "tidehunter",
+    "magnataur",
+    "faceless_void",
+    "earthshaker",
+    "dark_seer",
+    "warlock",
+    "phoenix",
+    "disruptor",
+    "mars",
+    "puck"
+   ],
+   "text": "{enemy} has a fight-winning ultimate. Spread out in fights and click its button when it is used"
+  },
+  {
+   "id": "hooks",
+   "at": 20,
+   "enemy": [
+    "pudge",
+    "mirana",
+    "rattletrap"
+   ],
+   "roles": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "text": "{enemy} needs a clear line to you. Stand behind your creeps"
+  },
+  {
+   "id": "night_stalker",
+   "at": 270,
+   "enemy": [
+    "night_stalker"
+   ],
+   "text": "Night Stalker is strongest at night, and the first night starts at 5:00. Stay near your tower"
+  },
+  {
+   "id": "globals",
+   "enemy": [
+    "zuus",
+    "spectre",
+    "furion",
+    "ancient_apparition",
+    "invoker",
+    "gyrocopter"
+   ],
+   "text": "{enemy} can hit you from anywhere on the map. Do not walk around on low health"
+  },
+  {
+   "id": "illusions",
+   "at": 900,
+   "enemy": [
+    "phantom_lancer",
+    "naga_siren",
+    "chaos_knight",
+    "terrorblade",
+    "meepo"
+   ],
+   "roles": [
+    1,
+    2,
+    3
+   ],
+   "text": "Against {enemy}, area damage wins fights. Think about an item that hits many units"
+  },
+  {
+   "id": "healing",
+   "at": 720,
+   "enemy": [
+    "necrolyte",
+    "huskar",
+    "alchemist",
+    "morphling",
+    "wisp",
+    "dazzle",
+    "omniknight",
+    "oracle",
+    "life_stealer"
+   ],
+   "text": "{enemy} relies on healing. A healing-reduction item helps a lot"
+  },
+  {
+   "id": "passives",
+   "at": 1080,
+   "enemy": [
+    "bristleback",
+    "phantom_assassin",
+    "spectre"
+   ],
+   "roles": [
+    1,
+    2,
+    3
+   ],
+   "text": "Break disables {enemy}'s passive. Silver Edge is one way to get it"
+  },
+  {
+   "id": "pushers",
+   "at": 480,
+   "enemy": [
+    "broodmother",
+    "lycan",
+    "furion",
+    "shadow_shaman",
+    "leshrac",
+    "death_prophet",
+    "chen"
+   ],
+   "text": "{enemy} takes towers fast. Defend early instead of trading"
+  },
+  {
+   "id": "silence",
+   "at": 1200,
+   "enemy": [
+    "silencer",
+    "death_prophet",
+    "skywrath_mage",
+    "puck",
+    "drow_ranger",
+    "doom_bringer"
+   ],
+   "roles": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "text": "{enemy} can silence you. A dispel or spell-immunity item keeps you in the fight"
+  },
+  {
+   "id": "stack_support",
+   "at": 170,
+   "roles": [
+    4,
+    5
+   ],
+   "text": "When you are not needed in lane, stack a nearby camp at 53 seconds past the minute"
+  },
+  {
+   "id": "stack_own",
+   "at": 240,
+   "hero": [
+    "sven",
+    "luna",
+    "medusa",
+    "gyrocopter",
+    "templar_assassin",
+    "alchemist",
+    "nevermore",
+    "dragon_knight",
+    "bristleback",
+    "axe",
+    "leshrac",
+    "dark_seer",
+    "shredder",
+    "sand_king",
+    "kunkka",
+    "lina",
+    "magnataur"
+   ],
+   "roles": [
+    1,
+    2,
+    3
+   ],
+   "text": "Your hero clears stacked camps quickly. Ask your supports to stack the big camps, and pull one yourself at 53 seconds when you pass by"
+  },
+  {
+   "id": "stack_enemy",
+   "at": 300,
+   "enemy": [
+    "sven",
+    "luna",
+    "medusa",
+    "gyrocopter",
+    "templar_assassin",
+    "alchemist",
+    "nevermore",
+    "dragon_knight",
+    "bristleback",
+    "axe",
+    "leshrac",
+    "dark_seer",
+    "shredder",
+    "sand_king",
+    "kunkka",
+    "lina",
+    "magnataur"
+   ],
+   "roles": [
+    3,
+    4,
+    5
+   ],
+   "text": "{enemy} clears stacked camps quickly, so their supports are probably stacking. Ward or check their big camps and break the stacks"
+  },
+  {
+   "id": "stack_enemy_farm",
+   "at": 720,
+   "enemy": [
+    "sven",
+    "luna",
+    "medusa",
+    "gyrocopter",
+    "templar_assassin",
+    "alchemist",
+    "nevermore",
+    "dragon_knight",
+    "bristleback",
+    "axe",
+    "leshrac",
+    "dark_seer",
+    "shredder",
+    "sand_king",
+    "kunkka",
+    "lina",
+    "magnataur"
+   ],
+   "text": "{enemy} is likely clearing stacks in their jungle around now. A smoke into their jungle can catch them"
+  }
+ ]
 }

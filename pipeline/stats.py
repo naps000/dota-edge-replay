@@ -32,7 +32,7 @@ from itertools import accumulate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "web", "public", "data")
-STATS_DIR = os.path.join(ROOT, "data", "stats")
+STATS_DIR = os.environ.get("STATS_DIR") or os.path.join(ROOT, "data", "stats")  # STATS_DIR: write elsewhere, merge later
 VERSION = 2
 CONSUMABLES = {
     "tango", "tango_single", "clarity", "flask", "faerie_fire", "enchanted_mango", "tpscroll", "ward_observer", "ward_sentry",

@@ -112,7 +112,8 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
 
   Every note states how many games it comes from. Heroes below the minimum (8 games) get no learned notes yet, so
   coverage grows as more matches are ingested. Rebuild with `python3 pipeline/profiles.py` after an ingest.
-  Camp stacking is not measured yet, so there are no stacking notes.
+  Camp stacking is not measured in the replays. Stacking tips are instead assumed from the hero: a hand-kept list of
+  heroes that usually farm stacks (Sven, Luna, Medusa, Templar Assassin, Alchemist and others) in `tips.json`.
 
 Tips live in [`tips.json`](tips.json); copy it next to the program to edit, add or remove them. Each tip can be limited
 by role, by your own hero, by enemy heroes, and by time or nightfall. The hero advice is deliberately general and
