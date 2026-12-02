@@ -2414,14 +2414,14 @@
        "t": 60,
        "kind": "lane",
        "short": "Batrider: weak laner (46% lost), pressure early",
-       "text": "Batrider as offlane loses the lane in 46% of 24 top-bracket games. Pressure them from the first wave"
+       "text": "Batrider as offlane loses the lane in 46% of 24 top-bracket games. Pressure them from the first wave. The exception is level 3, around 2:38: back off for that level, then pressure again"
       },
       {
        "at": 98,
        "t": 158,
        "kind": "spike",
-       "short": "Batrider: dangerous at level 3 (~2:38), play back",
-       "text": "Careful soon: Batrider as offlane reaches level 3 around 2:38 and is dangerous then, joining kills 2.0 times as often as other offlane heroes at that level. Play back until it passes (22 games)"
+       "short": "Batrider: brief spike at level 3 (~2:38), back off for it",
+       "text": "Careful soon: Batrider as offlane reaches level 3 around 2:38 and is dangerous then, joining kills 2.0 times as often as other offlane heroes at that level. They are a weak laner otherwise, so only back off for this level, then go back to pressuring them (22 games)"
       },
       {
        "at": 235,
@@ -27740,15 +27740,15 @@
      "at": 20,
      "t": 80,
      "kind": "spike",
-     "short": "Tidehunter: dangerous at level 2 (~1:20), play back",
-     "text": "Careful soon: Tidehunter reaches level 2 around 1:20 and is dangerous then, joining kills 1.9 times as often as other offlane heroes at that level. Play back until it passes (19 games)"
+     "short": "Tidehunter: brief spike at level 2 (~1:20), back off for it",
+     "text": "Careful soon: Tidehunter reaches level 2 around 1:20 and is dangerous then, joining kills 1.9 times as often as other offlane heroes at that level. They are a weak laner otherwise, so only back off for this level, then go back to pressuring them (19 games)"
     },
     {
      "at": 30,
      "t": 60,
      "kind": "lane",
      "short": "Tidehunter: weak laner (42% lost), pressure early",
-     "text": "Tidehunter loses the lane in 42% of 36 top-bracket games. Pressure them from the first wave"
+     "text": "Tidehunter loses the lane in 42% of 36 top-bracket games. Pressure them from the first wave. The exception is level 2, around 1:20: back off for that level, then pressure again"
     },
     {
      "at": 225,
@@ -27917,15 +27917,15 @@
        "at": 20,
        "t": 80,
        "kind": "spike",
-       "short": "Tidehunter: dangerous at level 2 (~1:20), play back",
-       "text": "Careful soon: Tidehunter as offlane reaches level 2 around 1:20 and is dangerous then, joining kills 1.9 times as often as other offlane heroes at that level. Play back until it passes (19 games)"
+       "short": "Tidehunter: brief spike at level 2 (~1:20), back off for it",
+       "text": "Careful soon: Tidehunter as offlane reaches level 2 around 1:20 and is dangerous then, joining kills 1.9 times as often as other offlane heroes at that level. They are a weak laner otherwise, so only back off for this level, then go back to pressuring them (19 games)"
       },
       {
        "at": 30,
        "t": 60,
        "kind": "lane",
        "short": "Tidehunter: weak laner (42% lost), pressure early",
-       "text": "Tidehunter as offlane loses the lane in 42% of 36 top-bracket games. Pressure them from the first wave"
+       "text": "Tidehunter as offlane loses the lane in 42% of 36 top-bracket games. Pressure them from the first wave. The exception is level 2, around 1:20: back off for that level, then pressure again"
       },
       {
        "at": 225,

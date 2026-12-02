@@ -27,7 +27,7 @@ export default function Overlay() {
       <p className="note"><b>Early version.</b> It passes its automated tests and a simulated match, but it has not yet been verified over a live
         Dota 2 game. Try it in a bot match first.</p>
 
-      <img className="shot" src="/overlay/feed.webp" alt="The overlay during a match: coming-up notes at the top left, enemy panel on the left, cooldowns, build and timers on the right" loading="lazy" />
+      <img className="shot" src="/overlay/feed.webp" alt="The overlay during a match: enemy panel on the left; cooldowns, build and timers on the right, with the coming-up notes and the tip line below them" loading="lazy" />
       <p className="mut small">Preview from a simulated match. The dark background is only for the preview; over the game the overlay is transparent.</p>
 
       <h2>Get it</h2>
@@ -59,7 +59,7 @@ export default function Overlay() {
 
       <h2>During the match</h2>
       <ul>
-        <li><b>Coming-up notes</b> (top left): the next five things to expect, one line each, with the usual time: an enemy&apos;s level spike,
+        <li><b>Coming-up notes</b> (lower right): the next five things to expect, one line each, with the usual time: an enemy&apos;s level spike,
           first gank, level 6 and first ultimate, item timings and power spikes, when they fight, farm and die most. Each is also spoken,
           a minute or two before it usually happens. The full guides are under <Link href="/heroes/">Heroes</Link>.</li>
         <li><b>Enemy panel</b> (left): a button per big skill, item and buyback. Click or press the hotkey when you see it used and it counts down.

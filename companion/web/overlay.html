@@ -73,12 +73,12 @@
   .chip.ult { border-left: 3px solid #45c8ff; } .chip.ready b { color: #35d07f; }
   .chip.soon { background: rgba(69,200,255,.22); }
   .sep { height: 4px; }
-  /* guide feed: the next hero notes, one line each, soonest first */
-  #feed { position: absolute; left: 10px; top: 9%; display: grid; gap: 3px; justify-items: start; max-width: 34%; }
+  /* guide feed: the next hero notes, one line each, soonest first; lower right, just above the tip line */
+  #feed { position: absolute; right: 14px; bottom: calc(27% + 56px); display: grid; gap: 3px; justify-items: end; max-width: 34%; }
   #hud.draft #feed { display: none; }
   .fline { display: flex; gap: 8px; align-items: baseline; padding: 2px 9px; font-size: 12.5px; font-weight: 600; background: rgba(10,12,15,.6); border-radius: 7px; text-shadow: 0 1px 2px #000;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; border-left: 3px solid #ff5a47; }
-  .fline.own { border-left-color: #45c8ff; } .fline.ally { border-left-color: #35d07f; }
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; border-right: 3px solid #ff5a47; }
+  .fline.own { border-right-color: #45c8ff; } .fline.ally { border-right-color: #35d07f; }
   .fline b { font-variant-numeric: tabular-nums; color: #45c8ff; min-width: 30px; } .fline.now { background: rgba(69,200,255,.22); }
   #build { display: flex; gap: 3px; margin: 4px 0; padding: 4px; background: rgba(10,12,15,.55); border-radius: 8px; }
   .bitem { position: relative; width: 34px; text-align: center; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; color: #cfd3d8; text-shadow: 0 1px 2px #000; }
@@ -140,7 +140,7 @@
     <label>Opacity <input type="range" id="opacity" min="0.25" max="1" step="0.05"><span id="opv"></span></label>
     <label class="check"><input type="checkbox" id="unlock"><span>Buttons always clickable (off: only while this panel is open)</span></label>
     <label class="check"><input type="checkbox" id="voice"><span>Spoken reminders</span></label>
-    <label class="check"><input type="checkbox" id="feedon"><span>Coming-up notes, one line each (top left)</span></label>
+    <label class="check"><input type="checkbox" id="feedon"><span>Coming-up notes, one line each (lower right)</span></label>
     <table id="keys"></table>
     <button id="rebind" style="margin-top:8px;padding:4px 12px;font:inherit;color:#f3efe8;background:#181d24;border:1px solid #2f3843;border-radius:7px;cursor:pointer">Change hotkeys…</button>
   </div>

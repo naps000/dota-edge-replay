@@ -190,7 +190,7 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
 Rebuild the item data with `python3 pipeline/builds.py` (writes `builds.json`).
 
 ### Hero guides (all 127 heroes)
-In a match the guide is delivered **one line at a time, when it matters**. A small "coming up" list at the top left shows
+In a match the guide is delivered **one line at a time, when it matters**. A small "coming up" list at the lower right, just above the tip line, shows
 the next five notes for this match, soonest first, each with the usual time of its event: red for an enemy, green for an
 ally, gold for your own hero ("7:23  Batrider: level 6 ~5:48, first Flaming Lasso ~7:23"). When a note's moment comes
 it pops up as that same single line and the full sentence is spoken. `Ctrl+Alt+G` hides or shows the list.

@@ -288,8 +288,12 @@ def main():
             ratio, L = max(spikes, default=(0, 0))
             if ratio >= LEVEL_SPIKE:
                 when = median(p["lv"][L - 2] for p in ps if p["pos"] == pos and p.get("lv") and p["lv"][L - 2] > 0)
-                add(enemy, "spike", when, f"{name}: dangerous at level {L} (~{mmss(when)}), play back", f"Careful soon: {name} reaches level {L} around {mmss(when)} and is dangerous then, joining kills "
-                    f"{ratio:.1f} times as often as other {ROLE_NAME[pos]} heroes at that level. Play back until it passes ({n_lv} games)")
+                weak = next((x for x in enemy if x["kind"] == "lane" and "weak laner" in x["short"]), None)
+                if weak:  # a weak laner with one strong level: say both in one breath, so the two notes do not contradict each other
+                    weak["text"] = weak["text"].rstrip(". ") + f". The exception is level {L}, around {mmss(when)}: back off for that level, then pressure again"
+                add(enemy, "spike", when, f"{name}: brief spike at level {L} (~{mmss(when)}), back off for it" if weak else f"{name}: dangerous at level {L} (~{mmss(when)}), play back", f"Careful soon: {name} reaches level {L} around {mmss(when)} and is dangerous then, joining kills "
+                    f"{ratio:.1f} times as often as other {ROLE_NAME[pos]} heroes at that level. "
+                    + ("They are a weak laner otherwise, so only back off for this level, then go back to pressuring them" if weak else "Play back until it passes") + f" ({n_lv} games)")
                 add(own, "spike", when, f"You: spike at level {L} (~{mmss(when)}), look for a kill", f"Your early spike is level {L}, around {mmss(when)}: high-level {name} players join {ratio:.1f} times as many kills as other "
                     f"{ROLE_NAME[pos]} heroes then. Set up a kill for it")
         # ganks: how often and when the hero shows up for a kill in another lane during the laning stage
