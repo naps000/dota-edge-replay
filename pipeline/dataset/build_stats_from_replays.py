@@ -4,7 +4,7 @@ import gzip, json, os, sys
 REPO = os.environ.get("DOTA_EDGE_REPO", "/workspace/dota-edge-replay/repo")
 ROOT = os.environ.get("DOTA_EDGE_DATA") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "pipeline"))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(REPO, "pipeline", "dataset"))  # timeline_codec lives next to this file
 import stats, timeline_codec as T
 
 have = {int(k) if str(k).isdigit() else k for k in stats.load_all()}

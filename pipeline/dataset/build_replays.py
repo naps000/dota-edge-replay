@@ -38,7 +38,10 @@ def candidates(br):
 
 def download(url, dest):
     tmp = dest + ".part"
-    for u in (url, RELAY + url):
+    last = ""
+    # direct first (blocked on some hosts), then the HTTPS relay with retries and backoff
+    for k, u in enumerate([url] + [RELAY + url] * int(os.environ.get("REPLAY_TRIES", "3"))):
+        if k > 1: time.sleep(10 * (k - 1))
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300) as r, open(tmp, "wb") as f:
                 while True:
@@ -49,6 +52,7 @@ def download(url, dest):
                 os.replace(tmp, dest); return "direct" if u == url else "relay"
         except Exception as e:
             last = repr(e)[:160]
+            if k > 0 and getattr(e, "code", None) in (404, 410): break  # expired on Valve's side: retrying will not help
     if os.path.exists(tmp): os.remove(tmp)
     raise RuntimeError(f"download failed ({last}); replay likely expired")
 

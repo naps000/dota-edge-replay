@@ -16,6 +16,11 @@ pubs = {}
 for br in ("immortal", "divine"):
     d = f"{ROOT}/raw/pubs/detail_{br}"
     for fn in os.listdir(d): pubs.setdefault(int(fn.split(".")[0]), d + "/" + fn)
+# Pro matches fetched one by one (/api/matches/<id>, e.g. by daily_select.py) when the explorer bulk file lacks them.
+prodet = {}
+if os.path.isdir(f"{ROOT}/raw/pro/detail"):
+    for fn in os.listdir(f"{ROOT}/raw/pro/detail"):
+        if fn.endswith(".json.gz"): prodet[int(fn.split(".")[0])] = f"{ROOT}/raw/pro/detail/{fn}"
 GAP1, GAP2 = {81}, {49, 85, 2}
 FOCUS = {49, 81, 85, 2, 102, 57, 38, 135, 77}
 
@@ -48,7 +53,7 @@ if len(sys.argv) > 2 and sys.argv[1] == "ids":
     for mid in json.load(open(sys.argv[2])):
         pth = pubs.get(int(mid)) or ""
         if os.path.exists(f"{OUT}/{mid}.json.gz"): continue
-        if "/detail_" in pth or int(mid) in pro: want.append({"match_id": str(mid)})
+        if "/detail_" in pth or int(mid) in pro or int(mid) in prodet: want.append({"match_id": str(mid)})
     rec = None
 elif len(sys.argv) > 2 and sys.argv[1] == "sample":
     BR = sys.argv[2]; want = sample(BR, int(sys.argv[3]))
@@ -57,7 +62,9 @@ else:
     BR = None; want = json.load(open(f"{ROOT}/derived/timelines/index.json"))["matches"]
 fails = []
 done_ids = json.load(open(rec)) if BR and os.path.exists(rec) else []
+DEADLINE = float(os.environ.get("DAILY_DEADLINE", "0"))  # epoch seconds; the daily run stops downloading when it passes (rest is picked up next run)
 for w in want:
+    if DEADLINE and time.time() > DEADLINE: print("deadline reached; stopping downloads", flush=True); break
     mid = int(w["match_id"]); out = f"{OUT}/{mid}.json.gz"
     if os.path.exists(out): continue
     if str(mid) in repo_ids:
@@ -65,6 +72,10 @@ for w in want:
     if mid in pro:
         m = pro[mid]; extra = {"tier": "pro", "league": m["league_name"]}
         if m.get("radiant_name") and m.get("dire_name"): extra["teams"] = [m["radiant_name"], m["dire_name"]]
+    elif mid in prodet:
+        m = json.load(gzip.open(prodet[mid])); extra = {"tier": "pro", "league": (m.get("league") or {}).get("name")}
+        rn, dn = (m.get("radiant_team") or {}).get("name"), (m.get("dire_team") or {}).get("name")
+        if rn and dn: extra["teams"] = [rn, dn]
     else:
         m = json.load(gzip.open(pubs[mid])); extra = {"tier": "high_mmr"}
     url = f"http://replay{m['cluster']}.valve.net/570/{mid}_{m['replay_salt']}.dem.bz2"
@@ -84,7 +95,7 @@ for w in want:
         print(mid, "ok", via, f"{os.path.getsize(out)/1e6:.2f}MB {time.time()-t0:.0f}s", flush=True)
         if BR:
             done_ids.append(mid); json.dump(done_ids, open(rec, "w"))
-        elif mid not in pro:
+        elif mid not in pro and mid not in prodet:
             b = "immortal" if "/detail_immortal/" in pubs.get(mid, "") else "divine"
             rb = f"{ROOT}/derived/replays_b2/{b}.json"; os.makedirs(os.path.dirname(rb), exist_ok=True)
             l = json.load(open(rb)) if os.path.exists(rb) else []
