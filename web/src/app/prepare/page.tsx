@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { readSite } from "@/lib/site";
 import Prepare from "@/components/Prepare";
 
-export const metadata: Metadata = { title: "Prepare" };
+export const metadata: Metadata = { title: "Prepare for your next Dota 2 game", description: "Pick your role and heroes and get a brief for each: strong heroes this patch, last-hit marks, item timings, power spikes and counters, from Immortal and pro games in patch 7.42a." };
 
 export default function PreparePage() {
   const site = readSite();

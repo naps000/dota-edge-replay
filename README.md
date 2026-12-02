@@ -35,6 +35,14 @@ ended at least 45 minutes ago.
   **It is off until** the Vercel project has an environment variable `GITHUB_DISPATCH_TOKEN`: a fine-grained GitHub
   token for this repository only, with the "Actions: read and write" permission. Without it the button says so.
 
+## Search and answer engines
+Every page has its own title, description and canonical address; there is a sitemap (`/sitemap.xml`: the cycle, one
+guide per hero and every replay), `robots.txt`, a share image, a web manifest and structured data (site, breadcrumbs,
+and a visible "Quick answers" block on each hero page that is also marked up as an FAQ). `/llms.txt` describes the
+site for AI assistants. Player profiles and bare scoreboards are marked noindex.
+Two optional settings on the Vercel project: `GOOGLE_SITE_VERIFICATION` (Search Console ownership) and
+`NEXT_PUBLIC_GA_ID` (a Google Analytics `G-…` id; no tag is loaded without it).
+
 ## Checking the replay explanations
 The "Why?" cards in the replay viewer (smokes, fights, Roshan, Tormentor, a support covering a core) are worked out
 from each replay, so they are checked against all of them, not a few examples:

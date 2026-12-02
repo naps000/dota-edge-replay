@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { accountId } = await params;
   const id = parseAccountId(accountId);
   const p = id ? await odOpt<Profile>(`/players/${id}`, TTL.player) : null;
-  return { title: p?.profile?.personaname ? `${p.profile.personaname} · player` : "Player" };
+  return { title: p?.profile?.personaname ? `${p.profile.personaname} · player` : "Player", robots: { index: false, follow: true } };   // a person's profile: reachable, but not put into search results
 }
 
 export default async function PlayerPage({ params }: Props) {

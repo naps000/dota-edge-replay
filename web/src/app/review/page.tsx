@@ -4,7 +4,7 @@ import { liteMatches, readSite } from "@/lib/site";
 import Review from "@/components/Review";
 import { readGuides } from "@/lib/guides";
 
-export const metadata: Metadata = { title: "Review your game" };
+export const metadata: Metadata = { title: "Review your Dota 2 match against Immortal players", description: "Paste a Dota 2 match ID. Your farm, item timings and deaths are compared with Immortal players on the same hero and role, with what they do differently and what to do instead." };
 
 export default function ReviewPage() {
   const site = readSite() as any;

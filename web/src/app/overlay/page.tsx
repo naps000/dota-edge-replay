@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Overlay" };
+export const metadata: Metadata = { title: "In-game overlay for Dota 2 (Windows, early version)", description: "A transparent Windows overlay for Dota 2 with rune and objective timers, your cooldowns, draft suggestions and notes on each enemy hero, built on the game's official Game State Integration." };
 
 const REPO = "https://github.com/naps000/dota-edge-replay";
 
