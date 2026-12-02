@@ -296,10 +296,11 @@ def main():
                     os.remove(f)
                 print(f"pruned {m['match_id']}")
         matches = kept
-    index = {"matches": matches, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    os.makedirs(OUT_DIR, exist_ok=True)
-    with open(idx_path, "w") as f:
-        json.dump(index, f, indent=1)
+    if not a.stats_only:  # a stats-only run never touches the index: it may have changed while a long run was going
+        index = {"matches": matches, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        os.makedirs(OUT_DIR, exist_ok=True)
+        with open(idx_path, "w") as f:
+            json.dump(index, f, indent=1)
     print(f"index: {len(matches)} playback matches; stats dataset: {len(stats.load_all())} matches; built {built}; failed {len(failures)}")
     for f in failures[:20]:
         print(f"  failed {f['match_id']}: {f['error']}")
