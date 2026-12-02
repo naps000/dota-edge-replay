@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS: [string, string, string[]][] = [
   ["/prepare/", "Prepare", ["/prepare"]], ["/review/", "Review", ["/review"]], ["/replays/", "Replays", ["/replays", "/match"]],
   ["/heroes/", "Heroes", ["/heroes", "/hero/"]], ["/meta/", "Meta", ["/meta"]],
-  ["/players/", "Players", ["/players", "/matches"]], ["/stats/heroes/", "Hero stats", ["/stats"]],
+  ["/players/", "Players", ["/players", "/matches"]], ["/stats/heroes/", "Hero stats", ["/stats"]], ["/overlay/", "Overlay", ["/overlay"]],
 ];
 
 // Main menu. The current section is marked; Teams is listed but private and not open.

@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main>{children}</main>
         <footer className="foot">
-          <p className="footnav"><Link href="/data/">Data</Link><Link href="/about/">About</Link><Link href="/overlay/">In-game overlay (separate add-on)</Link></p>
+          <p className="footnav"><Link href="/data/">Data</Link><Link href="/about/">About</Link></p>
           <p>Patch {site.totals.patch || "?"} · {site.totals.all.toLocaleString("en")} matches analysed · newest match {site.totals.newest_match || "?"} · data built {site.totals.built || "?"}</p>
           <p>Non-commercial fan project. Dota 2 is a trademark of Valve Corporation. Not affiliated with Valve.</p>
         </footer>
