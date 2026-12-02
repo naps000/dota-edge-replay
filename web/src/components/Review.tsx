@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { MatchLite } from "@/lib/site";
+import { usePlayer } from "@/lib/player";
 import { fmtClock, heroIcon, itemIcon } from "@/lib/dota";
 
 const OD = "https://api.opendota.com/api";
@@ -24,9 +26,12 @@ function positions(players: any[]): number[] {
   return out;
 }
 
-interface Finding { severity: number; title: string; detail: string; t?: number }
+const cap = (item: string) => item.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+interface Finding { severity: number; title: string; detail: string; t?: number; study: string }
 
-export default function Review({ heroIds, names, ours }: { heroIds: Record<string, string>; names: Record<string, string>; ours: string[] }) {
+export default function Review({ heroIds, names, replays }: { heroIds: Record<string, string>; names: Record<string, string>; replays: MatchLite[] }) {
+  const ours = replays.map((r) => r.id);
+  const [player] = usePlayer();
   const [id, setId] = useState("");
   const [match, setMatch] = useState<any>(null);
   const [bench, setBench] = useState<Bench[] | null>(null);
@@ -56,6 +61,19 @@ export default function Review({ heroIds, names, ours }: { heroIds: Record<strin
     setBusy(false);
   }
 
+  // /review/?match=123 loads straight away (the home page's review box links here)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("match");
+    if (q) { setId(q); load(q); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // if one of the visitor's saved heroes is in the match, that is them
+  useEffect(() => {
+    if (!match || slot != null) return;
+    const i = (match.players || []).findIndex((p: any) => player.heroes.includes(heroIds[p.hero_id]));
+    if (i >= 0) setSlot(i);
+  }, [match, player.heroes, heroIds, slot]);
+
   const players: any[] = match?.players || [];
   const pos = match ? positions(players) : [];
   const me = slot != null ? players[slot] : null;
@@ -82,13 +100,13 @@ export default function Review({ heroIds, names, ours }: { heroIds: Record<strin
     const firstBehind = gaps.find((g) => g.gold < 0.85);
     if (firstBehind) {
       const r = table.find((x) => x.m === firstBehind.m)!;
-      findings.push({ severity: (1 - firstBehind.gold) * 10 + 2, t: firstBehind.m * 60, title: `Behind on gold by ${firstBehind.m}:00`,
+      findings.push({ study: "how high-level players farm up to that point", severity: (1 - firstBehind.gold) * 10 + 2, t: firstBehind.m * 60, title: `Behind on gold by ${firstBehind.m}:00`,
         detail: `${r.gold[0].toLocaleString("en")} gold earned against a usual ${Math.round(r.gold[1]).toLocaleString("en")} (${Math.round(firstBehind.gold * 100)}%). Last hits: ${r.lh[0]} against ${Math.round(r.lh[1])}.` });
     }
     const worstLh = [...gaps].sort((a, b) => a.lh - b.lh)[0];
     if (worstLh && worstLh.lh < 0.8 && pos[slot!] <= 3) {
       const r = table.find((x) => x.m === worstLh.m)!;
-      findings.push({ severity: (1 - worstLh.lh) * 8, t: worstLh.m * 60, title: `Last hits were the weakest point at ${worstLh.m}:00`, detail: `${r.lh[0]} last hits against a usual ${Math.round(r.lh[1])} for ${names[heroIds[me.hero_id]] || "this hero"} as ${ROLE[pos[slot!]]}.` });
+      findings.push({ study: "their last-hitting and farming pattern", severity: (1 - worstLh.lh) * 8, t: worstLh.m * 60, title: `Last hits were the weakest point at ${worstLh.m}:00`, detail: `${r.lh[0]} last hits against a usual ${Math.round(r.lh[1])} for ${names[heroIds[me.hero_id]] || "this hero"} as ${ROLE[pos[slot!]]}.` });
     }
     const first: Record<string, number> = {};
     for (const p of me.purchase_log || []) if (!(p.key in first)) first[p.key] = p.time;
@@ -97,17 +115,22 @@ export default function Review({ heroIds, names, ours }: { heroIds: Record<strin
     }
     items.sort((a, b) => a.usual - b.usual);
     const late = items.filter((i) => i.mine - i.usual >= 150).sort((a, b) => (b.mine - b.usual) - (a.mine - a.usual))[0];
-    if (late) findings.push({ severity: Math.min(8, (late.mine - late.usual) / 60), t: late.usual, title: `${late.item.replace(/_/g, " ")} came ${Math.round((late.mine - late.usual) / 60)} minutes late`,
+    if (late) findings.push({ study: "how they reach that item on time", severity: Math.min(8, (late.mine - late.usual) / 60), t: Math.max(0, late.usual - 240), title: `${cap(late.item)} came ${Math.round((late.mine - late.usual) / 60)} minutes late`,
       detail: `Bought at ${fmtClock(late.mine)}; the usual time is ${fmtClock(late.usual)} (${Math.round(late.rate * 100)}% of players buy it).` });
     const skipped = (row.items || []).filter((i: any) => i.buy_rate >= 0.75 && first[i.item] == null && i.median_t < (match.duration || 0) - 300 && !["boots", "magic_wand"].includes(i.item))[0];
-    if (skipped) findings.push({ severity: 3, title: `No ${skipped.item.replace(/_/g, " ")}`, detail: `${Math.round(skipped.buy_rate * 100)}% of high-level players buy it on this hero, usually by ${fmtClock(skipped.median_t)}.` });
+    if (skipped) findings.push({ study: "when they buy it and how they use it", t: skipped.median_t, severity: 3, title: `No ${cap(skipped.item)}`, detail: `${Math.round(skipped.buy_rate * 100)}% of high-level players buy it on this hero, usually by ${fmtClock(skipped.median_t)}.` });
     const per10 = (me.deaths || 0) / Math.max(1, (match.duration || 600) / 600);
     if (row.deaths_per10_med != null && per10 >= row.deaths_per10_med * 1.5 && me.deaths >= 4) {
-      findings.push({ severity: (per10 / (row.deaths_per10_med || 1)) * 2, title: `Died ${me.deaths} times`, detail: `${per10.toFixed(1)} deaths per 10 minutes against a usual ${row.deaths_per10_med.toFixed(1)}.` });
+      findings.push({ study: "how they position in fights", severity: (per10 / (row.deaths_per10_med || 1)) * 2, title: `Died ${me.deaths} times`, detail: `${per10.toFixed(1)} deaths per 10 minutes against a usual ${row.deaths_per10_med.toFixed(1)}.` });
     }
     findings.sort((a, b) => b.severity - a.severity);
   }
   const inOurs = match && ours.includes(String(match.match_id));
+  // Step 3: high-level replays of the same hero in the same position, winners first, to open at the moment a finding is about
+  const heroKey = me ? heroIds[me.hero_id] : "";
+  const sameHero = me ? replays.map((r) => ({ r, i: r.heroes.indexOf(heroKey) })).filter(({ i }) => i >= 0) : [];
+  const sameRole = sameHero.filter(({ r, i }) => Number(r.pos[i]) === pos[slot!]);
+  const study = (sameRole.length ? sameRole : sameHero).sort((a, b) => Number((b.i < 5) === b.r.rw) - Number((a.i < 5) === a.r.rw)).slice(0, 2);
   const cell = (a: number, b: number, lowIsBad = true) => {
     const r = a / (b || 1), cls = (lowIsBad ? r < 0.85 : r > 1.15) ? "dire" : (lowIsBad ? r > 1.1 : r < 0.9) ? "rad" : "";
     return <td className={`num ${cls}`}>{Math.round(a).toLocaleString("en")} <small className="mut">/ {Math.round(b).toLocaleString("en")}</small></td>;
@@ -144,8 +167,15 @@ export default function Review({ heroIds, names, ours }: { heroIds: Record<strin
           {parsed && (findings.length ? (
             <ol className="findings">
               {findings.slice(0, 4).map((f, i) => (
-                <li key={i}><b>{f.title}.</b> {f.detail}{" "}
-                  {f.t != null && inOurs && <Link href={`/match/${match.match_id}/?t=${Math.max(0, f.t - 60)}`}>Watch from {fmtClock(Math.max(0, f.t - 60))} →</Link>}</li>
+                <li key={i}><b>{f.title}.</b> {f.detail}
+                  {study.length > 0 && (
+                    <span className="studylinks">Study {f.study}:{" "}
+                      {study.map(({ r, i: s }, k2) => (
+                        <Link key={r.id} href={`/match/${r.id}/?t=${Math.max(0, (f.t ?? 0) - 60)}`}>{names[heroKey]} {(s < 5) === r.rw ? "win" : "loss"}, {r.bracket}{f.t != null ? ` at ${fmtClock(Math.max(0, f.t - 60))}` : ""}{k2 < study.length - 1 ? "" : ""} →</Link>
+                      ))}
+                    </span>
+                  )}
+                  {f.t != null && inOurs && <> <Link href={`/match/${match.match_id}/?t=${Math.max(0, f.t - 60)}`}>Your own game at {fmtClock(Math.max(0, f.t - 60))} →</Link></>}</li>
               ))}
             </ol>
           ) : <p className="rad">Nothing stands out: you were at or above the usual pace on farm, items and deaths.</p>)}
@@ -175,6 +205,8 @@ export default function Review({ heroIds, names, ours }: { heroIds: Record<strin
               : <>This match is not among the replays on this site, so there is no map playback for it. <a href={`https://www.opendota.com/matches/${match.match_id}`}>Open it on OpenDota →</a></>}
             {" "}· <Link href={`/hero/${heroIds[me.hero_id]}/`}>{names[heroIds[me.hero_id]]} guide →</Link>
           </p>
+          <p className="next">Next: <Link href={`/replays/?hero=${heroKey}&role=${pos[slot!]}`}>study {sameRole.length || sameHero.length} high-level {names[heroKey]} replays →</Link>{" "}
+            or <Link href="/prepare/">prepare your next game →</Link></p>
         </>
       )}
     </div>

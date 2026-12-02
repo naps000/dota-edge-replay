@@ -72,7 +72,7 @@ export default function Data() {
         <li><a href="/data/benchmarks/hero_meta_listing.csv">hero_meta_listing.csv</a>: pick and win rate per hero and bracket.</li>
         <li><a href="/data/benchmarks/bracket_summary.json">bracket_summary.json</a>: the table above.</li>
         <li><a href={`${REPO}/data/stats`}>data/stats/*.jsonl</a>: one line per analysed match (per-minute net worth, XP, last hits, zones, item timings, kills, wards, objectives).</li>
-        <li><a href={`${REPO}/companion`}>companion/*.json</a>: what the overlay ships with: profiles, builds, benchmarks, draft, abilities, tips.</li>
+        <li><a href={`${REPO}/companion`}>companion/*.json</a>: the same data as shipped with the separate <a href="/overlay/">in-game overlay</a>, so both show the same numbers.</li>
         <li><a href="/data/guides.json">guides.json</a>: the hero guides (against, with and as each hero, per position) shown under <a href="/heroes/">Heroes</a>.</li>
         <li><a href="/data/dataset_log.json">dataset_log.json</a>: the numbers and history shown on this page.</li>
       </ul>

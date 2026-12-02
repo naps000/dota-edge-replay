@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+import { readSite } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = readSite();
   return (
     <html lang="en" className={inter.variable}>
       <body>
@@ -25,11 +27,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </svg>
             <span>DOTA EDGE</span>
           </Link>
-          <nav><Link href="/">Replays</Link><Link href="/heroes/">Heroes</Link><Link href="/meta/">Meta</Link><Link href="/review/">Review</Link><Link href="/overlay/">Overlay</Link><Link href="/data/">Data</Link><Link href="/about/">About</Link></nav>
+          <nav><Link href="/prepare/">Prepare</Link><Link href="/review/">Review</Link><Link href="/replays/">Replays</Link><Link href="/heroes/">Heroes</Link><Link href="/meta/">Meta</Link></nav>
         </header>
         <main>{children}</main>
         <footer className="foot">
-          Non-commercial fan project. Dota 2 is a trademark of Valve Corporation. Not affiliated with Valve.
+          <p className="footnav"><Link href="/data/">Data</Link><Link href="/about/">About</Link><Link href="/overlay/">In-game overlay (separate add-on)</Link></p>
+          <p>Patch {site.totals.patch || "?"} · {site.totals.all.toLocaleString("en")} matches analysed · newest match {site.totals.newest_match || "?"} · data built {site.totals.built || "?"}</p>
+          <p>Non-commercial fan project. Dota 2 is a trademark of Valve Corporation. Not affiliated with Valve.</p>
         </footer>
       </body>
     </html>

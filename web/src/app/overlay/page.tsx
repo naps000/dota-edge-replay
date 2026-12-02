@@ -20,6 +20,7 @@ const HOTKEYS: [string, string][] = [
 export default function Overlay() {
   return (
     <div className="prose guide">
+      <p className="step">Separate add-on · not needed for the website</p>
       <h1>In-game overlay</h1>
       <p>A transparent overlay for Windows that sits on top of Dota 2 and tells you what is coming, a little before it happens:
         rune and objective timers, your cooldowns and next item, and notes about each enemy and ally learned from the matches on this site.</p>

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export interface SiteData {
-  totals: { replays: number; analysed: number; draft: number; all: number; heroes: number };
+  totals: { replays: number; analysed: number; draft: number; all: number; heroes: number; patch?: string; newest_match?: string; built?: string };
   roles: Record<string, string>;
   notes: Record<string, Record<string, [number, string, string][]>>;
   bench: Record<string, Record<string, number>>;
@@ -31,4 +31,13 @@ export function readDraft(): Draft | null {
 export interface MatchLite {
   id: string; tier: string; bracket: string; patch: string; start: number; dur: number; rw: boolean; rs: number; ds: number;
   heroes: string[]; pos: string; focus: number; teams?: [string, string]; league?: string;
+}
+
+// The replay list trimmed for the browser, shared by the finder and the review page.
+export function liteMatches(matches: any[], roles: Record<string, string>): MatchLite[] {
+  return matches.map((m) => ({
+    id: m.match_id, tier: m.tier || "personal", bracket: m.bracket || m.tier || "personal", patch: m.patch, start: m.start_time, dur: m.duration,
+    rw: m.radiant_win, rs: m.radiant_score, ds: m.dire_score, heroes: m.heroes.map((h: any) => h.name.replace("npc_dota_hero_", "")),
+    pos: roles[m.match_id] || "", focus: m.focus_slot, teams: m.teams, league: m.league,
+  }));
 }

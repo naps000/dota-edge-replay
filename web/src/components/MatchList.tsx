@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { MatchLite } from "@/lib/site";
 import { fmtClock, heroIcon } from "@/lib/dota";
+import { usePlayer } from "@/lib/player";
 
 const PAGE = 30;
 const ROLES = ["Any role", "Carry", "Mid", "Offlane", "Soft support", "Hard support"];
@@ -19,6 +20,7 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
   const [bracket, setBracket] = useState("");
   const [length, setLength] = useState("");
   const [shown, setShown] = useState(PAGE);
+  const [player] = usePlayer();
   const keyOf = useMemo(() => Object.fromEntries(Object.entries(names).map(([k, v]) => [v.toLowerCase(), k])), [names]);
 
   // filters live in the URL, so a search can be shared or linked from a hero page (/?hero=invoker&role=2&bracket=immortal)
@@ -35,7 +37,7 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
     if (bracket) q.set("bracket", bracket);
     if (length) q.set("length", length);
     const s = q.toString();
-    window.history.replaceState(null, "", window.location.pathname + (s ? "?" + s : "") + (s ? "#replays" : window.location.hash));
+    window.history.replaceState(null, "", window.location.pathname + (s ? "?" + s : ""));
   }, [hero, role, bracket, length]);
 
   const list = useMemo(() => {
@@ -72,6 +74,15 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
         <span className="mut count">{list.length.toLocaleString("en")} of {matches.length.toLocaleString("en")} replays</span>
       </div>
       {typed && !hero && <p className="mut">Pick a hero from the list to filter by it.</p>}
+      {player.heroes.length > 0 && (
+        <div className="filters mine">
+          <span className="mut">Your heroes</span>
+          {player.heroes.filter((k) => names[k]).map((k) => (
+            <button key={k} className={`mychip${hero === k ? " on" : ""}`} onClick={() => { setHero(k); setTyped(names[k]); setRole(player.role || 0); setShown(PAGE); }}>
+              <img src={heroIcon(k)} alt="" width={20} height={20} />{names[k]}</button>
+          ))}
+        </div>
+      )}
       <div className="cards">
         {list.slice(0, shown).map((m) => {
           const teamNames = m.teams ?? ["Radiant", "Dire"];

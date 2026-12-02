@@ -128,14 +128,14 @@ export default async function HeroPage({ params }: Props) {
               </Link>
             ))}
           </div>
-          <p><Link href={`/?hero=${key}#replays`}>All {games.length} replays with {h.name} →</Link></p>
+          <p><Link href={`/replays/?hero=${key}`}>All {games.length} replays with {h.name} →</Link></p>
         </section>
       )}
 
       {roles.map(([r, v]) => (
         <section key={r}>
           <h2>As {ROLE[r].toLowerCase()} <span className="mut">· {v.wide_games} benchmark games, {v.games} parsed replays</span>
-            {games.some((g) => g.pos === Number(r)) && <Link className="hlink" href={`/?hero=${key}&role=${r}#replays`}>watch →</Link>}</h2>
+            {games.some((g) => g.pos === Number(r)) && <Link className="hlink" href={`/replays/?hero=${key}&role=${r}`}>watch →</Link>}</h2>
           <div className="charts">
             {v.charts?.lh && <FarmChart hero={v.charts.lh} base={v.charts.lh_base} name={h.name} />}
             {v.charts?.items?.length ? <ItemBar items={v.charts.items} /> : null}

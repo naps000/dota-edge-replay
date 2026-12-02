@@ -7,6 +7,20 @@ professional and top-bracket matches, and a pipeline to keep adding more.
 > **Not affiliated with Valve.** Dota 2, its map, hero and item art, and its trademarks are property of
 > Valve Corporation. This is a fan project for learning and analysis. See [Legal & credits](#legal--credits).
 
+## How the site works
+The website is a three-step cycle that runs entirely in the browser:
+
+1. **Prepare** (`/prepare/`): pick your role and up to five heroes (saved in the browser only). You get the strong heroes for your role
+   this patch and a brief per hero: last-hit marks, item timings, power spikes, danger window, counters.
+2. **Review** (`/review/`): paste a match ID. Your farm, items and deaths are compared with high-level players on the same hero and
+   position, biggest gap first. If one of your saved heroes is in the match it is selected for you.
+3. **Study** (`/replays/`): every finding links to high-level replays of that hero in that position, opened shortly before the moment
+   the finding is about; the replay finder lists the rest.
+
+Heroes and Meta are reference pages for the cycle. The **in-game overlay is a separate add-on** (`companion/`, linked from the footer):
+it uses the same data but is not part of the website's cycle, and the site needs nothing installed. Every page footer shows the patch,
+the number of matches analysed and the date of the newest match.
+
 ## Features
 **Website**
 - **Replay finder**: filter the replays by hero, the hero's role, bracket (Pro / Immortal / Divine) and game length; the search lives in the

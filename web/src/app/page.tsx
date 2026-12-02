@@ -1,40 +1,33 @@
 import Link from "next/link";
-import { readIndex } from "@/lib/index-data";
-import { readSite, type MatchLite } from "@/lib/site";
-import MatchList from "@/components/MatchList";
+import { readSite } from "@/lib/site";
+import HomeStart from "@/components/HomeStart";
 
 export default function Home() {
-  const { matches } = readIndex();
   const site = readSite();
-  const patches = [...new Set(matches.map((m) => m.patch).filter(Boolean))].sort();
-  const lite: MatchLite[] = matches.map((m: any) => ({
-    id: m.match_id, tier: m.tier || "personal", bracket: m.bracket || m.tier || "personal", patch: m.patch, start: m.start_time, dur: m.duration,
-    rw: m.radiant_win, rs: m.radiant_score, ds: m.dire_score, heroes: m.heroes.map((h: any) => h.name.replace("npc_dota_hero_", "")),
-    pos: site.roles[m.match_id] || "", focus: m.focus_slot, teams: m.teams, league: m.league,
-  }));
   const names = Object.fromEntries(site.meta.heroes.map((h) => [h.key, h.name]));
   const n = (v: number) => v.toLocaleString("en");
   return (
-    <div className="index">
+    <div className="index home">
       <section className="hero-band">
-        <h1>Learn Dota from <em>high-level games</em></h1>
-        <p>DOTA EDGE turns pro and top-bracket matches into replays you can study on the map, a guide for every hero,
-          and an in-game overlay. Everything is measured from parsed matches on patch {patches.at(-1) || "7.42"}.</p>
-        <dl className="facts">
-          <div><dt>{n(site.totals.replays || matches.length)}</dt><dd>replays to watch</dd></div>
-          <div><dt>{n(site.totals.all)}</dt><dd>matches analysed</dd></div>
-          <div><dt>{site.totals.heroes}</dt><dd>hero guides</dd></div>
-        </dl>
-        <div className="entries">
-          <a href="#replays" className="entry"><b>Watch replays</b><span>Find a game by hero, role and bracket, then scrub through fights, wards and rotations.</span></a>
-          <Link href="/heroes/" className="entry"><b>Hero guides</b><span>How each hero is played, countered and paired: timings, power spikes, builds and matchups.</span></Link>
-          <Link href="/meta/" className="entry"><b>Meta</b><span>The strongest heroes this patch by role, and the items high-level players buy most.</span></Link>
-          <Link href="/review/" className="entry"><b>Review your game</b><span>Paste a match ID and see where you fell behind the benchmark for your hero.</span></Link>
-          <Link href="/overlay/" className="entry"><b>In-game overlay</b><span>Timers, cooldowns and hero notes on top of the game, a minute before they matter.</span></Link>
-        </div>
+        <h1>Get better at Dota, <em>one game at a time</em></h1>
+        <p>Prepare with what high-level players do on your hero, review your own game against them, then study the replays that show how.
+          All in the browser, nothing to install.</p>
+        <HomeStart names={names} />
       </section>
-      <h2 id="replays" className="section">Replays</h2>
-      <MatchList matches={lite} names={names} />
+
+      <ol className="cycle">
+        <li><Link href="/prepare/"><span>1</span><b>Prepare</b><p>Pick your role and heroes. See what is strong this patch, your hero&apos;s timings and power spikes, and who counters it.</p></Link></li>
+        <li><Link href="/review/"><span>2</span><b>Review</b><p>Paste a match ID after a game and see where you fell behind the benchmark for your hero and role.</p></Link></li>
+        <li><Link href="/replays/"><span>3</span><b>Study</b><p>Each weak spot links to high-level replays of that hero in that role, opened at the moment that matters.</p></Link></li>
+      </ol>
+
+      <dl className="facts">
+        <div><dt>{n(site.totals.all)}</dt><dd>matches analysed</dd></div>
+        <div><dt>{n(site.totals.replays)}</dt><dd>replays to study</dd></div>
+        <div><dt>{site.totals.heroes}</dt><dd>hero guides</dd></div>
+        <div><dt>{site.totals.patch}</dt><dd>patch</dd></div>
+      </dl>
+      <p className="mut more-links">Also here: <Link href="/heroes/">a guide for every hero</Link> and <Link href="/meta/">the meta by role</Link>.</p>
     </div>
   );
 }
