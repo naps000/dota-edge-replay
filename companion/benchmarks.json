@@ -1,5 +1,5 @@
 {
- "matches": 1632,
+ "matches": 1669,
  "source": "data/stats (pro and top-bracket matches)",
  "last_hits": {
   "1": {
@@ -30,7 +30,7 @@
    "5": 2,
    "10": 6,
    "15": 12,
-   "20": 19
+   "20": 20
   }
  }
 }

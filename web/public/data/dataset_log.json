@@ -1,31 +1,36 @@
 {
  "now": {
-  "replays": 678,
+  "replays": 718,
   "replays_by_tier": {
-   "high_mmr": 623,
-   "personal": 5,
-   "pro": 50
+   "pro": 56,
+   "high_mmr": 657,
+   "personal": 5
   },
-  "stats_matches": 1637,
-  "stats_detailed": 1598,
+  "stats_matches": 1674,
+  "stats_detailed": 1635,
   "stats_by_tier": {
-   "pro": 99,
-   "personal": 5,
-   "high_mmr": 1533
+   "pro": 105,
+   "high_mmr": 1564,
+   "personal": 5
   },
   "stats_by_patch": {
-   "7.42": 61,
+   "7.42": 98,
    "7.42a": 1576
   },
   "date_from": 1795185007,
-  "date_to": 1796167155,
+  "date_to": 1796218798,
   "hero_profiles": 127,
-  "hero_role_profiles": 328,
-  "builds": 326,
-  "counter_heroes": 38,
+  "hero_role_profiles": 334,
+  "builds": 332,
+  "counter_heroes": 41,
   "draft_matches": 379846
  },
  "history": [
+  {
+   "date": "2026-12-02",
+   "commit": "22fe51d",
+   "summary": "Overlay: coming-up notes move to the lower right; weak laners no longer get a contradicting spike note"
+  },
   {
    "date": "2026-12-02",
    "commit": "ea3e0f4",
