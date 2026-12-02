@@ -28,6 +28,11 @@
  "history": [
   {
    "date": "2026-12-02",
+   "commit": "a2fa6c8",
+   "summary": "Learn gank and ultimate-use tendencies per hero and position"
+  },
+  {
+   "date": "2026-12-02",
    "commit": "9ddfcb6",
    "summary": "Hotkey settings, data-timed tips, Data page, dataset at 1,020 matches"
   },

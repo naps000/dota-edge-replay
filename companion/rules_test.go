@@ -279,3 +279,28 @@ func TestUtilitiesAndCounters(t *testing.T) {
 		t.Fatalf("owned = %v", o)
 	}
 }
+
+func TestLosingLaneAdvice(t *testing.T) {
+	run := func(role, lh, deaths int) (texts []string) {
+		e := &Engine{Role: role, Bench: map[string]map[string]int{"1": {"5": 22}}}
+		for c := 295; c <= 330; c++ {
+			s := snap(c)
+			s.Player = &PlayerState{LastHits: &lh, Deaths: &deaths}
+			for _, a := range e.Update(s) {
+				texts = append(texts, a.Text)
+			}
+		}
+		return
+	}
+	if got := run(1, 9, 0); len(got) == 0 || !strings.HasPrefix(got[0], "You are behind in lane") {
+		t.Fatalf("carry far behind: %q", got)
+	}
+	if got := run(5, 0, 2); len(got) != 1 || !strings.HasPrefix(got[0], "Your lane is behind") {
+		t.Fatalf("support with two deaths: %q", got)
+	}
+	for _, a := range run(1, 21, 0) {
+		if strings.Contains(a, "behind in lane") {
+			t.Fatalf("on-pace carry got lane advice: %q", a)
+		}
+	}
+}

@@ -108,6 +108,40 @@ def ult_use(p):
     return casts[0] - p["lvl6"], fights / len(casts), len(casts) / max(1, (len(p["zone"]) * 60 - p["lvl6"]) / 600)
 
 
+def level_rates(ps):
+    """Kill involvements per minute while at each level 1-6, over the players that carry level-up times."""
+    num, den = Counter(), Counter()
+    for p in ps:
+        if not p.get("lv"):
+            continue
+        for L in range(1, 7):
+            a, b = (p["lv"][L - 2] if L >= 2 else 0), p["lv"][L - 1]
+            if a < 0 or b <= a:
+                continue
+            den[L] += (b - a) / 60
+            num[L] += sum(a <= k < b for k in p["inv"])
+    return {L: num[L] / den[L] for L in den if den[L] >= 5}, sum(1 for p in ps if p.get("lv"))
+
+
+def item_activity(ps, item, curve, window=240):
+    """Kill involvements in the four minutes before and after the hero first carries `item`, summed over games,
+    with what a typical hero in the same position would show over the same minutes (everyone fights more as the
+    game goes on, so only a jump beyond that counts as a spike)."""
+    before = after = n = 0
+    exp_before = exp_after = 0.0
+    for p in ps:
+        t = next((t for t, i in p["items"] if i == item), None)
+        if t is None or t < window or t + window > len(p["zone"]) * 60:
+            continue
+        n += 1
+        before += sum(t - window <= k < t for k in p["inv"])
+        after += sum(t <= k < t + window for k in p["inv"])
+        c = curve[p["pos"]]
+        exp_before += sum(c.get(m, 0) for m in range(int((t - window) // 60), int(t // 60)))
+        exp_after += sum(c.get(m, 0) for m in range(int(t // 60), int((t + window) // 60)))
+    return before, after, n, (exp_after / exp_before if exp_before > 0 else 1)
+
+
 def main():
     min_games = int(sys.argv[sys.argv.index("--min-games") + 1]) if "--min-games" in sys.argv else 8
     rows = [r for r in stats.load_all().values() if r.get("v") == stats.VERSION and r["tier"] in ("pro", "high_mmr")]
@@ -132,6 +166,21 @@ def main():
         for p in r["players"]:
             by_pos[p["pos"]].append(rotation(p) is not None)
     rot_base = {pos: sum(v) / len(v) for pos, v in by_pos.items() if v}
+
+    # typical kill involvements per minute of the game, by position
+    inv_curve = {}
+    for pos in range(1, 6):
+        num, den = Counter(), Counter()
+        for r in rows:
+            for p in r["players"]:
+                if p["pos"] == pos:
+                    for m in range(len(p["zone"])):
+                        den[m] += 1
+                    for k in p["inv"]:
+                        num[int(k // 60)] += 1
+        inv_curve[pos] = {m: num[m] / den[m] for m in den if den[m] >= 30}
+    lvl_base = {pos: level_rates([p for r in rows for p in r["players"] if p["pos"] == pos])[0] for pos in range(1, 6)}
+    item_key = {v: k for k, v in KEY_ITEMS.items()}
 
     out = {}
     wide, wide_role = hero_role_rows()
@@ -174,7 +223,8 @@ def main():
                 if row["lane_lost_pct"] >= 0.4:
                     enemy.append({"at": 30, "text": f"{name} loses the lane in {round(100 * row['lane_lost_pct'])}% of {row['lane_n']} {where} games. Pressure them early"})
                 elif row["lane_won_pct"] >= 0.4:
-                    enemy.append({"at": 30, "text": f"{name} wins the lane in {round(100 * row['lane_won_pct'])}% of {row['lane_n']} {where} games. Play the lane safely and ask for help"})
+                    enemy.append({"at": 30, "text": f"{name} wins the lane in {round(100 * row['lane_won_pct'])}% of {row['lane_n']} {where} games. "
+                                  f"Keep the wave near your tower, farm safely and ask your support for pulls"})
         elif ps:
             timings = defaultdict(list)
             for p in ps:
@@ -183,8 +233,22 @@ def main():
                         timings[item].append(t)
             items = sorted(((median(ts), KEY_ITEMS[i], len(ts) / n, n) for i, ts in timings.items() if len(ts) / n >= 0.4), key=lambda x: x[0])
         for t, label, share, games_n in items[:3]:
-            enemy.append({"at": max(0, int(t) - 45), "text": f"{name} usually has {label} around {mmss(t)} ({round(100 * share)}% of {games_n} games)"})
+            text = f"{name} usually has {label} around {mmss(t)} ({round(100 * share)}% of {games_n} games)"
+            # item power spike: does the hero start fighting once it has the item?
+            before, after, n_it, usual = item_activity(ps, item_key.get(label, ""), inv_curve)
+            if n_it >= min_games and after >= 1.5 * usual * max(before, 1) and after / n_it >= 1:
+                text += f". It is a power spike: they join {after / n_it:.1f} kills in the four minutes after it, against {before / n_it:.1f} before"
+            enemy.append({"at": max(0, int(t) - 45), "text": text})
             own.append({"at": max(0, int(t) - 150), "text": f"High-level {name} players have {label} by {mmss(t)}"})
+        # early power spike: the level (2-5) at which the hero joins kills far more often than others in its position
+        rates, n_lv = level_rates([p for p in ps if p["pos"] == pos])  # only games in this position, against its own baseline
+        if n_lv >= min_games:
+            spikes = [(rates[L] / max(lvl_base[pos].get(L, 0), 0.05), L) for L in range(2, 6) if L in rates and rates[L] >= 0.25]
+            ratio, L = max(spikes, default=(0, 0))
+            if ratio >= 1.6:
+                when = median(p["lv"][L - 2] for p in ps if p["pos"] == pos and p.get("lv") and p["lv"][L - 2] > 0)
+                enemy.append({"at": max(20, int(when) - 20), "text": f"{name} is dangerous early: at level {L}, around {mmss(when)}, they join kills "
+                              f"{ratio:.1f} times as often as other {ROLE_NAME[pos]} heroes at that level. Play carefully until then is past ({n_lv} games)"})
         # ganks: how often and when the hero shows up for a kill in another lane during the laning stage
         if len(ps) >= min_games:
             rots = [x for x in (rotation(p) for p in ps) if x]

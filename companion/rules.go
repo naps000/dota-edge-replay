@@ -70,6 +70,7 @@ type PlayerState struct {
 	Gold     int    `json:"gold"`
 	TeamName string `json:"team_name"`
 	LastHits *int   `json:"last_hits"`
+	Deaths   *int   `json:"deaths"`
 }
 
 type HeroState struct {
@@ -603,6 +604,24 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 	}
 	if support && e.FirstSmoke > 60 && clock >= e.FirstSmoke-60 && clock < e.FirstSmoke-40 {
 		tip("first_smoke", fmt.Sprintf("High-level teams use their first smoke around %s. Do you have one ready?", clockStr(e.FirstSmoke)))
+	}
+
+	// losing the lane: far behind the usual last hits for the role at 5:00, or two early deaths
+	if s.Player != nil && clock >= 300 && clock < 480 {
+		behind := false
+		if want := e.Bench[fmt.Sprint(e.Role)]["5"]; s.Player.LastHits != nil && e.Role <= 3 && want > 0 && *s.Player.LastHits*100 < want*65 {
+			behind = true
+		}
+		if s.Player.Deaths != nil && *s.Player.Deaths >= 2 {
+			behind = true
+		}
+		if behind {
+			if support {
+				tip("losing_lane", "Your lane is behind. Pull the small camp so the wave comes back to your tower, and stack a camp for your core")
+			} else {
+				tip("losing_lane", "You are behind in lane. Let the wave come to your tower and farm there; ask your support to pull, or farm a stacked camp instead of fighting")
+			}
+		}
 	}
 
 	// last-hit check against pro and top-bracket games, for cores

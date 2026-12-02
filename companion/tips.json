@@ -329,6 +329,22 @@
    "at_from": "general:first_tormentor",
    "offset": -150,
    "text": "The first Tormentor usually falls around {t} in high-level games"
+  },
+  {
+   "id": "rune6_pos4",
+   "at": 320,
+   "roles": [
+    4
+   ],
+   "text": "Power runes start at 6:00. Walk to the river with your mid to help secure the rune"
+  },
+  {
+   "id": "rune6_mid",
+   "at": 330,
+   "roles": [
+    2
+   ],
+   "text": "First power rune at 6:00. Ask your position 4 to come and help you secure it"
   }
  ]
 }

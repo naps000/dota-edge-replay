@@ -159,7 +159,11 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Abaddon as carry wins the lane in 50% of 20 top-bracket games. Play the lane safely and ask for help"
+       "text": "Abaddon as carry wins the lane in 50% of 20 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
+      },
+      {
+       "at": 130,
+       "text": "Abaddon as carry is dangerous early: at level 3, around 2:30, they join kills 1.7 times as often as other carry heroes at that level. Play carefully until then is past (13 games)"
       },
       {
        "at": 300,
@@ -179,7 +183,7 @@
       },
       {
        "at": 928,
-       "text": "Abaddon as carry usually has Radiance around 16:13 (60% of 20 games)"
+       "text": "Abaddon as carry usually has Radiance around 16:13 (60% of 20 games). It is a power spike: they join 2.4 kills in the four minutes after it, against 0.9 before"
       },
       {
        "at": 1294,
@@ -210,7 +214,7 @@
       },
       {
        "at": 1006,
-       "text": "Abaddon as offlane usually has Aghanim's Scepter around 17:31 (95% of 75 games)"
+       "text": "Abaddon as offlane usually has Aghanim's Scepter around 17:31 (95% of 75 games). It is a power spike: they join 2.2 kills in the four minutes after it, against 1.3 before"
       },
       {
        "at": 1310,
@@ -327,7 +331,7 @@
     },
     {
      "at": 426,
-     "text": "Underlord usually has Arcane Boots around 7:51 (50% of 16 games)"
+     "text": "Underlord usually has Arcane Boots around 7:51 (50% of 16 games). It is a power spike: they join 2.9 kills in the four minutes after it, against 1.2 before"
     },
     {
      "at": 488,
@@ -374,7 +378,7 @@
       },
       {
        "at": 426,
-       "text": "Underlord as offlane usually has Arcane Boots around 7:51 (50% of 16 games)"
+       "text": "Underlord as offlane usually has Arcane Boots around 7:51 (50% of 16 games). It is a power spike: they join 2.4 kills in the four minutes after it, against 0.9 before"
       },
       {
        "at": 501,
@@ -435,7 +439,7 @@
     },
     {
      "at": 1138,
-     "text": "Alchemist usually has Blink Dagger around 19:43 (88% of 8 games)"
+     "text": "Alchemist usually has Blink Dagger around 19:43 (88% of 8 games). It is a power spike: they join 2.0 kills in the four minutes after it, against 0.9 before"
     }
    ],
    "own": [
@@ -474,7 +478,7 @@
       },
       {
        "at": 1138,
-       "text": "Alchemist as carry usually has Blink Dagger around 19:43 (88% of 8 games)"
+       "text": "Alchemist as carry usually has Blink Dagger around 19:43 (88% of 8 games). It is a power spike: they join 2.5 kills in the four minutes after it, against 1.1 before"
       }
      ],
      "own": [
@@ -607,7 +611,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Anti-Mage wins the lane in 42% of 73 top-bracket games. Play the lane safely and ask for help"
+     "text": "Anti-Mage wins the lane in 42% of 73 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 436,
@@ -650,7 +654,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Anti-Mage as carry wins the lane in 42% of 73 top-bracket games. Play the lane safely and ask for help"
+       "text": "Anti-Mage as carry wins the lane in 42% of 73 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 436,
@@ -696,6 +700,10 @@
      "games": 20,
      "enemy": [
       {
+       "at": 69,
+       "text": "Anti-Mage as offlane is dangerous early: at level 2, around 1:29, they join kills 2.2 times as often as other offlane heroes at that level. Play carefully until then is past (9 games)"
+      },
+      {
        "at": 461,
        "text": "Anti-Mage as offlane usually reaches level 6 around 8:11 and first uses Mana Void almost at once. 86% of their Mana Void casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
@@ -709,7 +717,7 @@
       },
       {
        "at": 1384,
-       "text": "Anti-Mage as offlane usually has Manta Style around 23:49 (80% of 20 games)"
+       "text": "Anti-Mage as offlane usually has Manta Style around 23:49 (80% of 20 games). It is a power spike: they join 1.8 kills in the four minutes after it, against 1.0 before"
       },
       {
        "at": 1811,
@@ -745,6 +753,10 @@
    },
    "enemy": [
     {
+     "at": 231,
+     "text": "Arc Warden is dangerous early: at level 5, around 4:11, they join kills 2.1 times as often as other mid heroes at that level. Play carefully until then is past (15 games)"
+    },
+    {
      "at": 329,
      "text": "Arc Warden usually reaches level 6 around 5:59 and first uses Tempest Double almost at once (19 games)"
     },
@@ -779,6 +791,10 @@
     "2": {
      "games": 31,
      "enemy": [
+      {
+       "at": 231,
+       "text": "Arc Warden as mid is dangerous early: at level 5, around 4:11, they join kills 2.1 times as often as other mid heroes at that level. Play carefully until then is past (15 games)"
+      },
       {
        "at": 322,
        "text": "Arc Warden as mid usually reaches level 6 around 5:52 and first uses Tempest Double almost at once (15 games)"
@@ -826,6 +842,10 @@
    },
    "enemy": [
     {
+     "at": 68,
+     "text": "Axe is dangerous early: at level 2, around 1:28, they join kills 1.6 times as often as other offlane heroes at that level. Play carefully until then is past (73 games)"
+    },
+    {
      "at": 458,
      "text": "Axe usually reaches level 6 around 8:08 and first uses Culling Blade about 3 minutes later. 100% of their Culling Blade casts come in a fight with a kill, so expect it the moment a fight starts (97 games)"
     },
@@ -839,7 +859,7 @@
     },
     {
      "at": 923,
-     "text": "Axe usually has Blink Dagger around 16:08 (97% of 116 games)"
+     "text": "Axe usually has Blink Dagger around 16:08 (97% of 116 games). It is a power spike: they join 3.4 kills in the four minutes after it, against 1.6 before"
     },
     {
      "at": 1357,
@@ -865,6 +885,10 @@
      "games": 37,
      "enemy": [
       {
+       "at": 324,
+       "text": "Axe as carry is dangerous early: at level 5, around 5:44, they join kills 1.8 times as often as other carry heroes at that level. Play carefully until then is past (21 games)"
+      },
+      {
        "at": 422,
        "text": "Axe as carry usually reaches level 6 around 7:32 and first uses Culling Blade about 2 minutes later. 100% of their Culling Blade casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
       },
@@ -878,7 +902,7 @@
       },
       {
        "at": 909,
-       "text": "Axe as carry usually has Blink Dagger around 15:54 (97% of 37 games)"
+       "text": "Axe as carry usually has Blink Dagger around 15:54 (97% of 37 games). It is a power spike: they join 3.6 kills in the four minutes after it, against 1.6 before"
       },
       {
        "at": 1472,
@@ -904,6 +928,10 @@
      "games": 121,
      "enemy": [
       {
+       "at": 68,
+       "text": "Axe as offlane is dangerous early: at level 2, around 1:28, they join kills 1.6 times as often as other offlane heroes at that level. Play carefully until then is past (73 games)"
+      },
+      {
        "at": 458,
        "text": "Axe as offlane usually reaches level 6 around 8:08 and first uses Culling Blade about 3 minutes later. 100% of their Culling Blade casts come in a fight with a kill, so expect it the moment a fight starts (70 games)"
       },
@@ -917,7 +945,7 @@
       },
       {
        "at": 923,
-       "text": "Axe as offlane usually has Blink Dagger around 16:08 (97% of 116 games)"
+       "text": "Axe as offlane usually has Blink Dagger around 16:08 (97% of 116 games). It is a power spike: they join 3.3 kills in the four minutes after it, against 1.6 before"
       },
       {
        "at": 1357,
@@ -1174,6 +1202,10 @@
        "text": "Batrider as offlane loses the lane in 44% of 23 top-bracket games. Pressure them early"
       },
       {
+       "at": 138,
+       "text": "Batrider as offlane is dangerous early: at level 3, around 2:38, they join kills 2.2 times as often as other offlane heroes at that level. Play carefully until then is past (14 games)"
+      },
+      {
        "at": 310,
        "text": "Batrider as offlane usually has Tranquil Boots around 5:55 (48% of 23 games)"
       },
@@ -1333,7 +1365,7 @@
       },
       {
        "at": 811,
-       "text": "Beastmaster as carry usually has Aghanim's Scepter around 14:16 (100% of 3 games)"
+       "text": "Beastmaster as carry usually has Aghanim's Scepter around 14:16 (100% of 3 games). It is a power spike: they join 3.0 kills in the four minutes after it, against 1.6 before"
       },
       {
        "at": 900,
@@ -1401,6 +1433,10 @@
     "3": {
      "games": 33,
      "enemy": [
+      {
+       "at": 70,
+       "text": "Beastmaster as offlane is dangerous early: at level 2, around 1:30, they join kills 1.7 times as often as other offlane heroes at that level. Play carefully until then is past (13 games)"
+      },
       {
        "at": 314,
        "text": "Beastmaster as offlane usually has Arcane Boots around 5:59 (72% of 54 games)"
@@ -1643,7 +1679,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Bounty Hunter as hard support wins the lane in 53% of 15 top-bracket games. Play the lane safely and ask for help"
+       "text": "Bounty Hunter as hard support wins the lane in 53% of 15 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 383,
@@ -1973,7 +2009,7 @@
     },
     {
      "at": 1120,
-     "text": "Centaur Warrunner usually has Blink Dagger around 19:25 (93% of 14 games)"
+     "text": "Centaur Warrunner usually has Blink Dagger around 19:25 (93% of 14 games). It is a power spike: they join 2.0 kills in the four minutes after it, against 1.1 before"
     },
     {
      "at": 1181,
@@ -2089,6 +2125,10 @@
      "games": 58,
      "enemy": [
       {
+       "at": 65,
+       "text": "Chaos Knight as carry is dangerous early: at level 2, around 1:25, they join kills 1.8 times as often as other carry heroes at that level. Play carefully until then is past (46 games)"
+      },
+      {
        "at": 431,
        "text": "Chaos Knight as carry usually reaches level 6 around 7:41 and first uses Phantasm almost at once (46 games)"
       },
@@ -2198,6 +2238,10 @@
      "games": 8,
      "enemy": [
       {
+       "at": 62,
+       "text": "Chaos Knight as soft support is dangerous early: at level 2, around 1:22, they join kills 1.9 times as often as other soft support heroes at that level. Play carefully until then is past (8 games)"
+      },
+      {
        "at": 561,
        "text": "Chaos Knight as soft support usually reaches level 6 around 9:51 and first uses Phantasm almost at once (8 games)"
       },
@@ -2235,7 +2279,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Chen wins the lane in 64% of 28 top-bracket games. Play the lane safely and ask for help"
+     "text": "Chen wins the lane in 64% of 28 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 544,
@@ -2309,7 +2353,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Chen as hard support wins the lane in 64% of 28 top-bracket games. Play the lane safely and ask for help"
+       "text": "Chen as hard support wins the lane in 64% of 28 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 514,
@@ -2514,7 +2558,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Crystal Maiden wins the lane in 42% of 33 top-bracket games. Play the lane safely and ask for help"
+     "text": "Crystal Maiden wins the lane in 42% of 33 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 300,
@@ -2592,7 +2636,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Crystal Maiden as hard support wins the lane in 42% of 33 top-bracket games. Play the lane safely and ask for help"
+       "text": "Crystal Maiden as hard support wins the lane in 42% of 33 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 300,
@@ -2803,6 +2847,10 @@
      "games": 45,
      "enemy": [
       {
+       "at": 71,
+       "text": "Dark Willow as soft support is dangerous early: at level 2, around 1:31, they join kills 1.8 times as often as other soft support heroes at that level. Play carefully until then is past (12 games)"
+      },
+      {
        "at": 382,
        "text": "Dark Willow as soft support usually has Tranquil Boots around 7:07 (67% of 42 games)"
       },
@@ -2839,7 +2887,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Dark Willow as hard support wins the lane in 52% of 21 top-bracket games. Play the lane safely and ask for help"
+       "text": "Dark Willow as hard support wins the lane in 52% of 21 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 453,
@@ -3144,7 +3192,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Death Prophet wins the lane in 41% of 17 top-bracket games. Play the lane safely and ask for help"
+     "text": "Death Prophet wins the lane in 41% of 17 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 386,
@@ -3206,7 +3254,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Death Prophet as mid wins the lane in 41% of 17 top-bracket games. Play the lane safely and ask for help"
+       "text": "Death Prophet as mid wins the lane in 41% of 17 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 310,
@@ -3288,6 +3336,10 @@
    },
    "enemy": [
     {
+     "at": 73,
+     "text": "Disruptor is dangerous early: at level 2, around 1:33, they join kills 2.0 times as often as other hard support heroes at that level. Play carefully until then is past (25 games)"
+    },
+    {
      "at": 300,
      "text": "Disruptor is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (87 high-level games)"
     },
@@ -3357,6 +3409,10 @@
     "5": {
      "games": 61,
      "enemy": [
+      {
+       "at": 73,
+       "text": "Disruptor as hard support is dangerous early: at level 2, around 1:33, they join kills 2.0 times as often as other hard support heroes at that level. Play carefully until then is past (25 games)"
+      },
       {
        "at": 300,
        "text": "Disruptor as hard support is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (61 high-level games)"
@@ -3488,7 +3544,7 @@
       },
       {
        "at": 1033,
-       "text": "Doom as offlane usually has Blink Dagger around 17:58 (91% of 23 games)"
+       "text": "Doom as offlane usually has Blink Dagger around 17:58 (91% of 23 games). It is a power spike: they join 2.8 kills in the four minutes after it, against 1.6 before"
       },
       {
        "at": 1178,
@@ -3568,7 +3624,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Dragon Knight as carry wins the lane in 40% of 15 top-bracket games. Play the lane safely and ask for help"
+       "text": "Dragon Knight as carry wins the lane in 40% of 15 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 445,
@@ -3623,7 +3679,7 @@
       },
       {
        "at": 1370,
-       "text": "Dragon Knight as mid usually has Black King Bar around 23:35 (78% of 27 games)"
+       "text": "Dragon Knight as mid usually has Black King Bar around 23:35 (78% of 27 games). It is a power spike: they join 3.8 kills in the four minutes after it, against 2.5 before"
       }
      ],
      "own": [
@@ -3654,7 +3710,7 @@
       },
       {
        "at": 771,
-       "text": "Dragon Knight as offlane usually has Blink Dagger around 13:36 (96% of 50 games)"
+       "text": "Dragon Knight as offlane usually has Blink Dagger around 13:36 (96% of 50 games). It is a power spike: they join 2.8 kills in the four minutes after it, against 1.6 before"
       },
       {
        "at": 900,
@@ -3698,7 +3754,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Drow Ranger wins the lane in 41% of 32 top-bracket games. Play the lane safely and ask for help"
+     "text": "Drow Ranger wins the lane in 41% of 32 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 828,
@@ -3733,7 +3789,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Drow Ranger as carry wins the lane in 41% of 32 top-bracket games. Play the lane safely and ask for help"
+       "text": "Drow Ranger as carry wins the lane in 41% of 32 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 828,
@@ -3825,7 +3881,7 @@
     },
     {
      "at": 361,
-     "text": "Earth Spirit usually has Urn of Shadows around 6:46 (90% of 10 games)"
+     "text": "Earth Spirit usually has Urn of Shadows around 6:46 (90% of 10 games). It is a power spike: they join 2.6 kills in the four minutes after it, against 0.8 before"
     },
     {
      "at": 469,
@@ -3868,7 +3924,7 @@
       },
       {
        "at": 367,
-       "text": "Earth Spirit as mid usually has Urn of Shadows around 6:52 (83% of 6 games)"
+       "text": "Earth Spirit as mid usually has Urn of Shadows around 6:52 (83% of 6 games). It is a power spike: they join 2.9 kills in the four minutes after it, against 0.7 before"
       },
       {
        "at": 787,
@@ -3992,7 +4048,7 @@
     },
     {
      "at": 680,
-     "text": "Earthshaker usually has Blink Dagger around 12:05 (99% of 90 games)"
+     "text": "Earthshaker usually has Blink Dagger around 12:05 (99% of 90 games). It is a power spike: they join 3.4 kills in the four minutes after it, against 1.6 before"
     },
     {
      "at": 1200,
@@ -4074,7 +4130,7 @@
       },
       {
        "at": 680,
-       "text": "Earthshaker as mid usually has Blink Dagger around 12:05 (99% of 90 games)"
+       "text": "Earthshaker as mid usually has Blink Dagger around 12:05 (99% of 90 games). It is a power spike: they join 3.5 kills in the four minutes after it, against 1.4 before"
       },
       {
        "at": 1200,
@@ -4113,7 +4169,7 @@
       },
       {
        "at": 713,
-       "text": "Earthshaker as offlane usually has Blink Dagger around 12:38 (100% of 21 games)"
+       "text": "Earthshaker as offlane usually has Blink Dagger around 12:38 (100% of 21 games). It is a power spike: they join 3.0 kills in the four minutes after it, against 1.3 before"
       },
       {
        "at": 900,
@@ -4195,7 +4251,7 @@
       },
       {
        "at": 1135,
-       "text": "Earthshaker as hard support usually has Blink Dagger around 19:40 (100% of 5 games)"
+       "text": "Earthshaker as hard support usually has Blink Dagger around 19:40 (100% of 5 games). It is a power spike: they join 3.3 kills in the four minutes after it, against 2.1 before"
       },
       {
        "at": 1200,
@@ -4424,7 +4480,7 @@
     },
     {
      "at": 1581,
-     "text": "Enchantress usually has Aghanim's Scepter around 27:06 (89% of 9 games)"
+     "text": "Enchantress usually has Aghanim's Scepter around 27:06 (89% of 9 games). It is a power spike: they join 2.2 kills in the four minutes after it, against 1.3 before"
     }
    ],
    "own": [
@@ -4470,7 +4526,7 @@
       },
       {
        "at": 1533,
-       "text": "Enchantress as hard support usually has Aghanim's Scepter around 26:18 (86% of 7 games)"
+       "text": "Enchantress as hard support usually has Aghanim's Scepter around 26:18 (86% of 7 games). It is a power spike: they join 1.9 kills in the four minutes after it, against 0.9 before"
       }
      ],
      "own": [
@@ -4513,7 +4569,7 @@
     },
     {
      "at": 816,
-     "text": "Enigma usually has Blink Dagger around 14:21 (79% of 14 games)"
+     "text": "Enigma usually has Blink Dagger around 14:21 (79% of 14 games). It is a power spike: they join 2.6 kills in the four minutes after it, against 1.5 before"
     },
     {
      "at": 900,
@@ -4544,7 +4600,7 @@
       },
       {
        "at": 439,
-       "text": "Enigma as offlane usually has Tranquil Boots around 8:04 (64% of 14 games)"
+       "text": "Enigma as offlane usually has Tranquil Boots around 8:04 (64% of 14 games). It is a power spike: they join 1.3 kills in the four minutes after it, against 0.7 before"
       },
       {
        "at": 482,
@@ -4673,7 +4729,7 @@
       },
       {
        "at": 927,
-       "text": "Faceless Void as offlane usually has Battle Fury around 16:12 (65% of 20 games)"
+       "text": "Faceless Void as offlane usually has Battle Fury around 16:12 (65% of 20 games). It is a power spike: they join 1.8 kills in the four minutes after it, against 0.8 before"
       },
       {
        "at": 1435,
@@ -4716,6 +4772,10 @@
     {
      "at": 165,
      "text": "Nature's Prophet usually has Urn of Shadows around 3:30 (42% of 12 games)"
+    },
+    {
+     "at": 347,
+     "text": "Nature's Prophet is dangerous early: at level 5, around 6:07, they join kills 1.7 times as often as other carry heroes at that level. Play carefully until then is past (8 games)"
     },
     {
      "at": 359,
@@ -4763,6 +4823,10 @@
       {
        "at": 333,
        "text": "Nature's Prophet as carry leaves lane to gank: in 40% of 15 high-level games they join a kill in another lane before 10:00, first around 7:03, most often their off lane, which is your safe lane. Watch for them going missing"
+      },
+      {
+       "at": 347,
+       "text": "Nature's Prophet as carry is dangerous early: at level 5, around 6:07, they join kills 1.7 times as often as other carry heroes at that level. Play carefully until then is past (8 games)"
       },
       {
        "at": 427,
@@ -5002,6 +5066,10 @@
    },
    "enemy": [
     {
+     "at": 59,
+     "text": "Gyrocopter is dangerous early: at level 2, around 1:19, they join kills 2.0 times as often as other carry heroes at that level. Play carefully until then is past (8 games)"
+    },
+    {
      "at": 459,
      "text": "Gyrocopter usually reaches level 6 around 8:09 and first uses Call Down about 1 minute later (18 games)"
     },
@@ -5011,7 +5079,7 @@
     },
     {
      "at": 1189,
-     "text": "Gyrocopter usually has Aghanim's Scepter around 20:34 (67% of 15 games)"
+     "text": "Gyrocopter usually has Aghanim's Scepter around 20:34 (67% of 15 games). It is a power spike: they join 2.2 kills in the four minutes after it, against 1.1 before"
     },
     {
      "at": 1300,
@@ -5036,6 +5104,10 @@
     "1": {
      "games": 15,
      "enemy": [
+      {
+       "at": 59,
+       "text": "Gyrocopter as carry is dangerous early: at level 2, around 1:19, they join kills 2.0 times as often as other carry heroes at that level. Play carefully until then is past (8 games)"
+      },
       {
        "at": 300,
        "text": "Gyrocopter as carry mostly farms between 5 and 10 minutes and rarely fights, spending 71% of that time in their safe lane. Pressure them or take objectives elsewhere (15 high-level games)"
@@ -5231,7 +5303,7 @@
     },
     {
      "at": 555,
-     "text": "Huskar usually has Armlet around 10:00 (100% of 14 games)"
+     "text": "Huskar usually has Armlet around 10:00 (100% of 14 games). It is a power spike: they join 2.1 kills in the four minutes after it, against 0.9 before"
     },
     {
      "at": 860,
@@ -5333,6 +5405,10 @@
    },
    "enemy": [
     {
+     "at": 148,
+     "text": "Invoker is dangerous early: at level 4, around 2:48, they join kills 3.2 times as often as other mid heroes at that level. Play carefully until then is past (55 games)"
+    },
+    {
      "at": 164,
      "text": "Invoker usually has Bloodslinger around 3:29 (51% of 110 games)"
     },
@@ -5363,6 +5439,10 @@
     "2": {
      "games": 149,
      "enemy": [
+      {
+       "at": 148,
+       "text": "Invoker as mid is dangerous early: at level 4, around 2:48, they join kills 3.2 times as often as other mid heroes at that level. Play carefully until then is past (55 games)"
+      },
       {
        "at": 164,
        "text": "Invoker as mid usually has Bloodslinger around 3:29 (51% of 110 games)"
@@ -5434,6 +5514,10 @@
      "games": 17,
      "enemy": [
       {
+       "at": 75,
+       "text": "Invoker as hard support is dangerous early: at level 2, around 1:35, they join kills 2.0 times as often as other hard support heroes at that level. Play carefully until then is past (8 games)"
+      },
+      {
        "at": 460,
        "text": "Invoker as hard support leaves lane to gank: in 41% of 17 high-level games they join a kill in another lane before 10:00, first around 9:10. Watch for them going missing"
       },
@@ -5479,7 +5563,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Jakiro wins the lane in 46% of 22 top-bracket games. Play the lane safely and ask for help"
+     "text": "Jakiro wins the lane in 46% of 22 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 419,
@@ -5553,7 +5637,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Jakiro as hard support wins the lane in 46% of 22 top-bracket games. Play the lane safely and ask for help"
+       "text": "Jakiro as hard support wins the lane in 46% of 22 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 419,
@@ -5730,7 +5814,7 @@
    "enemy": [
     {
      "at": 210,
-     "text": "Keeper of the Light usually has Urn of Shadows around 4:15 (80% of 15 games)"
+     "text": "Keeper of the Light usually has Urn of Shadows around 4:15 (80% of 15 games). It is a power spike: they join 2.1 kills in the four minutes after it, against 0.5 before"
     },
     {
      "at": 341,
@@ -5769,7 +5853,7 @@
      "enemy": [
       {
        "at": 210,
-       "text": "Keeper of the Light as mid usually has Urn of Shadows around 4:15 (80% of 15 games)"
+       "text": "Keeper of the Light as mid usually has Urn of Shadows around 4:15 (80% of 15 games). It is a power spike: they join 1.7 kills in the four minutes after it, against 0.2 before"
       },
       {
        "at": 310,
@@ -5853,7 +5937,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Kez wins the lane in 40% of 42 top-bracket games. Play the lane safely and ask for help"
+     "text": "Kez wins the lane in 40% of 42 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 300,
@@ -5892,7 +5976,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Kez as carry wins the lane in 40% of 42 top-bracket games. Play the lane safely and ask for help"
+       "text": "Kez as carry wins the lane in 40% of 42 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 300,
@@ -6212,7 +6296,7 @@
     },
     {
      "at": 840,
-     "text": "Legion Commander usually has Blink Dagger around 14:45 (100% of 32 games)"
+     "text": "Legion Commander usually has Blink Dagger around 14:45 (100% of 32 games). It is a power spike: they join 3.4 kills in the four minutes after it, against 1.8 before"
     },
     {
      "at": 900,
@@ -6255,7 +6339,7 @@
       },
       {
        "at": 758,
-       "text": "Legion Commander as carry usually has Blink Dagger around 13:23 (92% of 13 games)"
+       "text": "Legion Commander as carry usually has Blink Dagger around 13:23 (92% of 13 games). It is a power spike: they join 3.7 kills in the four minutes after it, against 1.8 before"
       },
       {
        "at": 804,
@@ -6298,7 +6382,7 @@
       },
       {
        "at": 840,
-       "text": "Legion Commander as offlane usually has Blink Dagger around 14:45 (100% of 32 games)"
+       "text": "Legion Commander as offlane usually has Blink Dagger around 14:45 (100% of 32 games). It is a power spike: they join 3.5 kills in the four minutes after it, against 2.0 before"
       },
       {
        "at": 900,
@@ -6412,7 +6496,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Lich wins the lane in 49% of 63 top-bracket games. Play the lane safely and ask for help"
+     "text": "Lich wins the lane in 49% of 63 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 300,
@@ -6494,7 +6578,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Lich as hard support wins the lane in 49% of 63 top-bracket games. Play the lane safely and ask for help"
+       "text": "Lich as hard support wins the lane in 49% of 63 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 300,
@@ -6627,7 +6711,7 @@
       },
       {
        "at": 1008,
-       "text": "Lifestealer as offlane usually has Radiance around 17:33 (81% of 31 games)"
+       "text": "Lifestealer as offlane usually has Radiance around 17:33 (81% of 31 games). It is a power spike: they join 2.4 kills in the four minutes after it, against 1.0 before"
       },
       {
        "at": 1204,
@@ -6635,7 +6719,7 @@
       },
       {
        "at": 1876,
-       "text": "Lifestealer as offlane usually has Aghanim's Scepter around 32:01 (45% of 31 games)"
+       "text": "Lifestealer as offlane usually has Aghanim's Scepter around 32:01 (45% of 31 games). It is a power spike: they join 3.1 kills in the four minutes after it, against 1.3 before"
       }
      ],
      "own": [
@@ -6892,7 +6976,7 @@
     },
     {
      "at": 1034,
-     "text": "Lone Druid usually has Mjollnir around 17:59 (100% of 3 games)"
+     "text": "Lone Druid usually has Mjollnir around 17:59 (100% of 3 games). It is a power spike: they join 2.5 kills in the four minutes after it, against 1.1 before"
     }
    ],
    "own": [
@@ -6931,7 +7015,7 @@
       },
       {
        "at": 1034,
-       "text": "Lone Druid as carry usually has Mjollnir around 17:59 (100% of 3 games)"
+       "text": "Lone Druid as carry usually has Mjollnir around 17:59 (100% of 3 games). It is a power spike: they join 2.4 kills in the four minutes after it, against 1.2 before"
       }
      ],
      "own": [
@@ -7268,6 +7352,10 @@
    },
    "enemy": [
     {
+     "at": 374,
+     "text": "Magnus is dangerous early: at level 5, around 6:34, they join kills 1.7 times as often as other offlane heroes at that level. Play carefully until then is past (15 games)"
+    },
+    {
      "at": 428,
      "text": "Magnus usually reaches level 6 around 7:38 and first uses Reverse Polarity about 2 minutes later. 75% of their Reverse Polarity casts come in a fight with a kill, so expect it the moment a fight starts (55 games)"
     },
@@ -7328,7 +7416,7 @@
       },
       {
        "at": 1063,
-       "text": "Magnus as carry usually has Blink Dagger around 18:28 (100% of 3 games)"
+       "text": "Magnus as carry usually has Blink Dagger around 18:28 (100% of 3 games). It is a power spike: they join 3.2 kills in the four minutes after it, against 1.5 before"
       }
      ],
      "own": [
@@ -7359,7 +7447,7 @@
       },
       {
        "at": 679,
-       "text": "Magnus as mid usually has Blink Dagger around 12:04 (100% of 38 games)"
+       "text": "Magnus as mid usually has Blink Dagger around 12:04 (100% of 38 games). It is a power spike: they join 3.4 kills in the four minutes after it, against 1.7 before"
       },
       {
        "at": 1041,
@@ -7388,6 +7476,10 @@
     "3": {
      "games": 67,
      "enemy": [
+      {
+       "at": 374,
+       "text": "Magnus as offlane is dangerous early: at level 5, around 6:34, they join kills 1.7 times as often as other offlane heroes at that level. Play carefully until then is past (15 games)"
+      },
       {
        "at": 453,
        "text": "Magnus as offlane usually reaches level 6 around 8:03 and first uses Reverse Polarity about 3 minutes later. 82% of their Reverse Polarity casts come in a fight with a kill, so expect it the moment a fight starts (15 games)"
@@ -7737,7 +7829,7 @@
       },
       {
        "at": 928,
-       "text": "Mars as offlane usually has Blink Dagger around 16:13 (94% of 50 games)"
+       "text": "Mars as offlane usually has Blink Dagger around 16:13 (94% of 50 games). It is a power spike: they join 2.9 kills in the four minutes after it, against 1.7 before"
       },
       {
        "at": 1191,
@@ -7792,7 +7884,7 @@
     },
     {
      "at": 975,
-     "text": "Medusa usually has Manta Style around 17:00 (80% of 15 games)"
+     "text": "Medusa usually has Manta Style around 17:00 (80% of 15 games). It is a power spike: they join 1.1 kills in the four minutes after it, against 0.3 before"
     },
     {
      "at": 1373,
@@ -7835,7 +7927,7 @@
       },
       {
        "at": 975,
-       "text": "Medusa as carry usually has Manta Style around 17:00 (80% of 15 games)"
+       "text": "Medusa as carry usually has Manta Style around 17:00 (80% of 15 games). It is a power spike: they join 1.3 kills in the four minutes after it, against 0.4 before"
       },
       {
        "at": 1373,
@@ -8092,7 +8184,7 @@
     },
     {
      "at": 980,
-     "text": "Monkey King usually has Radiance around 17:05 (82% of 98 games)"
+     "text": "Monkey King usually has Radiance around 17:05 (82% of 98 games). It is a power spike: they join 2.2 kills in the four minutes after it, against 1.2 before"
     },
     {
      "at": 1383,
@@ -8127,7 +8219,7 @@
       },
       {
        "at": 980,
-       "text": "Monkey King as carry usually has Radiance around 17:05 (82% of 98 games)"
+       "text": "Monkey King as carry usually has Radiance around 17:05 (82% of 98 games). It is a power spike: they join 2.3 kills in the four minutes after it, against 1.1 before"
       },
       {
        "at": 1383,
@@ -8879,6 +8971,10 @@
    },
    "enemy": [
     {
+     "at": 378,
+     "text": "Night Stalker is dangerous early: at level 5, around 6:38, they join kills 1.8 times as often as other offlane heroes at that level. Play carefully until then is past (14 games)"
+    },
+    {
      "at": 441,
      "text": "Night Stalker usually reaches level 6 around 7:51 and first uses Dark Ascension about 1 minute later. 67% of their Dark Ascension casts come in a fight with a kill, so expect it the moment a fight starts (19 games)"
     },
@@ -8965,6 +9061,10 @@
      "games": 42,
      "enemy": [
       {
+       "at": 378,
+       "text": "Night Stalker as offlane is dangerous early: at level 5, around 6:38, they join kills 1.8 times as often as other offlane heroes at that level. Play carefully until then is past (14 games)"
+      },
+      {
        "at": 452,
        "text": "Night Stalker as offlane usually reaches level 6 around 8:02 and first uses Dark Ascension about 1 minute later. 65% of their Dark Ascension casts come in a fight with a kill, so expect it the moment a fight starts (14 games)"
       },
@@ -8974,7 +9074,7 @@
       },
       {
        "at": 850,
-       "text": "Night Stalker as offlane usually has Echo Sabre around 14:55 (65% of 37 games)"
+       "text": "Night Stalker as offlane usually has Echo Sabre around 14:55 (65% of 37 games). It is a power spike: they join 3.2 kills in the four minutes after it, against 1.8 before"
       },
       {
        "at": 900,
@@ -9310,6 +9410,10 @@
      "games": 20,
      "enemy": [
       {
+       "at": 168,
+       "text": "Ogre Magi as soft support is dangerous early: at level 3, around 3:08, they join kills 1.6 times as often as other soft support heroes at that level. Play carefully until then is past (11 games)"
+      },
+      {
        "at": 604,
        "text": "Ogre Magi as soft support usually has Arcane Boots around 10:49 (62% of 13 games)"
       },
@@ -9498,7 +9602,7 @@
       },
       {
        "at": 855,
-       "text": "Omniknight as offlane usually has Echo Sabre around 15:00 (93% of 69 games)"
+       "text": "Omniknight as offlane usually has Echo Sabre around 15:00 (93% of 69 games). It is a power spike: they join 2.7 kills in the four minutes after it, against 1.5 before"
       },
       {
        "at": 900,
@@ -9795,11 +9899,11 @@
       },
       {
        "at": 782,
-       "text": "Pangolier as offlane usually has Diffusal Blade around 13:47 (92% of 13 games)"
+       "text": "Pangolier as offlane usually has Diffusal Blade around 13:47 (92% of 13 games). It is a power spike: they join 2.2 kills in the four minutes after it, against 1.2 before"
       },
       {
        "at": 1152,
-       "text": "Pangolier as offlane usually has Blink Dagger around 19:57 (77% of 13 games)"
+       "text": "Pangolier as offlane usually has Blink Dagger around 19:57 (77% of 13 games). It is a power spike: they join 3.4 kills in the four minutes after it, against 1.9 before"
       },
       {
        "at": 1200,
@@ -9903,6 +10007,10 @@
      "games": 34,
      "enemy": [
       {
+       "at": 60,
+       "text": "Phantom Assassin as offlane is dangerous early: at level 2, around 1:20, they join kills 1.7 times as often as other offlane heroes at that level. Play carefully until then is past (10 games)"
+      },
+      {
        "at": 600,
        "text": "Phantom Assassin as offlane mostly farms between 10 and 15 minutes and rarely fights, spending 43% of that time in their safe lane. Pressure them or take objectives elsewhere (34 high-level games)"
       },
@@ -9920,7 +10028,7 @@
       },
       {
        "at": 1540,
-       "text": "Phantom Assassin as offlane usually has Black King Bar around 26:25 (82% of 34 games)"
+       "text": "Phantom Assassin as offlane usually has Black King Bar around 26:25 (82% of 34 games). It is a power spike: they join 3.2 kills in the four minutes after it, against 1.8 before"
       }
      ],
      "own": [
@@ -10041,7 +10149,7 @@
       },
       {
        "at": 1483,
-       "text": "Phantom Lancer as offlane usually has Aghanim's Scepter around 25:28 (80% of 30 games)"
+       "text": "Phantom Lancer as offlane usually has Aghanim's Scepter around 25:28 (80% of 30 games). It is a power spike: they join 2.1 kills in the four minutes after it, against 0.8 before"
       }
      ],
      "own": [
@@ -10232,7 +10340,7 @@
       },
       {
        "at": 744,
-       "text": "Primal Beast as carry usually has Blink Dagger around 13:09 (82% of 11 games)"
+       "text": "Primal Beast as carry usually has Blink Dagger around 13:09 (82% of 11 games). It is a power spike: they join 3.7 kills in the four minutes after it, against 2.1 before"
       },
       {
        "at": 900,
@@ -10265,6 +10373,10 @@
     "2": {
      "games": 54,
      "enemy": [
+      {
+       "at": 260,
+       "text": "Primal Beast as mid is dangerous early: at level 5, around 4:40, they join kills 1.7 times as often as other mid heroes at that level. Play carefully until then is past (19 games)"
+      },
       {
        "at": 393,
        "text": "Primal Beast as mid leaves lane to gank: in 26% of 54 high-level games they join a kill in another lane before 10:00, first around 8:03, most often their off lane, which is your safe lane. Watch for them going missing"
@@ -10514,6 +10626,10 @@
     "3": {
      "games": 30,
      "enemy": [
+      {
+       "at": 232,
+       "text": "Pudge as offlane is dangerous early: at level 4, around 4:12, they join kills 1.8 times as often as other offlane heroes at that level. Play carefully until then is past (11 games)"
+      },
       {
        "at": 959,
        "text": "Pudge as offlane usually has Blink Dagger around 16:44 (69% of 29 games)"
@@ -11075,6 +11191,10 @@
      "games": 31,
      "enemy": [
       {
+       "at": 57,
+       "text": "Riki as carry is dangerous early: at level 2, around 1:17, they join kills 1.8 times as often as other carry heroes at that level. Play carefully until then is past (14 games)"
+      },
+      {
        "at": 600,
        "text": "Riki as carry is very active between 10 and 15 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (31 high-level games)"
       },
@@ -11154,7 +11274,7 @@
      "enemy": [
       {
        "at": 792,
-       "text": "Riki as offlane usually has Diffusal Blade around 13:57 (100% of 3 games)"
+       "text": "Riki as offlane usually has Diffusal Blade around 13:57 (100% of 3 games). It is a power spike: they join 3.2 kills in the four minutes after it, against 1.5 before"
       },
       {
        "at": 900,
@@ -11334,6 +11454,10 @@
      "games": 18,
      "enemy": [
       {
+       "at": 226,
+       "text": "Rubick as mid is dangerous early: at level 5, around 4:06, they join kills 1.7 times as often as other mid heroes at that level. Play carefully until then is past (8 games)"
+      },
+      {
        "at": 814,
        "text": "Rubick as mid usually has Phylactery around 14:19 (50% of 20 games)"
       },
@@ -11445,7 +11569,7 @@
     },
     {
      "at": 943,
-     "text": "Sand King usually has Aghanim's Scepter around 16:28 (100% of 66 games)"
+     "text": "Sand King usually has Aghanim's Scepter around 16:28 (100% of 66 games). It is a power spike: they join 3.2 kills in the four minutes after it, against 1.9 before"
     },
     {
      "at": 1321,
@@ -11475,6 +11599,10 @@
      "games": 31,
      "enemy": [
       {
+       "at": 70,
+       "text": "Sand King as carry is dangerous early: at level 2, around 1:30, they join kills 2.6 times as often as other carry heroes at that level. Play carefully until then is past (9 games)"
+      },
+      {
        "at": 432,
        "text": "Sand King as carry usually reaches level 6 around 7:42 and first uses Epicenter about 8 minutes later. 75% of their Epicenter casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
       },
@@ -11484,7 +11612,7 @@
       },
       {
        "at": 947,
-       "text": "Sand King as carry usually has Aghanim's Scepter around 16:32 (100% of 31 games)"
+       "text": "Sand King as carry usually has Aghanim's Scepter around 16:32 (100% of 31 games). It is a power spike: they join 3.8 kills in the four minutes after it, against 2.0 before"
       },
       {
        "at": 1337,
@@ -11523,7 +11651,7 @@
       },
       {
        "at": 943,
-       "text": "Sand King as mid usually has Aghanim's Scepter around 16:28 (100% of 66 games)"
+       "text": "Sand King as mid usually has Aghanim's Scepter around 16:28 (100% of 66 games). It is a power spike: they join 3.3 kills in the four minutes after it, against 1.9 before"
       },
       {
        "at": 1321,
@@ -11884,6 +12012,10 @@
      "games": 15,
      "enemy": [
       {
+       "at": 74,
+       "text": "Timbersaw as carry is dangerous early: at level 2, around 1:34, they join kills 1.7 times as often as other carry heroes at that level. Play carefully until then is past (9 games)"
+      },
+      {
        "at": 300,
        "text": "Timbersaw as carry mostly farms between 5 and 10 minutes and rarely fights, spending 68% of that time in their off lane. Pressure them or take objectives elsewhere (15 high-level games)"
       },
@@ -11897,7 +12029,7 @@
       },
       {
        "at": 1354,
-       "text": "Timbersaw as carry usually has Black King Bar around 23:19 (60% of 15 games)"
+       "text": "Timbersaw as carry usually has Black King Bar around 23:19 (60% of 15 games). It is a power spike: they join 3.1 kills in the four minutes after it, against 1.1 before"
       }
      ],
      "own": [
@@ -12008,7 +12140,11 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Silencer wins the lane in 56% of 23 top-bracket games. Play the lane safely and ask for help"
+     "text": "Silencer wins the lane in 56% of 23 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
+    },
+    {
+     "at": 178,
+     "text": "Silencer is dangerous early: at level 3, around 3:18, they join kills 1.6 times as often as other soft support heroes at that level. Play carefully until then is past (11 games)"
     },
     {
      "at": 352,
@@ -12073,6 +12209,10 @@
      "games": 35,
      "enemy": [
       {
+       "at": 178,
+       "text": "Silencer as soft support is dangerous early: at level 3, around 3:18, they join kills 1.6 times as often as other soft support heroes at that level. Play carefully until then is past (11 games)"
+      },
+      {
        "at": 269,
        "text": "Silencer as soft support usually has Bloodslinger around 5:14 (50% of 20 games)"
       },
@@ -12105,7 +12245,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Silencer as hard support wins the lane in 56% of 23 top-bracket games. Play the lane safely and ask for help"
+       "text": "Silencer as hard support wins the lane in 56% of 23 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 300,
@@ -12114,6 +12254,10 @@
       {
        "at": 352,
        "text": "Silencer as hard support usually has Bloodslinger around 6:37 (65% of 23 games)"
+      },
+      {
+       "at": 416,
+       "text": "Silencer as hard support is dangerous early: at level 5, around 7:16, they join kills 1.9 times as often as other hard support heroes at that level. Play carefully until then is past (10 games)"
       },
       {
        "at": 515,
@@ -12149,7 +12293,11 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Wraith King wins the lane in 48% of 29 top-bracket games. Play the lane safely and ask for help"
+     "text": "Wraith King wins the lane in 48% of 29 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
+    },
+    {
+     "at": 340,
+     "text": "Wraith King is dangerous early: at level 5, around 6:00, they join kills 1.9 times as often as other carry heroes at that level. Play carefully until then is past (13 games)"
     },
     {
      "at": 447,
@@ -12188,11 +12336,15 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Wraith King as carry wins the lane in 48% of 29 top-bracket games. Play the lane safely and ask for help"
+       "text": "Wraith King as carry wins the lane in 48% of 29 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 300,
        "text": "Wraith King as carry is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (34 high-level games)"
+      },
+      {
+       "at": 340,
+       "text": "Wraith King as carry is dangerous early: at level 5, around 6:00, they join kills 1.9 times as often as other carry heroes at that level. Play carefully until then is past (13 games)"
       },
       {
        "at": 447,
@@ -12231,7 +12383,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Wraith King as offlane wins the lane in 40% of 20 top-bracket games. Play the lane safely and ask for help"
+       "text": "Wraith King as offlane wins the lane in 40% of 20 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 466,
@@ -12243,7 +12395,7 @@
       },
       {
        "at": 782,
-       "text": "Wraith King as offlane usually has Armlet around 13:47 (55% of 20 games)"
+       "text": "Wraith King as offlane usually has Armlet around 13:47 (55% of 20 games). It is a power spike: they join 1.7 kills in the four minutes after it, against 0.9 before"
       },
       {
        "at": 903,
@@ -12289,6 +12441,10 @@
     {
      "at": 265,
      "text": "Skywrath Mage usually has Bloodslinger around 5:10 (42% of 40 games)"
+    },
+    {
+     "at": 405,
+     "text": "Skywrath Mage is dangerous early: at level 5, around 7:05, they join kills 1.6 times as often as other soft support heroes at that level. Play carefully until then is past (17 games)"
     },
     {
      "at": 745,
@@ -12365,6 +12521,10 @@
        "text": "Skywrath Mage as soft support usually has Bloodslinger around 5:10 (42% of 40 games)"
       },
       {
+       "at": 405,
+       "text": "Skywrath Mage as soft support is dangerous early: at level 5, around 7:05, they join kills 1.6 times as often as other soft support heroes at that level. Play carefully until then is past (17 games)"
+      },
+      {
        "at": 745,
        "text": "Skywrath Mage as soft support usually has Arcane Boots around 13:10 (68% of 40 games)"
       },
@@ -12395,6 +12555,10 @@
     "5": {
      "games": 25,
      "enemy": [
+      {
+       "at": 68,
+       "text": "Skywrath Mage as hard support is dangerous early: at level 2, around 1:28, they join kills 1.8 times as often as other hard support heroes at that level. Play carefully until then is past (12 games)"
+      },
       {
        "at": 300,
        "text": "Skywrath Mage as hard support is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (25 high-level games)"
@@ -12445,7 +12609,7 @@
     },
     {
      "at": 791,
-     "text": "Slardar usually has Blink Dagger around 13:56 (100% of 16 games)"
+     "text": "Slardar usually has Blink Dagger around 13:56 (100% of 16 games). It is a power spike: they join 2.8 kills in the four minutes after it, against 1.4 before"
     },
     {
      "at": 900,
@@ -12484,7 +12648,7 @@
       },
       {
        "at": 791,
-       "text": "Slardar as offlane usually has Blink Dagger around 13:56 (100% of 16 games)"
+       "text": "Slardar as offlane usually has Blink Dagger around 13:56 (100% of 16 games). It is a power spike: they join 2.8 kills in the four minutes after it, against 1.5 before"
       },
       {
        "at": 900,
@@ -12530,7 +12694,7 @@
    "enemy": [
     {
      "at": 785,
-     "text": "Slark usually has Diffusal Blade around 13:50 (83% of 66 games)"
+     "text": "Slark usually has Diffusal Blade around 13:50 (83% of 66 games). It is a power spike: they join 2.9 kills in the four minutes after it, against 1.5 before"
     },
     {
      "at": 1357,
@@ -12561,7 +12725,7 @@
      "enemy": [
       {
        "at": 785,
-       "text": "Slark as carry usually has Diffusal Blade around 13:50 (83% of 66 games)"
+       "text": "Slark as carry usually has Diffusal Blade around 13:50 (83% of 66 games). It is a power spike: they join 3.1 kills in the four minutes after it, against 1.3 before"
       },
       {
        "at": 1357,
@@ -12590,6 +12754,10 @@
     "2": {
      "games": 22,
      "enemy": [
+      {
+       "at": 250,
+       "text": "Slark as mid is dangerous early: at level 5, around 4:30, they join kills 1.9 times as often as other mid heroes at that level. Play carefully until then is past (9 games)"
+      },
       {
        "at": 437,
        "text": "Slark as mid leaves lane to gank: in 32% of 22 high-level games they join a kill in another lane before 10:00, first around 8:47, most often their safe lane, which is your off lane. Watch for them going missing"
@@ -12635,7 +12803,7 @@
       },
       {
        "at": 906,
-       "text": "Slark as offlane usually has Diffusal Blade around 15:51 (67% of 6 games)"
+       "text": "Slark as offlane usually has Diffusal Blade around 15:51 (67% of 6 games). It is a power spike: they join 2.3 kills in the four minutes after it, against 1.3 before"
       },
       {
        "at": 1722,
@@ -12674,6 +12842,10 @@
     "5": 0.33
    },
    "enemy": [
+    {
+     "at": 78,
+     "text": "Snapfire is dangerous early: at level 2, around 1:38, they join kills 1.8 times as often as other hard support heroes at that level. Play carefully until then is past (10 games)"
+    },
     {
      "at": 377,
      "text": "Snapfire usually has Bloodslinger around 7:02 (43% of 14 games)"
@@ -12779,6 +12951,10 @@
     "5": {
      "games": 18,
      "enemy": [
+      {
+       "at": 78,
+       "text": "Snapfire as hard support is dangerous early: at level 2, around 1:38, they join kills 1.8 times as often as other hard support heroes at that level. Play carefully until then is past (10 games)"
+      },
       {
        "at": 300,
        "text": "Snapfire as hard support is very active between 5 and 10 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (18 high-level games)"
@@ -12897,7 +13073,7 @@
       },
       {
        "at": 1134,
-       "text": "Sniper as mid usually has Aghanim's Scepter around 19:39 (50% of 40 games)"
+       "text": "Sniper as mid usually has Aghanim's Scepter around 19:39 (50% of 40 games). It is a power spike: they join 3.3 kills in the four minutes after it, against 2.0 before"
       },
       {
        "at": 1428,
@@ -13339,7 +13515,7 @@
       },
       {
        "at": 1044,
-       "text": "Sven as carry usually has Blink Dagger around 18:09 (96% of 86 games)"
+       "text": "Sven as carry usually has Blink Dagger around 18:09 (96% of 86 games). It is a power spike: they join 2.5 kills in the four minutes after it, against 1.4 before"
       }
      ],
      "own": [
@@ -13504,7 +13680,7 @@
     },
     {
      "at": 1132,
-     "text": "Templar Assassin usually has Blink Dagger around 19:37 (100% of 15 games)"
+     "text": "Templar Assassin usually has Blink Dagger around 19:37 (100% of 15 games). It is a power spike: they join 2.5 kills in the four minutes after it, against 1.2 before"
     }
    ],
    "own": [
@@ -13543,7 +13719,7 @@
       },
       {
        "at": 1132,
-       "text": "Templar Assassin as carry usually has Blink Dagger around 19:37 (100% of 15 games)"
+       "text": "Templar Assassin as carry usually has Blink Dagger around 19:37 (100% of 15 games). It is a power spike: they join 2.5 kills in the four minutes after it, against 1.1 before"
       }
      ],
      "own": [
@@ -13574,7 +13750,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Terrorblade wins the lane in 42% of 19 top-bracket games. Play the lane safely and ask for help"
+     "text": "Terrorblade wins the lane in 42% of 19 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 449,
@@ -13621,7 +13797,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Terrorblade as carry wins the lane in 42% of 19 top-bracket games. Play the lane safely and ask for help"
+       "text": "Terrorblade as carry wins the lane in 42% of 19 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 443,
@@ -13674,6 +13850,10 @@
     "3": 1.0
    },
    "enemy": [
+    {
+     "at": 65,
+     "text": "Tidehunter is dangerous early: at level 2, around 1:25, they join kills 2.9 times as often as other offlane heroes at that level. Play carefully until then is past (9 games)"
+    },
     {
      "at": 300,
      "text": "Tidehunter mostly farms between 5 and 10 minutes and rarely fights, spending 67% of that time in their off lane. Pressure them or take objectives elsewhere (55 high-level games)"
@@ -13731,7 +13911,7 @@
       },
       {
        "at": 1060,
-       "text": "Tidehunter as carry usually has Blink Dagger around 18:25 (100% of 13 games)"
+       "text": "Tidehunter as carry usually has Blink Dagger around 18:25 (100% of 13 games). It is a power spike: they join 3.7 kills in the four minutes after it, against 1.6 before"
       },
       {
        "at": 1624,
@@ -13756,6 +13936,10 @@
     "3": {
      "games": 36,
      "enemy": [
+      {
+       "at": 65,
+       "text": "Tidehunter as offlane is dangerous early: at level 2, around 1:25, they join kills 2.9 times as often as other offlane heroes at that level. Play carefully until then is past (9 games)"
+      },
       {
        "at": 476,
        "text": "Tidehunter as offlane usually reaches level 6 around 8:26 and first uses Ravage about 2 minutes later. 71% of their Ravage casts come in a fight with a kill, so expect it the moment a fight starts (9 games)"
@@ -13817,7 +14001,7 @@
     },
     {
      "at": 687,
-     "text": "Tinker usually has Blink Dagger around 12:12 (100% of 22 games)"
+     "text": "Tinker usually has Blink Dagger around 12:12 (100% of 22 games). It is a power spike: they join 2.4 kills in the four minutes after it, against 0.5 before"
     },
     {
      "at": 1110,
@@ -13852,7 +14036,7 @@
       },
       {
        "at": 687,
-       "text": "Tinker as mid usually has Blink Dagger around 12:12 (100% of 22 games)"
+       "text": "Tinker as mid usually has Blink Dagger around 12:12 (100% of 22 games). It is a power spike: they join 2.3 kills in the four minutes after it, against 0.5 before"
       },
       {
        "at": 1110,
@@ -13894,7 +14078,7 @@
     },
     {
      "at": 1041,
-     "text": "Tiny usually has Blink Dagger around 18:06 (82% of 11 games)"
+     "text": "Tiny usually has Blink Dagger around 18:06 (82% of 11 games). It is a power spike: they join 3.4 kills in the four minutes after it, against 1.8 before"
     },
     {
      "at": 1183,
@@ -13933,7 +14117,7 @@
       },
       {
        "at": 1041,
-       "text": "Tiny as carry usually has Blink Dagger around 18:06 (82% of 11 games)"
+       "text": "Tiny as carry usually has Blink Dagger around 18:06 (82% of 11 games). It is a power spike: they join 3.2 kills in the four minutes after it, against 1.2 before"
       },
       {
        "at": 1183,
@@ -13960,7 +14144,7 @@
      "enemy": [
       {
        "at": 726,
-       "text": "Tiny as mid usually has Blink Dagger around 12:51 (100% of 11 games)"
+       "text": "Tiny as mid usually has Blink Dagger around 12:51 (100% of 11 games). It is a power spike: they join 3.3 kills in the four minutes after it, against 1.9 before"
       },
       {
        "at": 1052,
@@ -13990,12 +14174,16 @@
      "games": 15,
      "enemy": [
       {
+       "at": 61,
+       "text": "Tiny as offlane is dangerous early: at level 2, around 1:21, they join kills 1.7 times as often as other offlane heroes at that level. Play carefully until then is past (8 games)"
+      },
+      {
        "at": 900,
        "text": "Tiny as offlane is very active between 15 and 20 minutes, joining a kill about every 2 minutes. Expect ganks and keep a TP ready (15 high-level games)"
       },
       {
        "at": 957,
-       "text": "Tiny as offlane usually has Blink Dagger around 16:42 (100% of 7 games)"
+       "text": "Tiny as offlane usually has Blink Dagger around 16:42 (100% of 7 games). It is a power spike: they join 3.1 kills in the four minutes after it, against 1.6 before"
       },
       {
        "at": 1166,
@@ -14030,7 +14218,7 @@
       },
       {
        "at": 937,
-       "text": "Tiny as soft support usually has Blink Dagger around 16:22 (88% of 8 games)"
+       "text": "Tiny as soft support usually has Blink Dagger around 16:22 (88% of 8 games). It is a power spike: they join 4.8 kills in the four minutes after it, against 1.8 before"
       },
       {
        "at": 1853,
@@ -14111,7 +14299,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Troll Warlord wins the lane in 47% of 15 top-bracket games. Play the lane safely and ask for help"
+     "text": "Troll Warlord wins the lane in 47% of 15 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 427,
@@ -14154,7 +14342,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Troll Warlord as carry wins the lane in 47% of 15 top-bracket games. Play the lane safely and ask for help"
+       "text": "Troll Warlord as carry wins the lane in 47% of 15 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 431,
@@ -14334,6 +14522,10 @@
    },
    "enemy": [
     {
+     "at": 349,
+     "text": "Undying is dangerous early: at level 5, around 6:09, they join kills 1.7 times as often as other offlane heroes at that level. Play carefully until then is past (20 games)"
+    },
+    {
      "at": 483,
      "text": "Undying usually reaches level 6 around 8:33 and first uses Flesh Golem about 1 minute later. 67% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (63 games)"
     },
@@ -14369,6 +14561,10 @@
      "games": 14,
      "enemy": [
       {
+       "at": 66,
+       "text": "Undying as carry is dangerous early: at level 2, around 1:26, they join kills 2.2 times as often as other carry heroes at that level. Play carefully until then is past (10 games)"
+      },
+      {
        "at": 429,
        "text": "Undying as carry usually reaches level 6 around 7:39 and first uses Flesh Golem almost at once. 71% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (10 games)"
       },
@@ -14391,6 +14587,10 @@
     "3": {
      "games": 32,
      "enemy": [
+      {
+       "at": 349,
+       "text": "Undying as offlane is dangerous early: at level 5, around 6:09, they join kills 1.7 times as often as other offlane heroes at that level. Play carefully until then is past (20 games)"
+      },
       {
        "at": 461,
        "text": "Undying as offlane usually reaches level 6 around 8:11 and first uses Flesh Golem about 1 minute later. 65% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (20 games)"
@@ -14426,6 +14626,10 @@
     "4": {
      "games": 26,
      "enemy": [
+      {
+       "at": 69,
+       "text": "Undying as soft support is dangerous early: at level 2, around 1:29, they join kills 1.6 times as often as other soft support heroes at that level. Play carefully until then is past (18 games)"
+      },
       {
        "at": 516,
        "text": "Undying as soft support usually reaches level 6 around 9:06 and first uses Flesh Golem about 1 minute later. 62% of their Flesh Golem casts come in a fight with a kill, so expect it the moment a fight starts (18 games)"
@@ -14504,7 +14708,7 @@
     },
     {
      "at": 988,
-     "text": "Ursa usually has Blink Dagger around 17:13 (95% of 39 games)"
+     "text": "Ursa usually has Blink Dagger around 17:13 (95% of 39 games). It is a power spike: they join 2.9 kills in the four minutes after it, against 1.5 before"
     },
     {
      "at": 1273,
@@ -14749,7 +14953,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Venomancer as soft support wins the lane in 44% of 16 top-bracket games. Play the lane safely and ask for help"
+       "text": "Venomancer as soft support wins the lane in 44% of 16 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 364,
@@ -14832,6 +15036,10 @@
    },
    "enemy": [
     {
+     "at": 248,
+     "text": "Viper is dangerous early: at level 4, around 4:28, they join kills 1.8 times as often as other offlane heroes at that level. Play carefully until then is past (8 games)"
+    },
+    {
      "at": 699,
      "text": "Viper usually has Dragon Lance around 12:24 (57% of 14 games)"
     },
@@ -14882,8 +15090,12 @@
      "games": 17,
      "enemy": [
       {
+       "at": 248,
+       "text": "Viper as offlane is dangerous early: at level 4, around 4:28, they join kills 1.8 times as often as other offlane heroes at that level. Play carefully until then is past (8 games)"
+      },
+      {
        "at": 838,
-       "text": "Viper as offlane usually has Dragon Lance around 14:43 (55% of 11 games)"
+       "text": "Viper as offlane usually has Dragon Lance around 14:43 (55% of 11 games). It is a power spike: they join 2.4 kills in the four minutes after it, against 1.4 before"
       },
       {
        "at": 900,
@@ -15285,7 +15497,11 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Weaver as carry wins the lane in 50% of 22 top-bracket games. Play the lane safely and ask for help"
+       "text": "Weaver as carry wins the lane in 50% of 22 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
+      },
+      {
+       "at": 60,
+       "text": "Weaver as carry is dangerous early: at level 2, around 1:20, they join kills 3.0 times as often as other carry heroes at that level. Play carefully until then is past (13 games)"
       },
       {
        "at": 436,
@@ -15554,7 +15770,7 @@
       },
       {
        "at": 1535,
-       "text": "Windranger as offlane usually has Black King Bar around 26:20 (57% of 14 games)"
+       "text": "Windranger as offlane usually has Black King Bar around 26:20 (57% of 14 games). It is a power spike: they join 3.5 kills in the four minutes after it, against 2.2 before"
       }
      ],
      "own": [
@@ -15763,6 +15979,10 @@
    },
    "enemy": [
     {
+     "at": 174,
+     "text": "Io is dangerous early: at level 3, around 3:14, they join kills 1.8 times as often as other hard support heroes at that level. Play carefully until then is past (12 games)"
+    },
+    {
      "at": 480,
      "text": "Io usually reaches level 6 around 8:30 and first uses Relocate about 1 minute later (20 games)"
     },
@@ -15799,7 +16019,7 @@
       },
       {
        "at": 758,
-       "text": "Io as mid usually has Aghanim's Scepter around 13:23 (100% of 9 games)"
+       "text": "Io as mid usually has Aghanim's Scepter around 13:23 (100% of 9 games). It is a power spike: they join 2.9 kills in the four minutes after it, against 1.7 before"
       },
       {
        "at": 1241,
@@ -15856,6 +16076,10 @@
      "games": 17,
      "enemy": [
       {
+       "at": 174,
+       "text": "Io as hard support is dangerous early: at level 3, around 3:14, they join kills 1.8 times as often as other hard support heroes at that level. Play carefully until then is past (12 games)"
+      },
+      {
        "at": 545,
        "text": "Io as hard support usually reaches level 6 around 9:35 and first uses Relocate about 1 minute later (12 games)"
       },
@@ -15894,7 +16118,7 @@
    "enemy": [
     {
      "at": 30,
-     "text": "Witch Doctor wins the lane in 41% of 73 top-bracket games. Play the lane safely and ask for help"
+     "text": "Witch Doctor wins the lane in 41% of 73 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
     },
     {
      "at": 349,
@@ -15968,7 +16192,7 @@
      "enemy": [
       {
        "at": 30,
-       "text": "Witch Doctor as hard support wins the lane in 41% of 73 top-bracket games. Play the lane safely and ask for help"
+       "text": "Witch Doctor as hard support wins the lane in 41% of 73 top-bracket games. Keep the wave near your tower, farm safely and ask your support for pulls"
       },
       {
        "at": 349,

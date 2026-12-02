@@ -130,6 +130,9 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
 - **Enemy lineup**: once you pick the enemy heroes, tips follow from who they are. Invisible heroes → carry detection;
   big teamfight ultimates → spread out; hooks → stand behind creeps; Night Stalker → careful at 5:00; global ultimates;
   illusion heroes; healing-reliant heroes; passives that Break disables; fast pushers; silences.
+- **Losing the lane**: if at 5:00 your last hits are under 65% of the usual figure for your role, or you have died twice,
+  cores are told to let the wave come to the tower and farm there or ask for pulls and stacks; supports are told to pull
+  and stack. Uses your own last hits and deaths from the game feed.
 - **Last-hit check** for cores at 5, 10, 15 and 20 minutes against the median of pro and top-bracket players in the same
   position, from this repository's stats dataset (`benchmarks.json`, rebuilt with `python3 pipeline/stats.py --benchmarks`).
 
@@ -141,6 +144,12 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
   - "Grimstroke is very active between 5 and 10 minutes, joining a kill about every 2 minutes"
   - "Earthshaker usually has Blink Dagger around 10:42" and "… reaches level 6 around 5:56. Echo Slam will be available"
   - "High-level teams use their first smoke around 12:20"
+  - **Early power spikes**: "Batrider as offlane is dangerous early: at level 3, around 2:38, they join kills 2.2 times as
+    often as other offlane heroes at that level". The level (2-5) where the hero's kill involvement is at least 1.6 times
+    its position's norm, from matches with a full timeline.
+  - **Item power spikes**: an item-timing note adds "It is a power spike: they join 2.4 kills in the four minutes after it,
+    against 0.9 before" when the jump is at least 1.5 times what the position normally shows over the same minutes
+    (everyone fights more as the game goes on, so only the extra counts).
   - **Ganks**: "Death Prophet as mid leaves lane to gank: in 36% of 25 high-level games they join a kill in another lane
     before 10:00, first around 7:29, most often their safe lane, which is your off lane". Measured as kill involvement in
     a lane other than the one the hero spent minutes 1-4 in; shown for heroes that do it clearly more than others in that position.

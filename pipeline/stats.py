@@ -24,6 +24,7 @@ Line format (v2), times in game-clock seconds, positions in world units:
     inv: times of every kill or assist (kill involvement)
     smokes: times the hero used Smoke of Deceit
     ult: times the hero cast its ultimate (only in lines built from a full timeline; absent otherwise)
+    lv: times the hero reached levels 2-7 (-1 if never), for power spikes by level
   kills [[t, killer_slot (-1 = not a hero), victim_slot, x, y], ...]
   wards [[t, slot, type (0 obs, 1 sentry), x, y, lifetime_s or -1], ...]
   objectives [[t, type, team, name], ...]   type: building_kill | roshan_kill | tormentor_kill | aegis_*
@@ -129,6 +130,7 @@ def summarize(d):
         own = [w for w in d["wards"] if w["owner"] == h["slot"]]
         zone = "".join("D" if not s["alive"][k] else zone_of(s["x"][k], s["y"][k], h["team"]) for k in half if k is not None)
         lvl6 = next((round(T[k]) for k, v in enumerate(s["level"]) if v >= 6), -1)
+        lv = [next((round(T[k]) for k, v in enumerate(s["level"]) if v >= L), -1) for L in range(2, 8)]
         players.append({
             "hero": h["name"].replace("npc_dota_hero_", ""), "team": "radiant" if h["team"] == 2 else "dire",
             "lane": lane, "lane_xy": [lx, ly], "level": s["level"][-1], "kda": kda[h["slot"]],
@@ -136,7 +138,7 @@ def summarize(d):
             "lh": [s["lh"][k] for k in marks], "dn": [s["dn"][k] for k in marks],
             "items": items, "final": final, "neutral": neutral,
             "obs": sum(w["type"] == "obs" for w in own), "sentry": sum(w["type"] == "sentry" for w in own),
-            "lvl6": lvl6, "zone": zone, "inv": inv[h["slot"]], "smokes": smokes[h["slot"]], "ult": ults[h["slot"]],
+            "lvl6": lvl6, "zone": zone, "inv": inv[h["slot"]], "smokes": smokes[h["slot"]], "ult": ults[h["slot"]], "lv": lv,
         })
     for team in ("radiant", "dire"):
         pos, ranked = position_of([p for p in players if p["team"] == team])
