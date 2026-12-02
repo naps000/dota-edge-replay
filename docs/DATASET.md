@@ -49,7 +49,7 @@ Every browsable match is stored as two **DETL v2** files (spec: `pipeline/datase
   integer deltas, byte-shuffled for x/y/xp and zstd-19 compressed. Median ≈115 KB.
 - `<id>.creeps.detl`: creep, Roshan and Tormentor tracks (schema-3 tracks as columnar binary). Median ≈119 KB. The viewer loads it after the core.
 - Both decode to **exactly** the schema-3 JSON that `parser/cmd/extract` writes (checked in Python for every file by `timeline_codec.verify`,
-  and in TypeScript by `pipeline/dataset/verify_detl_ts.mts`). For comparison, the gzipped schema-3 JSON is ≈308 KB median (394 published matches: 46.8 MB core + 49.1 MB creeps on Blob vs 125.7 MB as json.gz).
+  and in TypeScript by `pipeline/dataset/verify_detl_ts.mts`). For comparison, the gzipped schema-3 JSON is ≈309 KB median (678 published matches: 80.5 MB core + 84.9 MB creeps on Blob vs 216.8 MB as json.gz).
 - Blob keys: `timelines/v2/<id>.core.detl` and `timelines/v2/<id>.creeps.detl`, public read, immutable (1-year cache).
 - `web/public/data/index.json` (in git) lists each match with `core` / `creeps` URLs and byte sizes; `web/public/data/matches/` is gone.
 
@@ -68,3 +68,9 @@ python3 publish_index.py --base https://<store>.public.blob.vercel-storage.com/ 
 python3 ../check_data.py [--fetch]         # index check (CI) / full decode check
 ```
 Python deps: numpy, pandas, pyarrow, zstandard. Node: `@vercel/blob` for the upload script only.
+
+## Status 2026-12-02 09:05 Asia/Manila (carry/mid expansion)
+678 browsable replays on Blob (50 pro, 416 Immortal, 199 Divine, 8 other high-MMR, 5 personal). +284 vs the previous 394.
+Every one of the 127 heroes has at least 15 full replays (min: Bane and Treant Protector at 15). Selection favoured carry (pos1) and mid (pos2) coverage as well as filling thin heroes.
+Resumable queue: `pipeline/dataset/build_replays3.py ids <file.json>` (skips already-extracted ids) plus `convert_timelines.py` / `upload_blob.mjs` (skips keys already in `blob_urls.json`).
+The GitHub Actions `BLOB_READ_WRITE_TOKEN` secret and `BLOB_BASE_URL` variable are still not set; they are needed for the manual ingest workflow.

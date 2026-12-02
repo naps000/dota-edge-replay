@@ -25,6 +25,15 @@ for br in ("pro", "immortal", "divine"):
     p = f"{ROOT}/derived/replays_b2/{br}.json"
     if os.path.exists(p):
         for mid in json.load(open(p)): brackets[str(mid)] = br
+if os.path.exists(f"{a.web}/index.json"):
+    for e in json.load(open(f"{a.web}/index.json")).get("matches", []):
+        if e.get("bracket"): brackets.setdefault(str(e["match_id"]), e["bracket"])
+# detail-folder fallback for new pubs not yet recorded in replays_b2
+for br in ("immortal", "divine"):
+    d = f"{ROOT}/raw/pubs/detail_{br}"
+    if os.path.isdir(d):
+        for fn in os.listdir(d):
+            if fn.endswith(".json.gz"): brackets.setdefault(fn.split(".")[0], br)
 out = []
 for mid, m in detl.items():
     tier = m.get("tier") or ("pro" if brackets.get(mid) == "pro" else "high_mmr" if mid in brackets else "personal")

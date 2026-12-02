@@ -1,31 +1,36 @@
 {
  "now": {
-  "replays": 394,
+  "replays": 678,
   "replays_by_tier": {
-   "high_mmr": 340,
+   "high_mmr": 623,
    "personal": 5,
-   "pro": 49
+   "pro": 50
   },
-  "stats_matches": 1020,
-  "stats_detailed": 981,
+  "stats_matches": 1296,
+  "stats_detailed": 1257,
   "stats_by_tier": {
    "pro": 99,
    "personal": 5,
-   "high_mmr": 916
+   "high_mmr": 1192
   },
   "stats_by_patch": {
    "7.42": 61,
-   "7.42a": 959
+   "7.42a": 1235
   },
   "date_from": 1795185007,
-  "date_to": 1796158792,
+  "date_to": 1796167155,
   "hero_profiles": 127,
-  "hero_role_profiles": 292,
-  "builds": 312,
-  "counter_heroes": 26,
+  "hero_role_profiles": 311,
+  "builds": 326,
+  "counter_heroes": 29,
   "draft_matches": 379846
  },
  "history": [
+  {
+   "date": "2026-12-02",
+   "commit": "30d8989",
+   "summary": "Hero guides for all 127 heroes: against, with and as each hero, per position"
+  },
   {
    "date": "2026-12-02",
    "commit": "09dba15",
