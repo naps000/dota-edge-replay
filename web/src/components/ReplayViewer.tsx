@@ -17,9 +17,10 @@ type Vision = "off" | "radiant" | "dire";
 
 type LayerKey = "backdrop" | "objectives" | "camps" | "creeps" | "wards" | "smokes" | "trails" | "labels";
 const LAYERS: [LayerKey, string][] = [
-  ["backdrop", "Terrain"], ["objectives", "Gates, Roshan, Tormentor, shrines"], ["camps", "Neutral camps"], ["creeps", "Creeps"], ["wards", "Wards"], ["smokes", "Smoke of Deceit"],
+  ["backdrop", "Terrain"], ["objectives", "Gates, Roshan, Tormentor, shrines"], ["camps", "Neutral camps"], ["creeps", "Creeps"], ["wards", "Wards and their range"], ["smokes", "Smoke of Deceit"],
   ["trails", "Trails"], ["labels", "Hero names"],
 ];
+const WARD = { obs: 1600, sentry: 1050 };   // game data: observer vision radius, sentry true-sight radius
 const SMOKE_COLOR = "#c58bff";
 const FEED_TYPES = new Set(["kill", "building_kill", "roshan_kill", "aegis_pickup", "aegis_stolen", "aegis_denied", "tormentor_kill"]);
 const SPEEDS = [1, 2, 4, 8, 16];
@@ -289,7 +290,15 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
       for (const w of d.wards) {
         if (t < w.t0 || (w.t1 != null && t >= w.t1)) continue;
         const [px, py] = P(w.x, w.y);
-        if (w.type === "obs") { g.fillStyle = "rgba(242,204,96,.07)"; g.beginPath(); g.arc(px, py, 1600 * k, 0, 7); g.fill(); }
+        // true to scale: an observer sees 1,600 around it; a sentry reveals invisible units and wards within 1,050 (no vision of its own)
+        const team = TEAM_COLOR[w.team] || "#aaa";
+        if (w.type === "obs") {
+          g.fillStyle = "rgba(242,204,96,.07)"; g.beginPath(); g.arc(px, py, WARD.obs * k, 0, 7); g.fill();
+          g.save(); g.globalAlpha = 0.45; g.strokeStyle = team; g.lineWidth = 1; g.stroke(); g.restore();
+        } else {
+          g.save(); g.fillStyle = "rgba(88,166,255,.06)"; g.strokeStyle = "#58a6ff"; g.globalAlpha = 0.8; g.lineWidth = 1; g.setLineDash([4, 4]);
+          g.beginPath(); g.arc(px, py, WARD.sentry * k, 0, 7); g.fill(); g.stroke(); g.restore();
+        }
         g.fillStyle = w.type === "obs" ? "#f2cc60" : "#58a6ff"; g.strokeStyle = TEAM_COLOR[w.team] || "#000"; g.lineWidth = 2;
         g.beginPath(); g.moveTo(px, py - R * 0.5); g.lineTo(px + R * 0.4, py + R * 0.3); g.lineTo(px - R * 0.4, py + R * 0.3); g.closePath(); g.fill(); g.stroke();
       }
@@ -337,7 +346,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
         if (s.team !== team || (s.death_t != null && t >= s.death_t)) continue;
         if (s.kind === "tower") see(s.x, s.y, night ? 800 : 1900); else if (s.kind === "ancient" || s.kind === "barracks" || s.kind === "fountain") see(s.x, s.y, 1200);
       }
-      for (const w of d.wards) { if (w.team === team && w.type === "obs" && t >= w.t0 && (w.t1 == null || t < w.t1)) see(w.x, w.y, 1600); }
+      for (const w of d.wards) { if (w.team === team && w.type === "obs" && t >= w.t0 && (w.t1 == null || t < w.t1)) see(w.x, w.y, WARD.obs); }
       if (C.t.length) {
         const si = idxAt(C.t, t);
         for (const id of C.bySample[si]) {
