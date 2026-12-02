@@ -59,6 +59,11 @@ var guidesJSON []byte
 //go:embed draft.json
 var draftJSON []byte
 
+// Small pictures of every hero's top-bar portrait, for reading the lineups from a screenshot (tools/gen_scan.py).
+//
+//go:embed scan.json
+var scanJSON []byte
+
 //go:embed benchmarks.json
 var benchJSON []byte
 
@@ -74,6 +79,7 @@ type config struct {
 	Unlock  bool    `json:"unlock"`  // true: buttons are always clickable; false: only in interact mode
 	Voice   *bool   `json:"voice"`   // spoken reminders (default on)
 	Feed    *bool   `json:"feed"`    // the one-line "coming up" list of hero notes (default on)
+	Scan    *bool   `json:"scan"`    // read the hero lineups from the screen when the game starts (default on)
 	// Guidance level: "full", "some", "custom" (Cats decides) or "notes" (silent, coming-up list only).
 	Level string          `json:"level"`
 	Cats  map[string]bool `json:"cats"`
@@ -773,7 +779,7 @@ func (s *server) publish(kind string, v any) {
 func (s *server) status() map[string]any {
 	return map[string]any{
 		"clock": s.clock, "state": s.state, "match": s.match, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
-		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice, "feed": s.cfg.Feed == nil || *s.cfg.Feed, "hotkeys": s.cfg.Hotkeys},
+		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice, "feed": s.cfg.Feed == nil || *s.cfg.Feed, "scan": s.cfg.Scan == nil || *s.cfg.Scan, "hotkeys": s.cfg.Hotkeys},
 		"upcoming": s.engine.Upcoming(s.hero, 5, func(cat string) bool { return s.cfg.Level == "notes" || s.allowed(cat) }),
 		"guidance": map[string]any{"level": s.cfg.Level, "cats": s.cfg.Cats, "categories": Categories},
 		"build":    s.buildView(), "buyback": s.buyback, "draft": s.draftView(),
@@ -927,6 +933,7 @@ func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/enemies", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Heroes []string `json:"heroes"`
+			Allies []string `json:"allies"` // optional: teammates read from the screen
 		}
 		if !jsonPost(w, r, &in) {
 			return
@@ -939,8 +946,20 @@ func (s *server) routes(mux *http.ServeMux) {
 				s.enemies = append(s.enemies, h)
 			}
 		}
+		if in.Allies != nil {
+			s.allies = nil
+			for _, h := range in.Allies {
+				if _, ok := s.heroes[h]; ok && len(s.allies) < 4 && !contains(s.enemies, h) {
+					s.allies = append(s.allies, h)
+				}
+			}
+		}
 		s.guessRoles()
 		s.publish("status", s.status())
+	})
+	mux.HandleFunc("/api/scan", func(w http.ResponseWriter, r *http.Request) { // portrait pictures for the screen reader
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(scanJSON)
 	})
 	// {"id": "enigma_black_hole"} starts that countdown (again = cancel). {"slot": 2} is the second enemy's
 	// ultimate, {"slot": 2, "buyback": true} their buyback. {"roshan": true} starts the Roshan timers.
@@ -1071,11 +1090,11 @@ func (s *server) routes(mux *http.ServeMux) {
 	// {"scale": 1.2, "opacity": 0.8, "unlock": false, "voice": true}: any subset; saved for next time.
 	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
-			Scale, Opacity      *float64
-			Unlock, Voice, Feed *bool
-			Level               *string
-			Cats                map[string]bool
-			Hotkeys             map[string]string // action -> accelerator; "" or "default" restores the default
+			Scale, Opacity            *float64
+			Unlock, Voice, Feed, Scan *bool
+			Level                     *string
+			Cats                      map[string]bool
+			Hotkeys                   map[string]string // action -> accelerator; "" or "default" restores the default
 		}
 		if !jsonPost(w, r, &in) {
 			return
@@ -1096,6 +1115,9 @@ func (s *server) routes(mux *http.ServeMux) {
 		}
 		if in.Feed != nil {
 			s.cfg.Feed = in.Feed
+		}
+		if in.Scan != nil {
+			s.cfg.Scan = in.Scan
 		}
 		if in.Level != nil {
 			if _, ok := Levels[*in.Level]; ok || *in.Level == "custom" {

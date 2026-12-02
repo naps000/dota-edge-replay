@@ -52,7 +52,8 @@ export default function Overlay() {
       <img className="shot" src="/overlay/draft.webp" alt="The draft panel: hero grid with picks marked, suggested bans and suggested picks" loading="lazy" />
       <ul>
         <li>The game does not send the draft to a player, so you click it in. The panel follows ranked All Pick in three steps: bans, enemy picks, then a last check in strategy time. Your own hero is read from the game.</li>
-        <li>If the game starts before all five enemies are entered, a hero picker opens once. It closes and locks after the fifth hero, or when you press Skip.</li>
+        <li>The heroes are also read from the screen by themselves: in strategy time and at the start of the game the overlay looks at the ten portraits in the top bar and fills in both teams. It only looks at a picture of the screen, never at the game. This is new and has only been tested on generated pictures; it can be switched off in the settings.</li>
+        <li>If the game starts and some enemies are still missing, a hero picker opens once. It closes and locks after the fifth hero, or when you press Skip.</li>
         <li><b>Ban suggestions</b>: the strongest heroes this patch, then heroes that counter the hero you mark as yours.</li>
         <li><b>Pick suggestions</b> for your position, from win rate, advantage against the enemy picks and synergy with allies.</li>
         <li>The enemies you enter carry into the match automatically.</li>

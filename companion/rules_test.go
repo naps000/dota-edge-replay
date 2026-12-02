@@ -389,7 +389,7 @@ func TestOverlayPageKeepsItsClickCode(t *testing.T) {
 	page := string(overlayHTML)
 	for _, need := range []string{
 		"const setClickable =", `addEventListener("mousemove"`, "function finishPicker()", "async function openPicker()",
-		"function drawGuide()", "async function renderDraft()", "function draftStep(", "window.setInteract =", "function toast(",
+		"function drawGuide()", "async function renderDraft()", "function draftStep(", "async function autoDetect(", "window.setInteract =", "function toast(",
 	} {
 		if !strings.Contains(page, need) {
 			t.Errorf("overlay.html lost %q", need)

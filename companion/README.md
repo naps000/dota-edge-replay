@@ -27,6 +27,15 @@ walks through ranked All Pick in three steps: bans, enemy picks, then a last che
 starts the overlay locks, so clicks go to Dota. If fewer than five enemy heroes were entered, a hero picker opens
 once; it closes and locks by itself after the fifth hero, or on Skip. The hero you lock in is read from the game.
 
+**The lineups are read from the screen.** In strategy time and at the start of the game the overlay takes a picture
+of the screen, finds the ten hero portraits in the top bar and fills in the enemies and allies by itself
+(`overlay/scan.js`). It looks only at the picture, as a recording tool would, and never at the game; the size of the
+portraits is worked out from your own hero, which the game reports. Heroes it is not sure about are left out and the
+picker asks for them. It can be switched off in the settings ("Detect the heroes from the screen"). The last top-bar
+picture and result are saved as `last-scan.png` and `last-scan.json` in the app's data folder
+(`%APPDATA%\DOTA EDGE Overlay`), to send along when a hero is detected wrongly. This part has been tested on
+generated pictures only, not yet on a real game.
+
 1. Unzip the overlay and run `DOTA EDGE Overlay.exe`. It starts the companion for you and lives in the system tray.
 2. Add `-gamestateintegration` to Dota 2's launch options (see above) and set Dota's display mode to **Borderless Window**
    (exclusive fullscreen hides every other window).

@@ -10,4 +10,6 @@ contextBridge.exposeInMainWorld("overlayShell", {
   setHotkeys: (keys) => ipcRenderer.send("hotkeys", keys),
   // open the settings page in the browser, where hotkeys can be changed (the overlay itself never takes the keyboard)
   openSettings: () => ipcRenderer.send("open-settings"),
+  // read the ten hero portraits from the top of the screen; resolves to {ok, slots: [{hero, side, score}]}
+  scanHeroes: (own) => ipcRenderer.invoke("scan", own),
 });

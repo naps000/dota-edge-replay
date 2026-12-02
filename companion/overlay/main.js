@@ -6,8 +6,11 @@
 //  - The window can never take keyboard focus (focusable: false), so a click on it cannot pull you out of the game.
 //  - It ignores the mouse entirely unless interact mode is on (Ctrl+Alt+Space) or "buttons always clickable" is set.
 //  - It cannot be closed by accident: closing is refused except through Quit in the tray menu.
+//  - The only thing it ever reads besides the companion is a screenshot of the top bar, to recognise the hero portraits.
 //  - If the companion process, the page or the renderer dies, it is restarted; the window stays on top.
-const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, nativeImage, screen, shell } = require("electron");
+const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, nativeImage, screen, shell, desktopCapturer } = require("electron");
+const fs = require("node:fs");
+const scan = require("./scan");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
 const http = require("node:http");
@@ -138,6 +141,30 @@ else app.whenReady().then(async () => {
     guide: "Control+Alt+G", roshan: "Control+Alt+R", tormentor: "Control+Alt+T", ult: "Control+Alt", buyback: "Control+Alt+Shift" });   // defaults until the page reports the saved ones
   ipcMain.on("hotkeys", (_e, keys) => { if (keys && typeof keys === "object") registerHotkeys(keys); });
   ipcMain.on("open-settings", () => shell.openExternal(`${URL}/#hotkeys`));
+
+  // Read the hero lineups from a picture of the screen (see scan.js). Nothing is read from the game itself.
+  let templates = null, scanning = false;
+  const getJSON = (pathname) => new Promise((resolve, reject) => http.get(`${URL}${pathname}`, (res) => {
+    let body = ""; res.setEncoding("utf8"); res.on("data", (d) => { body += d; }); res.on("end", () => { try { resolve(JSON.parse(body)); } catch (e) { reject(e); } });
+  }).on("error", reject));
+  ipcMain.handle("scan", async (_e, own) => {
+    if (scanning) return { ok: false, reason: "busy", slots: [] };
+    scanning = true;
+    try {
+      if (!templates) templates = scan.load(await getJSON("/api/scan"));
+      const display = screen.getPrimaryDisplay(), { width, height } = display.size, w = Math.min(1600, width);
+      const sources = await desktopCapturer.getSources({ types: ["screen"], thumbnailSize: { width: w, height: Math.round((height * w) / width) } });
+      const src = sources.find((x) => String(x.display_id) === String(display.id)) || sources[0];
+      if (!src || src.thumbnail.isEmpty()) return { ok: false, reason: "no screenshot", slots: [] };
+      const size = src.thumbnail.getSize(), result = await scan.detect(src.thumbnail.toBitmap(), size.width, size.height, templates, String(own || ""));
+      try {   // keep the last top-bar picture and result next to the settings, to send along when detection goes wrong
+        const dir = app.getPath("userData");
+        fs.writeFileSync(path.join(dir, "last-scan.png"), src.thumbnail.crop({ x: 0, y: 0, width: size.width, height: Math.ceil(size.height * 0.1) }).toPNG());
+        fs.writeFileSync(path.join(dir, "last-scan.json"), JSON.stringify({ own, size, result }, null, 1));
+      } catch { /* not important */ }
+      return result;
+    } catch (e) { return { ok: false, reason: String(e && e.message || e), slots: [] }; } finally { scanning = false; }
+  });
 
   ipcMain.on("clickable", (_e, on) => win && !win.isDestroyed() && win.setIgnoreMouseEvents(!on, { forward: true }));
   ipcMain.on("interact", (_e, on) => setInteract(on));

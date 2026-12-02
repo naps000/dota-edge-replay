@@ -142,6 +142,7 @@
     <label>Opacity <input type="range" id="opacity" min="0.25" max="1" step="0.05"><span id="opv"></span></label>
     <label class="check"><input type="checkbox" id="unlock"><span>Buttons always clickable (off: only while this panel is open)</span></label>
     <label class="check"><input type="checkbox" id="voice"><span>Spoken reminders</span></label>
+    <label class="check"><input type="checkbox" id="scanon"><span>Detect the heroes from the screen when the game starts (you can still click to correct)</span></label>
     <label class="check"><input type="checkbox" id="feedon"><span>Coming-up notes, one line each (lower right)</span></label>
     <table id="keys"></table>
     <button id="rebind" style="margin-top:8px;padding:4px 12px;font:inherit;color:#f3efe8;background:#181d24;border:1px solid #2f3843;border-radius:7px;cursor:pointer">Change hotkeys…</button>
@@ -259,6 +260,30 @@ async function openPicker() {
 }
 window.openPicker = openPicker;
 window.toggleMute = () => { muted = !muted; saveSetting({ voice: !muted }); if (muted && "speechSynthesis" in window) speechSynthesis.cancel(); show(muted ? "Voice muted" : "Voice on"); };
+// ---- automatic lineups: read the ten portraits at the top of the screen, so nobody has to click the enemies in ----
+const SCAN_TRIES = 4, SCAN_EVERY = 3500;
+let scan = { match: "", tries: 0, last: 0, busy: false, done: false };
+const canScan = () => inShell && !!window.overlayShell.scanHeroes && !(st.settings && st.settings.scan === false);
+async function autoDetect(live) {
+  if (!canScan() || !st.match) return;
+  if (scan.match !== st.match) scan = { match: st.match, tries: 0, last: 0, busy: false, done: false };
+  const own = (st.hero || "").replace("npc_dota_hero_", ""), strategy = /STRATEGY_TIME/.test(st.state || "");
+  if (scan.done || scan.busy || !own || !(strategy || live) || (st.enemies || []).length >= 5 || scan.tries >= SCAN_TRIES || Date.now() - scan.last < SCAN_EVERY) return;
+  if (live && st.clock > 120) { scan.tries = SCAN_TRIES; return; }   // only at the start: portraits of dead heroes go grey later
+  scan.busy = true; scan.last = Date.now();
+  let r = null; try { r = await window.overlayShell.scanHeroes(own); } catch { /* treated as nothing found */ }
+  scan.busy = false; scan.last = Date.now();
+  if (!live && !strategy) return;
+  if (!live) { if (!r || !r.ok) return; } else scan.tries++;          // waiting in strategy time costs nothing
+  const mine = r && r.ok && r.slots.find((x) => x.hero === own);
+  if (!mine) return;
+  const enemies = r.slots.filter((x) => x.side !== mine.side).map((x) => x.hero), allies = r.slots.filter((x) => x.side === mine.side && x.hero !== own).map((x) => x.hero);
+  if (enemies.length <= (st.enemies || []).length) return;             // never replace what is already known with less
+  await loadData();
+  post("/api/enemies", { heroes: enemies, allies });
+  if (enemies.length === 5) { scan.done = true; show("Enemies detected: " + enemies.map((k) => (heroes[k] || {}).name || k).join(", ")); }
+}
+
 // Save the enemy picks and close. If the picker opened by itself at game start, the overlay locks again.
 let autoPick = false, askedFor = "";
 function finishPicker() {
@@ -335,7 +360,7 @@ async function renderDraft() {
   const head = document.getElementById("dstep"); head.innerHTML = "";
   const [title, sub] = { ban: ["Step 1 of 3 · Bans", "Click the heroes that get banned. Suggestions are below."],
     pick: [`Step 2 of 3 · Enemy picks (${nEnemy}/5)`, "Click each enemy hero as it shows up. Use the Ally pick tab for your team."],
-    last: [nEnemy < 5 ? `Step 3 of 3 · Finish the enemy picks (${nEnemy}/5)` : "Step 3 of 3 · All five enemies entered", "The overlay locks by itself when the game starts."] }[step] || [];
+    last: [nEnemy < 5 ? `Step 3 of 3 · Enemy picks (${nEnemy}/5)` : "Step 3 of 3 · All five enemies are in", canScan() ? "Heroes are read from the screen by themselves. Click a hero to correct it. The overlay locks when the game starts." : "The overlay locks by itself when the game starts."] }[step] || [];
   if (title) { const sm = document.createElement("small"); sm.textContent = sub; head.append(title, sm); }
   for (const t of document.querySelectorAll("#dtabs button[data-m]")) t.className = t.dataset.m === draftMode ? "on" : "";
   const cls = {}; for (const h of d.enemies || []) cls[h] = "enemy"; for (const h of d.allies || []) cls[h] = "ally"; for (const h of d.bans || []) cls[h] = "ban"; if (d.want) cls[d.want] = "want";
@@ -387,7 +412,7 @@ function applySettings() {
     const el = document.getElementById(id); if (document.activeElement !== el) el.value = v;
     document.getElementById(out).textContent = Math.round(v * 100) + "%";
   }
-  document.getElementById("unlock").checked = !!set.unlock; document.getElementById("voice").checked = set.voice !== false; document.getElementById("feedon").checked = set.feed !== false;
+  document.getElementById("unlock").checked = !!set.unlock; document.getElementById("voice").checked = set.voice !== false; document.getElementById("feedon").checked = set.feed !== false; document.getElementById("scanon").checked = set.scan !== false;
   muted = set.voice === false;
   // guidance level, and the category checkboxes when the player chooses for themselves
   const g = st.guidance;
@@ -409,6 +434,7 @@ document.getElementById("opacity").oninput = (e) => saveSetting({ opacity: Numbe
 document.getElementById("unlock").onchange = (e) => saveSetting({ unlock: e.target.checked });
 document.getElementById("voice").onchange = (e) => saveSetting({ voice: e.target.checked });
 document.getElementById("feedon").onchange = (e) => saveSetting({ feed: e.target.checked });
+document.getElementById("scanon").onchange = (e) => saveSetting({ scan: e.target.checked });
 document.getElementById("rebind").onclick = () => window.overlayShell && window.overlayShell.openSettings && window.overlayShell.openSettings();
 document.getElementById("lock").onclick = () => { if (window.overlayShell) window.overlayShell.setInteract(false); window.setInteract(false); };
 
@@ -416,8 +442,10 @@ function render() {
   applySettings();
   renderDraft();
   const live = st.connected && /IN_PROGRESS|PRE_GAME/.test(st.state);
-  // Game started without all five enemies entered: ask once per match, then lock again when they are in (or skipped).
-  if (inShell && live && st.match && askedFor !== st.match && !(st.draft && st.draft.active)) {
+  autoDetect(live);
+  // Game started without all five enemies known: ask once per match (after the screen has been read, if that is on),
+  // then lock again when they are in (or skipped).
+  if (inShell && live && st.match && askedFor !== st.match && !(st.draft && st.draft.active) && (!canScan() || scan.tries >= SCAN_TRIES || scan.done)) {
     askedFor = st.match;
     if ((st.enemies || []).length < 5) { autoPick = true; openPicker(); }
   }
