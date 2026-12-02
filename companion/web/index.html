@@ -66,6 +66,7 @@ function render() {
   $("clock").textContent = live ? fmt(st.clock) : "–:––";
   $("sub").textContent = live ? (st.hero || "").replace("npc_dota_hero_", "").replace(/_/g, " ") : st.connected ? "Dota is running. Reminders start with the match." : "Start a match and reminders appear here.";
   $("role").value = st.role;
+  if (st.data && st.data.heroes && !live) $("sub").textContent += ` Hero notes loaded for ${st.data.heroes} heroes from ${st.data.matches} analysed replays.`;
   const up = rules.filter((r) => !r.off && (!r.roles || !r.roles.length || r.roles.includes(st.role)))
     .map((r) => ({ r, at: nextAt(r, st.clock) })).filter((x) => x.at !== null && live).sort((a, b) => a.at - b.at).slice(0, 4);
   $("next").innerHTML = up.length ? "" : '<li class="hint">Nothing scheduled</li>';

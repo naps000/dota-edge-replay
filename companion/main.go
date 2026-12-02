@@ -55,22 +55,23 @@ type config struct {
 }
 
 type server struct {
-	mu       sync.Mutex
-	cfg      config
-	cfgPath  string
-	engine   *Engine
-	clock    int
-	state    string
-	hero     string
-	lastSeen time.Time
-	cds      []Cooldown
-	heroes   map[string]HeroSkills // abilities.json
-	enemies  []string              // hero keys the player picked for this match
-	items    map[string]Item       // abilities.json: trackable enemy items
-	carried  map[string][]string   // enemy hero -> item keys the player added
-	match    string
-	subs     map[chan []byte]bool
-	dump     io.Writer
+	mu          sync.Mutex
+	cfg         config
+	cfgPath     string
+	engine      *Engine
+	clock       int
+	state       string
+	hero        string
+	lastSeen    time.Time
+	cds         []Cooldown
+	dataMatches int                   // replays behind the learned hero notes
+	heroes      map[string]HeroSkills // abilities.json
+	enemies     []string              // hero keys the player picked for this match
+	items       map[string]Item       // abilities.json: trackable enemy items
+	carried     map[string][]string   // enemy hero -> item keys the player added
+	match       string
+	subs        map[chan []byte]bool
+	dump        io.Writer
 }
 
 // HeroSkills is one hero's entry in abilities.json.
@@ -244,15 +245,16 @@ func loadTips() []Tip {
 	return f.Tips
 }
 
-func loadProfiles() (map[string]Profile, int) {
+func loadProfiles() (map[string]Profile, int, int) {
 	var f struct {
+		Matches int `json:"matches"`
 		General struct {
 			FirstSmoke int `json:"first_smoke"`
 		} `json:"general"`
 		Heroes map[string]Profile `json:"heroes"`
 	}
 	_ = json.Unmarshal(override("profiles.json", profilesJSON), &f)
-	return f.Heroes, f.General.FirstSmoke
+	return f.Heroes, f.General.FirstSmoke, f.Matches
 }
 
 func loadBench() map[string]map[string]int {
@@ -349,6 +351,7 @@ func (s *server) publish(kind string, v any) {
 func (s *server) status() map[string]any {
 	return map[string]any{
 		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
+		"data":      map[string]int{"heroes": len(s.engine.Profiles), "matches": s.dataMatches},
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
 	}
 }
@@ -622,8 +625,8 @@ func main() {
 	for k, h := range s.heroes {
 		s.engine.EnemyNames[k] = h.Name
 	}
-	s.engine.Profiles, s.engine.FirstSmoke = loadProfiles()
-	log.Printf("learned notes for %d heroes", len(s.engine.Profiles))
+	s.engine.Profiles, s.engine.FirstSmoke, s.dataMatches = loadProfiles()
+	log.Printf("learned notes for %d heroes from %d analysed replays", len(s.engine.Profiles), s.dataMatches)
 	s.saveConfig()
 
 	if path, err := install(*dota, *port, cfg.Token); err != nil {
