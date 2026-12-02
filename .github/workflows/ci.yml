@@ -30,6 +30,8 @@ jobs:
           path: companion/companion.exe
   overlay:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # publishes the Windows build as a release when main changes
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -44,6 +46,17 @@ jobs:
         with:
           name: overlay-windows
           path: companion/overlay/dist
+      # One rolling pre-release, so the website can link a download that needs no GitHub login.
+      - name: Publish the Windows build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd companion/overlay/dist && zip -qr ../DOTA-EDGE-Overlay-win64.zip .)
+          notes="Early version of the DOTA EDGE in-game overlay for Windows, rebuilt automatically from main (commit ${GITHUB_SHA::7}). Unsigned and not yet verified over a live Dota 2 game: try it in a bot match first."
+          gh release view overlay-latest >/dev/null 2>&1 || gh release create overlay-latest --prerelease --title "DOTA EDGE Overlay (latest build)" --notes "$notes"
+          gh release upload overlay-latest companion/overlay/DOTA-EDGE-Overlay-win64.zip --clobber
+          gh release edit overlay-latest --notes "$notes"
   data:
     runs-on: ubuntu-latest
     steps:

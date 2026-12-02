@@ -31,9 +31,9 @@ export default function Overlay() {
       <p className="mut small">Preview from a simulated match. The dark background is only for the preview; over the game the overlay is transparent.</p>
 
       <h2>Get it</h2>
+      <p><a className="btn" href={`${REPO}/releases/download/overlay-latest/DOTA-EDGE-Overlay-win64.zip`}>Download for Windows</a></p>
+      <p className="mut small">A zip of about 100 MB, rebuilt from the latest code. No account needed. Windows 10 or 11, 64-bit.</p>
       <ul>
-        <li>Windows build: open the <a href={`${REPO}/actions/workflows/ci.yml`}>latest successful CI run</a> on GitHub and download the{" "}
-          <b>overlay-windows</b> artifact (needs a GitHub login).</li>
         <li>Or build it yourself: <code>cd companion/overlay &amp;&amp; npm ci &amp;&amp; npm run package:win</code> (Go and Node required).
           Source and full documentation: <a href={`${REPO}/tree/main/companion`}>companion/</a>.</li>
       </ul>
