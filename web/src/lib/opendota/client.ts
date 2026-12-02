@@ -1,5 +1,6 @@
 // Server-side OpenDota proxy. Every call goes through Next's data cache, so visitors never hit OpenDota directly
 // and each distinct URL is fetched at most once per revalidate window. Only HTTP 200 answers are cached by Next.
+// Every entry is tagged ("opendota" and "od:<path>") so the daily cron (api/cron/refresh-opendota) can expire and re-warm it.
 // Free tier is roughly 60 calls/min and 2,000 calls/day without a key; see docs/HANDOFF-opendota.md for the budget.
 import "server-only";
 
@@ -21,7 +22,7 @@ export async function od<T>(path: string, revalidate: number): Promise<T> {
   const url = `${BASE}${path}${key ? `${path.includes("?") ? "&" : "?"}api_key=${key}` : ""}`;
   let res: Response;
   try {
-    res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, next: { revalidate }, signal: AbortSignal.timeout(12000) });
+    res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, next: { revalidate, tags: ["opendota", `od:${path}`] }, signal: AbortSignal.timeout(12000) });
   } catch {
     throw new OdError(0, "Could not reach OpenDota.");
   }
