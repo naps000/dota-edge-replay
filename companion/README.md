@@ -206,6 +206,12 @@ Blink around 12:05 as mid but 17:22 as soft support).
   and fall back to the hero's overall profile otherwise. Tips can also be limited to enemy positions (`enemy_roles`):
   the stacking tips only apply to enemy cores.
 
+- **Notes anticipate.** Every learned hero note is spoken before the thing it describes, by a fixed lead: 2 minutes before
+  an item usually lands, 75 seconds before a fighting or farming phase and before level 6, 100 seconds before the usual
+  first gank, 60 seconds before an early level spike or a kill window. The ultimate note names when the first cast
+  usually comes and how many casts to expect by the next round number ("casts the first Flaming Lasso around 7:23. By
+  10:00 they have typically used it 1 time"). Each note stores the event time (`t`) next to when it is spoken (`at`), and
+  `pipeline/check_data.py` fails if any note is not at least 30 seconds ahead (3,935 notes checked).
 - **Timing follows the data.** Tips that are about a stage of the game take their time from the parsed matches, not from a
   fixed clock: `at_from` in `tips.json` points at the usual time of an event (`general:first_tower`, `first_roshan`,
   `first_tormentor`, `first_smoke`, `carry_jungle_start`) or of an item purchase (`item:manta`), and `{t}` in the text

@@ -120,6 +120,19 @@ def main():
               all(len(p["nw"]) == len(p["xp"]) == len(p["lh"]) in ((r["dur"] - 1) // 60 + 1, r["dur"] // 60 + 1) for p in r["players"]))
         if not ok or re.search(r"7656119\d{10}|steam_?id|account_id|personaname", json.dumps(r), re.I):
             print(f"stats line {r.get('id')}: malformed"); bad += 1
+    # timed hero notes must be spoken before the event they describe (anticipate, not react)
+    prof = os.path.join(ROOT, "companion", "profiles.json")
+    if os.path.exists(prof):
+        late = total = 0
+        for h in json.load(open(prof))["heroes"].values():
+            groups = [h.get("enemy", []), h.get("own", []), h.get("ally", [])] + [r.get(k, []) for r in h.get("by_role", {}).values() for k in ("enemy", "own")]
+            for nt in (x for g in groups for x in g):
+                total += 1
+                late += not (nt.get("t") is not None and (nt["at"] <= nt["t"] - 30 or nt["t"] < 60))
+        if late:
+            print(f"{late} of {total} hero notes are not spoken at least 30 s before their event"); bad += 1
+        else:
+            print(f"all {total} timed hero notes are spoken ahead of their event")
     print(f"checked {len(index['matches'])} matches ({'index + timelines' if src else 'index only'}) and {len(rows)} stats lines ({old} in an older format), {bad} with problems")
     sys.exit(1 if bad else 0)
 

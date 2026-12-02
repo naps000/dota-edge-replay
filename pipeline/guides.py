@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from statistics import median
 
 import stats
+from profiles import ACTIVE, FARMING, KILLABLE, LEVEL_SPIKE, ITEM_SPIKE, GANK, GANK_MIN
 from profiles import (ABILITIES, KEY_ITEMS, PHASES, ZONE_TEXT, YOUR_LANE, hero_role_rows, item_activity, item_label, level_rates, mmss,
                       phase_stats, rotation, ult_use, TRIVIAL)
 
@@ -139,7 +140,7 @@ def main():
                 if n_lv >= MIN:
                     spikes = [(rates[L] / max(base_lvl[pos].get(L, 0), 0.05), L) for L in range(2, 6) if L in rates and rates[L] >= 0.25]
                     ratio, L = max(spikes, default=(0, 0))
-                    if ratio >= 1.4:
+                    if ratio >= LEVEL_SPIKE:
                         when = median(p["lv"][L - 2] for p in ps if p.get("lv") and p["lv"][L - 2] > 0)
                         against.append(f"Early spike: at level {L} (around {mmss(when)}) they join kills {ratio:.1f} times as often as other {rn} heroes. Play back until it passes.")
                         with_.append(f"Strongest early at level {L}, around {mmss(when)}: that is the moment to go for a kill with them.")
@@ -148,7 +149,7 @@ def main():
             if n >= MIN:
                 rots = [x for x in (rotation(p) for p in ps) if x]
                 share = len(rots) / n
-                if len(rots) >= 4 and share >= 1.2 * base_rot[pos] and share >= 0.2:
+                if len(rots) >= 5 and share >= max(GANK_MIN, GANK * base_rot[pos]):
                     first = median(t for t, _ in rots)
                     to, cnt = Counter(z for _, z in rots).most_common(1)[0]
                     dest = f", most often {YOUR_LANE[to]}" if cnt / len(rots) >= 0.5 else ""
@@ -185,7 +186,7 @@ def main():
                     parts.append(f"{label} {mmss(i['median_t'])} ({pct(i['buy_rate'])})")
                     if n >= MIN and spike is None:
                         before, after, n_it, usual = item_activity(ps, i["item"], curve)
-                        if n_it >= MIN and after >= 1.5 * usual * max(before, 1) and after / n_it >= 1:
+                        if n_it >= MIN and after >= ITEM_SPIKE * usual * max(before, 1) and after / n_it >= 1:
                             spike = (label, i["median_t"], before / n_it, after / n_it)
                 if parts:
                     against.append("Item timings: " + ", ".join(parts) + f" ({row['n']} {where} games).")
@@ -205,13 +206,13 @@ def main():
                     b_inv, b_lh = base_phase[pos][(a, b)]
                     zones = sum((s[0] for s in sts), Counter())
                     top, share = max(((z, zones[z] / (sum(zones.values()) or 1)) for z in ZONE_TEXT), key=lambda x: x[1])
-                    if inv >= max(0.25, 1.3 * b_inv):
+                    if inv >= max(0.25, ACTIVE * b_inv):
                         active.append(f"{a}-{b} min")
-                    elif inv <= 0.7 * b_inv and lh >= b_lh and pos <= 3:
+                    elif inv <= FARMING * b_inv and lh >= b_lh and pos <= 3:
                         farming.append(f"{a}-{b} min" + (f" (mostly {ZONE_TEXT[top]})" if share >= 0.4 else ""))
                     alive = [p for p in ps if len(p["zone"]) >= b]
                     d = sum(sum(a * 60 <= t < b * 60 for t in p["deaths"]) for p in alive) / max(1, len(alive))
-                    if len(alive) >= MIN and d >= 1.3 * base_death[pos].get((a, b), 9) and d >= 0.5:
+                    if len(alive) >= MIN and d >= KILLABLE * base_death[pos].get((a, b), 9) and d >= 0.5:
                         dying.append((d / base_death[pos][(a, b)], f"{a}-{b} min", d))
                 if active:
                     against.append(f"Fights most: {', '.join(active)} (kill involvement at least 1.3 times the {rn} norm). Keep a TP ready then.")

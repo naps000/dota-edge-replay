@@ -28,8 +28,18 @@
  "history": [
   {
    "date": "2026-12-02",
+   "commit": "b5ba94d",
+   "summary": "Merge main: 678 replays; rebuild stats, profiles, builds, benchmarks and guides"
+  },
+  {
+   "date": "2026-12-02",
    "commit": "30d8989",
    "summary": "Hero guides for all 127 heroes: against, with and as each hero, per position"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "b7466cc",
+   "summary": "Expand the 7.42a replay sample to 678 matches with carry and mid coverage."
   },
   {
    "date": "2026-12-02",
