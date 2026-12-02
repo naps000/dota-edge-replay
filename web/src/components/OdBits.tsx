@@ -13,10 +13,12 @@ export function HeroChip({ hero, id }: { hero?: Hero; id: number }) {
 }
 
 export function WinBar({ win, games, label }: { win: number; games: number; label?: string }) {
-  const p = games ? (100 * win) / games : 0;
+  const p = games ? (100 * win) / games : 50;
+  // Scale 40% to 60% across the bar, so the usual spread is visible; the tick marks 50%.
+  const w = Math.max(3, Math.min(100, (p - 40) * 5));
   return (
-    <span className="od-winbar" title={label}>
-      <i style={{ width: `${Math.min(100, p)}%` }} className={p >= 50 ? "up" : "down"} />
+    <span className="od-winbar" title={label ?? `${p.toFixed(1)}%`}>
+      <i style={{ width: `${w}%` }} className={p >= 50 ? "up" : "down"} />
     </span>
   );
 }

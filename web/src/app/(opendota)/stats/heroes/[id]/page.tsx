@@ -6,7 +6,7 @@ import { WinBar } from "@/components/OdBits";
 import { heroPortrait, itemIcon } from "@/lib/dota";
 import { readIndex } from "@/lib/index-data";
 import { od, OdError, TTL } from "@/lib/opendota/client";
-import { BRACKETS, getHeroStats, getItems, itemLabel, num } from "@/lib/opendota/constants";
+import { BRACKETS, getHeroStats, getItems, num } from "@/lib/opendota/constants";
 import { day, dur } from "@/lib/opendota/format";
 
 // On-demand ISR: nothing is fetched at build time, each hero page is built on first visit and kept for 24 h.
@@ -73,7 +73,7 @@ export default async function HeroPage({ params }: Props) {
               <tr key={b.key}>
                 <th className="l">{b.label}</th>
                 <td className={b.win / b.pick >= 0.5 ? "rad" : "dire"}>{((100 * b.win) / b.pick).toFixed(1)}%</td>
-                <td className="bar"><WinBar win={b.win} games={b.pick} /></td>
+                <td className="od-barcell"><WinBar win={b.win} games={b.pick} /></td>
                 <td className="mut">{b.pick.toLocaleString("en")} games</td>
               </tr>
             ))}
@@ -93,11 +93,11 @@ export default async function HeroPage({ params }: Props) {
                   {top.length === 0 && <p className="mut small">No data.</p>}
                   <ul>
                     {top.map(([iid, n]) => {
-                      const name = itemNames[iid];
+                      const it = itemNames[iid];
                       return (
                         <li key={iid} title={`${n.toLocaleString("en")} purchases`}>
-                          {name && <img src={itemIcon(name)} alt="" width={34} height={25} loading="lazy" />}
-                          <span>{name ? itemLabel(name) : `Item #${iid}`}</span>
+                          {it ? <img src={itemIcon(it.name)} alt="" width={34} height={25} loading="lazy" /> : <span />}
+                          <span>{it ? it.label : `Item #${iid}`}</span>
                           <i style={{ width: `${(100 * n) / mx}%` }} />
                           <b>{n.toLocaleString("en")}</b>
                         </li>

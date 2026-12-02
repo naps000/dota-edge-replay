@@ -153,7 +153,7 @@ export default async function PlayerPage({ params }: Props) {
                           <td className="l"><HeroChip hero={H(h.hero_id)} id={h.hero_id} /></td>
                           <td>{h.games}</td>
                           <td className={wrClass(h.win, h.games)}>{pct(h.win, h.games)}</td>
-                          <td className="bar"><WinBar win={h.win} games={h.games} /></td>
+                          <td className="od-barcell"><WinBar win={h.win} games={h.games} /></td>
                         </tr>
                       ))}
                     </tbody>
@@ -170,7 +170,7 @@ export default async function PlayerPage({ params }: Props) {
                   <>
                     <table className="od-table od-bracket"><tbody>
                       {lanes.map((l) => (
-                        <tr key={l.label}><th className="l">{l.label}</th><td>{l.games}</td><td className={wrClass(l.win, l.games)}>{pct(l.win, l.games)}</td><td className="bar"><WinBar win={l.win} games={l.games} /></td></tr>
+                        <tr key={l.label}><th className="l">{l.label}</th><td>{l.games}</td><td className={wrClass(l.win, l.games)}>{pct(l.win, l.games)}</td><td className="od-barcell"><WinBar win={l.win} games={l.games} /></td></tr>
                       ))}
                     </tbody></table>
                     <p className="mut small">{laneNote}</p>

@@ -26,10 +26,13 @@ export async function getHeroes(): Promise<Record<number, Hero>> {
   return out;
 }
 
-// Item id -> internal name ("blink"); display names are derived from it.
-export async function getItems(): Promise<Record<string, string>> {
-  return od<Record<string, string>>("/constants/item_ids", TTL.constants);
+// Item id -> { internal name ("blink"), display name ("Blink Dagger") }. One call a day; the response is about 350 KB, under Next's 2 MB cache limit.
+export interface ItemInfo { name: string; label: string }
+export async function getItems(): Promise<Record<string, ItemInfo>> {
+  const raw = await od<Record<string, { id: number; dname?: string }>>("/constants/items", TTL.constants);
+  const out: Record<string, ItemInfo> = {};
+  for (const [name, it] of Object.entries(raw)) out[String(it.id)] = { name, label: it.dname || name.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) };
+  return out;
 }
-export const itemLabel = (name: string) => name.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export const num = (v: unknown) => (typeof v === "number" ? v : 0);

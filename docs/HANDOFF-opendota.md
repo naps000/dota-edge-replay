@@ -12,8 +12,8 @@ Dotabuff-style public stats, proxied from the free OpenDota API and cached on th
 | `/players/` | Search by name (OpenDota `/search`), Steam ID64, 32-bit account id, or a pasted Steam / OpenDota / Dotabuff profile link. IDs go straight to the profile; a 64-bit id is converted to 32-bit. | `/search?q=` |
 | `/players/[accountId]/` | Avatar, name, rank medal, overall W/L, recent matches (hero, result, mode, KDA, GPM/XPM, links to `/matches/[id]/`), per-hero games and win rate, lane/role split, peers. Private profiles and unknown ids get their own message. | `/players/{id}`, `/recentMatches`, `/heroes`, `/peers`, `/counts` |
 | `/stats/heroes/` | Pick and win rate for every hero by bracket (Herald to Divine, Immortal, Pro), sortable, with name and attribute filters. | `/heroStats` |
-| `/stats/heroes/[id]/` | Win rate by rank, popular items per phase, matchups with a minimum-games filter, our own replays with that hero (from `public/data/index.json`), links to `/hero/[key]/` (our guide), OpenDota and Dotabuff. | `/heroStats`, `/heroes/{id}/itemPopularity`, `/heroes/{id}/matchups`, `/constants/item_ids` |
-| `/matches/[id]/` | Scoreboard for any match OpenDota knows: players, K/D/A, LH/DN, GPM/XPM, net worth, damage, healing, items. Links to the replay viewer `/match/[id]/` when the id is in our index, else to OpenDota and Dotabuff. | `/matches/{id}`, `/heroStats`, `/constants/item_ids` |
+| `/stats/heroes/[id]/` | Win rate by rank, popular items per phase, matchups with a minimum-games filter, our own replays with that hero (from `public/data/index.json`), links to `/hero/[key]/` (our guide), OpenDota and Dotabuff. | `/heroStats`, `/heroes/{id}/itemPopularity`, `/heroes/{id}/matchups`, `/constants/items` |
+| `/matches/[id]/` | Scoreboard for any match OpenDota knows: players, K/D/A, LH/DN, GPM/XPM, net worth, damage, healing, items. Links to the replay viewer `/match/[id]/` when the id is in our index, else to OpenDota and Dotabuff. | `/matches/{id}`, `/heroStats`, `/constants/items` |
 
 Every page carries "Data from OpenDota" (link) and the Valve disclaimer (`(opendota)/layout.tsx`).
 
@@ -36,7 +36,7 @@ Every page carries "Data from OpenDota" (link) and the Valve disclaimer (`(opend
 
 | Data | `TTL` key | Revalidate |
 | --- | --- | --- |
-| `/heroStats`, `/constants/item_ids` | `heroStats`, `constants` | 24 h |
+| `/heroStats`, `/constants/items` | `heroStats`, `constants` | 24 h |
 | Hero item popularity and matchups | `hero` | 24 h |
 | All `/players/{id}/...` calls | `player` | 1 h |
 | `/search` | `search` | 1 h |
@@ -81,5 +81,5 @@ That is why public hero stats live under `/stats/heroes/` and not `/heroes/`. No
 - OpenDota's `heroStats` has no Immortal bracket data at the moment (its `8_pick` is 0 for every hero). The Immortal tab is shown disabled with a tooltip. If OpenDota fills it in, the tab works with no code change.
 - Rank medals are hotlinked from `www.opendota.com/assets` (Valve art). If that moves, `rankInfo()` falls back to the text label only when `rank_tier` is missing; update the base URL.
 - A missing match shows a "not found" page with a 200 status, and the ISR cache keeps it for up to a day.
-- Item names come from `/constants/item_ids` (internal name, title-cased), so a few items read slightly differently from in-game text.
+- `/constants/items` is about 350 KB (under Next's 2 MB cache limit). It is fetched once a day for item icons and display names.
 - No automated tests for these pages. CI covers typecheck and build only.

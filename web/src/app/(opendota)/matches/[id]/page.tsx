@@ -5,7 +5,7 @@ import { HeroChip } from "@/components/OdBits";
 import { itemIcon } from "@/lib/dota";
 import { readIndex } from "@/lib/index-data";
 import { od, OdError, TTL } from "@/lib/opendota/client";
-import { getHeroes, getItems, itemLabel } from "@/lib/opendota/constants";
+import { getHeroes, getItems } from "@/lib/opendota/constants";
 import { day, dur, modeName } from "@/lib/opendota/format";
 
 // Finished matches never change: OpenDota data is cached 7 days, the rendered page 1 day. Built on first visit, nothing at build time.
@@ -65,6 +65,7 @@ export default async function MatchPage({ params }: Props) {
           <tbody>
             {list.map((p, i) => {
               const its = [p.item_0, p.item_1, p.item_2, p.item_3, p.item_4, p.item_5];
+              const neutral = p.item_neutral ? items[p.item_neutral] : undefined;
               const who = p.personaname || p.name || "Anonymous";
               return (
                 <tr key={i}>
@@ -75,8 +76,8 @@ export default async function MatchPage({ params }: Props) {
                   <td>{p.level}</td><td>{p.kills} / {p.deaths} / {p.assists}</td><td>{p.last_hits} / {p.denies}</td><td>{p.gold_per_min} / {p.xp_per_min}</td>
                   <td>{k(p.net_worth ?? 0)}</td><td>{k(p.hero_damage)}</td><td>{k(p.hero_healing)}</td><td>{k(p.tower_damage)}</td>
                   <td className="l"><span className="od-items">
-                    {its.map((iid, j) => (items[iid] && iid ? <img key={j} src={itemIcon(items[iid])} alt={itemLabel(items[iid])} title={itemLabel(items[iid])} width={34} height={25} loading="lazy" /> : <span key={j} className="empty" />))}
-                    {p.item_neutral ? <img className="neutral" src={itemIcon(items[p.item_neutral] ?? "")} alt={itemLabel(items[p.item_neutral] ?? "Neutral item")} title={itemLabel(items[p.item_neutral] ?? "Neutral item")} width={25} height={25} loading="lazy" /> : null}
+                    {its.map((iid, j) => (iid && items[iid] ? <img key={j} src={itemIcon(items[iid].name)} alt={items[iid].label} title={items[iid].label} width={34} height={25} loading="lazy" /> : <span key={j} className="empty" />))}
+                    {neutral ? <img className="neutral" src={itemIcon(neutral.name)} alt={neutral.label} title={neutral.label} width={25} height={25} loading="lazy" /> : null}
                   </span></td>
                 </tr>
               );
