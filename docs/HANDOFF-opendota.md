@@ -1,7 +1,16 @@
 # Handoff: OpenDota public stats (branch `feat/opendota-public-stats`)
 
-Written for whichever agent or person merges or extends this. Branch base: `origin/main` at `78ec5df`.
-Nothing here was merged into `main`, and `claude/modest-brahmagupta-6i9mqo` was not touched.
+Written for whichever agent or person extends this. Branch base was `origin/main` at `78ec5df`.
+
+## Production status (as of 11:30 PM Asia/Manila, 2 Dec 2026)
+
+The other agent already merged this branch into `main` at `836108d` ("Merge OpenDota public stats…", 11:27 PM Asia/Manila). Vercel then auto-deployed that commit to production.
+
+- **Live production deploy:** `dpl_FuoAoBChVdxyHAXr6hUAazKGcbE1` (commit `836108d`, branch `main`). Aliases include `d2edge.com` and `www.d2edge.com` (www redirects). Ready at 11:30:11 PM Asia/Manila.
+- **What is live:** the OpenDota pages (`/players`, `/players/[accountId]`, `/stats/heroes`, `/stats/heroes/[id]`, `/matches/[id]`) plus everything that was already on main (rebrand, Prepare/Review/Study, hero guides, meta, Why? cards, replay viewer).
+- **A later push to `main` will keep these pages**, because they are already on `main`. That is the opposite of the earlier warning on this branch, which assumed the merge had not happened yet.
+- **Rollback:** the previous production deploy is `dpl_HcukCHrpt8iFDtJL94uUX8k6MiRk` (commit `e7c8b55`, "Why? cards checked against all 678 replays", promoted at 11:20:35 PM Asia/Manila). Rolling back to it restores the site from just before the OpenDota merge, so the new stats pages will disappear until you deploy `836108d` (or a later main commit) again.
+- This feature branch was fast-forwarded to `836108d` after that merge. It was not force-pushed, and `claude/modest-brahmagupta-6i9mqo` was not touched (that branch is one commit ahead of main, `f23812e`, moving Overlay into the top menu).
 
 ## What the branch adds
 
@@ -67,6 +76,9 @@ That is why public hero stats live under `/stats/heroes/` and not `/heroes/`. No
 | `data/stats/7.42a.jsonl`, `web/public/data/index.json` | Not touched here. The other agent's pipeline keeps rewriting them. | Nothing to do. Do not "fix" them while merging this branch. |
 
 ## Merge safely
+
+This merge already landed on `main` at `836108d`. The steps below are kept as a record of how it was done, in case a later branch has to repeat it.
+
 
 1. `git fetch origin`, then branch from the current `origin/main` (not from this branch).
 2. `git merge --no-ff origin/feat/opendota-public-stats`. Resolve the three files above as described. Do not force-push.
