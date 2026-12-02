@@ -3,7 +3,8 @@
 // It looks only at a picture of the screen (the same thing a recording or streaming tool sees); it never touches
 // the game. The portrait size differs with resolution and HUD scale, so the player's own hero, which the game
 // reports, is found first and used as the yardstick; the other nine are then matched at that size and height.
-// Anything it is not sure about is left out, and the player can click the missing heroes in.
+// Arcana and persona portraits are known too. Anything it is not sure about is left out, and the player can click
+// the missing heroes in.
 "use strict";
 
 const SCALES = [];                       // portrait height as a share of the screen height
@@ -56,7 +57,7 @@ function score(strip, sw, p, x, y) {
 
 const pause = () => new Promise((r) => setImmediate(r));
 
-// bitmap: BGRA bytes of the whole screen. templates: {w, h, heroes: {key: Uint8Array RGB}}. own: the player's hero key.
+// bitmap: BGRA bytes of the whole screen. templates: {w, h, heroes: {key: [Uint8Array RGB, …]}} (see load). own: the player's hero key.
 // Returns {ok, reason, scale, slots: [{hero, side: "left" | "right", x, score}]} with x as a share of the screen width.
 async function detect(bitmap, W, H, templates, own) {
   const sh = Math.ceil(H * BAND), cx = W / 2, left = Math.max(0, Math.floor(cx - HALF * H)), sw = Math.min(W, Math.ceil(cx + HALF * H)) - left;
@@ -69,8 +70,11 @@ async function detect(bitmap, W, H, templates, own) {
   const cands = [];
   for (const f of SCALES) {
     const th = Math.round(f * H), tw = Math.round(th * 16 / 9); if (th < 8 || th >= sh) continue;
-    const p = patch(heroes[own], tw0, th0, tw, th); let best = { s: -1 };
-    for (let y = 0; y + th <= sh; y += 2) for (let x = 0; x + tw <= sw; x += 2) { const s = score(strip, sw, p, x, y); if (s > best.s) best = { s, x, y, th, tw }; }
+    let best = { s: -1 };
+    heroes[own].forEach((tpl, look) => {
+      const p = patch(tpl, tw0, th0, tw, th);
+      for (let y = 0; y + th <= sh; y += 2) for (let x = 0; x + tw <= sw; x += 2) { const s = score(strip, sw, p, x, y); if (s > best.s) best = { s, x, y, th, tw, look }; }
+    });
     if (best.s >= OWN_ACCEPT && !cands.some((c) => c.th === th)) cands.push(best);
     await pause();
   }
@@ -81,15 +85,22 @@ async function detect(bitmap, W, H, templates, own) {
   let result = null;
   for (let best of cands.slice(0, 3)) {
     for (const dth of [-1, 0, 1]) {         // fine tune size and position around the coarse hit
-      const th = best.th + dth, tw = Math.round(th * 16 / 9), p = patch(heroes[own], tw0, th0, tw, th);
+      const th = best.th + dth, tw = Math.round(th * 16 / 9), p = patch(heroes[own][best.look], tw0, th0, tw, th);
       for (let y = Math.max(0, best.y - 2); y <= best.y + 2 && y + th <= sh; y++) for (let x = Math.max(0, best.x - 3); x <= best.x + 3 && x + tw <= sw; x++) {
-        const s = score(strip, sw, p, x, y); if (s > best.s) best = { s, x, y, th, tw };
+        const s = score(strip, sw, p, x, y); if (s > best.s) best = { s, x, y, th, tw, look: best.look };
       }
     }
     const { th, tw } = best, found = []; let n = 0;
     for (const key of Object.keys(heroes)) {
-      const p = patch(heroes[key], tw0, th0, tw, th); let top = { s: -1, x: 0 };
-      for (let y = Math.max(0, best.y - 1); y <= best.y + 1 && y + th <= sh; y++) for (let x = 0; x + tw <= sw; x++) { const s = score(strip, sw, p, x, y); if (s > top.s) top = { s, x }; }
+      let top = { s: -1, x: 0 };
+      for (const tpl of heroes[key]) {
+        const p = patch(tpl, tw0, th0, tw, th);
+        let hit = { s: -1, x: 0 };   // every second column on the yardstick's row first, then the neighbours of the best place
+        for (let x = 0; x + tw <= sw; x += 2) { const s = score(strip, sw, p, x, best.y); if (s > hit.s) hit = { s, x }; }
+        if (hit.s < ACCEPT - 0.2) continue;
+        for (let y = Math.max(0, best.y - 1); y <= best.y + 1 && y + th <= sh; y++) for (let x = Math.max(0, hit.x - 1); x <= hit.x + 1 && x + tw <= sw; x++) { const s = score(strip, sw, p, x, y); if (s > hit.s) hit = { s, x }; }
+        if (hit.s > top.s) top = hit;
+      }
       if (key === own) found.push({ hero: key, s: Math.max(top.s, best.s), x: best.x }); else if (top.s >= ACCEPT) found.push({ hero: key, s: top.s, x: top.x });
       if (++n % 8 === 0) await pause();
     }
@@ -111,7 +122,8 @@ async function detect(bitmap, W, H, templates, own) {
 // Templates as the companion serves them (base64 RGB) -> typed arrays.
 function load(json) {
   const heroes = {};
-  for (const [k, b64] of Object.entries(json.heroes || {})) heroes[k] = Uint8Array.from(Buffer.from(b64, "base64"));
+  // each hero has one or more looks: the standard portrait, then any arcana or persona portraits
+  for (const [k, looks] of Object.entries(json.heroes || {})) heroes[k] = [].concat(looks).map((b64) => Uint8Array.from(Buffer.from(b64, "base64")));
   return { w: json.w, h: json.h, heroes };
 }
 
