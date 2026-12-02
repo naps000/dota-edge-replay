@@ -132,6 +132,36 @@ def detail_more(n_imm=400, n_div=250):
             other.add(f"{r['match_id']}.json.gz"); ok += 1
         print(br, "detail_more ok", ok, "failed", fail, "gap-hero matches in pick:", sum(rank(r) < 2 for r in rows[:n]), flush=True)
 
+def detail_ids(path):
+    """Batch 3: fetch details for [[match_id, bracket], ...] chosen by tools/select_b3.py."""
+    ok = fail = 0
+    for mid, br in json.load(open(path)):
+        d = f"{OUT}/detail_{br}"; os.makedirs(d, exist_ok=True); p = f"{d}/{mid}.json.gz"
+        if os.path.exists(p) or any(os.path.exists(f"{OUT}/detail_{b}/{mid}.json.gz") for b in ("immortal", "divine")): ok += 1; continue
+        try: m = req(f"/matches/{mid}")
+        except QuotaStop as e: print("stop:", e); return
+        if not m: fail += 1; continue
+        with gzip.open(p, "wt") as f: json.dump(m, f)
+        ok += 1
+    print("detail_ids ok", ok, "failed", fail)
+
+def request_ids(path):
+    """Parse requests only for the given [[match_id, bracket], ...] list when still unparsed."""
+    reqd_path = f"{OUT}/parse_requests.json"
+    reqd = json.load(open(reqd_path)) if os.path.exists(reqd_path) else {}
+    n = 0
+    for mid, br in json.load(open(path)):
+        p = f"{OUT}/detail_{br}/{mid}.json.gz"
+        if not os.path.exists(p) or str(mid) in reqd: continue
+        if json.load(gzip.open(p)).get("version") is not None: continue
+        try: r = req(f"/request/{mid}", method="POST", gap=1.5)
+        except QuotaStop as e: print("stop:", e); break
+        reqd[str(mid)] = {"bracket": br, "t": now(), "resp": r}; n += 1
+        if n % 25 == 0: wjson(reqd_path, reqd)
+    wjson(reqd_path, reqd); print("parse requests total", len(reqd), "new", n)
+
 if __name__ == "__main__":
-    cmd = sys.argv[1]; args = [int(a) for a in sys.argv[2:]]
+    cmd = sys.argv[1]
+    if cmd in ("detail_ids", "request_ids"): {"detail_ids": detail_ids, "request_ids": request_ids}[cmd](sys.argv[2]); sys.exit()
+    args = [int(a) for a in sys.argv[2:]]
     {"list": listing, "detail": detail, "request": request, "refetch": refetch, "list_new": list_new, "detail_more": detail_more}[cmd](*args)

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import ROOT, WEB_DATA
 OD = "https://api.opendota.com/api"
-UA = {"User-Agent": "dota-edge-data/0.1 (open-source non-commercial; github.com/naps000/dota-edge-replay)"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36 dota-edge-data/0.2"}
 MANIFEST = os.path.join(ROOT, "logs", "requests.jsonl")
 DAY_FLOOR = int(os.environ.get("OD_DAY_FLOOR", "700"))  # leave quota for other agents on this IP
 _last = [0.0]

@@ -7,6 +7,7 @@ Matches already present as schema 3 in the repo are copied from there instead of
 import gzip, json, os, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_replays import download, ROOT, now
+from paths import WEB_DATA
 REPO = WEB_DATA
 BIN = os.environ.get("DOTA_EDGE_BIN", os.path.join(ROOT, "bin")); CACHE = f"{ROOT}/replays_cache"; OUT = f"{ROOT}/derived/replays3"
 os.makedirs(OUT, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
@@ -41,7 +42,15 @@ def sample(br, n):
     return [{"match_id": str(mid)} for _, mid in cands[:n]]
 
 repo_ids = {m["match_id"] for m in json.load(open(f"{REPO}/index.json"))["matches"] if m.get("file")}
-if len(sys.argv) > 2 and sys.argv[1] == "sample":
+if len(sys.argv) > 2 and sys.argv[1] == "ids":
+    # build_replays3.py ids <file.json>: list of match ids (any bracket; bracket taken from the detail folder), resumable
+    BR = None; want = []
+    for mid in json.load(open(sys.argv[2])):
+        pth = pubs.get(int(mid)) or ""
+        if os.path.exists(f"{OUT}/{mid}.json.gz"): continue
+        if "/detail_" in pth or int(mid) in pro: want.append({"match_id": str(mid)})
+    rec = None
+elif len(sys.argv) > 2 and sys.argv[1] == "sample":
     BR = sys.argv[2]; want = sample(BR, int(sys.argv[3]))
     rec = f"{ROOT}/derived/replays_b2/{BR}.json"; os.makedirs(os.path.dirname(rec), exist_ok=True)
 else:
@@ -75,6 +84,11 @@ for w in want:
         print(mid, "ok", via, f"{os.path.getsize(out)/1e6:.2f}MB {time.time()-t0:.0f}s", flush=True)
         if BR:
             done_ids.append(mid); json.dump(done_ids, open(rec, "w"))
+        elif mid not in pro:
+            b = "immortal" if "/detail_immortal/" in pubs.get(mid, "") else "divine"
+            rb = f"{ROOT}/derived/replays_b2/{b}.json"; os.makedirs(os.path.dirname(rb), exist_ok=True)
+            l = json.load(open(rb)) if os.path.exists(rb) else []
+            if mid not in l: l.append(mid); json.dump(l, open(rb, "w"))
     except Exception as e:
         err = e.stderr.decode()[-300:] if isinstance(e, subprocess.CalledProcessError) and e.stderr else str(e)
         fails.append({"match_id": mid, "error": err}); print(mid, "FAILED", err, flush=True)
@@ -82,5 +96,5 @@ for w in want:
         for p in (comp, dem, raw):
             if os.path.exists(p): os.remove(p)
     time.sleep(2)
-json.dump(fails, open(f"{OUT}/failures{'_' + BR if BR else ''}.json", "w"))
+json.dump(fails, open(f"{OUT}/failures{'_' + BR if BR else ('_' + os.path.basename(sys.argv[2]).split('.')[0] if len(sys.argv) > 2 and sys.argv[1] == 'ids' else '')}.json", "w"))
 print("done; failures:", len(fails))
