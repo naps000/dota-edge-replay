@@ -136,6 +136,7 @@ type Engine struct {
 	Allies     []string                  // teammates' heroes, from the draft panel
 	EnemyNames map[string]string         // hero key -> display name
 	Bench      map[string]map[string]int // position -> minute -> median last hits (benchmarks.json)
+	OwnSkip    func(Note) bool           // own-hero notes that no longer apply (item already bought, other boots chosen)
 	Counters   map[string][]Note         // enemy hero key -> counter-item notes (builds.json)
 	Profiles   map[string]Profile        // hero key -> what high-level games show (profiles.json)
 	FirstSmoke int                       // median time of a team's first smoke, 0 if unknown
@@ -241,7 +242,9 @@ func (e *Engine) Upcoming(hero string, limit int, allowed func(string) bool) []m
 	}
 	_, mine := e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].notesFor(e.Role)
 	for _, n := range mine {
-		all = append(all, item{n, "own"})
+		if e.OwnSkip == nil || !e.OwnSkip(n) {
+			all = append(all, item{n, "own"})
+		}
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].n.At < all[j].n.At })
 	out := []map[string]any{}
@@ -712,7 +715,7 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 	}
 	_, mine := e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].notesFor(e.Role)
 	for i, n := range mine {
-		if clock >= n.At && clock < n.At+20 {
+		if clock >= n.At && clock < n.At+20 && (e.OwnSkip == nil || !e.OwnSkip(n)) {
 			tipLine(fmt.Sprintf("own:%d:%d", e.Role, i), "own", n.Short, n.Text)
 		}
 	}

@@ -330,3 +330,55 @@ func TestGuidanceLevels(t *testing.T) {
 		t.Fatal("note categories")
 	}
 }
+
+// A hero wears one pair of boots: with Power Treads on, Phase Boots must not be suggested, and the reverse.
+func TestBuildSuggestsOnlyOnePairOfBoots(t *testing.T) {
+	s := &server{cfg: config{Role: 1}, engine: &Engine{}}
+	if err := json.Unmarshal(buildsJSON, &s.builds); err != nil {
+		t.Fatal(err)
+	}
+	hero, role := "", ""
+	for h, roles := range s.builds.Builds { // any build that lists both boots
+		for r, b := range roles {
+			n := 0
+			for _, it := range b.Items {
+				if it.Item == "phase_boots" || it.Item == "power_treads" {
+					n++
+				}
+			}
+			if n == 2 {
+				hero, role = h, r
+			}
+		}
+	}
+	if hero == "" {
+		t.Skip("no build lists both Phase Boots and Power Treads")
+	}
+	s.hero = "npc_dota_hero_" + hero
+	fmt.Sscan(role, &s.cfg.Role)
+	boots := func(owned map[string]bool) []string {
+		s.owned = owned
+		var out []string
+		for _, it := range s.buildView()["items"].([]map[string]any) {
+			if contains(bootChoices, it["item"].(string)) {
+				out = append(out, it["item"].(string))
+			}
+		}
+		return out
+	}
+	if got := boots(map[string]bool{}); len(got) != 1 {
+		t.Fatalf("no boots yet: want one suggestion, got %v", got)
+	}
+	if got := boots(map[string]bool{"power_treads": true}); len(got) != 1 || got[0] != "power_treads" {
+		t.Fatalf("wearing Power Treads: want only power_treads, got %v", got)
+	}
+	if got := boots(map[string]bool{"phase_boots": true}); len(got) != 1 || got[0] != "phase_boots" {
+		t.Fatalf("wearing Phase Boots: want only phase_boots, got %v", got)
+	}
+	if next := s.buildView()["next"]; next != nil && contains(bootChoices, next.(map[string]any)["item"].(string)) {
+		t.Fatalf("next item is another pair of boots: %v", next)
+	}
+	if got := boots(map[string]bool{"guardian_greaves": true}); len(got) != 0 && !(len(got) == 1 && got[0] == "arcane_boots") {
+		t.Fatalf("wearing Guardian Greaves: want no other boots, got %v", got)
+	}
+}

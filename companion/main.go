@@ -420,6 +420,40 @@ func (b Builds) has(owned map[string]bool, item string) bool {
 	return false
 }
 
+// A hero wears one pair of upgraded boots. Greaves and Boots of Bearing are built from one of these, so has() covers them.
+var bootChoices = []string{"phase_boots", "power_treads", "arcane_boots", "tranquil_boots"}
+
+// otherBoots reports whether item is a pair of boots the player will not buy, because they already wear a different pair.
+func (b Builds) otherBoots(owned map[string]bool, item string) bool {
+	if !contains(bootChoices, item) || b.has(owned, item) {
+		return false
+	}
+	for _, c := range bootChoices {
+		if b.has(owned, c) {
+			return true
+		}
+	}
+	return false
+}
+
+// ownNoteDone reports whether a pace note for the player's own item no longer applies:
+// the item is already bought, or it is a pair of boots and the player chose another pair.
+func (s *server) ownNoteDone(n Note) bool {
+	if n.Kind != "own_item" || s.owned == nil {
+		return false
+	}
+	label, _, ok := strings.Cut(strings.TrimPrefix(n.Short, "You: "), " by ")
+	if !ok {
+		return false
+	}
+	for key, it := range s.builds.Items {
+		if it.Name == label {
+			return s.builds.has(s.owned, key) || s.builds.otherBoots(s.owned, key)
+		}
+	}
+	return false
+}
+
 // buildView is the usual build for the player's hero and role with what is done, and the next item with the gold still needed.
 func (s *server) buildView() map[string]any {
 	hero := strings.TrimPrefix(s.hero, "npc_dota_hero_")
@@ -434,7 +468,20 @@ func (s *server) buildView() map[string]any {
 	}
 	items := []map[string]any{}
 	var next map[string]any
+	boots := "" // only one pair of boots belongs in a build: the one worn, else the most bought
+	best, worn := 0.0, false
 	for _, it := range b.Items {
+		if !contains(bootChoices, it.Item) {
+			continue
+		}
+		if has := s.builds.has(s.owned, it.Item); has && !worn || has == worn && it.Rate > best {
+			boots, best, worn = it.Item, it.Rate, has
+		}
+	}
+	for _, it := range b.Items {
+		if contains(bootChoices, it.Item) && (it.Item != boots || s.builds.otherBoots(s.owned, it.Item)) {
+			continue
+		}
 		done := s.builds.has(s.owned, it.Item)
 		m := map[string]any{"item": it.Item, "name": s.builds.Items[it.Item].Name, "t": it.T, "done": done}
 		if !done && next == nil {
@@ -1209,6 +1256,7 @@ func main() {
 		s.engine.EnemyNames[k] = h.Name
 	}
 	_ = json.Unmarshal(override("builds.json", buildsJSON), &s.builds)
+	s.engine.OwnSkip = s.ownNoteDone
 	_ = json.Unmarshal(draftJSON, &s.draft)
 	var gf struct {
 		Heroes map[string]Guide `json:"heroes"`
