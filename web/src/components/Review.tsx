@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { MatchLite } from "@/lib/site";
 import { usePlayer } from "@/lib/player";
+import ParseRequest from "@/components/ParseRequest";
 import { fmtClock, heroIcon, itemIcon } from "@/lib/dota";
 
 const OD = "https://api.opendota.com/api";
@@ -200,9 +201,10 @@ export default function Review({ heroIds, names, replays }: { heroIds: Record<st
               </div>
             </>
           )}
+          {!inOurs && <ParseRequest matchId={String(match.match_id)} />}
           <p className="mut small" style={{ marginTop: 14 }}>
             {inOurs ? <Link href={`/match/${match.match_id}/`}>Watch this match on the map →</Link>
-              : <>This match is not among the replays on this site, so there is no map playback for it. <a href={`https://www.opendota.com/matches/${match.match_id}`}>Open it on OpenDota →</a></>}
+              : <a href={`https://www.opendota.com/matches/${match.match_id}`}>Open it on OpenDota →</a>}
             {" "}· <Link href={`/hero/${heroIds[me.hero_id]}/`}>{names[heroIds[me.hero_id]]} guide →</Link>
           </p>
           <p className="next">Next: <Link href={`/replays/?hero=${heroKey}&role=${pos[slot!]}`}>study {sameRole.length || sameHero.length} high-level {names[heroKey]} replays →</Link>{" "}

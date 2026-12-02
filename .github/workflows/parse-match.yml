@@ -1,0 +1,57 @@
+# Parses one or more specific matches (your own games, or a game a visitor asked for on the Review page) and
+# publishes them for playback. They are labelled "personal", which keeps them out of the high-level benchmarks.
+# Started by hand with match IDs, or by the site's /api/parse route. Valve keeps replay files for about a week or two.
+name: Parse match
+run-name: Parse match ${{ inputs.match_ids }}
+on:
+  workflow_dispatch:
+    inputs:
+      match_ids:
+        description: Match IDs, separated by spaces or commas (at most 5)
+        required: true
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      REPLAY_CACHE: ${{ runner.temp }}/replays
+      DOTA_EDGE_DATA: ${{ runner.temp }}/data
+      BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+      MATCH_IDS: ${{ inputs.match_ids }}
+    steps:
+      - name: Check the match IDs
+        run: |
+          ids=$(printf '%s' "$MATCH_IDS" | tr ',' ' ' | xargs)
+          for id in $ids; do [[ "$id" =~ ^[0-9]{6,12}$ ]] || { echo "not a match ID: $id"; exit 1; }; done
+          [ "$(echo $ids | wc -w)" -ge 1 ] && [ "$(echo $ids | wc -w)" -le 5 ] || { echo "give 1 to 5 match IDs"; exit 1; }
+          echo "IDS=$ids" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # dataset_log.py reads the data history
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: parser/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install numpy zstandard && npm install --no-save @vercel/blob
+      - run: |
+          python3 pipeline/build_matches.py $IDS --tier personal
+          python3 pipeline/dataset/convert_timelines.py
+          node pipeline/dataset/upload_blob.mjs "$DOTA_EDGE_DATA/derived/detl" timelines/v2/ "$DOTA_EDGE_DATA/derived/blob_urls.json"
+          python3 pipeline/dataset/publish_index.py --base "${{ vars.BLOB_BASE_URL }}" --merge-existing
+          python3 pipeline/site_data.py
+          python3 pipeline/dataset_log.py
+          python3 pipeline/check_data.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data data/stats
+          # [skip ci]: the checks above already ran on this data, and the overlay does not need rebuilding for it
+          git diff --cached --quiet || { git commit -m "Add requested match $IDS [skip ci]" && git pull --rebase -q origin main && git push origin HEAD:main; }

@@ -234,6 +234,7 @@ def main():
     ap.add_argument("--rebuild", action="store_true", help="re-extract every match in the index (replays must still exist)")
     ap.add_argument("--force", action="store_true", help="rebuild matches that are already up to date")
     ap.add_argument("--max-matches", type=int, help="after building, keep only the newest N pro/high-MMR matches (personal ones are kept)")
+    ap.add_argument("--tier", choices=["pro", "high_mmr", "personal"], help="label for explicitly listed match ids (requested games use personal, which keeps them out of the benchmarks)")
     ap.add_argument("--stats-only", action="store_true", help="only add matches to the stats dataset; write no playback file")
     ap.add_argument("--jobs", type=int, default=1, help="matches to download and extract in parallel (default 1)")
     ap.add_argument("--keep-replays", action="store_true", help="keep downloaded replay files in REPLAY_CACHE")
@@ -245,7 +246,7 @@ def main():
         index = json.load(open(idx_path))
     by_id = {m["match_id"]: m for m in index["matches"]}
 
-    ids, tier = list(a.match_ids), None
+    ids, tier = list(a.match_ids), a.tier
     if not ids and a.rebuild:
         ids, a.force = list(by_id), True
     elif not ids:

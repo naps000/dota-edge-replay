@@ -21,6 +21,20 @@ Heroes and Meta are reference pages for the cycle. The **in-game overlay is a se
 it uses the same data but is not part of the website's cycle, and the site needs nothing installed. Every page footer shows the patch,
 the number of matches analysed and the date of the newest match.
 
+## Adding a specific match (your own games, or a visitor's)
+Any match can get the full map replay, as long as Valve still has the replay file (about nine days) and the game
+ended at least 45 minutes ago.
+
+- **By hand**: GitHub → Actions → **Parse match** → Run workflow → type one to five match IDs. A few minutes later the
+  match is on the site under Replays → "Requested games". These matches are labelled `personal`, so they never
+  enter the high-level benchmarks.
+- **From the site**: on the Review page, a match that is not on the site shows a **Parse this match** button. It calls
+  `/api/parse`, which starts the same job. There is no parsing server: GitHub Actions does the work and its list of
+  runs is the queue. Guards: the match must exist on OpenDota and be the right age, one job per match, at most
+  40 jobs a day (`PARSE_DAILY_LIMIT`), five attempts an hour per visitor.
+  **It is off until** the Vercel project has an environment variable `GITHUB_DISPATCH_TOKEN`: a fine-grained GitHub
+  token for this repository only, with the "Actions: read and write" permission. Without it the button says so.
+
 ## Checking the replay explanations
 The "Why?" cards in the replay viewer (smokes, fights, Roshan, Tormentor, a support covering a core) are worked out
 from each replay, so they are checked against all of them, not a few examples:

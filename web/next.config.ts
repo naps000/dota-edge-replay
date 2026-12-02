@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     "/*": ["./public/data/site.json"],
     "/stats/heroes/[id]": ["./public/data/index.json"],
     "/matches/[id]": ["./public/data/index.json"],
+    "/api/parse": ["./public/data/index.json"],
   },
 };
 
