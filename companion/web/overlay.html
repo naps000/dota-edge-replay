@@ -28,7 +28,12 @@
   .clickable { pointer-events: auto; }
   #enemies { position: absolute; left: 10px; top: 30%; display: grid; gap: 5px; }
   .erow { display: flex; gap: 4px; align-items: center; }
-  .erow > img { width: 26px; height: 26px; border-radius: 50%; background: rgba(10,12,15,.6); }
+  .who { position: relative; width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .who img { width: 26px; height: 26px; border-radius: 50%; background: rgba(10,12,15,.6); display: block; }
+  .who b { position: absolute; right: -3px; bottom: -3px; min-width: 13px; height: 13px; border-radius: 7px; background: #e3b34f; color: #14100a; font: 800 9px/13px "Segoe UI", system-ui, sans-serif; text-align: center; }
+  #myrole { display: flex; gap: 4px; align-items: center; font: 600 11px "Segoe UI", system-ui, sans-serif; color: rgba(243,239,232,.75); text-shadow: 0 1px 2px #000; }
+  #myrole button { width: 22px; height: 20px; padding: 0; font: 700 11px "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 5px; cursor: pointer; }
+  #myrole button.on { background: #e3b34f; border-color: #e3b34f; color: #14100a; }
   .skill { position: relative; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; overflow: hidden; background: #111; cursor: pointer; opacity: .8; }
   .skill:hover { opacity: 1; border-color: #e3b34f; }
   .skill img { width: 100%; height: 100%; display: block; }
@@ -78,13 +83,19 @@ const heroIcon = (key) => icon(`${CDN}/heroes/icons/${key}.png`);
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const chip = (cls, text, val, img) => { const d = document.createElement("div"), b = document.createElement("b"); d.className = "chip " + cls; d.textContent = text; if (img) d.prepend(img); b.textContent = val; d.append(b); return d; };
 
+const ROLE = { 1: "carry", 2: "mid", 3: "offlane", 4: "soft support", 5: "hard support" };
 let heroes = null, itemsData = null, picked = [], menuHero = null, muted = false;
 async function loadData() { if (!heroes) { const j = await (await fetch("/api/heroes")).json(); heroes = j.heroes; itemsData = j.items; } }
 function renderEnemies(live) {
   const box = document.getElementById("enemies"); box.innerHTML = "";
   if (!live) { document.getElementById("picker").classList.remove("open"); closeItemMenu(); return; }
   for (const e of st.enemies || []) {
-    const row = document.createElement("div"); row.className = "erow"; row.append(heroIcon(e.hero));
+    const row = document.createElement("div"); row.className = "erow";
+    // hero icon with its guessed position; click to step through positions 1-5
+    const who = document.createElement("button"); who.className = "who clickable"; who.title = `${e.name} is tracked as position ${e.role} (${ROLE[e.role]}). Click to change.`;
+    const badge = document.createElement("b"); badge.textContent = e.role; who.append(heroIcon(e.hero), badge);
+    who.onclick = () => post("/api/enemy_role", { hero: e.hero, role: e.role % 5 + 1 });
+    row.append(who);
     for (const k of e.skills) {
       const b = document.createElement("button"), run = k.left > 0;
       b.className = "skill clickable " + (k.kind === "item" ? "item" : k.kind === "buyback" ? "bb" : "") + (run ? " run" : "") + (run && k.left <= 15 ? " soon" : "");
@@ -109,6 +120,9 @@ function renderEnemies(live) {
   torm.textContent = tormRun ? "Tormentor ✕" : "Tormentor died"; torm.title = "Start the 10:00 Tormentor respawn timer (Ctrl+Alt+T)";
   torm.onclick = () => post("/api/cast", { tormentor: true, id: "toggle" });
   tools.append(pb, rosh, torm); box.append(tools);
+  const mine = document.createElement("div"); mine.id = "myrole"; mine.append("My role");
+  for (let r = 1; r <= 5; r++) { const b = document.createElement("button"); b.className = "clickable" + (st.role === r ? " on" : ""); b.textContent = r; b.title = ROLE[r]; b.onclick = () => post("/api/role", { role: r }); mine.append(b); }
+  box.append(mine);
   if (st.data && st.data.heroes) { const info = document.createElement("div"); info.id = "datainfo"; info.textContent = `Hero notes: ${st.data.heroes} heroes · ${st.data.matches} replays analysed`; box.append(info); }
   if (menuHero) drawItemMenu();
 }

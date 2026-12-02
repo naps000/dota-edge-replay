@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -227,5 +228,27 @@ func TestLearnedNotes(t *testing.T) {
 		"10:42 High-level teams use their first smoke around 11:40. Do you have one ready?"}
 	if fmt.Sprint(texts) != fmt.Sprint(want) {
 		t.Fatalf("got %q", texts)
+	}
+}
+
+func TestNotesFollowEnemyRole(t *testing.T) {
+	var p Profile
+	_ = json.Unmarshal([]byte(`{"enemy":[{"at":600,"text":"generic"}],"by_role":{"4":{"enemy":[{"at":600,"text":"as soft support"}]}}}`), &p)
+	run := func(role int) string {
+		e := &Engine{Role: 1, Enemies: []string{"earthshaker"}, EnemyRoles: map[string]int{"earthshaker": role}, Profiles: map[string]Profile{"earthshaker": p},
+			Tips: []Tip{{ID: "stack", Enemy: []string{"earthshaker"}, EnemyRoles: []int{1, 2, 3}, Text: "{enemy} farms stacks"}}}
+		var texts []string
+		for c := 590; c <= 640; c++ {
+			for _, a := range e.Update(snap(c)) {
+				texts = append(texts, a.Text)
+			}
+		}
+		return strings.Join(texts, " | ")
+	}
+	if got := run(2); got != "earthshaker farms stacks | generic" {
+		t.Fatalf("mid: %q", got)
+	}
+	if got := run(4); got != "as soft support" {
+		t.Fatalf("support: %q", got)
 	}
 }

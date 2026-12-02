@@ -117,6 +117,18 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
   Camp stacking is not measured in the replays. Stacking tips are instead assumed from the hero: a hand-kept list of
   heroes that usually farm stacks (Sven, Luna, Medusa, Templar Assassin, Alchemist and others) in `tips.json`.
 
+### Roles
+Notes depend on position, because the same hero plays differently as a core or a support (in the data, Earthshaker has
+Blink around 12:05 as mid but 17:22 as soft support).
+
+- **Your role**: the row of `1`-`5` buttons under the enemy panel. At the start of a match it is set to the position
+  your hero is usually played in; click another number if that is wrong.
+- **Enemy roles**: each enemy icon carries a small position badge. The overlay assigns the five enemies the most likely
+  distinct positions from high-level games; click an icon to step it through 1-5.
+- Notes then use the hero-in-that-position profile when there are enough games ("Earthshaker as mid mostly farms…"),
+  and fall back to the hero's overall profile otherwise. Tips can also be limited to enemy positions (`enemy_roles`):
+  the stacking tips only apply to enemy cores.
+
 Tips live in [`tips.json`](tips.json); copy it next to the program to edit, add or remove them. Each tip can be limited
 by role, by your own hero, by enemy heroes, and by time or nightfall. The hero advice is deliberately general and
 hand-written, so adjust it to the current patch as you see fit.

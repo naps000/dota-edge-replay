@@ -129,6 +129,7 @@ type Engine struct {
 
 	Tips       []Tip
 	Enemies    []string                  // enemy hero keys the player picked
+	EnemyRoles map[string]int            // enemy hero key -> position 1-5 (guessed, then corrected by the player)
 	EnemyNames map[string]string         // hero key -> display name
 	Bench      map[string]map[string]int // position -> minute -> median last hits (benchmarks.json)
 	Profiles   map[string]Profile        // hero key -> what high-level games show (profiles.json)
@@ -142,10 +143,24 @@ type Engine struct {
 // Profile holds notes learned from high-level games of one hero: Enemy notes are spoken when that hero is
 // on the other team, Own notes when the player is on it.
 type Profile struct {
-	Name  string `json:"name"`
-	Games int    `json:"games"`
-	Enemy []Note `json:"enemy"`
-	Own   []Note `json:"own"`
+	Name      string              `json:"name"`
+	Games     int                 `json:"games"`
+	Position  int                 `json:"position"`   // most common position
+	RoleShare map[string]float64  `json:"role_share"` // position -> share of games
+	Enemy     []Note              `json:"enemy"`
+	Own       []Note              `json:"own"`
+	ByRole    map[string]struct { // notes specific to one position, when there are enough games
+		Enemy []Note `json:"enemy"`
+		Own   []Note `json:"own"`
+	} `json:"by_role"`
+}
+
+// notesFor returns the hero's notes for a position, falling back to the all-positions notes.
+func (p Profile) notesFor(role int) (enemy, own []Note) {
+	if r, ok := p.ByRole[fmt.Sprint(role)]; ok {
+		return r.Enemy, r.Own
+	}
+	return p.Enemy, p.Own
 }
 
 type Note struct {
@@ -155,14 +170,15 @@ type Note struct {
 
 // Tip is a situational hint from tips.json.
 type Tip struct {
-	ID    string   `json:"id"`
-	Text  string   `json:"text"`
-	Enemy []string `json:"enemy,omitempty"`
-	Hero  []string `json:"hero,omitempty"`
-	Roles []int    `json:"roles,omitempty"`
-	At    *int     `json:"at,omitempty"`
-	Night bool     `json:"night,omitempty"`
-	After int      `json:"after,omitempty"`
+	ID         string   `json:"id"`
+	Text       string   `json:"text"`
+	Enemy      []string `json:"enemy,omitempty"`
+	EnemyRoles []int    `json:"enemy_roles,omitempty"`
+	Hero       []string `json:"hero,omitempty"`
+	Roles      []int    `json:"roles,omitempty"`
+	At         *int     `json:"at,omitempty"`
+	Night      bool     `json:"night,omitempty"`
+	After      int      `json:"after,omitempty"`
 }
 
 // matches reports whether the tip applies to this role / hero / enemy lineup, and returns its text.
@@ -177,7 +193,7 @@ func (t Tip) matches(e *Engine, hero string) (string, bool) {
 	if len(t.Enemy) > 0 {
 		var names []string
 		for _, k := range e.Enemies {
-			if containsStr(t.Enemy, k) {
+			if containsStr(t.Enemy, k) && (len(t.EnemyRoles) == 0 || (Rule{Roles: t.EnemyRoles}).forRole(e.EnemyRoles[k])) {
 				n := e.EnemyNames[k]
 				if n == "" {
 					n = k
@@ -521,15 +537,17 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 	}
 	// learned notes: what high-level games show about each enemy hero and about your own
 	for _, k := range e.Enemies {
-		for i, n := range e.Profiles[k].Enemy {
+		notes, _ := e.Profiles[k].notesFor(e.EnemyRoles[k])
+		for i, n := range notes {
 			if clock >= n.At && clock < n.At+20 {
-				tip(fmt.Sprintf("enemy:%s:%d", k, i), n.Text)
+				tip(fmt.Sprintf("enemy:%s:%d:%d", k, e.EnemyRoles[k], i), n.Text)
 			}
 		}
 	}
-	for i, n := range e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].Own {
+	_, mine := e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].notesFor(e.Role)
+	for i, n := range mine {
 		if clock >= n.At && clock < n.At+20 {
-			tip(fmt.Sprintf("own:%d", i), n.Text)
+			tip(fmt.Sprintf("own:%d:%d", e.Role, i), n.Text)
 		}
 	}
 	if support && e.FirstSmoke > 60 && clock >= e.FirstSmoke-60 && clock < e.FirstSmoke-40 {

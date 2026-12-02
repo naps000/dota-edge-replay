@@ -22,16 +22,21 @@ HERO_ROLE = os.path.join(stats.ROOT, "web", "public", "data", "benchmarks", "her
 
 
 def hero_role_rows():
-    """{hero display name: its best-sampled row}, preferring top-bracket 7.42a pubs, then pro games."""
+    """({hero name: best-sampled row}, {(hero name, position): best row}), preferring top-bracket 7.42a pubs, then pro games."""
     if not os.path.exists(HERO_ROLE):
-        return {}
-    best = {}
+        return {}, {}
+    best, by_role = {}, {}
     order = {("immortal", "7.42a"): 3, ("divine", "7.42a"): 3, ("pro", "7.42+7.42a"): 1}
     for r in json.load(open(HERO_ROLE))["rows"]:
         rank = order.get((r["bracket"], r["patch_scope"]))
-        if rank and (r["hero"] not in best or (rank, r["n"]) > best[r["hero"]][0]):
-            best[r["hero"]] = ((rank, r["n"]), r)
-    return {k: v[1] for k, v in best.items()}
+        if not rank:
+            continue
+        for table, key in ((best, r["hero"]), (by_role, (r["hero"], int(r["role"][-1])))):
+            if key not in table or (rank, r["n"]) > table[key][0]:
+                table[key] = ((rank, r["n"]), r)
+    return {k: v[1] for k, v in best.items()}, {k: v[1] for k, v in by_role.items()}
+
+
 PHASES = [(5, 10), (10, 15), (15, 20), (20, 30)]
 ZONE_TEXT = {"J": "their own jungle", "E": "your side of the map", "S": "their safe lane", "O": "their off lane", "M": "mid lane"}
 # Purchases that change what a hero can do; timings are announced for these.
@@ -91,16 +96,13 @@ def main():
     avg = {pos: {ph: (median(x[0] for x in v), median(x[1] for x in v)) for ph, v in d.items()} for pos, d in base.items()}
 
     out = {}
-    wide = hero_role_rows()
-    for hero in sorted(heroes):
-        ps = games.get(hero, [])
-        n = len(ps)
-        name = heroes[hero]["name"]
-        row = wide.get(name)
-        if n < min_games and not row:
-            continue
+    wide, wide_role = hero_role_rows()
+    ROLE_NAME = {1: "carry", 2: "mid", 3: "offlane", 4: "soft support", 5: "hard support"}
+
+    def notes(hero, name, ps, row, pos, role_label=""):
+        """(enemy notes, own notes) for one hero from its replay-derived games `ps` and wide-sample row, in position `pos`."""
         enemy, own = [], []
-        pos = Counter(p["pos"] for p in ps).most_common(1)[0][0] if ps else int(row["role"][-1])
+        n = len(ps)
         if n < min_games:
             ps = []  # too few replay-derived games for behaviour notes; item and lane notes below still apply
         # phases: fighter or farmer, compared with the same position
@@ -116,7 +118,7 @@ def main():
             where, share = max(((z, zones[z] / total) for z in ZONE_TEXT), key=lambda x: x[1])
             if inv >= max(0.25, 1.35 * base_inv):
                 phase_notes.append((inv / max(base_inv, 0.05), a * 60, f"{name} is very active between {a} and {b} minutes, joining a kill about every "
-                                    f"{max(1, round(1 / inv))} minutes. Expect ganks and keep a TP ready"))
+                                    f"{'minute' if round(1 / inv) <= 1 else str(round(1 / inv)) + ' minutes'}. Expect ganks and keep a TP ready"))
             elif inv <= 0.65 * base_inv and lh >= base_lh and pos <= 3:
                 spot = f", spending {round(100 * share)}% of that time in {ZONE_TEXT[where]}" if share >= 0.4 else ""  # only a clear favourite area
                 phase_notes.append((base_inv / max(inv, 0.02), a * 60, f"{name} mostly farms between {a} and {b} minutes and rarely fights{spot}. "
@@ -151,8 +153,32 @@ def main():
         if big_ult and ps and len(six) >= min_games:
             ult = next(s["name"] for s in heroes[hero]["skills"] if s["ult"])
             enemy.append({"at": int(median(six)) - 30, "text": f"{name} usually reaches level 6 around {mmss(median(six))}. {ult} will be available"})
+        return sorted(enemy, key=lambda x: x["at"]), sorted(own, key=lambda x: x["at"])
+
+    for hero in sorted(heroes):
+        ps = games.get(hero, [])
+        name = heroes[hero]["name"]
+        row = wide.get(name)
+        if len(ps) < min_games and not row:
+            continue
+        pos = Counter(p["pos"] for p in ps).most_common(1)[0][0] if ps else int(row["role"][-1])
+        enemy, own = notes(hero, name, ps, row, pos)
+        # how often the hero is played in each position (wide sample first), and notes specific to a position
+        counts = Counter({r: wide_role[(name, r)]["n"] for r in range(1, 6) if (name, r) in wide_role}) or Counter(p["pos"] for p in ps)
+        total = sum(counts.values()) or 1
+        by_role = {}
+        for r in range(1, 6):
+            rps, rrow = [p for p in ps if p["pos"] == r], wide_role.get((name, r))
+            if len(rps) < min_games and not (rrow and rrow["n"] >= 6):
+                continue
+            e, o = notes(hero, name, rps, rrow, r)
+            if e or o:
+                tag = f" as {ROLE_NAME[r]}"
+                by_role[str(r)] = {"games": len(rps), "enemy": [{"at": x["at"], "text": x["text"].replace(name, name + tag, 1)} for x in e], "own": o}
         if enemy or own:
-            out[hero] = {"name": name, "games": n, "wide_games": row["n"] if row else 0, "position": pos, "enemy": sorted(enemy, key=lambda x: x["at"]), "own": sorted(own, key=lambda x: x["at"])}
+            out[hero] = {"name": name, "games": len(ps), "wide_games": row["n"] if row else 0, "position": pos,
+                         "role_share": {str(r): round(c / total, 2) for r, c in sorted(counts.items())},
+                         "enemy": enemy, "own": own, "by_role": by_role}
 
     # team habit: first Smoke of Deceit
     firsts = []

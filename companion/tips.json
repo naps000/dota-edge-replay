@@ -1,5 +1,5 @@
 {
- "_comment": "Situational tips. A tip fires when all of its conditions hold. enemy = any of these enemy heroes was picked ({enemy} becomes their names). hero = you play one of these. roles as in rules.json (empty = everyone). at = game-clock second to say it (omit = as soon as the enemy lineup is known). night = say it at nightfall instead, not before `after` seconds. Copy this file next to the program to edit it. The stack_* tips are assumptions from which heroes usually farm stacks; stacking itself is not measured in the replays.",
+ "_comment": "Situational tips. A tip fires when all of its conditions hold. enemy = any of these enemy heroes was picked ({enemy} becomes their names). hero = you play one of these. roles as in rules.json (empty = everyone). at = game-clock second to say it (omit = as soon as the enemy lineup is known). night = say it at nightfall instead, not before `after` seconds. Copy this file next to the program to edit it. The stack_* tips are assumptions from which heroes usually farm stacks; stacking itself is not measured in the replays. enemy_roles limits a tip to enemies playing those positions (the overlay guesses each enemy's position and lets you correct it).",
  "tips": [
   {
    "id": "night_smoke",
@@ -223,7 +223,8 @@
     "sand_king",
     "kunkka",
     "lina",
-    "magnataur"
+    "magnataur",
+    "earthshaker"
    ],
    "roles": [
     1,
@@ -252,14 +253,20 @@
     "sand_king",
     "kunkka",
     "lina",
-    "magnataur"
+    "magnataur",
+    "earthshaker"
    ],
    "roles": [
     3,
     4,
     5
    ],
-   "text": "{enemy} clears stacked camps quickly, so their supports are probably stacking. Ward or check their big camps and break the stacks"
+   "text": "{enemy} clears stacked camps quickly, so their supports are probably stacking. Ward or check their big camps and break the stacks",
+   "enemy_roles": [
+    1,
+    2,
+    3
+   ]
   },
   {
    "id": "stack_enemy_farm",
@@ -281,9 +288,15 @@
     "sand_king",
     "kunkka",
     "lina",
-    "magnataur"
+    "magnataur",
+    "earthshaker"
    ],
-   "text": "{enemy} is likely clearing stacks in their jungle around now. A smoke into their jungle can catch them"
+   "text": "{enemy} is likely clearing stacks in their jungle around now. A smoke into their jungle can catch them",
+   "enemy_roles": [
+    1,
+    2,
+    3
+   ]
   }
  ]
 }

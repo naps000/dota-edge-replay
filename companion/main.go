@@ -24,6 +24,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strings"
 	"sync"
 	"time"
 )
@@ -69,6 +70,8 @@ type server struct {
 	enemies     []string              // hero keys the player picked for this match
 	items       map[string]Item       // abilities.json: trackable enemy items
 	carried     map[string][]string   // enemy hero -> item keys the player added
+	roles       map[string]int        // enemy hero -> position 1-5
+	roleSet     bool                  // the player's own role was chosen (by them or from their hero) this match
 	match       string
 	subs        map[chan []byte]bool
 	dump        io.Writer
@@ -123,6 +126,37 @@ func (s *server) trackables(hero string) []map[string]any {
 	return append(out, map[string]any{"id": "buyback:" + hero, "kind": "buyback", "name": "Buyback", "cd": buybackCooldown})
 }
 
+// guessRoles gives the five enemies distinct positions, choosing the assignment that best fits how often
+// each hero is played in each position in high-level games.
+func (s *server) guessRoles() {
+	n := len(s.enemies)
+	best, bestScore := []int{1, 2, 3, 4, 5}, -1.0
+	perm := []int{1, 2, 3, 4, 5}
+	var walk func(i int)
+	walk = func(i int) {
+		if i == 5 {
+			score := 0.0
+			for k := 0; k < n; k++ {
+				score += s.engine.Profiles[s.enemies[k]].RoleShare[fmt.Sprint(perm[k])]
+			}
+			if score > bestScore {
+				bestScore, best = score, append([]int{}, perm...)
+			}
+			return
+		}
+		for j := i; j < 5; j++ {
+			perm[i], perm[j] = perm[j], perm[i]
+			walk(i + 1)
+			perm[i], perm[j] = perm[j], perm[i]
+		}
+	}
+	walk(0)
+	s.roles = map[string]int{}
+	for k := 0; k < n; k++ {
+		s.roles[s.enemies[k]] = best[k]
+	}
+}
+
 // enemyView is what the widgets draw: each picked enemy with its buttons and any running countdown.
 func (s *server) enemyView() []map[string]any {
 	timers := s.engine.EnemyTimers()
@@ -134,7 +168,7 @@ func (s *server) enemyView() []map[string]any {
 				m["left"], m["total"] = t[0], t[1]
 			}
 		}
-		out = append(out, map[string]any{"hero": key, "name": s.heroes[key].Name, "skills": ts, "items": s.carried[key]})
+		out = append(out, map[string]any{"hero": key, "name": s.heroes[key].Name, "role": s.roles[key], "skills": ts, "items": s.carried[key]})
 	}
 	return out
 }
@@ -367,16 +401,26 @@ func (s *server) handle(snap *Snapshot) {
 	}
 	if snap.Map.MatchID != s.match { // a new match: forget the previous enemy lineup
 		if s.match != "" {
-			s.enemies, s.carried = nil, map[string][]string{}
+			s.enemies, s.carried, s.roles = nil, map[string][]string{}, map[string]int{}
 		}
+		s.roleSet = false
 		s.match = snap.Map.MatchID
 	}
 	s.clock, s.state = snap.Map.Clock, snap.Map.GameState
 	if snap.Hero != nil {
 		s.hero = snap.Hero.Name
+		// New match: start from the position this hero is usually played in; the player can change it on the overlay.
+		if p, ok := s.engine.Profiles[strings.TrimPrefix(s.hero, "npc_dota_hero_")]; ok && !s.roleSet && p.Position >= 1 {
+			s.roleSet = true
+			if s.cfg.Role != p.Position {
+				s.cfg.Role = p.Position
+				s.saveConfig()
+				s.publish("alert", Alert{ID: "role", Kind: "tip", Clock: s.clock, Text: fmt.Sprintf("Role set to position %d for %s. Change it on the overlay if that is wrong", p.Position, p.Name)})
+			}
+		}
 	}
 	s.cds = Cooldowns(snap)
-	s.engine.Role, s.engine.Enemies = s.cfg.Role, s.enemies
+	s.engine.Role, s.engine.Enemies, s.engine.EnemyRoles = s.cfg.Role, s.enemies, s.roles
 	for _, a := range s.engine.Update(snap) {
 		log.Printf("[%s] %s", clockStr(a.Clock), a.Text)
 		s.publish("alert", a)
@@ -434,7 +478,7 @@ func (s *server) routes(mux *http.ServeMux) {
 			return
 		}
 		s.mu.Lock()
-		s.cfg.Role = in.Role
+		s.cfg.Role, s.roleSet = in.Role, true
 		s.saveConfig()
 		s.publish("status", s.status())
 		s.mu.Unlock()
@@ -466,6 +510,7 @@ func (s *server) routes(mux *http.ServeMux) {
 				s.enemies = append(s.enemies, h)
 			}
 		}
+		s.guessRoles()
 		s.publish("status", s.status())
 	})
 	// {"id": "enigma_black_hole"} starts that countdown (again = cancel). {"slot": 2} is the second enemy's
@@ -515,6 +560,24 @@ func (s *server) routes(mux *http.ServeMux) {
 		if !s.start(in.ID) {
 			http.Error(w, "not one of the picked enemies' buttons", http.StatusNotFound)
 		}
+	})
+	// {"hero": "earthshaker", "role": 4} corrects the guessed position of an enemy.
+	mux.HandleFunc("/api/enemy_role", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Hero string
+			Role int
+		}
+		if !jsonPost(w, r, &in) {
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if !contains(s.enemies, in.Hero) || in.Role < 1 || in.Role > 5 {
+			http.Error(w, "unknown hero or role", http.StatusNotFound)
+			return
+		}
+		s.roles[in.Hero] = in.Role
+		s.publish("status", s.status())
 	})
 	// {"hero": "enigma", "item": "black_king_bar"} adds that item's button to an enemy, or removes it if present.
 	mux.HandleFunc("/api/enemy_item", func(w http.ResponseWriter, r *http.Request) {
@@ -579,6 +642,7 @@ func (s *server) simulate() {
 	s.mu.Lock()
 	s.enemies = []string{"enigma", "tidehunter", "faceless_void", "lion", "sniper"}
 	s.carried = map[string][]string{"enigma": {"black_king_bar", "refresher"}, "faceless_void": {"black_king_bar"}, "sniper": {"aeon_disk"}}
+	s.guessRoles()
 	s.mu.Unlock()
 	for clock := -60; clock <= 1700; clock++ {
 		time.Sleep(50 * time.Millisecond)
@@ -619,7 +683,7 @@ func main() {
 	log.SetFlags(log.Ltime)
 
 	cfg, cfgPath := loadConfig()
-	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", carried: map[string][]string{}}
+	s := &server{cfg: cfg, cfgPath: cfgPath, engine: &Engine{Rules: loadRules(), Role: cfg.Role}, subs: map[chan []byte]bool{}, state: "waiting", carried: map[string][]string{}, roles: map[string]int{}}
 	s.heroes, s.items = loadHeroes()
 	s.engine.Tips, s.engine.Bench, s.engine.EnemyNames = loadTips(), loadBench(), map[string]string{}
 	for k, h := range s.heroes {
