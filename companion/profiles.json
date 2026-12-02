@@ -153,6 +153,20 @@
      "text": "High-level Abaddon players have Blink Dagger by 24:41"
     }
    ],
+   "ally": [
+    {
+     "at": 483,
+     "text": "Your Abaddon usually reaches level 6 around 8:23. Borrowed Time will be up: set up a fight for it"
+    },
+    {
+     "at": 1021,
+     "text": "Your Abaddon usually has Aghanim's Scepter around 17:31. Plan your next fight around it"
+    },
+    {
+     "at": 1325,
+     "text": "Your Abaddon usually has Vladmir's Offering around 22:35. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 41,
@@ -364,6 +378,20 @@
      "text": "High-level Underlord players have Aghanim's Shard by 21:26"
     }
    ],
+   "ally": [
+    {
+     "at": 441,
+     "text": "Your Underlord usually has Arcane Boots around 7:51. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 498,
+     "text": "Your Underlord usually reaches level 6 around 8:38. Fiend's Gate will be up: set up a fight for it"
+    },
+    {
+     "at": 776,
+     "text": "Your Underlord usually has Rod of Atos around 13:26. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "3": {
      "games": 14,
@@ -456,6 +484,20 @@
      "text": "High-level Alchemist players have Blink Dagger by 19:43"
     }
    ],
+   "ally": [
+    {
+     "at": 465,
+     "text": "Your Alchemist usually reaches level 6 around 8:05. Chemical Rage will be up: set up a fight for it"
+    },
+    {
+     "at": 697,
+     "text": "Your Alchemist usually has Relic around 12:07. Plan your next fight around it"
+    },
+    {
+     "at": 785,
+     "text": "Your Alchemist usually has Radiance around 13:35. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 8,
@@ -533,6 +575,16 @@
     {
      "at": 1312,
      "text": "High-level Ancient Apparition players have Aghanim's Shard by 24:22"
+    }
+   ],
+   "ally": [
+    {
+     "at": 341,
+     "text": "Your Ancient Apparition usually has Bloodslinger around 6:11. Plan your next fight around it"
+    },
+    {
+     "at": 754,
+     "text": "Your Ancient Apparition usually has Arcane Boots around 13:04. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -646,6 +698,20 @@
     {
      "at": 1106,
      "text": "High-level Anti-Mage players have Manta Style by 20:56"
+    }
+   ],
+   "ally": [
+    {
+     "at": 446,
+     "text": "Your Anti-Mage usually reaches level 6 around 7:46. Mana Void will be up: set up a fight for it"
+    },
+    {
+     "at": 826,
+     "text": "Your Anti-Mage usually has Battle Fury around 14:16. Plan your next fight around it"
+    },
+    {
+     "at": 1026,
+     "text": "Your Anti-Mage usually has Yasha around 17:36. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -787,6 +853,20 @@
      "text": "High-level Arc Warden players have Hyperstone by 16:47"
     }
    ],
+   "ally": [
+    {
+     "at": 339,
+     "text": "Your Arc Warden usually reaches level 6 around 5:59. Tempest Double will be up: set up a fight for it"
+    },
+    {
+     "at": 428,
+     "text": "Your Arc Warden usually has Hand of Midas around 7:38. Plan your next fight around it"
+    },
+    {
+     "at": 824,
+     "text": "Your Arc Warden usually has Maelstrom around 14:14. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 31,
@@ -878,6 +958,20 @@
     {
      "at": 1252,
      "text": "High-level Axe players have Aghanim's Shard by 23:22"
+    }
+   ],
+   "ally": [
+    {
+     "at": 468,
+     "text": "Your Axe usually reaches level 6 around 8:08. Culling Blade will be up: set up a fight for it"
+    },
+    {
+     "at": 811,
+     "text": "Your Axe usually has Blade Mail around 14:01. Plan your next fight around it"
+    },
+    {
+     "at": 938,
+     "text": "Your Axe usually has Blink Dagger around 16:08. They fight much more once they have it: group up with them then"
     }
    ],
    "by_role": {
@@ -1014,6 +1108,20 @@
      "text": "High-level Bane players have Blink Dagger by 24:38"
     }
    ],
+   "ally": [
+    {
+     "at": 467,
+     "text": "Your Bane usually has Bloodslinger around 8:17. Plan your next fight around it"
+    },
+    {
+     "at": 535,
+     "text": "Your Bane usually reaches level 6 around 9:15. Fiend's Grip will be up: set up a fight for it"
+    },
+    {
+     "at": 583,
+     "text": "Your Bane usually has Arcane Boots around 10:13. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 4,
@@ -1121,6 +1229,20 @@
     {
      "at": 1117,
      "text": "High-level Batrider players have Dragon Lance by 21:07"
+    }
+   ],
+   "ally": [
+    {
+     "at": 427,
+     "text": "Your Batrider usually reaches level 6 around 7:27. Flaming Lasso will be up: set up a fight for it"
+    },
+    {
+     "at": 932,
+     "text": "Your Batrider usually has Blink Dagger around 16:02. Plan your next fight around it"
+    },
+    {
+     "at": 1096,
+     "text": "Your Batrider usually has Force Staff around 18:46. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -1355,6 +1477,20 @@
      "text": "High-level Beastmaster players have Blink Dagger by 21:18"
     }
    ],
+   "ally": [
+    {
+     "at": 329,
+     "text": "Your Beastmaster usually has Arcane Boots around 5:59. Plan your next fight around it"
+    },
+    {
+     "at": 419,
+     "text": "Your Beastmaster usually reaches level 6 around 7:19. Primal Roar will be up: set up a fight for it"
+    },
+    {
+     "at": 851,
+     "text": "Your Beastmaster usually has Aghanim's Scepter around 14:41. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 45,
@@ -1516,6 +1652,20 @@
      "text": "High-level Bloodseeker players have Mjollnir by 18:40"
     }
    ],
+   "ally": [
+    {
+     "at": 437,
+     "text": "Your Bloodseeker usually reaches level 6 around 7:37. Rupture will be up: set up a fight for it"
+    },
+    {
+     "at": 751,
+     "text": "Your Bloodseeker usually has Maelstrom around 13:01. Plan your next fight around it"
+    },
+    {
+     "at": 1082,
+     "text": "Your Bloodseeker usually has Hyperstone around 18:32. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 10,
@@ -1638,6 +1788,16 @@
      "text": "High-level Bounty Hunter players have Eul's Scepter by 23:23"
     }
    ],
+   "ally": [
+    {
+     "at": 235,
+     "text": "Your Bounty Hunter usually has Tranquil Boots around 4:25. Plan your next fight around it"
+    },
+    {
+     "at": 1036,
+     "text": "Your Bounty Hunter usually has Ancient Janggo around 17:46. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 43,
@@ -1751,6 +1911,20 @@
      "text": "High-level Brewmaster players have Blink Dagger by 24:23"
     }
    ],
+   "ally": [
+    {
+     "at": 488,
+     "text": "Your Brewmaster usually reaches level 6 around 8:28. Primal Split will be up: set up a fight for it"
+    },
+    {
+     "at": 1312,
+     "text": "Your Brewmaster usually has Aghanim's Scepter around 22:22. Plan your next fight around it"
+    },
+    {
+     "at": 1433,
+     "text": "Your Brewmaster usually has Blink Dagger around 24:23. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "3": {
      "games": 27,
@@ -1828,6 +2002,16 @@
     {
      "at": 1308,
      "text": "High-level Bristleback players have Lotus Orb by 24:18"
+    }
+   ],
+   "ally": [
+    {
+     "at": 1005,
+     "text": "Your Bristleback usually has Consecrated Wraps around 17:15. Plan your next fight around it"
+    },
+    {
+     "at": 1265,
+     "text": "Your Bristleback usually has Aghanim's Shard around 21:35. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -1948,6 +2132,16 @@
      "text": "High-level Broodmother players have Echo Sabre by 22:37"
     }
    ],
+   "ally": [
+    {
+     "at": 714,
+     "text": "Your Broodmother usually has Yasha around 12:24. Plan your next fight around it"
+    },
+    {
+     "at": 1030,
+     "text": "Your Broodmother usually has Manta Style around 17:40. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 12,
@@ -2034,6 +2228,20 @@
      "text": "High-level Centaur Warrunner players have Heart of Tarrasque by 20:30"
     }
    ],
+   "ally": [
+    {
+     "at": 452,
+     "text": "Your Centaur Warrunner usually reaches level 6 around 7:52. Stampede will be up: set up a fight for it"
+    },
+    {
+     "at": 1135,
+     "text": "Your Centaur Warrunner usually has Blink Dagger around 19:25. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 1196,
+     "text": "Your Centaur Warrunner usually has Reaver around 20:26. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "3": {
      "games": 10,
@@ -2118,6 +2326,20 @@
     {
      "at": 1152,
      "text": "High-level Chaos Knight players have Yasha by 21:42"
+    }
+   ],
+   "ally": [
+    {
+     "at": 477,
+     "text": "Your Chaos Knight usually reaches level 6 around 8:17. Phantasm will be up: set up a fight for it"
+    },
+    {
+     "at": 707,
+     "text": "Your Chaos Knight usually has Armlet around 12:17. Plan your next fight around it"
+    },
+    {
+     "at": 1090,
+     "text": "Your Chaos Knight usually has Orchid Malevolence around 18:40. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -2312,6 +2534,20 @@
      "text": "High-level Chen players have Mekansm by 15:17"
     }
    ],
+   "ally": [
+    {
+     "at": 554,
+     "text": "Your Chen usually reaches level 6 around 9:34. Hand of God will be up: set up a fight for it"
+    },
+    {
+     "at": 706,
+     "text": "Your Chen usually has Arcane Boots around 12:16. Plan your next fight around it"
+    },
+    {
+     "at": 727,
+     "text": "Your Chen usually has Ancient Janggo around 12:37. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 25,
@@ -2432,6 +2668,16 @@
     {
      "at": 1088,
      "text": "High-level Clinkz players have Dragon Lance by 20:38"
+    }
+   ],
+   "ally": [
+    {
+     "at": 864,
+     "text": "Your Clinkz usually has Desolator around 14:54. Plan your next fight around it"
+    },
+    {
+     "at": 1008,
+     "text": "Your Clinkz usually has Aghanim's Shard around 17:18. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -2595,6 +2841,20 @@
      "text": "High-level Crystal Maiden players have Blink Dagger by 25:27"
     }
    ],
+   "ally": [
+    {
+     "at": 490,
+     "text": "Your Crystal Maiden usually has Tranquil Boots around 8:40. Plan your next fight around it"
+    },
+    {
+     "at": 553,
+     "text": "Your Crystal Maiden usually reaches level 6 around 9:33. Freezing Field will be up: set up a fight for it"
+    },
+    {
+     "at": 1002,
+     "text": "Your Crystal Maiden usually has Aghanim's Shard around 17:12. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 20,
@@ -2720,6 +2980,20 @@
      "text": "High-level Dark Seer players have Blink Dagger by 23:44"
     }
    ],
+   "ally": [
+    {
+     "at": 430,
+     "text": "Your Dark Seer usually reaches level 6 around 7:30. Wall of Replica will be up: set up a fight for it"
+    },
+    {
+     "at": 518,
+     "text": "Your Dark Seer usually has Helm Of The Dominator around 9:08. Plan your next fight around it"
+    },
+    {
+     "at": 1241,
+     "text": "Your Dark Seer usually has Shiva's Guard around 21:11. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 21,
@@ -2840,6 +3114,20 @@
     {
      "at": 729,
      "text": "High-level Dark Willow players have Essence Distiller by 14:39"
+    }
+   ],
+   "ally": [
+    {
+     "at": 397,
+     "text": "Your Dark Willow usually has Tranquil Boots around 7:07. Plan your next fight around it"
+    },
+    {
+     "at": 565,
+     "text": "Your Dark Willow usually reaches level 6 around 9:45. Terrorize will be up: set up a fight for it"
+    },
+    {
+     "at": 746,
+     "text": "Your Dark Willow usually has Urn of Shadows around 12:56. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -2970,6 +3258,20 @@
     {
      "at": 1220,
      "text": "High-level Dawnbreaker players have Dragon Lance by 22:50"
+    }
+   ],
+   "ally": [
+    {
+     "at": 448,
+     "text": "Your Dawnbreaker usually reaches level 6 around 7:48. Solar Guardian will be up: set up a fight for it"
+    },
+    {
+     "at": 942,
+     "text": "Your Dawnbreaker usually has Echo Sabre around 16:12. Plan your next fight around it"
+    },
+    {
+     "at": 1171,
+     "text": "Your Dawnbreaker usually has Aghanim's Shard around 20:01. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -3106,6 +3408,20 @@
      "text": "High-level Dazzle players have Holy Locket by 20:29"
     }
    ],
+   "ally": [
+    {
+     "at": 368,
+     "text": "Your Dazzle usually has Bloodslinger around 6:38. Plan your next fight around it"
+    },
+    {
+     "at": 554,
+     "text": "Your Dazzle usually reaches level 6 around 9:34. Nothl Projection will be up: set up a fight for it"
+    },
+    {
+     "at": 664,
+     "text": "Your Dazzle usually has Arcane Boots around 11:34. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 73,
@@ -3223,6 +3539,20 @@
     {
      "at": 1279,
      "text": "High-level Death Prophet players have Aghanim's Scepter by 23:49"
+    }
+   ],
+   "ally": [
+    {
+     "at": 396,
+     "text": "Your Death Prophet usually reaches level 6 around 6:56. Exorcism will be up: set up a fight for it"
+    },
+    {
+     "at": 970,
+     "text": "Your Death Prophet usually has Blink Dagger around 16:40. Plan your next fight around it"
+    },
+    {
+     "at": 1154,
+     "text": "Your Death Prophet usually has Aghanim's Shard around 19:44. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -3366,6 +3696,20 @@
      "text": "High-level Disruptor players have Blink Dagger by 24:56"
     }
    ],
+   "ally": [
+    {
+     "at": 553,
+     "text": "Your Disruptor usually reaches level 6 around 9:33. Static Storm will be up: set up a fight for it"
+    },
+    {
+     "at": 716,
+     "text": "Your Disruptor usually has Arcane Boots around 12:26. Plan your next fight around it"
+    },
+    {
+     "at": 1466,
+     "text": "Your Disruptor usually has Blink Dagger around 24:56. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 24,
@@ -3485,6 +3829,20 @@
     {
      "at": 1073,
      "text": "High-level Doom players have Aghanim's Shard by 20:23"
+    }
+   ],
+   "ally": [
+    {
+     "at": 457,
+     "text": "Your Doom usually reaches level 6 around 7:57. Doom will be up: set up a fight for it"
+    },
+    {
+     "at": 666,
+     "text": "Your Doom usually has Ancient Janggo around 11:36. Plan your next fight around it"
+    },
+    {
+     "at": 1048,
+     "text": "Your Doom usually has Blink Dagger around 17:58. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -3616,6 +3974,20 @@
     {
      "at": 1388,
      "text": "High-level Dragon Knight players have Black King Bar by 25:38"
+    }
+   ],
+   "ally": [
+    {
+     "at": 434,
+     "text": "Your Dragon Knight usually reaches level 6 around 7:34. Elder Dragon Form will be up: set up a fight for it"
+    },
+    {
+     "at": 786,
+     "text": "Your Dragon Knight usually has Blink Dagger around 13:36. Plan your next fight around it"
+    },
+    {
+     "at": 960,
+     "text": "Your Dragon Knight usually has Aghanim's Shard around 16:30. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -3783,6 +4155,16 @@
      "text": "High-level Drow Ranger players have Force Staff by 23:11"
     }
    ],
+   "ally": [
+    {
+     "at": 843,
+     "text": "Your Drow Ranger usually has Yasha around 14:33. Plan your next fight around it"
+    },
+    {
+     "at": 928,
+     "text": "Your Drow Ranger usually has Dragon Lance around 15:58. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 36,
@@ -3908,6 +4290,20 @@
     {
      "at": 1355,
      "text": "High-level Earth Spirit players have Aghanim's Shard by 25:05"
+    }
+   ],
+   "ally": [
+    {
+     "at": 376,
+     "text": "Your Earth Spirit usually has Urn of Shadows around 6:46. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 479,
+     "text": "Your Earth Spirit usually reaches level 6 around 8:19. Magnetize will be up: set up a fight for it"
+    },
+    {
+     "at": 982,
+     "text": "Your Earth Spirit usually has Spirit Vessel around 16:52. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -4071,6 +4467,20 @@
     {
      "at": 1171,
      "text": "High-level Earthshaker players have Aghanim's Scepter by 22:01"
+    }
+   ],
+   "ally": [
+    {
+     "at": 374,
+     "text": "Your Earthshaker usually reaches level 6 around 6:34. Echo Slam will be up: set up a fight for it"
+    },
+    {
+     "at": 695,
+     "text": "Your Earthshaker usually has Blink Dagger around 12:05. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 1215,
+     "text": "Your Earthshaker usually has Kaya around 20:45. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -4320,6 +4730,20 @@
      "text": "High-level Elder Titan players have Aghanim's Shard by 23:38"
     }
    ],
+   "ally": [
+    {
+     "at": 499,
+     "text": "Your Elder Titan usually reaches level 6 around 8:39. Earth Splitter will be up: set up a fight for it"
+    },
+    {
+     "at": 626,
+     "text": "Your Elder Titan usually has Mask Of Madness around 10:56. Plan your next fight around it"
+    },
+    {
+     "at": 1207,
+     "text": "Your Elder Titan usually has Aghanim's Scepter around 20:37. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "3": {
      "games": 8,
@@ -4429,6 +4853,16 @@
      "text": "High-level Ember Spirit players have Mage Slayer by 19:16"
     }
    ],
+   "ally": [
+    {
+     "at": 497,
+     "text": "Your Ember Spirit usually has Urn of Shadows around 8:47. Plan your next fight around it"
+    },
+    {
+     "at": 896,
+     "text": "Your Ember Spirit usually has Spirit Vessel around 15:26. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 30,
@@ -4491,6 +4925,16 @@
     {
      "at": 1476,
      "text": "High-level Enchantress players have Aghanim's Scepter by 27:06"
+    }
+   ],
+   "ally": [
+    {
+     "at": 395,
+     "text": "Your Enchantress usually has Bloodslinger around 7:05. Plan your next fight around it"
+    },
+    {
+     "at": 1596,
+     "text": "Your Enchantress usually has Aghanim's Scepter around 27:06. They fight much more once they have it: group up with them then"
     }
    ],
    "by_role": {
@@ -4590,6 +5034,20 @@
      "text": "High-level Enigma players have Blink Dagger by 14:21"
     }
    ],
+   "ally": [
+    {
+     "at": 370,
+     "text": "Your Enigma usually has Ancient Janggo around 6:40. Plan your next fight around it"
+    },
+    {
+     "at": 454,
+     "text": "Your Enigma usually has Tranquil Boots around 8:04. Plan your next fight around it"
+    },
+    {
+     "at": 495,
+     "text": "Your Enigma usually reaches level 6 around 8:35. Black Hole will be up: set up a fight for it"
+    }
+   ],
    "by_role": {
     "3": {
      "games": 17,
@@ -4674,6 +5132,20 @@
     {
      "at": 1255,
      "text": "High-level Faceless Void players have Manta Style by 23:25"
+    }
+   ],
+   "ally": [
+    {
+     "at": 454,
+     "text": "Your Faceless Void usually reaches level 6 around 7:54. Chronosphere will be up: set up a fight for it"
+    },
+    {
+     "at": 905,
+     "text": "Your Faceless Void usually has Battle Fury around 15:35. Plan your next fight around it"
+    },
+    {
+     "at": 1117,
+     "text": "Your Faceless Void usually has Yasha around 19:07. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -4814,6 +5286,20 @@
     {
      "at": 762,
      "text": "High-level Nature's Prophet players have Maelstrom by 15:12"
+    }
+   ],
+   "ally": [
+    {
+     "at": 180,
+     "text": "Your Nature's Prophet usually has Urn of Shadows around 3:30. Plan your next fight around it"
+    },
+    {
+     "at": 452,
+     "text": "Your Nature's Prophet usually reaches level 6 around 7:52. Wrath of Nature will be up: set up a fight for it"
+    },
+    {
+     "at": 511,
+     "text": "Your Nature's Prophet usually has Spirit Vessel around 9:01. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -4985,6 +5471,20 @@
      "text": "High-level Grimstroke players have Blink Dagger by 21:57"
     }
    ],
+   "ally": [
+    {
+     "at": 544,
+     "text": "Your Grimstroke usually reaches level 6 around 9:24. Soulbind will be up: set up a fight for it"
+    },
+    {
+     "at": 615,
+     "text": "Your Grimstroke usually has Arcane Boots around 10:45. Plan your next fight around it"
+    },
+    {
+     "at": 1287,
+     "text": "Your Grimstroke usually has Blink Dagger around 21:57. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 81,
@@ -5098,6 +5598,20 @@
     {
      "at": 1195,
      "text": "High-level Gyrocopter players have Dragon Lance by 22:25"
+    }
+   ],
+   "ally": [
+    {
+     "at": 469,
+     "text": "Your Gyrocopter usually reaches level 6 around 8:09. Call Down will be up: set up a fight for it"
+    },
+    {
+     "at": 846,
+     "text": "Your Gyrocopter usually has Maelstrom around 14:36. Plan your next fight around it"
+    },
+    {
+     "at": 1204,
+     "text": "Your Gyrocopter usually has Aghanim's Scepter around 20:34. They fight much more once they have it: group up with them then"
     }
    ],
    "by_role": {
@@ -5237,6 +5751,16 @@
      "text": "High-level Hoodwink players have Arcane Boots by 13:20"
     }
    ],
+   "ally": [
+    {
+     "at": 430,
+     "text": "Your Hoodwink usually has Urn of Shadows around 7:40. Plan your next fight around it"
+    },
+    {
+     "at": 770,
+     "text": "Your Hoodwink usually has Arcane Boots around 13:20. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 55,
@@ -5326,6 +5850,16 @@
     {
      "at": 857,
      "text": "High-level Huskar players have Blink Dagger by 16:47"
+    }
+   ],
+   "ally": [
+    {
+     "at": 570,
+     "text": "Your Huskar usually has Armlet around 10:00. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 875,
+     "text": "Your Huskar usually has Dragon Lance around 15:05. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -5433,6 +5967,16 @@
     {
      "at": 524,
      "text": "High-level Invoker players have Meteor Hammer by 11:14"
+    }
+   ],
+   "ally": [
+    {
+     "at": 179,
+     "text": "Your Invoker usually has Bloodslinger around 3:29. Plan your next fight around it"
+    },
+    {
+     "at": 569,
+     "text": "Your Invoker usually has Kaya around 9:59. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -5596,6 +6140,20 @@
      "text": "High-level Jakiro players have Aghanim's Shard by 17:47"
     }
    ],
+   "ally": [
+    {
+     "at": 434,
+     "text": "Your Jakiro usually has Bloodslinger around 7:44. Plan your next fight around it"
+    },
+    {
+     "at": 572,
+     "text": "Your Jakiro usually reaches level 6 around 9:52. Macropyre will be up: set up a fight for it"
+    },
+    {
+     "at": 639,
+     "text": "Your Jakiro usually has Arcane Boots around 11:09. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 32,
@@ -5715,6 +6273,20 @@
     {
      "at": 1214,
      "text": "High-level Juggernaut players have Manta Style by 22:44"
+    }
+   ],
+   "ally": [
+    {
+     "at": 461,
+     "text": "Your Juggernaut usually reaches level 6 around 8:01. Omnislash will be up: set up a fight for it"
+    },
+    {
+     "at": 878,
+     "text": "Your Juggernaut usually has Battle Fury around 15:08. Plan your next fight around it"
+    },
+    {
+     "at": 1054,
+     "text": "Your Juggernaut usually has Yasha around 18:04. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -5847,6 +6419,20 @@
      "text": "High-level Keeper of the Light players have Boots of Travel by 11:50"
     }
    ],
+   "ally": [
+    {
+     "at": 225,
+     "text": "Your Keeper of the Light usually has Urn of Shadows around 4:15. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 351,
+     "text": "Your Keeper of the Light usually reaches level 6 around 6:11. Spirit Form will be up: set up a fight for it"
+    },
+    {
+     "at": 586,
+     "text": "Your Keeper of the Light usually has Spirit Vessel around 10:16. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 18,
@@ -5968,6 +6554,16 @@
     {
      "at": 1471,
      "text": "High-level Kez players have Black King Bar by 27:01"
+    }
+   ],
+   "ally": [
+    {
+     "at": 936,
+     "text": "Your Kez usually has Desolator around 16:06. Plan your next fight around it"
+    },
+    {
+     "at": 1471,
+     "text": "Your Kez usually has Aghanim's Scepter around 25:01. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -6115,6 +6711,20 @@
      "text": "High-level Kunkka players have Black King Bar by 31:36"
     }
    ],
+   "ally": [
+    {
+     "at": 391,
+     "text": "Your Kunkka usually reaches level 6 around 6:51. Ghostship will be up: set up a fight for it"
+    },
+    {
+     "at": 1279,
+     "text": "Your Kunkka usually has Aghanim's Scepter around 21:49. Plan your next fight around it"
+    },
+    {
+     "at": 1773,
+     "text": "Your Kunkka usually has Aghanim's Shard around 30:03. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 22,
@@ -6234,6 +6844,16 @@
      "text": "High-level Largo players have Sange by 21:14"
     }
    ],
+   "ally": [
+    {
+     "at": 916,
+     "text": "Your Largo usually has Kaya around 15:46. Plan your next fight around it"
+    },
+    {
+     "at": 1239,
+     "text": "Your Largo usually has Kaya And Sange around 21:09. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "3": {
      "games": 36,
@@ -6323,6 +6943,20 @@
     {
      "at": 1563,
      "text": "High-level Legion Commander players have Black King Bar by 28:33"
+    }
+   ],
+   "ally": [
+    {
+     "at": 467,
+     "text": "Your Legion Commander usually reaches level 6 around 8:07. Duel will be up: set up a fight for it"
+    },
+    {
+     "at": 855,
+     "text": "Your Legion Commander usually has Blink Dagger around 14:45. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 1010,
+     "text": "Your Legion Commander usually has Blade Mail around 17:20. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -6450,6 +7084,16 @@
      "text": "High-level Leshrac players have Kaya by 14:55"
     }
    ],
+   "ally": [
+    {
+     "at": 430,
+     "text": "Your Leshrac usually has Arcane Boots around 7:40. Plan your next fight around it"
+    },
+    {
+     "at": 817,
+     "text": "Your Leshrac usually has Blink Dagger around 14:07. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 14,
@@ -6531,6 +7175,20 @@
     {
      "at": 1189,
      "text": "High-level Lich players have Aghanim's Shard by 22:19"
+    }
+   ],
+   "ally": [
+    {
+     "at": 427,
+     "text": "Your Lich usually has Tranquil Boots around 7:37. Plan your next fight around it"
+    },
+    {
+     "at": 536,
+     "text": "Your Lich usually reaches level 6 around 9:16. Chain Frost will be up: set up a fight for it"
+    },
+    {
+     "at": 1168,
+     "text": "Your Lich usually has Blink Dagger around 19:58. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -6658,6 +7316,20 @@
      "text": "High-level Lifestealer players have Armlet by 19:56"
     }
    ],
+   "ally": [
+    {
+     "at": 462,
+     "text": "Your Lifestealer usually reaches level 6 around 8:02. Infest will be up: set up a fight for it"
+    },
+    {
+     "at": 787,
+     "text": "Your Lifestealer usually has Relic around 13:37. Plan your next fight around it"
+    },
+    {
+     "at": 956,
+     "text": "Your Lifestealer usually has Radiance around 16:26. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 52,
@@ -6780,6 +7452,20 @@
      "text": "High-level Lina players have Yasha by 22:01"
     }
    ],
+   "ally": [
+    {
+     "at": 334,
+     "text": "Your Lina usually reaches level 6 around 5:54. Laguna Blade will be up: set up a fight for it"
+    },
+    {
+     "at": 567,
+     "text": "Your Lina usually has Boots of Travel around 9:57. Plan your next fight around it"
+    },
+    {
+     "at": 757,
+     "text": "Your Lina usually has Kaya around 13:07. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 24,
@@ -6850,6 +7536,20 @@
     {
      "at": 920,
      "text": "High-level Lion players have Blink Dagger by 17:50"
+    }
+   ],
+   "ally": [
+    {
+     "at": 398,
+     "text": "Your Lion usually has Tranquil Boots around 7:08. Plan your next fight around it"
+    },
+    {
+     "at": 549,
+     "text": "Your Lion usually reaches level 6 around 9:29. Finger of Death will be up: set up a fight for it"
+    },
+    {
+     "at": 1040,
+     "text": "Your Lion usually has Blink Dagger around 17:50. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -6993,6 +7693,20 @@
      "text": "High-level Lone Druid players have Mjollnir by 17:59"
     }
    ],
+   "ally": [
+    {
+     "at": 438,
+     "text": "Your Lone Druid usually reaches level 6 around 7:38. True Form will be up: set up a fight for it"
+    },
+    {
+     "at": 832,
+     "text": "Your Lone Druid usually has Maelstrom around 14:22. Plan your next fight around it"
+    },
+    {
+     "at": 993,
+     "text": "Your Lone Druid usually has Hyperstone around 17:03. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 17,
@@ -7081,6 +7795,20 @@
     {
      "at": 930,
      "text": "High-level Luna players have Manta Style by 18:00"
+    }
+   ],
+   "ally": [
+    {
+     "at": 453,
+     "text": "Your Luna usually reaches level 6 around 7:53. Eclipse will be up: set up a fight for it"
+    },
+    {
+     "at": 586,
+     "text": "Your Luna usually has Mask Of Madness around 10:16. Plan your next fight around it"
+    },
+    {
+     "at": 815,
+     "text": "Your Luna usually has Yasha around 14:05. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -7216,6 +7944,20 @@
     {
      "at": 797,
      "text": "High-level Lycan players have Echo Sabre by 15:47"
+    }
+   ],
+   "ally": [
+    {
+     "at": 457,
+     "text": "Your Lycan usually reaches level 6 around 7:57. Wolf Bite will be up: set up a fight for it"
+    },
+    {
+     "at": 524,
+     "text": "Your Lycan usually has Helm Of The Dominator around 9:14. Plan your next fight around it"
+    },
+    {
+     "at": 916,
+     "text": "Your Lycan usually has Aghanim's Shard around 15:46. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -7392,6 +8134,20 @@
     {
      "at": 1321,
      "text": "High-level Magnus players have Dragon Lance by 24:31"
+    }
+   ],
+   "ally": [
+    {
+     "at": 438,
+     "text": "Your Magnus usually reaches level 6 around 7:38. Reverse Polarity will be up: set up a fight for it"
+    },
+    {
+     "at": 805,
+     "text": "Your Magnus usually has Blink Dagger around 13:55. Plan your next fight around it"
+    },
+    {
+     "at": 1195,
+     "text": "Your Magnus usually has Echo Sabre around 20:25. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -7615,6 +8371,20 @@
      "text": "High-level Marci players have Aghanim's Shard by 25:38"
     }
    ],
+   "ally": [
+    {
+     "at": 445,
+     "text": "Your Marci usually reaches level 6 around 7:45. Unleash will be up: set up a fight for it"
+    },
+    {
+     "at": 1051,
+     "text": "Your Marci usually has Aghanim's Scepter around 18:01. Plan your next fight around it"
+    },
+    {
+     "at": 1291,
+     "text": "Your Marci usually has Black King Bar around 22:01. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 25,
@@ -7768,6 +8538,20 @@
      "text": "High-level Mars players have Aghanim's Shard by 20:52"
     }
    ],
+   "ally": [
+    {
+     "at": 468,
+     "text": "Your Mars usually reaches level 6 around 8:08. Arena Of Blood will be up: set up a fight for it"
+    },
+    {
+     "at": 943,
+     "text": "Your Mars usually has Blink Dagger around 16:13. Plan your next fight around it"
+    },
+    {
+     "at": 1206,
+     "text": "Your Mars usually has Eul's Scepter around 20:36. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 10,
@@ -7905,6 +8689,20 @@
      "text": "High-level Medusa players have Eagle by 23:38"
     }
    ],
+   "ally": [
+    {
+     "at": 462,
+     "text": "Your Medusa usually reaches level 6 around 8:02. Stone Gaze will be up: set up a fight for it"
+    },
+    {
+     "at": 685,
+     "text": "Your Medusa usually has Yasha around 11:55. Plan your next fight around it"
+    },
+    {
+     "at": 990,
+     "text": "Your Medusa usually has Manta Style around 17:00. They fight much more once they have it: group up with them then"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 12,
@@ -7996,6 +8794,16 @@
      "text": "High-level Meepo players have Sange by 13:39"
     }
    ],
+   "ally": [
+    {
+     "at": 624,
+     "text": "Your Meepo usually has Yasha around 10:54. Plan your next fight around it"
+    },
+    {
+     "at": 688,
+     "text": "Your Meepo usually has Dragon Lance around 11:58. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 18,
@@ -8082,6 +8890,20 @@
     {
      "at": 1237,
      "text": "High-level Mirana players have Eul's Scepter by 23:07"
+    }
+   ],
+   "ally": [
+    {
+     "at": 448,
+     "text": "Your Mirana usually has Urn of Shadows around 7:58. Plan your next fight around it"
+    },
+    {
+     "at": 528,
+     "text": "Your Mirana usually reaches level 6 around 9:08. Moonlight Shadow will be up: set up a fight for it"
+    },
+    {
+     "at": 786,
+     "text": "Your Mirana usually has Arcane Boots around 13:36. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -8203,6 +9025,20 @@
     {
      "at": 1278,
      "text": "High-level Monkey King players have Aghanim's Scepter by 23:48"
+    }
+   ],
+   "ally": [
+    {
+     "at": 445,
+     "text": "Your Monkey King usually reaches level 6 around 7:45. Wukong's Command will be up: set up a fight for it"
+    },
+    {
+     "at": 820,
+     "text": "Your Monkey King usually has Relic around 14:10. Plan your next fight around it"
+    },
+    {
+     "at": 995,
+     "text": "Your Monkey King usually has Radiance around 17:05. They fight much more once they have it: group up with them then"
     }
    ],
    "by_role": {
@@ -8415,6 +9251,20 @@
      "text": "High-level Morphling players have Manta Style by 20:39"
     }
    ],
+   "ally": [
+    {
+     "at": 445,
+     "text": "Your Morphling usually reaches level 6 around 7:45. Morph will be up: set up a fight for it"
+    },
+    {
+     "at": 661,
+     "text": "Your Morphling usually has Vladmir's Offering around 11:31. Plan your next fight around it"
+    },
+    {
+     "at": 911,
+     "text": "Your Morphling usually has Yasha around 15:41. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 26,
@@ -8548,6 +9398,20 @@
      "text": "High-level Muerta players have Mjollnir by 22:33"
     }
    ],
+   "ally": [
+    {
+     "at": 501,
+     "text": "Your Muerta usually reaches level 6 around 8:41. Pierce the Veil will be up: set up a fight for it"
+    },
+    {
+     "at": 963,
+     "text": "Your Muerta usually has Maelstrom around 16:33. Plan your next fight around it"
+    },
+    {
+     "at": 1202,
+     "text": "Your Muerta usually has Hyperstone around 20:32. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 8,
@@ -8638,6 +9502,20 @@
      "text": "High-level Naga Siren players have Reaver by 29:15"
     }
    ],
+   "ally": [
+    {
+     "at": 447,
+     "text": "Your Naga Siren usually reaches level 6 around 7:47. Song of the Siren will be up: set up a fight for it"
+    },
+    {
+     "at": 657,
+     "text": "Your Naga Siren usually has Yasha around 11:27. Plan your next fight around it"
+    },
+    {
+     "at": 1647,
+     "text": "Your Naga Siren usually has Manta Style around 27:57. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 10,
@@ -8724,6 +9602,20 @@
     {
      "at": 838,
      "text": "High-level Necrophos players have Boots of Travel by 16:28"
+    }
+   ],
+   "ally": [
+    {
+     "at": 380,
+     "text": "Your Necrophos usually reaches level 6 around 6:40. Reaper's Scythe will be up: set up a fight for it"
+    },
+    {
+     "at": 712,
+     "text": "Your Necrophos usually has Relic around 12:22. Plan your next fight around it"
+    },
+    {
+     "at": 873,
+     "text": "Your Necrophos usually has Radiance around 15:03. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -8891,6 +9783,20 @@
      "text": "High-level Shadow Fiend players have Yasha And Kaya by 15:49"
     }
    ],
+   "ally": [
+    {
+     "at": 335,
+     "text": "Your Shadow Fiend usually reaches level 6 around 5:55. Requiem of Souls will be up: set up a fight for it"
+    },
+    {
+     "at": 775,
+     "text": "Your Shadow Fiend usually has Yasha around 13:25. Plan your next fight around it"
+    },
+    {
+     "at": 854,
+     "text": "Your Shadow Fiend usually has Kaya around 14:44. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 7,
@@ -9011,6 +9917,20 @@
     {
      "at": 1511,
      "text": "High-level Night Stalker players have Black King Bar by 27:41"
+    }
+   ],
+   "ally": [
+    {
+     "at": 451,
+     "text": "Your Night Stalker usually reaches level 6 around 7:51. Dark Ascension will be up: set up a fight for it"
+    },
+    {
+     "at": 865,
+     "text": "Your Night Stalker usually has Echo Sabre around 14:55. Plan your next fight around it"
+    },
+    {
+     "at": 1013,
+     "text": "Your Night Stalker usually has Blink Dagger around 17:23. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -9148,6 +10068,20 @@
      "text": "High-level Nyx Assassin players have Eul's Scepter by 29:10"
     }
    ],
+   "ally": [
+    {
+     "at": 312,
+     "text": "Your Nyx Assassin usually has Tranquil Boots around 5:42. Plan your next fight around it"
+    },
+    {
+     "at": 555,
+     "text": "Your Nyx Assassin usually reaches level 6 around 9:35. Vendetta will be up: set up a fight for it"
+    },
+    {
+     "at": 1550,
+     "text": "Your Nyx Assassin usually has Aghanim's Shard around 26:20. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 46,
@@ -9266,6 +10200,20 @@
      "text": "High-level Outworld Devourer players have Force Staff by 22:07"
     }
    ],
+   "ally": [
+    {
+     "at": 344,
+     "text": "Your Outworld Devourer usually reaches level 6 around 6:04. Sanity's Eclipse will be up: set up a fight for it"
+    },
+    {
+     "at": 821,
+     "text": "Your Outworld Devourer usually has Witch Blade around 14:11. Plan your next fight around it"
+    },
+    {
+     "at": 1023,
+     "text": "Your Outworld Devourer usually has Blink Dagger around 17:33. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 45,
@@ -9341,6 +10289,16 @@
     {
      "at": 1469,
      "text": "High-level Ogre Magi players have Blink Dagger by 26:59"
+    }
+   ],
+   "ally": [
+    {
+     "at": 707,
+     "text": "Your Ogre Magi usually has Arcane Boots around 12:17. Plan your next fight around it"
+    },
+    {
+     "at": 1153,
+     "text": "Your Ogre Magi usually has Hand of Midas around 19:43. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -9512,6 +10470,20 @@
     {
      "at": 993,
      "text": "High-level Omniknight players have Harpoon by 19:03"
+    }
+   ],
+   "ally": [
+    {
+     "at": 469,
+     "text": "Your Omniknight usually reaches level 6 around 8:09. Guardian Angel will be up: set up a fight for it"
+    },
+    {
+     "at": 870,
+     "text": "Your Omniknight usually has Echo Sabre around 15:00. Plan your next fight around it"
+    },
+    {
+     "at": 1108,
+     "text": "Your Omniknight usually has Dragon Lance around 18:58. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -9713,6 +10685,20 @@
      "text": "High-level Oracle players have Blink Dagger by 25:38"
     }
    ],
+   "ally": [
+    {
+     "at": 550,
+     "text": "Your Oracle usually reaches level 6 around 9:30. False Promise will be up: set up a fight for it"
+    },
+    {
+     "at": 649,
+     "text": "Your Oracle usually has Arcane Boots around 11:19. Plan your next fight around it"
+    },
+    {
+     "at": 1508,
+     "text": "Your Oracle usually has Blink Dagger around 25:38. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 20,
@@ -9809,6 +10795,20 @@
     {
      "at": 1440,
      "text": "High-level Pangolier players have Aghanim's Scepter by 26:30"
+    }
+   ],
+   "ally": [
+    {
+     "at": 389,
+     "text": "Your Pangolier usually reaches level 6 around 6:49. Rolling Thunder will be up: set up a fight for it"
+    },
+    {
+     "at": 743,
+     "text": "Your Pangolier usually has Diffusal Blade around 12:53. Plan your next fight around it"
+    },
+    {
+     "at": 1109,
+     "text": "Your Pangolier usually has Blink Dagger around 18:59. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -9971,6 +10971,16 @@
      "text": "High-level Phantom Assassin players have Black King Bar by 25:18"
     }
    ],
+   "ally": [
+    {
+     "at": 880,
+     "text": "Your Phantom Assassin usually has Battle Fury around 15:10. Plan your next fight around it"
+    },
+    {
+     "at": 1219,
+     "text": "Your Phantom Assassin usually has Desolator around 20:49. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 115,
@@ -10086,6 +11096,16 @@
     {
      "at": 1043,
      "text": "High-level Phantom Lancer players have Manta Style by 19:53"
+    }
+   ],
+   "ally": [
+    {
+     "at": 767,
+     "text": "Your Phantom Lancer usually has Diffusal Blade around 13:17. Plan your next fight around it"
+    },
+    {
+     "at": 813,
+     "text": "Your Phantom Lancer usually has Yasha around 14:03. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -10212,6 +11232,20 @@
      "text": "High-level Phoenix players have Urn of Shadows by 11:26"
     }
    ],
+   "ally": [
+    {
+     "at": 507,
+     "text": "Your Phoenix usually has Tranquil Boots around 8:57. Plan your next fight around it"
+    },
+    {
+     "at": 526,
+     "text": "Your Phoenix usually reaches level 6 around 9:06. Supernova will be up: set up a fight for it"
+    },
+    {
+     "at": 608,
+     "text": "Your Phoenix usually has Bloodslinger around 10:38. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 31,
@@ -10328,6 +11362,16 @@
     {
      "at": 1335,
      "text": "High-level Primal Beast players have Black King Bar by 24:45"
+    }
+   ],
+   "ally": [
+    {
+     "at": 805,
+     "text": "Your Primal Beast usually has Blink Dagger around 13:55. Plan your next fight around it"
+    },
+    {
+     "at": 1052,
+     "text": "Your Primal Beast usually has Aghanim's Shard around 18:02. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -10486,6 +11530,20 @@
      "text": "High-level Puck players have Aghanim's Shard by 23:13"
     }
    ],
+   "ally": [
+    {
+     "at": 339,
+     "text": "Your Puck usually reaches level 6 around 5:59. Dream Coil will be up: set up a fight for it"
+    },
+    {
+     "at": 856,
+     "text": "Your Puck usually has Witch Blade around 14:46. Plan your next fight around it"
+    },
+    {
+     "at": 1111,
+     "text": "Your Puck usually has Blink Dagger around 19:01. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 46,
@@ -10554,6 +11612,16 @@
     {
      "at": 976,
      "text": "High-level Pudge players have Blink Dagger by 18:46"
+    }
+   ],
+   "ally": [
+    {
+     "at": 326,
+     "text": "Your Pudge usually has Tranquil Boots around 5:56. Plan your next fight around it"
+    },
+    {
+     "at": 1096,
+     "text": "Your Pudge usually has Blink Dagger around 18:46. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -10744,6 +11812,16 @@
      "text": "High-level Pugna players have Aether Lens by 24:00"
     }
    ],
+   "ally": [
+    {
+     "at": 677,
+     "text": "Your Pugna usually has Arcane Boots around 11:47. Plan your next fight around it"
+    },
+    {
+     "at": 1237,
+     "text": "Your Pugna usually has Glimmer Cape around 21:07. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 8,
@@ -10885,6 +11963,20 @@
      "text": "High-level Queen of Pain players have Kaya And Sange by 19:34"
     }
    ],
+   "ally": [
+    {
+     "at": 345,
+     "text": "Your Queen of Pain usually reaches level 6 around 6:05. Sonic Wave will be up: set up a fight for it"
+    },
+    {
+     "at": 791,
+     "text": "Your Queen of Pain usually has Kaya around 13:41. Plan your next fight around it"
+    },
+    {
+     "at": 1144,
+     "text": "Your Queen of Pain usually has Sange around 19:34. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 95,
@@ -10983,6 +12075,16 @@
      "text": "High-level Clockwerk players have Tranquil Boots by 8:42"
     }
    ],
+   "ally": [
+    {
+     "at": 492,
+     "text": "Your Clockwerk usually has Tranquil Boots around 8:42. Plan your next fight around it"
+    },
+    {
+     "at": 536,
+     "text": "Your Clockwerk usually reaches level 6 around 9:16. Hookshot will be up: set up a fight for it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 10,
@@ -11072,6 +12174,20 @@
     {
      "at": 1582,
      "text": "High-level Razor players have Reaver by 28:52"
+    }
+   ],
+   "ally": [
+    {
+     "at": 418,
+     "text": "Your Razor usually reaches level 6 around 7:18. Eye of the Storm will be up: set up a fight for it"
+    },
+    {
+     "at": 1451,
+     "text": "Your Razor usually has Black King Bar around 24:41. Plan your next fight around it"
+    },
+    {
+     "at": 1702,
+     "text": "Your Razor usually has Reaver around 28:52. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -11184,6 +12300,16 @@
     {
      "at": 1235,
      "text": "High-level Riki players have Manta Style by 23:05"
+    }
+   ],
+   "ally": [
+    {
+     "at": 797,
+     "text": "Your Riki usually has Diffusal Blade around 13:47. Plan your next fight around it"
+    },
+    {
+     "at": 1040,
+     "text": "Your Riki usually has Yasha around 17:50. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -11362,6 +12488,20 @@
      "text": "High-level Ring Master players have Blink Dagger by 27:22"
     }
    ],
+   "ally": [
+    {
+     "at": 579,
+     "text": "Your Ring Master usually reaches level 6 around 9:59. Wheel of Wonder will be up: set up a fight for it"
+    },
+    {
+     "at": 683,
+     "text": "Your Ring Master usually has Arcane Boots around 11:53. Plan your next fight around it"
+    },
+    {
+     "at": 1612,
+     "text": "Your Ring Master usually has Blink Dagger around 27:22. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 34,
@@ -11447,6 +12587,16 @@
     {
      "at": 1640,
      "text": "High-level Rubick players have Aghanim's Shard by 29:50"
+    }
+   ],
+   "ally": [
+    {
+     "at": 638,
+     "text": "Your Rubick usually has Arcane Boots around 11:08. Plan your next fight around it"
+    },
+    {
+     "at": 1344,
+     "text": "Your Rubick usually has Blink Dagger around 22:54. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -11592,6 +12742,20 @@
     {
      "at": 1484,
      "text": "High-level Sand King players have Black King Bar by 27:14"
+    }
+   ],
+   "ally": [
+    {
+     "at": 366,
+     "text": "Your Sand King usually reaches level 6 around 6:26. Epicenter will be up: set up a fight for it"
+    },
+    {
+     "at": 958,
+     "text": "Your Sand King usually has Aghanim's Scepter around 16:28. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 1336,
+     "text": "Your Sand King usually has Blink Dagger around 22:46. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -11763,6 +12927,20 @@
      "text": "High-level Shadow Demon players have Aghanim's Shard by 31:13"
     }
    ],
+   "ally": [
+    {
+     "at": 584,
+     "text": "Your Shadow Demon usually reaches level 6 around 10:04. Demonic Purge will be up: set up a fight for it"
+    },
+    {
+     "at": 637,
+     "text": "Your Shadow Demon usually has Arcane Boots around 11:07. Plan your next fight around it"
+    },
+    {
+     "at": 1260,
+     "text": "Your Shadow Demon usually has Blink Dagger around 21:30. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 52,
@@ -11879,6 +13057,20 @@
     {
      "at": 1281,
      "text": "High-level Shadow Shaman players have Aether Lens by 23:51"
+    }
+   ],
+   "ally": [
+    {
+     "at": 559,
+     "text": "Your Shadow Shaman usually reaches level 6 around 9:39. Mass Serpent Ward will be up: set up a fight for it"
+    },
+    {
+     "at": 678,
+     "text": "Your Shadow Shaman usually has Arcane Boots around 11:48. Plan your next fight around it"
+    },
+    {
+     "at": 1123,
+     "text": "Your Shadow Shaman usually has Blink Dagger around 19:13. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -12005,6 +13197,16 @@
     {
      "at": 987,
      "text": "High-level Timbersaw players have Sange by 18:57"
+    }
+   ],
+   "ally": [
+    {
+     "at": 797,
+     "text": "Your Timbersaw usually has Kaya around 13:47. Plan your next fight around it"
+    },
+    {
+     "at": 1099,
+     "text": "Your Timbersaw usually has Blink Dagger around 18:49. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -12169,6 +13371,20 @@
      "text": "High-level Silencer players have Arcane Boots by 13:52"
     }
    ],
+   "ally": [
+    {
+     "at": 367,
+     "text": "Your Silencer usually has Bloodslinger around 6:37. Plan your next fight around it"
+    },
+    {
+     "at": 527,
+     "text": "Your Silencer usually reaches level 6 around 9:07. Global Silence will be up: set up a fight for it"
+    },
+    {
+     "at": 802,
+     "text": "Your Silencer usually has Arcane Boots around 13:52. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 9,
@@ -12330,6 +13546,20 @@
      "text": "High-level Wraith King players have Armlet by 18:41"
     }
    ],
+   "ally": [
+    {
+     "at": 457,
+     "text": "Your Wraith King usually reaches level 6 around 7:57. Reincarnation will be up: set up a fight for it"
+    },
+    {
+     "at": 774,
+     "text": "Your Wraith King usually has Relic around 13:24. Plan your next fight around it"
+    },
+    {
+     "at": 928,
+     "text": "Your Wraith King usually has Radiance around 15:58. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 34,
@@ -12467,6 +13697,16 @@
     {
      "at": 1041,
      "text": "High-level Skywrath Mage players have Rod of Atos by 19:51"
+    }
+   ],
+   "ally": [
+    {
+     "at": 280,
+     "text": "Your Skywrath Mage usually has Bloodslinger around 5:10. Plan your next fight around it"
+    },
+    {
+     "at": 760,
+     "text": "Your Skywrath Mage usually has Arcane Boots around 13:10. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -12638,6 +13878,16 @@
      "text": "High-level Slardar players have Echo Sabre by 24:18"
     }
    ],
+   "ally": [
+    {
+     "at": 806,
+     "text": "Your Slardar usually has Blink Dagger around 13:56. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 1061,
+     "text": "Your Slardar usually has Aghanim's Shard around 18:11. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "3": {
      "games": 17,
@@ -12717,6 +13967,16 @@
     {
      "at": 1653,
      "text": "High-level Slark players have Aghanim's Shard by 30:03"
+    }
+   ],
+   "ally": [
+    {
+     "at": 800,
+     "text": "Your Slark usually has Diffusal Blade around 13:50. They fight much more once they have it: group up with them then"
+    },
+    {
+     "at": 1372,
+     "text": "Your Slark usually has Aghanim's Scepter around 23:22. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -12877,6 +14137,20 @@
      "text": "High-level Snapfire players have Aghanim's Shard by 20:03"
     }
    ],
+   "ally": [
+    {
+     "at": 392,
+     "text": "Your Snapfire usually has Bloodslinger around 7:02. Plan your next fight around it"
+    },
+    {
+     "at": 530,
+     "text": "Your Snapfire usually reaches level 6 around 9:10. Mortimer Kisses will be up: set up a fight for it"
+    },
+    {
+     "at": 646,
+     "text": "Your Snapfire usually has Arcane Boots around 11:16. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 12,
@@ -13024,6 +14298,16 @@
      "text": "High-level Sniper players have Aghanim's Shard by 24:33"
     }
    ],
+   "ally": [
+    {
+     "at": 980,
+     "text": "Your Sniper usually has Dragon Lance around 16:50. Plan your next fight around it"
+    },
+    {
+     "at": 1149,
+     "text": "Your Sniper usually has Aghanim's Scepter around 19:39. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 9,
@@ -13160,6 +14444,20 @@
      "text": "High-level Spectre players have Yasha by 21:18"
     }
    ],
+   "ally": [
+    {
+     "at": 458,
+     "text": "Your Spectre usually reaches level 6 around 7:58. Haunt will be up: set up a fight for it"
+    },
+    {
+     "at": 927,
+     "text": "Your Spectre usually has Relic around 15:57. Plan your next fight around it"
+    },
+    {
+     "at": 1094,
+     "text": "Your Spectre usually has Radiance around 18:44. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 20,
@@ -13277,6 +14575,16 @@
     {
      "at": 1282,
      "text": "High-level Spirit Breaker players have Shadow Blade by 23:52"
+    }
+   ],
+   "ally": [
+    {
+     "at": 585,
+     "text": "Your Spirit Breaker usually reaches level 6 around 10:05. Nether Strike will be up: set up a fight for it"
+    },
+    {
+     "at": 1402,
+     "text": "Your Spirit Breaker usually has Shadow Blade around 23:52. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -13403,6 +14711,16 @@
      "text": "High-level Storm Spirit players have Sange by 24:02"
     }
    ],
+   "ally": [
+    {
+     "at": 1011,
+     "text": "Your Storm Spirit usually has Witch Blade around 17:21. Plan your next fight around it"
+    },
+    {
+     "at": 1023,
+     "text": "Your Storm Spirit usually has Kaya around 17:33. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 73,
@@ -13487,6 +14805,20 @@
     {
      "at": 939,
      "text": "High-level Sven players have Blink Dagger by 18:09"
+    }
+   ],
+   "ally": [
+    {
+     "at": 449,
+     "text": "Your Sven usually reaches level 6 around 7:49. God's Strength will be up: set up a fight for it"
+    },
+    {
+     "at": 578,
+     "text": "Your Sven usually has Mask Of Madness around 10:08. Plan your next fight around it"
+    },
+    {
+     "at": 873,
+     "text": "Your Sven usually has Echo Sabre around 15:03. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -13603,6 +14935,16 @@
      "text": "High-level Techies players have Tranquil Boots by 7:01"
     }
    ],
+   "ally": [
+    {
+     "at": 391,
+     "text": "Your Techies usually has Tranquil Boots around 7:01. Plan your next fight around it"
+    },
+    {
+     "at": 565,
+     "text": "Your Techies usually reaches level 6 around 9:45. Minefield Sign will be up: set up a fight for it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 47,
@@ -13697,6 +15039,16 @@
      "text": "High-level Templar Assassin players have Blink Dagger by 19:37"
     }
    ],
+   "ally": [
+    {
+     "at": 935,
+     "text": "Your Templar Assassin usually has Desolator around 16:05. Plan your next fight around it"
+    },
+    {
+     "at": 1064,
+     "text": "Your Templar Assassin usually has Dragon Lance around 18:14. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 21,
@@ -13789,6 +15141,20 @@
     {
      "at": 933,
      "text": "High-level Terrorblade players have Aghanim's Shard by 18:03"
+    }
+   ],
+   "ally": [
+    {
+     "at": 459,
+     "text": "Your Terrorblade usually reaches level 6 around 7:59. Sunder will be up: set up a fight for it"
+    },
+    {
+     "at": 697,
+     "text": "Your Terrorblade usually has Yasha around 12:07. Plan your next fight around it"
+    },
+    {
+     "at": 968,
+     "text": "Your Terrorblade usually has Manta Style around 16:38. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -13891,6 +15257,20 @@
     {
      "at": 1201,
      "text": "High-level Tidehunter players have Aghanim's Shard by 22:31"
+    }
+   ],
+   "ally": [
+    {
+     "at": 464,
+     "text": "Your Tidehunter usually reaches level 6 around 8:04. Ravage will be up: set up a fight for it"
+    },
+    {
+     "at": 771,
+     "text": "Your Tidehunter usually has Vladmir's Offering around 13:21. Plan your next fight around it"
+    },
+    {
+     "at": 1168,
+     "text": "Your Tidehunter usually has Blink Dagger around 19:58. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -14022,6 +15402,16 @@
      "text": "High-level Tinker players have Aghanim's Scepter by 19:15"
     }
    ],
+   "ally": [
+    {
+     "at": 451,
+     "text": "Your Tinker usually has Kaya around 8:01. Plan your next fight around it"
+    },
+    {
+     "at": 702,
+     "text": "Your Tinker usually has Blink Dagger around 12:12. They fight much more once they have it: group up with them then"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 22,
@@ -14097,6 +15487,16 @@
     {
      "at": 1078,
      "text": "High-level Tiny players have Shadow Blade by 20:28"
+    }
+   ],
+   "ally": [
+    {
+     "at": 773,
+     "text": "Your Tiny usually has Echo Sabre around 13:23. Plan your next fight around it"
+    },
+    {
+     "at": 1056,
+     "text": "Your Tiny usually has Blink Dagger around 18:06. They fight much more once they have it: group up with them then"
     }
    ],
    "by_role": {
@@ -14286,6 +15686,20 @@
      "text": "High-level Treant Protector players have Aghanim's Shard by 21:49"
     }
    ],
+   "ally": [
+    {
+     "at": 399,
+     "text": "Your Treant Protector usually has Bloodslinger around 7:09. Plan your next fight around it"
+    },
+    {
+     "at": 553,
+     "text": "Your Treant Protector usually reaches level 6 around 9:33. Overgrowth will be up: set up a fight for it"
+    },
+    {
+     "at": 733,
+     "text": "Your Treant Protector usually has Arcane Boots around 12:43. Plan your next fight around it"
+    }
+   ],
    "by_role": {}
   },
   "troll_warlord": {
@@ -14334,6 +15748,20 @@
     {
      "at": 1149,
      "text": "High-level Troll Warlord players have Sange by 21:39"
+    }
+   ],
+   "ally": [
+    {
+     "at": 437,
+     "text": "Your Troll Warlord usually reaches level 6 around 7:37. Battle Trance will be up: set up a fight for it"
+    },
+    {
+     "at": 820,
+     "text": "Your Troll Warlord usually has Battle Fury around 14:10. Plan your next fight around it"
+    },
+    {
+     "at": 1076,
+     "text": "Your Troll Warlord usually has Yasha around 18:26. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -14452,6 +15880,16 @@
      "text": "High-level Tusk players have Blink Dagger by 19:00"
     }
    ],
+   "ally": [
+    {
+     "at": 474,
+     "text": "Your Tusk usually has Tranquil Boots around 8:24. Plan your next fight around it"
+    },
+    {
+     "at": 1110,
+     "text": "Your Tusk usually has Blink Dagger around 19:00. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 21,
@@ -14554,6 +15992,20 @@
     {
      "at": 1316,
      "text": "High-level Undying players have Aghanim's Shard by 24:26"
+    }
+   ],
+   "ally": [
+    {
+     "at": 493,
+     "text": "Your Undying usually reaches level 6 around 8:33. Flesh Golem will be up: set up a fight for it"
+    },
+    {
+     "at": 640,
+     "text": "Your Undying usually has Arcane Boots around 11:10. Plan your next fight around it"
+    },
+    {
+     "at": 1436,
+     "text": "Your Undying usually has Aghanim's Shard around 24:26. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -14729,6 +16181,20 @@
      "text": "High-level Ursa players have Basher by 21:58"
     }
    ],
+   "ally": [
+    {
+     "at": 451,
+     "text": "Your Ursa usually reaches level 6 around 7:51. Enrage will be up: set up a fight for it"
+    },
+    {
+     "at": 807,
+     "text": "Your Ursa usually has Battle Fury around 13:57. Plan your next fight around it"
+    },
+    {
+     "at": 1003,
+     "text": "Your Ursa usually has Blink Dagger around 17:13. They fight much more once they have it: group up with them then"
+    }
+   ],
    "by_role": {
     "1": {
      "games": 42,
@@ -14789,6 +16255,12 @@
     {
      "at": 365,
      "text": "High-level Vengeful Spirit players have Tranquil Boots by 8:35"
+    }
+   ],
+   "ally": [
+    {
+     "at": 485,
+     "text": "Your Vengeful Spirit usually has Tranquil Boots around 8:35. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -14947,6 +16419,20 @@
      "text": "High-level Venomancer players have Spirit Vessel by 16:19"
     }
    ],
+   "ally": [
+    {
+     "at": 380,
+     "text": "Your Venomancer usually has Urn of Shadows around 6:50. Plan your next fight around it"
+    },
+    {
+     "at": 549,
+     "text": "Your Venomancer usually reaches level 6 around 9:29. Noxious Plague will be up: set up a fight for it"
+    },
+    {
+     "at": 675,
+     "text": "Your Venomancer usually has Arcane Boots around 11:45. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 30,
@@ -15062,6 +16548,16 @@
      "text": "High-level Viper players have Aghanim's Shard by 36:39"
     }
    ],
+   "ally": [
+    {
+     "at": 714,
+     "text": "Your Viper usually has Dragon Lance around 12:24. Plan your next fight around it"
+    },
+    {
+     "at": 2169,
+     "text": "Your Viper usually has Aghanim's Shard around 36:39. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 17,
@@ -15167,6 +16663,20 @@
     {
      "at": 547,
      "text": "High-level Visage players have Vladmir's Offering by 11:37"
+    }
+   ],
+   "ally": [
+    {
+     "at": 312,
+     "text": "Your Visage usually has Tranquil Boots around 5:42. Plan your next fight around it"
+    },
+    {
+     "at": 457,
+     "text": "Your Visage usually reaches level 6 around 7:57. Summon Familiars will be up: set up a fight for it"
+    },
+    {
+     "at": 619,
+     "text": "Your Visage usually has Ancient Janggo around 10:49. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -15280,6 +16790,16 @@
      "text": "High-level Void Spirit players have Mage Slayer by 16:26"
     }
    ],
+   "ally": [
+    {
+     "at": 377,
+     "text": "Your Void Spirit usually has Urn of Shadows around 6:47. Plan your next fight around it"
+    },
+    {
+     "at": 767,
+     "text": "Your Void Spirit usually has Spirit Vessel around 13:17. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "2": {
      "games": 93,
@@ -15390,6 +16910,20 @@
      "text": "High-level Warlock players have Aghanim's Shard by 26:55"
     }
    ],
+   "ally": [
+    {
+     "at": 581,
+     "text": "Your Warlock usually reaches level 6 around 10:01. Chaotic Offering will be up: set up a fight for it"
+    },
+    {
+     "at": 654,
+     "text": "Your Warlock usually has Arcane Boots around 11:24. Plan your next fight around it"
+    },
+    {
+     "at": 1585,
+     "text": "Your Warlock usually has Aghanim's Shard around 26:55. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 50,
@@ -15489,6 +17023,20 @@
     {
      "at": 804,
      "text": "High-level Weaver players have Spirit Vessel by 15:54"
+    }
+   ],
+   "ally": [
+    {
+     "at": 327,
+     "text": "Your Weaver usually has Urn of Shadows around 5:57. Plan your next fight around it"
+    },
+    {
+     "at": 511,
+     "text": "Your Weaver usually reaches level 6 around 8:51. Time Lapse will be up: set up a fight for it"
+    },
+    {
+     "at": 924,
+     "text": "Your Weaver usually has Spirit Vessel around 15:54. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -15676,6 +17224,16 @@
     {
      "at": 1387,
      "text": "High-level Windranger players have Blink Dagger by 25:37"
+    }
+   ],
+   "ally": [
+    {
+     "at": 450,
+     "text": "Your Windranger usually has Urn of Shadows around 8:00. Plan your next fight around it"
+    },
+    {
+     "at": 768,
+     "text": "Your Windranger usually has Essence Distiller around 13:18. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -15894,6 +17452,20 @@
      "text": "High-level Winter Wyvern players have Blink Dagger by 22:21"
     }
    ],
+   "ally": [
+    {
+     "at": 394,
+     "text": "Your Winter Wyvern usually has Bloodslinger around 7:04. Plan your next fight around it"
+    },
+    {
+     "at": 567,
+     "text": "Your Winter Wyvern usually reaches level 6 around 9:47. Winter's Curse will be up: set up a fight for it"
+    },
+    {
+     "at": 713,
+     "text": "Your Winter Wyvern usually has Arcane Boots around 12:23. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 23,
@@ -16003,6 +17575,20 @@
     {
      "at": 967,
      "text": "High-level Io players have Holy Locket by 18:37"
+    }
+   ],
+   "ally": [
+    {
+     "at": 490,
+     "text": "Your Io usually reaches level 6 around 8:30. Relocate will be up: set up a fight for it"
+    },
+    {
+     "at": 1060,
+     "text": "Your Io usually has Mekansm around 18:10. Plan your next fight around it"
+    },
+    {
+     "at": 1087,
+     "text": "Your Io usually has Holy Locket around 18:37. Plan your next fight around it"
     }
    ],
    "by_role": {
@@ -16151,6 +17737,20 @@
      "text": "High-level Witch Doctor players have Blink Dagger by 23:32"
     }
    ],
+   "ally": [
+    {
+     "at": 364,
+     "text": "Your Witch Doctor usually has Bloodslinger around 6:34. Plan your next fight around it"
+    },
+    {
+     "at": 579,
+     "text": "Your Witch Doctor usually reaches level 6 around 9:59. Death Ward will be up: set up a fight for it"
+    },
+    {
+     "at": 668,
+     "text": "Your Witch Doctor usually has Arcane Boots around 11:38. Plan your next fight around it"
+    }
+   ],
    "by_role": {
     "4": {
      "games": 59,
@@ -16268,6 +17868,20 @@
     {
      "at": 1369,
      "text": "High-level Zeus players have Aghanim's Scepter by 25:19"
+    }
+   ],
+   "ally": [
+    {
+     "at": 515,
+     "text": "Your Zeus usually reaches level 6 around 8:55. Thundergod's Wrath will be up: set up a fight for it"
+    },
+    {
+     "at": 552,
+     "text": "Your Zeus usually has Arcane Boots around 9:42. Plan your next fight around it"
+    },
+    {
+     "at": 1122,
+     "text": "Your Zeus usually has Aghanim's Shard around 19:12. Plan your next fight around it"
     }
    ],
    "by_role": {

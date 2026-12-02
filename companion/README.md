@@ -179,6 +179,21 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
 
 Rebuild the item data with `python3 pipeline/builds.py` (writes `builds.json`).
 
+### Hero guides (all 127 heroes)
+`Ctrl+Alt+G`, or the **Guide** button, opens a panel with the guides that matter in this match: **playing** your hero,
+**against** each enemy (in the position shown on its badge) and **with** each ally you entered in the draft panel.
+The same guides are on the site under Heroes.
+
+`python3 pipeline/guides.py` writes them (`guides.json`): for every hero and position with data, lines on strength this
+patch, lane results, last-hit medians, early level spike, ganks, level 6 and how the ultimate is used, item timings and
+the item that changes how the hero plays, when it fights, farms and dies most, win rate by game length, stacking,
+learned counter items, counter picks, good matchups and best partners. About 5,000 lines over 293 hero-and-position
+combinations. Nothing is written by hand per hero; each line carries its numbers, and a line only appears when the
+data clears its threshold, so better-sampled heroes have longer guides (Treant Protector currently has the shortest).
+
+Allies you enter also get timed notes during the match ("Your Earthshaker usually has Blink Dagger around 12:05.
+They fight much more once they have it: group up with them then").
+
 ### Roles
 Notes depend on position, because the same hero plays differently as a core or a support (in the data, Earthshaker has
 Blink around 12:05 as mid but 17:22 as soft support).

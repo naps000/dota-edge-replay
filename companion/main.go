@@ -48,6 +48,9 @@ var profilesJSON []byte
 //go:embed builds.json
 var buildsJSON []byte
 
+//go:embed guides.json
+var guidesJSON []byte
+
 //go:embed draft.json
 var draftJSON []byte
 
@@ -72,7 +75,7 @@ type config struct {
 
 var defaultHotkeys = map[string]string{
 	"settings": "Control+Alt+Space", "toggle": "Control+Shift+O", "mute": "Control+Shift+M", "enemies": "Control+Alt+E",
-	"draft": "Control+Alt+D", "roshan": "Control+Alt+R", "tormentor": "Control+Alt+T", "ult": "Control+Alt", "buyback": "Control+Alt+Shift",
+	"draft": "Control+Alt+D", "guide": "Control+Alt+G", "roshan": "Control+Alt+R", "tormentor": "Control+Alt+T", "ult": "Control+Alt", "buyback": "Control+Alt+Shift",
 }
 
 var hotkeyPattern = regexp.MustCompile(`^(Control|Alt|Shift)(\+(Control|Alt|Shift))*(\+([A-Z0-9]|F[0-9]{1,2}|Space|Tab|[\[\];',./\\=-]|` + "`" + `))?$`)
@@ -124,6 +127,7 @@ type server struct {
 	bans        []string
 	want        string // the hero the player intends to pick
 	draftOpen   bool   // draft panel forced open with the hotkey
+	guides      map[string]Guide
 	match       string
 	subs        map[chan []byte]bool
 	dump        io.Writer
@@ -419,6 +423,34 @@ func (s *server) buildView() map[string]any {
 		items = append(items, m)
 	}
 	return map[string]any{"games": b.Games, "items": items, "next": next}
+}
+
+// Guide is one hero's entry in guides.json: lines for playing against, with and as the hero, per position.
+type Guide struct {
+	Name     string `json:"name"`
+	MainRole int    `json:"main_role"`
+	Roles    map[string]struct {
+		Games   int      `json:"games"`
+		Against []string `json:"against"`
+		With    []string `json:"with"`
+		Playing []string `json:"playing"`
+	} `json:"roles"`
+}
+
+// guideFor returns the lines of one kind ("against", "with", "playing") for a hero in a position,
+// falling back to the hero's main position when that one has no guide.
+func (s *server) guideFor(hero string, role int, kind string) map[string]any {
+	g, ok := s.guides[hero]
+	if !ok {
+		return nil
+	}
+	r, ok := g.Roles[fmt.Sprint(role)]
+	if !ok {
+		role = g.MainRole
+		r = g.Roles[fmt.Sprint(role)]
+	}
+	lines := map[string][]string{"against": r.Against, "with": r.With, "playing": r.Playing}[kind]
+	return map[string]any{"hero": hero, "name": g.Name, "role": role, "kind": kind, "lines": lines}
 }
 
 // Draft is draft.json: hero strength, counters and synergies from top-bracket ranked All Pick.
@@ -718,7 +750,7 @@ func (s *server) handle(snap *Snapshot) {
 	if len(snap.Items) > 0 {
 		s.owned = Owned(snap)
 	}
-	s.engine.Role, s.engine.Enemies, s.engine.EnemyRoles = s.cfg.Role, s.enemies, s.roles
+	s.engine.Role, s.engine.Enemies, s.engine.EnemyRoles, s.engine.Allies = s.cfg.Role, s.enemies, s.roles, s.allies
 	alerts := s.engine.Update(snap)
 	// "you can afford the next item", once per item
 	if b := s.buildView(); b != nil && b["next"] != nil && len(alerts) == 0 {
@@ -867,6 +899,36 @@ func (s *server) routes(mux *http.ServeMux) {
 		if !s.start(in.ID) {
 			http.Error(w, "not one of the picked enemies' buttons", http.StatusNotFound)
 		}
+	})
+	// The guides that matter right now: the player's own hero (or intended pick), each enemy, each ally.
+	mux.HandleFunc("/api/guide", func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		out := []map[string]any{}
+		add := func(g map[string]any) {
+			if g != nil {
+				out = append(out, g)
+			}
+		}
+		if h := r.URL.Query().Get("hero"); h != "" { // any hero on request: all three views for its main position
+			for _, kind := range []string{"against", "with", "playing"} {
+				add(s.guideFor(h, 0, kind))
+			}
+		} else {
+			me := strings.TrimPrefix(s.hero, "npc_dota_hero_")
+			if me == "" {
+				me = s.want
+			}
+			add(s.guideFor(me, s.cfg.Role, "playing"))
+			for _, e := range s.enemies {
+				add(s.guideFor(e, s.roles[e], "against"))
+			}
+			for _, a := range s.allies {
+				add(s.guideFor(a, 0, "with"))
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(out)
 	})
 	// Draft input. {"list": "enemy"|"ally"|"ban"|"want", "hero": "riki"} toggles a hero in that list;
 	// {"open": true|false} shows or hides the draft panel by hand; {"reset": true} clears everything.
@@ -1096,6 +1158,11 @@ func main() {
 	}
 	_ = json.Unmarshal(override("builds.json", buildsJSON), &s.builds)
 	_ = json.Unmarshal(draftJSON, &s.draft)
+	var gf struct {
+		Heroes map[string]Guide `json:"heroes"`
+	}
+	_ = json.Unmarshal(guidesJSON, &gf)
+	s.guides = gf.Heroes
 	s.draft.idx = map[string]int{}
 	for i, k := range s.draft.Order {
 		s.draft.idx[k] = i

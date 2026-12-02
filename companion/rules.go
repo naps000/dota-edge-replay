@@ -131,6 +131,7 @@ type Engine struct {
 	Tips       []Tip
 	Enemies    []string                  // enemy hero keys the player picked
 	EnemyRoles map[string]int            // enemy hero key -> position 1-5 (guessed, then corrected by the player)
+	Allies     []string                  // teammates' heroes, from the draft panel
 	EnemyNames map[string]string         // hero key -> display name
 	Bench      map[string]map[string]int // position -> minute -> median last hits (benchmarks.json)
 	Counters   map[string][]Note         // enemy hero key -> counter-item notes (builds.json)
@@ -151,6 +152,7 @@ type Profile struct {
 	RoleShare map[string]float64  `json:"role_share"` // position -> share of games
 	Enemy     []Note              `json:"enemy"`
 	Own       []Note              `json:"own"`
+	Ally      []Note              `json:"ally"` // spoken when the hero is a teammate
 	ByRole    map[string]struct { // notes specific to one position, when there are enough games
 		Enemy []Note `json:"enemy"`
 		Own   []Note `json:"own"`
@@ -593,6 +595,13 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 		for i, n := range notes {
 			if clock >= n.At && clock < n.At+20 {
 				tip(fmt.Sprintf("enemy:%s:%d:%d", k, e.EnemyRoles[k], i), n.Text)
+			}
+		}
+	}
+	for _, k := range e.Allies {
+		for i, n := range e.Profiles[k].Ally {
+			if clock >= n.At && clock < n.At+20 {
+				tip(fmt.Sprintf("ally:%s:%d", k, i), n.Text)
 			}
 		}
 	}

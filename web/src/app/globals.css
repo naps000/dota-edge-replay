@@ -139,3 +139,15 @@ kbd, code { background: var(--panel-2); border: 1px solid var(--line-2); border-
 .data table { width: 100%; border-collapse: collapse; font-size: 13px; } .data th, .data td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .data th { color: var(--mut); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
 .data .scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+
+/* hero guides */
+.herogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.herocard { display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: var(--txt); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.herocard:hover { border-color: var(--gold); text-decoration: none; } .herocard span { display: grid; line-height: 1.25; } .herocard small { color: var(--mut); font-size: 12px; }
+.prose.guide { max-width: 1040px; } .guide h1 { display: flex; align-items: center; gap: 10px; } .guide h2 { margin-top: 30px; }
+.guide h3 { font-size: 13px; margin: 14px 0 4px; } .guide ul { padding-left: 18px; margin: 0; font-size: 14px; } .guide li b { color: var(--gold); }
+.guide .small { font-size: 12px; margin-top: 4px; }
+.gcols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .mugrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.mu h3 { margin: 0 0 4px; color: var(--mut); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+.muchip { display: flex; align-items: center; gap: 6px; padding: 2px 0; color: var(--txt); font-size: 13px; } .muchip b { margin-left: auto; color: var(--mut); font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 800px) { .gcols, .mugrid { grid-template-columns: 1fr; } }

@@ -63,10 +63,11 @@ jobs:
           python3 pipeline/profiles.py
           python3 pipeline/builds.py
           python3 pipeline/draft.py
+          python3 pipeline/guides.py
           python3 pipeline/dataset_log.py
           python3 pipeline/check_data.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data data/stats companion/benchmarks.json companion/profiles.json companion/builds.json companion/draft.json
+          git add web/public/data data/stats companion/benchmarks.json companion/profiles.json companion/builds.json companion/draft.json companion/guides.json
           git diff --cached --quiet || { git commit -m "Ingest recent matches" && git push; }

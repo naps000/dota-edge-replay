@@ -28,6 +28,11 @@
  "history": [
   {
    "date": "2026-12-02",
+   "commit": "09dba15",
+   "summary": "Learn early level spikes and item power spikes; losing-lane advice"
+  },
+  {
+   "date": "2026-12-02",
    "commit": "a2fa6c8",
    "summary": "Learn gank and ultimate-use tendencies per hero and position"
   },

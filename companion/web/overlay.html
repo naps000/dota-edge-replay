@@ -11,6 +11,17 @@
   #hud.live { opacity: var(--op, 1); }
   #hud.draft { opacity: 1; }
   #hud.draft #strip, #hud.draft #enemies { display: none; }
+  /* guide panel: data-backed lines for playing as your hero, against each enemy and with each ally */
+  #guide { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); width: min(720px, 92vw); max-height: 84%; overflow: auto; padding: 14px 16px; display: none;
+    font-weight: 500; font-size: 13px; background: rgba(10,12,15,.95); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #guide.open { display: block; }
+  #guide h2 { margin: 0 0 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; } #guide h2 small { font-weight: 500; color: #8b939d; font-size: 11px; }
+  #gclose { padding: 4px 12px; font: inherit; color: #14100a; background: #e3b34f; border: 0; border-radius: 7px; cursor: pointer; }
+  #gtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+  #gtabs button { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 8px; cursor: pointer; }
+  #gtabs button.on { border-color: #e3b34f; color: #f3efe8; } #gtabs img { width: 22px; height: 22px; }
+  #gtabs .against { box-shadow: inset 3px 0 #e0503c; } #gtabs .with { box-shadow: inset 3px 0 #3ec46d; } #gtabs .playing { box-shadow: inset 3px 0 #e3b34f; }
+  #glines { margin: 0; padding-left: 18px; line-height: 1.5; } #glines li { margin: 5px 0; } #glines li b { color: #e3b34f; font-weight: 700; }
   /* draft panel: shown during hero selection, always clickable (you are not in a fight yet) */
   #draft { position: absolute; right: 14px; top: 6%; width: 500px; max-height: 90%; overflow: auto; padding: 12px; display: none; font-weight: 500; font-size: 12px;
     background: rgba(10,12,15,.93); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
@@ -18,7 +29,7 @@
   #draft h2 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
   #draft h2 small { font-weight: 500; color: #8b939d; font-size: 11px; }
   #dtabs { display: flex; gap: 4px; margin-bottom: 6px; }
-  #dtabs button, #dreset { flex: 1; padding: 4px 0; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 7px; cursor: pointer; }
+  #dtabs button, #dreset, #dguide { flex: 1; padding: 4px 0; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 7px; cursor: pointer; }
   #dtabs button.on { color: #14100a; background: #e3b34f; border-color: #e3b34f; } #dreset { flex: 0 0 54px; }
   #dgrid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1px; }
   #dgrid button { aspect-ratio: 1; padding: 1px; background: none; border: 2px solid transparent; border-radius: 6px; cursor: pointer; overflow: hidden; color: #cfd3d8; font: 600 7px/1 system-ui; }
@@ -116,9 +127,14 @@
   </div>
   <div id="draft" class="clickable always">
     <h2><span>Draft <small id="dsub"></small></span><span id="drole"></span></h2>
-    <div id="dtabs"><button data-m="enemy">Enemy pick</button><button data-m="ally">Ally pick</button><button data-m="ban">Banned</button><button data-m="want">My hero</button><button id="dreset">Clear</button></div>
+    <div id="dtabs"><button data-m="enemy">Enemy pick</button><button data-m="ally">Ally pick</button><button data-m="ban">Banned</button><button data-m="want">My hero</button><button id="dreset">Clear</button><button id="dguide" style="flex:0 0 58px">Guide</button></div>
     <div id="dgrid"></div>
     <div class="dcols"><div><h3>Suggested bans</h3><div id="sbans"></div></div><div><h3 id="spt">Suggested picks</h3><div id="spicks"></div></div></div>
+  </div>
+  <div id="guide" class="clickable">
+    <h2><span>Hero guides <small id="gsub"></small></span><button id="gclose">Close</button></h2>
+    <div id="gtabs"></div>
+    <ul id="glines"></ul>
   </div>
   <div id="itemmenu" class="clickable"><b id="itemtitle"></b><div id="itemgrid"></div></div>
   <div id="picker" class="clickable"><h2><span id="picktitle">Pick the five enemy heroes</span><button id="pickdone">Done</button></h2><div id="grid"></div></div>
@@ -173,7 +189,8 @@ function renderEnemies(live) {
   const torm = document.createElement("button"), tormRun = (st.timers || []).some((g) => g.id === "tormentor"); torm.className = "clickable" + (tormRun ? " run" : "");
   torm.textContent = tormRun ? "Tormentor ✕" : "Tormentor died"; torm.title = "Start the 10:00 Tormentor respawn timer (Ctrl+Alt+T)";
   torm.onclick = () => post("/api/cast", { tormentor: true, id: "toggle" });
-  tools.append(pb, rosh, torm); box.append(tools);
+  const gb = document.createElement("button"); gb.className = "clickable"; gb.textContent = "Guide"; gb.title = "Data-backed guide for your hero, each enemy and each ally (Ctrl+Alt+G)"; gb.onclick = () => openGuide();
+  tools.append(pb, rosh, torm, gb); box.append(tools);
   const mine = document.createElement("div"); mine.id = "myrole"; mine.append("My role");
   for (let r = 1; r <= 5; r++) { const b = document.createElement("button"); b.className = "clickable" + (st.role === r ? " on" : ""); b.textContent = r; b.title = ROLE[r]; b.onclick = () => post("/api/role", { role: r }); mine.append(b); }
   box.append(mine);
@@ -227,6 +244,34 @@ addEventListener("mousemove", (e) => {
   setClickable(!!(allowed && e.target.closest && e.target.closest(".clickable")));
 });
 
+// ---- hero guides ----
+let guideData = [], guideIdx = 0;
+const KIND = { playing: "Playing", against: "Against", with: "With" };
+function drawGuide() {
+  const tabs = document.getElementById("gtabs"), lines = document.getElementById("glines"); tabs.innerHTML = ""; lines.innerHTML = "";
+  if (!guideData.length) { lines.innerHTML = "<li>No heroes yet. Pick your hero, or click in the enemy and ally picks in the draft panel.</li>"; return; }
+  guideIdx = Math.min(guideIdx, guideData.length - 1);
+  guideData.forEach((g, i) => {
+    const b = document.createElement("button"); b.className = g.kind + (i === guideIdx ? " on" : ""); b.append(heroIcon(g.hero), `${KIND[g.kind]} ${g.name}`);
+    b.onclick = () => { guideIdx = i; drawGuide(); }; tabs.append(b);
+  });
+  const g = guideData[guideIdx];
+  document.getElementById("gsub").textContent = `${KIND[g.kind].toLowerCase()} ${g.name} as ${ROLE[g.role]}`;
+  for (const text of g.lines || []) {
+    const li = document.createElement("li"), cut = text.indexOf(": ");
+    if (cut > 0 && cut < 28) { const b = document.createElement("b"); b.textContent = text.slice(0, cut + 1); li.append(b, text.slice(cut + 1)); } else li.textContent = text;
+    lines.append(li);
+  }
+}
+window.openGuide = async (force) => {
+  const el = document.getElementById("guide"), open = force === true ? true : !el.classList.contains("open");
+  el.classList.toggle("open", open);
+  if (!open) return;
+  if (inShell && !interact) { window.overlayShell.setInteract(true); window.setInteract(true); }
+  guideData = await (await fetch("/api/guide")).json(); drawGuide();
+};
+document.getElementById("gclose").onclick = () => document.getElementById("guide").classList.remove("open");
+
 // ---- draft mode: click in picks and bans, get ban and pick suggestions; hides itself when the match starts ----
 let draftMode = "enemy", draftBuilt = false;
 async function renderDraft() {
@@ -245,6 +290,7 @@ async function renderDraft() {
     }
     for (const t of document.querySelectorAll("#dtabs button[data-m]")) t.onclick = () => { draftMode = t.dataset.m; renderDraft(); };
     document.getElementById("dreset").onclick = () => post("/api/draft", { reset: true });
+    document.getElementById("dguide").onclick = () => openGuide(true);
   }
   for (const t of document.querySelectorAll("#dtabs button[data-m]")) t.className = t.dataset.m === draftMode ? "on" : "";
   const cls = {}; for (const h of d.enemies || []) cls[h] = "enemy"; for (const h of d.allies || []) cls[h] = "ally"; for (const h of d.bans || []) cls[h] = "ban"; if (d.want) cls[d.want] = "want";
@@ -271,7 +317,7 @@ const inShell = !!window.overlayShell;
 let interact = !inShell;            // in a plain browser everything is clickable; in the desktop overlay it starts locked
 const KEY_LABELS = [["settings", "Open or close this panel (makes the overlay clickable)"], ["ult", "Enemy 1–5 used their ultimate", " + 1 … 5"],
   ["buyback", "Enemy 1–5 bought back", " + 1 … 5"], ["roshan", "Roshan died"], ["tormentor", "Tormentor died"], ["enemies", "Pick the enemy heroes"],
-  ["draft", "Show or hide the draft panel"], ["mute", "Mute or unmute the voice"], ["toggle", "Hide or show the overlay"]];
+  ["draft", "Show or hide the draft panel"], ["guide", "Open the hero guides"], ["mute", "Mute or unmute the voice"], ["toggle", "Hide or show the overlay"]];
 let keysSent = "";
 function applyHotkeys(keys) {
   if (!keys) return;
@@ -299,7 +345,7 @@ function applySettings() {
   document.getElementById("unlock").checked = !!set.unlock; document.getElementById("voice").checked = set.voice !== false;
   muted = set.voice === false;
 }
-window.setInteract = (on) => { interact = !!on; applySettings(); if (!interact) { closeItemMenu(); document.getElementById("picker").classList.remove("open"); setClickable(false); } };
+window.setInteract = (on) => { interact = !!on; applySettings(); if (!interact) { closeItemMenu(); document.getElementById("picker").classList.remove("open"); document.getElementById("guide").classList.remove("open"); setClickable(false); } };
 const saveSetting = (body) => post("/api/settings", body);
 document.getElementById("scale").oninput = (e) => saveSetting({ scale: Number(e.target.value) });
 document.getElementById("opacity").oninput = (e) => saveSetting({ opacity: Number(e.target.value) });

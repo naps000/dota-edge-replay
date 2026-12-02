@@ -121,6 +121,7 @@ else app.whenReady().then(async () => {
     mute: () => js("toggleMute()"),
     enemies: () => { setInteract(true); js("openPicker()"); },
     draft: () => { draftOpen = !draftOpen; post("/api/draft", { open: draftOpen }); },   // manual draft panel
+    guide: () => { setInteract(true); js("openGuide(true)"); },
     roshan: () => post("/api/cast", { roshan: true }),
     tormentor: () => post("/api/cast", { tormentor: true }),
   };
@@ -134,7 +135,7 @@ else app.whenReady().then(async () => {
     }
   };
   registerHotkeys({ settings: "Control+Alt+Space", toggle: "Control+Shift+O", mute: "Control+Shift+M", enemies: "Control+Alt+E", draft: "Control+Alt+D",
-    roshan: "Control+Alt+R", tormentor: "Control+Alt+T", ult: "Control+Alt", buyback: "Control+Alt+Shift" });   // defaults until the page reports the saved ones
+    guide: "Control+Alt+G", roshan: "Control+Alt+R", tormentor: "Control+Alt+T", ult: "Control+Alt", buyback: "Control+Alt+Shift" });   // defaults until the page reports the saved ones
   ipcMain.on("hotkeys", (_e, keys) => { if (keys && typeof keys === "object") registerHotkeys(keys); });
   ipcMain.on("open-settings", () => shell.openExternal(`${URL}/#hotkeys`));
 

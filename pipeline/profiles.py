@@ -188,7 +188,7 @@ def main():
 
     def notes(hero, name, ps, row, pos, role_label=""):
         """(enemy notes, own notes) for one hero from its replay-derived games `ps` and wide-sample row, in position `pos`."""
-        enemy, own = [], []
+        enemy, own, ally = [], [], []
         n = len(ps)
         if n < min_games:
             ps = []  # too few replay-derived games for behaviour notes; item and lane notes below still apply
@@ -239,6 +239,10 @@ def main():
             if n_it >= min_games and after >= 1.5 * usual * max(before, 1) and after / n_it >= 1:
                 text += f". It is a power spike: they join {after / n_it:.1f} kills in the four minutes after it, against {before / n_it:.1f} before"
             enemy.append({"at": max(0, int(t) - 45), "text": text})
+            if len(ally) < 2:  # what a teammate should know: when this ally's key items land
+                spike = "It is a power spike" in text
+                ally.append({"at": max(0, int(t) - 30), "text": f"Your {name} usually has {label} around {mmss(t)}."
+                             + (" They fight much more once they have it: group up with them then" if spike else " Plan your next fight around it")})
             own.append({"at": max(0, int(t) - 150), "text": f"High-level {name} players have {label} by {mmss(t)}"})
         # early power spike: the level (2-5) at which the hero joins kills far more often than others in its position
         rates, n_lv = level_rates([p for p in ps if p["pos"] == pos])  # only games in this position, against its own baseline
@@ -277,7 +281,8 @@ def main():
                     text += f". Only {round(100 * in_fight)}% of their {ult} casts come with a kill: it is mostly used to farm, push or escape"
                 text += f" ({len(uses)} games)"
             enemy.append({"at": int(median(six)) - 30, "text": text})
-        return sorted(enemy, key=lambda x: x["at"]), sorted(own, key=lambda x: x["at"])
+            ally.append({"at": int(median(six)) - 20, "text": f"Your {name} usually reaches level 6 around {mmss(median(six))}. {ult} will be up: set up a fight for it"})
+        return sorted(enemy, key=lambda x: x["at"]), sorted(own, key=lambda x: x["at"]), sorted(ally, key=lambda x: x["at"])
 
     for hero in sorted(heroes):
         ps = games.get(hero, [])
@@ -286,7 +291,7 @@ def main():
         if len(ps) < min_games and not row:
             continue
         pos = Counter(p["pos"] for p in ps).most_common(1)[0][0] if ps else int(row["role"][-1])
-        enemy, own = notes(hero, name, ps, row, pos)
+        enemy, own, ally = notes(hero, name, ps, row, pos)
         # how often the hero is played in each position (wide sample first), and notes specific to a position
         counts = Counter({r: wide_role[(name, r)]["n"] for r in range(1, 6) if (name, r) in wide_role}) or Counter(p["pos"] for p in ps)
         total = sum(counts.values()) or 1
@@ -295,14 +300,14 @@ def main():
             rps, rrow = [p for p in ps if p["pos"] == r], wide_role.get((name, r))
             if len(rps) < min_games and not (rrow and rrow["n"] >= 6):
                 continue
-            e, o = notes(hero, name, rps, rrow, r)
+            e, o, _ = notes(hero, name, rps, rrow, r)
             if e or o:
                 tag = f" as {ROLE_NAME[r]}"
                 by_role[str(r)] = {"games": len(rps), "enemy": [{"at": x["at"], "text": x["text"].replace(name, name + tag, 1)} for x in e], "own": o}
         if enemy or own:
             out[hero] = {"name": name, "games": len(ps), "wide_games": row["n"] if row else 0, "position": pos,
                          "role_share": {str(r): round(c / total, 2) for r, c in sorted(counts.items())},
-                         "enemy": enemy, "own": own, "by_role": by_role}
+                         "enemy": enemy, "own": own, "ally": ally, "by_role": by_role}
 
     # team habit: first Smoke of Deceit
     firsts = []
