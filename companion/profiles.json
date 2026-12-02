@@ -30701,8 +30701,8 @@
        "at": 419,
        "t": 519,
        "kind": "gank",
-       "short": "Venomancer: ganks from ~8:39, your safe lane, call missing",
-       "text": "Venomancer as hard support usually starts ganking around 8:39: in 32% of 25 high-level games they join a kill in another lane before 10:00, most often to their off lane, which is your safe lane. Ward the river and call them missing"
+       "short": "Venomancer: ganks from ~8:39, mid lane, call missing",
+       "text": "Venomancer as hard support usually starts ganking around 8:39: in 32% of 25 high-level games they join a kill in another lane before 10:00, most often to mid lane. Ward the river and call them missing"
       },
       {
        "at": 489,

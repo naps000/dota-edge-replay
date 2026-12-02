@@ -10,12 +10,12 @@
   "stats_detailed": 1635,
   "stats_by_tier": {
    "pro": 105,
-   "high_mmr": 1564,
-   "personal": 5
+   "personal": 5,
+   "high_mmr": 1564
   },
   "stats_by_patch": {
-   "7.42": 98,
-   "7.42a": 1576
+   "7.42": 61,
+   "7.42a": 1613
   },
   "date_from": 1795185007,
   "date_to": 1796218798,
@@ -26,6 +26,11 @@
   "draft_matches": 379846
  },
  "history": [
+  {
+   "date": "2026-12-03",
+   "commit": "12cd929",
+   "summary": "Daily replay ingest: +40 (total 718)"
+  },
   {
    "date": "2026-12-02",
    "commit": "22fe51d",

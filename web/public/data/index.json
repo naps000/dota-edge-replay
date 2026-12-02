@@ -3,7 +3,7 @@
   {
    "match_id": "9114444607",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796218798,
    "duration": 2790,
    "radiant_win": true,
@@ -67,7 +67,7 @@
   {
    "match_id": "9114416963",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796217540,
    "duration": 2529,
    "radiant_win": false,
@@ -131,7 +131,7 @@
   {
    "match_id": "9114349973",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796214238,
    "duration": 2666,
    "radiant_win": true,
@@ -195,7 +195,7 @@
   {
    "match_id": "9114347488",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796214121,
    "duration": 3909,
    "radiant_win": true,
@@ -259,7 +259,7 @@
   {
    "match_id": "9114319200",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796213160,
    "duration": 2232,
    "radiant_win": true,
@@ -323,7 +323,7 @@
   {
    "match_id": "9114323887",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796212861,
    "duration": 2955,
    "radiant_win": true,
@@ -387,7 +387,7 @@
   {
    "match_id": "9113852372",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796167765,
    "duration": 1903,
    "radiant_win": true,
@@ -505,7 +505,7 @@
   {
    "match_id": "9113839321",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796166486,
    "duration": 2899,
    "radiant_win": true,
@@ -741,7 +741,7 @@
   {
    "match_id": "9113833063",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796165836,
    "duration": 1617,
    "radiant_win": true,
@@ -859,7 +859,7 @@
   {
    "match_id": "9113824425",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796164971,
    "duration": 1501,
    "radiant_win": false,
@@ -918,7 +918,7 @@
   {
    "match_id": "9113823994",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796164926,
    "duration": 2009,
    "radiant_win": false,
@@ -977,7 +977,7 @@
   {
    "match_id": "9113823385",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796164872,
    "duration": 2177,
    "radiant_win": false,
@@ -1449,7 +1449,7 @@
   {
    "match_id": "9113801761",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796162921,
    "duration": 2288,
    "radiant_win": true,
@@ -1567,7 +1567,7 @@
   {
    "match_id": "9113798920",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796162676,
    "duration": 2172,
    "radiant_win": false,
@@ -1626,7 +1626,7 @@
   {
    "match_id": "9113796229",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796162452,
    "duration": 2934,
    "radiant_win": false,
@@ -1685,7 +1685,7 @@
   {
    "match_id": "9113795817",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796162416,
    "duration": 2073,
    "radiant_win": false,
@@ -1803,7 +1803,7 @@
   {
    "match_id": "9113788370",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796161802,
    "duration": 2353,
    "radiant_win": true,
@@ -1862,7 +1862,7 @@
   {
    "match_id": "9113784626",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796161502,
    "duration": 2052,
    "radiant_win": false,
@@ -1921,7 +1921,7 @@
   {
    "match_id": "9113783236",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796161371,
    "duration": 1516,
    "radiant_win": true,
@@ -2098,7 +2098,7 @@
   {
    "match_id": "9113776753",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796160892,
    "duration": 2968,
    "radiant_win": false,
@@ -2157,7 +2157,7 @@
   {
    "match_id": "9113775145",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796160766,
    "duration": 3346,
    "radiant_win": false,
@@ -2275,7 +2275,7 @@
   {
    "match_id": "9113773486",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796160636,
    "duration": 1845,
    "radiant_win": true,
@@ -2393,7 +2393,7 @@
   {
    "match_id": "9113763386",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796159901,
    "duration": 2485,
    "radiant_win": true,
@@ -2452,7 +2452,7 @@
   {
    "match_id": "9113763101",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796159877,
    "duration": 1633,
    "radiant_win": false,
@@ -3514,7 +3514,7 @@
   {
    "match_id": "9113720215",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796157076,
    "duration": 1817,
    "radiant_win": false,
@@ -3927,7 +3927,7 @@
   {
    "match_id": "9113712948",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796156642,
    "duration": 1937,
    "radiant_win": false,
@@ -4281,7 +4281,7 @@
   {
    "match_id": "9113705224",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796156192,
    "duration": 2494,
    "radiant_win": true,
@@ -4517,7 +4517,7 @@
   {
    "match_id": "9113702346",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796156037,
    "duration": 2045,
    "radiant_win": false,
@@ -5579,7 +5579,7 @@
   {
    "match_id": "9113690085",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796155357,
    "duration": 2128,
    "radiant_win": false,
@@ -5638,7 +5638,7 @@
   {
    "match_id": "9113690235",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796155347,
    "duration": 3282,
    "radiant_win": false,
@@ -6169,7 +6169,7 @@
   {
    "match_id": "9113679325",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796154767,
    "duration": 1481,
    "radiant_win": false,
@@ -7467,7 +7467,7 @@
   {
    "match_id": "9113660226",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796153762,
    "duration": 2017,
    "radiant_win": false,
@@ -9768,7 +9768,7 @@
   {
    "match_id": "9113633572",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796152417,
    "duration": 1136,
    "radiant_win": false,
@@ -12128,7 +12128,7 @@
   {
    "match_id": "9113606289",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796151077,
    "duration": 2903,
    "radiant_win": false,
@@ -12718,7 +12718,7 @@
   {
    "match_id": "9113599584",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796150746,
    "duration": 1923,
    "radiant_win": true,
@@ -16317,7 +16317,7 @@
   {
    "match_id": "9113544308",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796148166,
    "duration": 2183,
    "radiant_win": true,
@@ -18972,7 +18972,7 @@
   {
    "match_id": "9113527780",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796147407,
    "duration": 2226,
    "radiant_win": false,
@@ -27999,7 +27999,7 @@
   {
    "match_id": "9113471880",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796144897,
    "duration": 2822,
    "radiant_win": false,
@@ -28471,7 +28471,7 @@
   {
    "match_id": "9113468732",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796144758,
    "duration": 2031,
    "radiant_win": true,
@@ -32660,7 +32660,7 @@
   {
    "match_id": "9113417359",
    "schema": 3,
-   "patch": "7.42",
+   "patch": "7.42a",
    "start_time": 1796142477,
    "duration": 5149,
    "radiant_win": true,
@@ -42607,6 +42607,6 @@
    "creeps_bytes": 148067
   }
  ],
- "generated_at": "2026-12-02T16:00:44+00:00",
+ "generated_at": "2026-12-02T16:05:37+00:00",
  "format": "DETL v2 (see docs/DATASET.md)"
 }
