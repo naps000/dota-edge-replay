@@ -86,6 +86,10 @@ for w in want:
         subprocess.run([f"{BIN}/decompress", comp, dem], check=True, capture_output=True)
         subprocess.run([f"{BIN}/extract", "-in", dem, "-out", raw, "-match", str(mid), "-patch", "7.42", "-focus-steam", ""], check=True, capture_output=True)
         data = json.load(open(raw))
+        try:  # letter patch by start time (7.42 -> 7.42a), as pipeline/patches.py does for the rest of the dataset
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+            import patches; data["meta"]["patch"] = patches.label(data["meta"].get("patch") or "7.42", m.get("start_time"))
+        except Exception as e: print("patch label skipped:", e, flush=True)
         data["meta"].update({"start_time": m.get("start_time"), "duration": m.get("duration"), "radiant_win": m.get("radiant_win"),
             "lobby_type": m.get("lobby_type"), "game_mode": m.get("game_mode"), "radiant_score": m.get("radiant_score"), "dire_score": m.get("dire_score"),
             "source": {"opendota": f"https://www.opendota.com/matches/{mid}", "replay": f"Valve replay CDN (cluster {m.get('cluster')})"},

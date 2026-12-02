@@ -111,6 +111,7 @@ if [ "$AHEAD" -eq 0 ]; then
   step publish "$PY" -u pipeline/dataset/publish_index.py --base "$BLOB_BASE" --urls "$DATA/derived/blob_urls.json"
   # ---- 7. derived data that depends on the replay set (same order as .github/workflows/ingest.yml; draft.py is left out on purpose) ----
   step stats-lines "$PY" -u pipeline/dataset/build_stats_from_replays.py
+  step relabel-stats "$PY" -u pipeline/dataset/relabel_stats.py
   step benchmarks-companion "$PY" -u pipeline/stats.py --benchmarks
   step profiles "$PY" -u pipeline/profiles.py
   step builds "$PY" -u pipeline/builds.py

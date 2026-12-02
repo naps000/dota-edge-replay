@@ -4,7 +4,7 @@ Each entry points at its DETL files: core = <base><prefix><id>.core.detl, creeps
 Usage: publish_index.py --base https://<store>.public.blob.vercel-storage.com/ [--prefix timelines/v2/] [--out path]
        (local testing: --base /data/ --prefix timelines/ with the files copied into web/public/data/timelines/)
 Also copies the compact benchmark files into web/public/data/benchmarks/."""
-import argparse, json, os, shutil, gzip
+import argparse, json, os, shutil, gzip, sys
 from datetime import datetime, timezone
 import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import ROOT, WEB_DATA
