@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { MatchLite } from "@/lib/site";
 import { usePlayer } from "@/lib/player";
 import ParseRequest from "@/components/ParseRequest";
+import Progress, { saveReview } from "@/components/Progress";
 import { fmtClock, heroIcon, itemIcon } from "@/lib/dota";
 
 const OD = "https://api.opendota.com/api";
@@ -90,7 +91,9 @@ export default function Review({ heroIds, names, replays, coach = {} }: { heroId
   if (me && bench) {
     const rank = (r: Bench) => (r.bracket === "immortal" ? 3 : r.bracket === "divine" ? 2 : r.bracket === "pro" && r.patch_scope === "7.42+7.42a" ? 1 : 0);
     const mine = bench.filter((r) => r.hero_id === me.hero_id && rank(r) > 0);
-    const same = mine.filter((r) => r.role === `pos${pos[slot!]}`).sort((a, b) => rank(b) - rank(a) || b.n - a.n);
+    // the highest bracket that has enough games to trust (15 or more); a thin Immortal row loses to a solid Divine or pro one
+    const solid = (r: Bench) => (r.n >= 15 ? rank(r) : 0);
+    const same = mine.filter((r) => r.role === `pos${pos[slot!]}`).sort((a, b) => solid(b) - solid(a) || b.n - a.n);
     row = same[0] || mine.sort((a, b) => b.n - a.n)[0] || null;
     exact = !!same[0];
   }
@@ -188,6 +191,14 @@ export default function Review({ heroIds, names, replays, coach = {} }: { heroId
   }
   // Replay links open a minute before the moment a finding is about, never before 1:00 (a link to "0:00" is just the start of the game)
   const seek = (t: number) => Math.max(60, Math.round(t) - 60);
+  // remember this review in the browser, so the next visit can show whether the numbers are moving
+  const mark10 = table.find((x) => x.m === 10) || table[table.length - 1];
+  useEffect(() => {
+    if (!me || !row || !parsed || !mark10) return;
+    saveReview({ id: String(match.match_id), t: match.start_time || 0, hero: hk, role: pos[slot!], bracket: row.bracket, won: (me.player_slot < 128) === !!match.radiant_win,
+      m: mark10.m, lh: [mark10.lh[0], Math.round(mark10.lh[1])], gold: [mark10.gold[0], Math.round(mark10.gold[1])], deaths: [Number(((me.deaths || 0) / Math.max(1, (match.duration || 600) / 600)).toFixed(1)), row.deaths_per10_med ?? null], top: findings[0]?.title || "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match?.match_id, slot, row?.n, parsed]);
   const inOurs = match && ours.includes(String(match.match_id));
   // Step 3: high-level replays of the same hero in the same position, winners first, to open at the moment a finding is about
   const heroKey = me ? heroIds[me.hero_id] : "";
@@ -200,6 +211,8 @@ export default function Review({ heroIds, names, replays, coach = {} }: { heroId
   };
 
   return (
+    <>
+    <Progress names={names} onOpen={(mid) => { setId(mid); load(mid); }} current={match ? String(match.match_id) : ""} />
     <div className="review">
       <form className="filters" onSubmit={(e) => { e.preventDefault(); load(id); }}>
         <input value={id} onChange={(e) => setId(e.target.value)} placeholder="Match ID or OpenDota link" aria-label="Match ID" inputMode="numeric" style={{ width: 280 }} />
@@ -226,6 +239,7 @@ export default function Review({ heroIds, names, replays, coach = {} }: { heroId
       {me && row && (
         <>
           <h2>{names[heroIds[me.hero_id]]} as {ROLE[pos[slot!]]} <span className="mut">· compared with {row.n} {row.bracket} games{exact ? "" : ` as ${row.role.replace("pos", "position ")} (no benchmark for your position)`}</span></h2>
+          {row.n < 20 && <p className="note">Small sample: this comparison rests on {row.n} {row.bracket} games, the most we have for {names[heroIds[me.hero_id]]} in this role. Read the numbers as a rough guide, not a target to the last creep.</p>}
           {!parsed && <p className="note">Only end-of-game numbers are available until the replay is parsed.</p>}
           {parsed && (findings.length ? (
             <ol className="findings">
@@ -280,5 +294,6 @@ export default function Review({ heroIds, names, replays, coach = {} }: { heroId
         </>
       )}
     </div>
+    </>
   );
 }

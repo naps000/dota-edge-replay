@@ -455,3 +455,12 @@ table.sortable th:nth-child(2), table.sortable td:nth-child(2) { text-align: lef
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .faq dl { margin: 0; display: grid; gap: 10px; } .faq dt { font-weight: 700; } .faq dd { margin: 2px 0 0; color: #b4bdc8; }
+
+/* review: progress across games */
+.progress { margin: 4px 0 26px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; } .progress h2 { margin-top: 0; }
+.progress-top { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; } .progress-top div { display: grid; } .progress-top small { font: 600 12px/1.4 var(--disp); letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+.progress-top b { font: 700 38px/1 var(--disp); } .progress-top span { font-size: 12px; } .progress-top svg { width: 220px; height: 46px; margin-left: auto; }
+.progress-top svg .base { stroke: var(--line-2); stroke-dasharray: 3 3; } .progress-top svg .line { fill: none; stroke: var(--acc); stroke-width: 2; } .progress-top svg circle { fill: var(--acc); }
+.progress-say { margin: 12px 0 10px; } .progress table tr { cursor: pointer; } .progress table tr:hover td, .progress table tr.now td { background: var(--panel-2); }
+.progress .muchip small { margin-left: 6px; font-size: 11px; } button.linkish { background: none; border: 0; padding: 0; min-height: 0; color: var(--mut); font: inherit; text-transform: none; letter-spacing: 0; text-decoration: underline; cursor: pointer; }
+@media (max-width: 760px) { .progress-top svg { margin-left: 0; width: 100%; } .progress table th:nth-child(4), .progress table td:nth-child(4) { display: none; } }
