@@ -77,6 +77,8 @@ export default function Overlay() {
 
       <h2>Settings and safety</h2>
       <ul>
+        <li><b>Guidance level</b>: Fully guided, Some guidance (timers, your status and enemy threats only), I choose what I want
+          (a checkbox per category), or Just the notes (silent, coming-up list only).</li>
         <li><b>Size and opacity</b> sliders are in the settings panel (<kbd>Ctrl+Alt+Space</kbd>), with the voice switch.</li>
         <li><b>Locked by default</b>: outside the settings panel the overlay takes no clicks, so a stray click always reaches the game.</li>
         <li>It never takes keyboard focus, cannot be closed by accident (only through Quit in the tray menu) and restarts itself if a part of it stops.</li>

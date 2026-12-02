@@ -77,7 +77,7 @@ def phase_stats(p, a, b):
 
 
 # How far ahead of an event its note is spoken (seconds): tips should let the player anticipate, not react.
-LEAD = {"phase": 75, "window": 60, "item": 120, "own_item": 150, "spike": 60, "gank": 100, "ult": 75, "lane": 30}
+LEAD = {"phase": 75, "window": 60, "item": 120, "item_spike": 120, "own_item": 150, "spike": 60, "gank": 100, "ult": 75, "lane": 30}
 # Thresholds shared with guides.py, relative to the norm for the hero's position.
 ACTIVE, FARMING, KILLABLE = 1.3, 0.7, 1.3   # kill involvement above / below the norm; deaths above the norm
 LEVEL_SPIKE, ITEM_SPIKE = 1.5, 1.5          # kill involvement at a level / after an item, against the norm
@@ -213,7 +213,7 @@ def main():
 
         def add(lst, kind, t, short, text):
             """short = the one-line form shown on screen; text = the full sentence, spoken."""
-            lst.append({"at": max(0, int(t) - LEAD[kind]), "t": int(t), "short": short, "text": text})
+            lst.append({"at": max(0, int(t) - LEAD[kind]), "t": int(t), "kind": kind, "short": short, "text": text})
 
         n = len(ps)
         if n < min_games:
@@ -276,7 +276,7 @@ def main():
             spike = n_it >= min_games and after >= ITEM_SPIKE * usual * max(before, 1) and after / n_it >= 1
             if spike:
                 text += f". It is a power spike: they join {after / n_it:.1f} kills in the four minutes after it, against {before / n_it:.1f} before. Fight before it lands"
-            add(enemy, "item", t, f"{name}: {label} ~{mmss(t)}" + (", power spike: fight before it" if spike else ""), text)
+            add(enemy, "item_spike" if spike else "item", t, f"{name}: {label} ~{mmss(t)}" + (", power spike: fight before it" if spike else ""), text)
             if len(ally) < 2:  # what a teammate should know: when this ally's key items land
                 add(ally, "item", t, f"Ally {name}: {label} ~{mmss(t)}" + (", group up then" if spike else ""), f"Your {name} usually has {label} around {mmss(t)}."
                     + (" They fight much more once they have it: be ready to group up" if spike else " Plan your next fight around it"))

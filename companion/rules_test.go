@@ -304,3 +304,29 @@ func TestLosingLaneAdvice(t *testing.T) {
 		}
 	}
 }
+
+func TestGuidanceLevels(t *testing.T) {
+	s := &server{cfg: config{Level: "some", Cats: map[string]bool{"tips": true}}}
+	if !s.allowed("enemy_threats") || !s.allowed("timers") || s.allowed("tips") || s.allowed("enemy_items") {
+		t.Fatal("some: should keep threats and timers, drop general tips and plain item timings")
+	}
+	s.cfg.Level = "full"
+	for _, c := range Categories {
+		if !s.allowed(c[0]) {
+			t.Fatalf("full should allow %s", c[0])
+		}
+	}
+	s.cfg.Level = "notes"
+	for _, c := range Categories {
+		if s.allowed(c[0]) {
+			t.Fatalf("notes is silent, but allows %s", c[0])
+		}
+	}
+	s.cfg.Level = "custom"
+	if !s.allowed("tips") || s.allowed("timers") {
+		t.Fatal("custom should follow the player's own choice")
+	}
+	if noteCat("item", "enemy") != "enemy_items" || noteCat("item_spike", "enemy") != "enemy_threats" || noteCat("ult", "ally") != "allies" {
+		t.Fatal("note categories")
+	}
+}

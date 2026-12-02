@@ -85,6 +85,16 @@ games count as zero. They are averages over all skill-appropriate games, not a g
 ### Settings, click lock and reliability
 - **`Ctrl+Alt+Space` opens the overlay's settings panel** and makes the overlay clickable; press it again (or "Done") to lock it.
   The panel has **Size** (60-180%) and **Opacity** (25-100%) sliders, the voice switch and the hotkey list. Settings are saved.
+- **Guidance level**, at the top of the settings panel, sets how much the overlay says:
+  - **Fully guided**: every reminder, tip and note (the default).
+  - **Some guidance**: rune and objective timers, your status (TP, buyback, detection), enemy threats (level and item
+    spikes, ganks, ultimates, kill windows), timers you started and counter items. No general tips, plain item timings,
+    farm/fight phases or pace checks.
+  - **I choose what I want**: twelve checkboxes, one per category.
+  - **Just the notes**: silent. Nothing pops up or is spoken; the coming-up list still shows every note.
+
+  The level filters both the pop-ups with their voice and the coming-up list. Timers, cooldowns and the build panel on
+  the right are displays and stay visible at every level.
 - **Hotkeys can be changed.** "Change hotkeys…" in the panel opens the settings page in your browser (the overlay itself
   never takes the keyboard). Click Change next to an action and press the new combination; it must include Ctrl or Alt,
   so a bare key can never be taken away from Dota. The overlay picks the change up immediately; Default restores one.

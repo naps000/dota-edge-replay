@@ -111,6 +111,7 @@ type Alert struct {
 	Clock int    `json:"clock"`
 	Text  string `json:"text"`
 	Short string `json:"short,omitempty"` // one-line form for the screen; Text is spoken
+	Cat   string `json:"cat"`             // category, for the guidance level (see Categories)
 	Kind  string `json:"kind"`            // timer | state
 }
 
@@ -169,15 +170,59 @@ func (p Profile) notesFor(role int) (enemy, own []Note) {
 }
 
 type Note struct {
+	Kind  string `json:"kind"`  // lane | spike | gank | ult | window | item | item_spike | phase | own_item
 	At    int    `json:"at"`    // when to say it (game clock)
 	T     int    `json:"t"`     // usual time of the event it announces
 	Short string `json:"short"` // one line for the screen
 	Text  string `json:"text"`  // full sentence, spoken
 }
 
+// Categories of alerts and notes. The guidance level chooses which ones are spoken and shown.
+var Categories = [][2]string{
+	{"timers", "Rune, lotus and spawn timers"},
+	{"objectives", "Roshan and Tormentor windows"},
+	{"state", "My status: TP, buyback, detection, wards, lost tower"},
+	{"cooldowns", "My ultimate and Midas ready"},
+	{"own", "My hero: pace, spikes, danger windows, last-hit checks, can afford"},
+	{"enemy_threats", "Enemy threats: level and item spikes, ganks, ultimates, kill windows"},
+	{"enemy_items", "Enemy item timings"},
+	{"enemy_phases", "Enemy fighting and farming phases"},
+	{"enemy_timers", "Enemy cooldown timers I started"},
+	{"allies", "Ally timings"},
+	{"counters", "Counter items"},
+	{"tips", "General tips: night, smoke, stacks, lineup"},
+}
+
+// Levels are the guidance presets: which categories pop up and are spoken. "custom" uses the player's own choice.
+// "notes" is silent: nothing pops up, the coming-up list still shows every note.
+var Levels = map[string][]string{
+	"full":  {"timers", "objectives", "state", "cooldowns", "own", "enemy_threats", "enemy_items", "enemy_phases", "enemy_timers", "allies", "counters", "tips"},
+	"some":  {"timers", "objectives", "state", "enemy_threats", "enemy_timers", "counters"},
+	"notes": {},
+}
+
+// noteCat maps a learned note's kind to its category.
+func noteCat(kind, who string) string {
+	if who != "enemy" {
+		return map[string]string{"ally": "allies", "own": "own"}[who]
+	}
+	switch kind {
+	case "item":
+		return "enemy_items"
+	case "phase":
+		return "enemy_phases"
+	}
+	return "enemy_threats"
+}
+
+var alertCat = map[string]string{
+	"tower_lost": "state", "no_tp": "state", "wards": "state", "no_buyback": "state", "death": "state", "no_detection": "state",
+	"ready": "cooldowns", "midas": "cooldowns", "timer_soon": "enemy_timers", "timer_done": "enemy_timers", "afford": "own",
+}
+
 // Upcoming lists the next learned notes for this match (enemies in their positions, the player's hero, allies),
 // soonest first: what the overlay shows as a one-line-per-item feed.
-func (e *Engine) Upcoming(hero string, limit int) []map[string]any {
+func (e *Engine) Upcoming(hero string, limit int, allowed func(string) bool) []map[string]any {
 	type item struct {
 		n    Note
 		kind string
@@ -201,8 +246,9 @@ func (e *Engine) Upcoming(hero string, limit int) []map[string]any {
 	sort.Slice(all, func(i, j int) bool { return all[i].n.At < all[j].n.At })
 	out := []map[string]any{}
 	for _, it := range all {
-		if it.n.T > e.lastClock && len(out) < limit && it.n.Short != "" { // still ahead: the event has not happened yet
-			out = append(out, map[string]any{"in": max(0, it.n.At-e.lastClock), "t": it.n.T, "short": it.n.Short, "kind": it.kind, "said": it.n.At <= e.lastClock})
+		if it.n.T > e.lastClock && len(out) < limit && it.n.Short != "" && (allowed == nil || allowed(noteCat(it.n.Kind, it.kind))) { // still ahead
+			out = append(out, map[string]any{"in": max(0, it.n.At-e.lastClock), "t": it.n.T, "short": it.n.Short, "kind": it.kind,
+				"cat": noteCat(it.n.Kind, it.kind), "said": it.n.At <= e.lastClock})
 		}
 	}
 	return out
@@ -480,7 +526,18 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 		return nil
 	}
 	var out []Alert
-	say := func(id, kind, text string) { out = append(out, Alert{ID: id, Clock: clock, Text: text, Kind: kind}) }
+	say := func(id, kind, text string) {
+		cat := alertCat[id]
+		if cat == "" {
+			cat = "timers" // rules.json reminders
+		}
+		if id == "timer_soon" || id == "timer_done" {
+			if strings.Contains(text, "Aegis") || strings.Contains(text, "Roshan") || strings.Contains(text, "Tormentor") {
+				cat = "objectives"
+			}
+		}
+		out = append(out, Alert{ID: id, Clock: clock, Text: text, Kind: kind, Cat: cat})
+	}
 
 	for _, r := range e.Rules {
 		if !r.forRole(e.Role) || (r.ID == "night" && s.Map.Daytime != nil) { // real day/night beats the timed guess
@@ -572,12 +629,23 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 	if s.Hero != nil {
 		hero = s.Hero.Name
 	}
-	tipLine := func(key, short, text string) {
+	tipLine := func(key, cat, short, text string) {
 		if e.once("tip:"+key, clock, 0) {
-			e.queue = append(e.queue, Alert{ID: "tip", Kind: "tip", Text: text, Short: short})
+			e.queue = append(e.queue, Alert{ID: "tip", Kind: "tip", Text: text, Short: short, Cat: cat})
 		}
 	}
-	tip := func(key, text string) { tipLine(key, "", text) }
+	tip := func(key, text string) { // hand-written and general tips; a few belong to other categories
+		cat := "tips"
+		switch {
+		case strings.HasPrefix(key, "roshan_window"), strings.HasPrefix(key, "tormentor_window"):
+			cat = "objectives"
+		case strings.HasPrefix(key, "lh@"), key == "losing_lane", strings.HasPrefix(key, "stack_own"), strings.HasPrefix(key, "rune6"):
+			cat = "own"
+		case strings.HasPrefix(key, "counter:"):
+			cat = "counters"
+		}
+		tipLine(key, cat, "", text)
+	}
 	night := false
 	if s.Map.Daytime != nil {
 		night = e.wasDay != nil && *e.wasDay && !*s.Map.Daytime
@@ -631,21 +699,21 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 		notes, _ := e.Profiles[k].notesFor(e.EnemyRoles[k])
 		for i, n := range notes {
 			if clock >= n.At && clock < n.At+20 {
-				tipLine(fmt.Sprintf("enemy:%s:%d:%d", k, e.EnemyRoles[k], i), n.Short, n.Text)
+				tipLine(fmt.Sprintf("enemy:%s:%d:%d", k, e.EnemyRoles[k], i), noteCat(n.Kind, "enemy"), n.Short, n.Text)
 			}
 		}
 	}
 	for _, k := range e.Allies {
 		for i, n := range e.Profiles[k].Ally {
 			if clock >= n.At && clock < n.At+20 {
-				tipLine(fmt.Sprintf("ally:%s:%d", k, i), n.Short, n.Text)
+				tipLine(fmt.Sprintf("ally:%s:%d", k, i), "allies", n.Short, n.Text)
 			}
 		}
 	}
 	_, mine := e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].notesFor(e.Role)
 	for i, n := range mine {
 		if clock >= n.At && clock < n.At+20 {
-			tipLine(fmt.Sprintf("own:%d:%d", e.Role, i), n.Short, n.Text)
+			tipLine(fmt.Sprintf("own:%d:%d", e.Role, i), "own", n.Short, n.Text)
 		}
 	}
 	if support && e.FirstSmoke > 60 && clock >= e.FirstSmoke-60 && clock < e.FirstSmoke-40 {

@@ -45,13 +45,15 @@
   /* Locked (default): nothing on the overlay takes a click. Interact mode (hotkey) or the "always clickable" setting enables the buttons. */
   body:not(.interact):not(.unlock) .clickable:not(.always) { pointer-events: none !important; cursor: default; }
   body.interact #enemies, body.interact #strip { outline: 1px dashed rgba(227,179,79,.6); outline-offset: 6px; border-radius: 8px; }
-  #panel { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); width: 420px; padding: 14px 16px; display: none; font-weight: 500; font-size: 13px;
+  #panel { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); width: 470px; max-height: 86%; overflow: auto; padding: 14px 16px; display: none; font-weight: 500; font-size: 13px;
     background: rgba(10,12,15,.95); border: 1px solid #e3b34f; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   body.interact #panel { display: block; }
   #panel h2 { margin: 0 0 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
   #panel h2 button { padding: 4px 12px; font: inherit; color: #14100a; background: #e3b34f; border: 0; border-radius: 7px; cursor: pointer; }
   #panel label { display: grid; grid-template-columns: 90px 1fr 44px; gap: 8px; align-items: center; margin: 6px 0; }
   #panel label.check { grid-template-columns: 18px 1fr; } #panel input[type=range] { width: 100%; accent-color: #e3b34f; } #panel input[type=checkbox] { accent-color: #e3b34f; }
+  #cats { display: none; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 4px 0 8px; font-size: 12px; } #cats.on { display: grid; }
+  #cats label { display: flex; gap: 6px; align-items: baseline; margin: 0; grid-template-columns: none; }
   #panel table { width: 100%; margin-top: 10px; border-top: 1px solid #2f3843; padding-top: 8px; border-spacing: 0 2px; font-size: 12px; color: #cfd3d8; }
   #panel td:first-child { white-space: nowrap; padding-right: 12px; color: #e3b34f; font-weight: 700; }
   #toast {
@@ -125,6 +127,12 @@
 <div id="hud"><div id="toast"></div><div id="strip"></div><div id="feed"></div><div id="enemies"></div>
   <div id="panel" class="clickable">
     <h2><span>Overlay settings</span><button id="lock">Done</button></h2>
+    <label style="grid-template-columns:90px 1fr">Guidance <select id="level" style="background:#181d24;color:#f3efe8;border:1px solid #2f3843;border-radius:7px;padding:4px 8px;font:inherit">
+      <option value="full">Fully guided: every reminder, tip and note</option>
+      <option value="some">Some guidance: timers, my status, enemy threats</option>
+      <option value="custom">I choose what I want</option>
+      <option value="notes">Just the notes: silent, coming-up list only</option></select></label>
+    <div id="cats"></div>
     <label>Size <input type="range" id="scale" min="0.6" max="1.8" step="0.05"><span id="scalev"></span></label>
     <label>Opacity <input type="range" id="opacity" min="0.25" max="1" step="0.05"><span id="opv"></span></label>
     <label class="check"><input type="checkbox" id="unlock"><span>Buttons always clickable (off: only while this panel is open)</span></label>
@@ -353,9 +361,21 @@ function applySettings() {
   }
   document.getElementById("unlock").checked = !!set.unlock; document.getElementById("voice").checked = set.voice !== false; document.getElementById("feedon").checked = set.feed !== false;
   muted = set.voice === false;
+  // guidance level, and the category checkboxes when the player chooses for themselves
+  const g = st.guidance;
+  if (g) {
+    const sel = document.getElementById("level"); if (document.activeElement !== sel) sel.value = g.level;
+    const box = document.getElementById("cats"); box.classList.toggle("on", g.level === "custom");
+    if (!box.children.length) for (const [id, label] of g.categories) {
+      const l = document.createElement("label"), c = document.createElement("input"), t = document.createElement("span");
+      c.type = "checkbox"; c.dataset.cat = id; c.onchange = () => saveSetting({ cats: { [id]: c.checked } }); t.textContent = label; l.append(c, t); box.append(l);
+    }
+    for (const c of box.querySelectorAll("input")) c.checked = !!g.cats[c.dataset.cat];
+  }
 }
 window.setInteract = (on) => { interact = !!on; applySettings(); if (!interact) { closeItemMenu(); document.getElementById("picker").classList.remove("open"); document.getElementById("guide").classList.remove("open"); setClickable(false); } };
 const saveSetting = (body) => post("/api/settings", body);
+document.getElementById("level").onchange = (e) => saveSetting({ level: e.target.value });
 document.getElementById("scale").oninput = (e) => saveSetting({ scale: Number(e.target.value) });
 document.getElementById("opacity").oninput = (e) => saveSetting({ opacity: Number(e.target.value) });
 document.getElementById("unlock").onchange = (e) => saveSetting({ unlock: e.target.checked });

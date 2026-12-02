@@ -69,6 +69,9 @@ type config struct {
 	Unlock  bool    `json:"unlock"`  // true: buttons are always clickable; false: only in interact mode
 	Voice   *bool   `json:"voice"`   // spoken reminders (default on)
 	Feed    *bool   `json:"feed"`    // the one-line "coming up" list of hero notes (default on)
+	// Guidance level: "full", "some", "custom" (Cats decides) or "notes" (silent, coming-up list only).
+	Level string          `json:"level"`
+	Cats  map[string]bool `json:"cats"`
 	// Hotkeys by action, as Electron accelerators ("Control+Alt+R"). "ult" and "buyback" are modifier
 	// prefixes: the overlay adds +1 … +5 for the five enemies.
 	Hotkeys map[string]string `json:"hotkeys"`
@@ -214,6 +217,14 @@ func (s *server) guessRoles() {
 	}
 }
 
+// allowed reports whether alerts of a category pop up and are spoken at the current guidance level.
+func (s *server) allowed(cat string) bool {
+	if s.cfg.Level == "custom" {
+		return s.cfg.Cats[cat]
+	}
+	return contains(Levels[s.cfg.Level], cat)
+}
+
 // enemyView is what the widgets draw: each picked enemy with its buttons and any running countdown.
 func (s *server) enemyView() []map[string]any {
 	timers := s.engine.EnemyTimers()
@@ -296,6 +307,15 @@ func loadConfig() (config, string) {
 		c.Role = 5
 	}
 	c.Scale, c.Opacity = clamp(c.Scale, 0.6, 1.8, 1), clamp(c.Opacity, 0.25, 1, 1)
+	if _, ok := Levels[c.Level]; !ok && c.Level != "custom" {
+		c.Level = "full"
+	}
+	if c.Cats == nil { // a custom choice starts from the "some" preset
+		c.Cats = map[string]bool{}
+		for _, k := range Levels["some"] {
+			c.Cats[k] = true
+		}
+	}
 	keys := map[string]string{}
 	for action, def := range defaultHotkeys {
 		keys[action] = def
@@ -700,7 +720,8 @@ func (s *server) status() map[string]any {
 	return map[string]any{
 		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
 		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice, "feed": s.cfg.Feed == nil || *s.cfg.Feed, "hotkeys": s.cfg.Hotkeys},
-		"upcoming": s.engine.Upcoming(s.hero, 5),
+		"upcoming": s.engine.Upcoming(s.hero, 5, func(cat string) bool { return s.cfg.Level == "notes" || s.allowed(cat) }),
+		"guidance": map[string]any{"level": s.cfg.Level, "cats": s.cfg.Cats, "categories": Categories},
 		"build":    s.buildView(), "buyback": s.buyback, "draft": s.draftView(),
 		"data":      map[string]int{"heroes": len(s.engine.Profiles), "matches": s.dataMatches},
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
@@ -763,6 +784,12 @@ func (s *server) handle(snap *Snapshot) {
 		}
 	}
 	for _, a := range alerts {
+		if a.Cat == "" {
+			a.Cat = alertCat[a.ID]
+		}
+		if !s.allowed(a.Cat) { // not part of the chosen guidance level
+			continue
+		}
 		log.Printf("[%s] %s", clockStr(a.Clock), a.Text)
 		s.publish("alert", a)
 	}
@@ -985,6 +1012,8 @@ func (s *server) routes(mux *http.ServeMux) {
 		var in struct {
 			Scale, Opacity      *float64
 			Unlock, Voice, Feed *bool
+			Level               *string
+			Cats                map[string]bool
 			Hotkeys             map[string]string // action -> accelerator; "" or "default" restores the default
 		}
 		if !jsonPost(w, r, &in) {
@@ -1006,6 +1035,18 @@ func (s *server) routes(mux *http.ServeMux) {
 		}
 		if in.Feed != nil {
 			s.cfg.Feed = in.Feed
+		}
+		if in.Level != nil {
+			if _, ok := Levels[*in.Level]; ok || *in.Level == "custom" {
+				s.cfg.Level = *in.Level
+			}
+		}
+		for k, v := range in.Cats {
+			for _, c := range Categories {
+				if c[0] == k {
+					s.cfg.Cats[k] = v
+				}
+			}
 		}
 		for action, v := range in.Hotkeys {
 			if def, ok := defaultHotkeys[action]; ok && (v == "" || v == "default") {
