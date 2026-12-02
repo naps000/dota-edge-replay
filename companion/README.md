@@ -19,7 +19,7 @@ To remove it, delete `game/dota/cfg/gamestate_integration/gamestate_integration_
 
 ## In-game overlay (Windows)
 `overlay/` wraps the companion in a transparent, click-through window that sits on top of the game:
-reminders pop up near the top of the screen, and a small strip on the right shows your ultimate and big-item
+reminders appear as one small line of text in the lower right that fades after six seconds, and a small strip on the right shows your ultimate and big-item
 cooldowns and the next timers. It appears when a match starts and is invisible in the menus.
 
 1. Unzip the overlay and run `DOTA EDGE Overlay.exe`. It starts the companion for you and lives in the system tray.
