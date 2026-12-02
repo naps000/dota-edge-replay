@@ -84,7 +84,7 @@ async function runBatch(from: number) {
 }
 
 function chain(next: number) {
-  return fetch(`${ORIGIN}/api/cron/refresh-opendota?from=${next}&async=1`, {
+  return fetch(`${ORIGIN}/api/cron/refresh-opendota/?from=${next}&async=1`, {
     headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(10_000),
   }).catch(() => undefined);
 }
