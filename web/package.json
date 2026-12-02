@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "npx serve out",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:explain": "npx --yes tsx scripts/check-explain.ts"
   },
   "dependencies": {
     "fzstd": "^0.1.1",

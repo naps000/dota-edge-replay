@@ -21,6 +21,17 @@ Heroes and Meta are reference pages for the cycle. The **in-game overlay is a se
 it uses the same data but is not part of the website's cycle, and the site needs nothing installed. Every page footer shows the patch,
 the number of matches analysed and the date of the newest match.
 
+## Checking the replay explanations
+The "Why?" cards in the replay viewer (smokes, fights, Roshan, Tormentor, a support covering a core) are worked out
+from each replay, so they are checked against all of them, not a few examples:
+
+```
+cd web && npm run check:explain            # every replay in the index (about five minutes, needs network)
+cd web && npm run check:explain -- 40 --samples   # the first 40, with random cards printed to read
+```
+
+It fails on a crash, an unfinished sentence (undefined, NaN, a repeated name), impossible numbers or an empty card.
+
 ## Features
 **Website**
 - **Replay finder**: filter the replays by hero, the hero's role, bracket (Pro / Immortal / Divine) and game length; the search lives in the
