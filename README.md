@@ -31,7 +31,7 @@ ended at least 45 minutes ago.
 - **From the site**: on the Review page, a match that is not on the site shows a **Parse this match** button. It calls
   `/api/parse`, which starts the same job. There is no parsing server: GitHub Actions does the work and its list of
   runs is the queue. Guards: the match must exist on OpenDota and be the right age, one job per match, at most
-  40 jobs a day (`PARSE_DAILY_LIMIT`), five attempts an hour per visitor.
+  40 jobs a day (`PARSE_DAILY_LIMIT`), and one match a day per visitor address (kept as an anonymous tag in the job title).
   **It is off until** the Vercel project has an environment variable `GITHUB_DISPATCH_TOKEN`: a fine-grained GitHub
   token for this repository only, with the "Actions: read and write" permission. Without it the button says so.
 

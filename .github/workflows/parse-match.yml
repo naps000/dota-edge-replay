@@ -2,13 +2,16 @@
 # publishes them for playback. They are labelled "personal", which keeps them out of the high-level benchmarks.
 # Started by hand with match IDs, or by the site's /api/parse route. Valve keeps replay files for about a week or two.
 name: Parse match
-run-name: Parse match ${{ inputs.match_ids }}
+run-name: Parse match ${{ inputs.match_ids }}${{ inputs.requester && format(' by {0}', inputs.requester) || '' }}
 on:
   workflow_dispatch:
     inputs:
       match_ids:
         description: Match IDs, separated by spaces or commas (at most 5)
         required: true
+      requester:
+        description: Set by the site only. An anonymous tag for the visitor who asked, used for the one-request-a-day limit
+        required: false
 concurrency:
   group: data-writes
   cancel-in-progress: false

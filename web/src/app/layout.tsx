@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import { readSite } from "@/lib/site";
 import Nav from "@/components/Nav";
+import TabBar from "@/components/TabBar";
 import { Mark } from "@/components/Brand";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p>Patch {site.totals.patch || "?"} · {site.totals.all.toLocaleString("en")} matches analysed · newest match {site.totals.newest_match || "?"} · data built {site.totals.built || "?"}</p>
           <p>Non-commercial fan project. Dota 2 is a trademark of Valve Corporation. Not affiliated with Valve.</p>
         </footer>
+        <TabBar />
       </body>
     </html>
   );

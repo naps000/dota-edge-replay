@@ -418,7 +418,10 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
     const fit = () => {
       const cv = mapCv.current, cc = chartCv.current;
       if (!cv || !cc) return;
-      const S = Math.floor(Math.max(280, Math.min(stage.clientWidth, window.innerHeight - 190)));
+      // On phones the stage has no box of its own (the map stays pinned while the rest scrolls), so measure its parent,
+      // and keep the map to under half the screen so there is room to read below it.
+      const phone = window.innerWidth <= 760, wide = stage.clientWidth || stage.parentElement?.clientWidth || 320;
+      const S = Math.floor(Math.max(240, Math.min(wide, phone ? window.innerHeight * 0.46 : window.innerHeight - 190)));
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       FONT = getComputedStyle(document.body).fontFamily || FONT;
       sizeRef.current = { s: S, dpr };
@@ -430,7 +433,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
     };
     fit();
     const ro = new ResizeObserver(fit);
-    ro.observe(stage);
+    ro.observe(stage); if (stage.parentElement) ro.observe(stage.parentElement);
     window.addEventListener("resize", fit);
     return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
   }, [d, derived]);
