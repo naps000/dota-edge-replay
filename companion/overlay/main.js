@@ -57,6 +57,7 @@ function createWindow() {
   win = new BrowserWindow({
     ...bounds, transparent: true, frame: false, resizable: false, movable: false, focusable: false, skipTaskbar: true,
     minimizable: false, maximizable: false, closable: false, hasShadow: false, alwaysOnTop: true, show: false, backgroundColor: "#00000000",
+    icon: path.join(__dirname, "build", "icon.png"),
     webPreferences: { backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required", preload: path.join(__dirname, "preload.js") },
   });
   win.setAlwaysOnTop(true, "screen-saver");   // above borderless-windowed games
@@ -102,8 +103,7 @@ function menu() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => {
   startCompanion();
-  const icon = nativeImage.createFromDataURL("data:image/svg+xml;utf8," + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M16 3 29 16 16 29 3 16Z" fill="#e3b34f"/></svg>'));
+  const icon = nativeImage.createFromPath(path.join(__dirname, "build", "tray.png"));
   tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon.resize({ width: 16, height: 16 }));
   tray.setToolTip("DOTA EDGE Overlay");
   tray.setContextMenu(menu());

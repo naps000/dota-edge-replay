@@ -49,13 +49,16 @@ function FarmChart({ hero, base, name }: { hero: number[]; base?: number[]; name
 // Usual item timings on one time axis.
 function ItemBar({ items }: { items: { item: string; name: string; t: number; rate: number }[] }) {
   const end = Math.max(1800, ...items.map((i) => i.t)) + 180;
+  // four rows; an item takes the first row whose last icon is far enough behind it, so icons bought close together do not overlap
+  const last = [-1e9, -1e9, -1e9, -1e9], gap = end * 0.13;
+  const lanes = items.map((it) => { let row = last.findIndex((t) => it.t - t >= gap); if (row < 0) row = last.indexOf(Math.min(...last)); last[row] = it.t; return row; });
   return (
     <figure className="chart">
       <figcaption>Item timings <span className="mut">· median time, share of games</span></figcaption>
       <div className="itembar">
         {[0, 10, 20, 30, 40].filter((m) => m * 60 < end).map((m) => <span key={m} className="tick" style={{ left: `${(m * 60 * 100) / end}%` }}>{m}m</span>)}
         {items.map((i, k) => (
-          <span key={i.item} className="pin" style={{ left: `${(i.t * 100) / end}%`, top: (k % 3) * 30 }} title={`${i.name}: ${fmtClock(i.t)}, bought in ${Math.round(i.rate * 100)}% of games`}>
+          <span key={i.item} className="pin" style={{ left: `${(i.t * 100) / end}%`, top: lanes[k] * 40 }} title={`${i.name}: ${fmtClock(i.t)}, bought in ${Math.round(i.rate * 100)}% of games`}>
             <img src={itemIcon(i.item)} alt={i.name} loading="lazy" /><b>{fmtClock(i.t)}</b>
           </span>
         ))}
@@ -64,7 +67,7 @@ function ItemBar({ items }: { items: { item: string; name: string; t: number; ra
   );
 }
 
-const ZONES: [string, string, string][] = [["S", "Safe lane", "#3ec46d"], ["M", "Mid lane", "#58a6ff"], ["O", "Off lane", "#e0503c"], ["J", "Own jungle", "#e3b34f"],
+const ZONES: [string, string, string][] = [["S", "Safe lane", "#35d07f"], ["M", "Mid lane", "#58a6ff"], ["O", "Off lane", "#ff5a47"], ["J", "Own jungle", "#e3b34f"],
   ["E", "Enemy side", "#b691ff"], ["R", "River", "#39c5cf"], ["B", "Base", "#6e7681"], ["X", "Enemy base", "#f778ba"]];
 
 // Where the hero spends each phase, and how much it fights compared with others in its position.

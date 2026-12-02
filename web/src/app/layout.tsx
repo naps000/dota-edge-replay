@@ -1,33 +1,32 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Barlow_Condensed, Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { readSite } from "@/lib/site";
+import Nav from "@/components/Nav";
+import { Mark } from "@/components/Brand";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const disp = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-disp", display: "swap" });
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0a0c0f" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#06080b" };
 
 export const metadata: Metadata = {
-  title: { default: "DOTA EDGE · Replay Studio", template: "%s · DOTA EDGE" },
-  description: "Watch Dota 2 matches play out on the map. Open-source, non-commercial 2D replay viewer built from parsed replay data.",
+  title: { default: "DOTA EDGE · Prepare, review, study", template: "%s · DOTA EDGE" },
+  description: "Prepare with what high-level Dota 2 players do on your hero, review your own game against them, and study the replays that show how.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const site = readSite();
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${disp.variable}`}>
       <body>
         <header className="top">
           <Link href="/" className="brand" aria-label="DOTA EDGE home">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d="M12 1 23 12 12 23 1 12Z" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              <path d="M4.5 19.5 19.5 4.5" stroke="currentColor" strokeWidth="1.6" />
-              <circle cx="8" cy="16" r="2.2" fill="#3ec46d" /><circle cx="16" cy="8" r="2.2" fill="#e0503c" />
-            </svg>
-            <span>DOTA EDGE</span>
+            <Mark size={26} />
+            <span>DOTA<b>EDGE</b></span>
           </Link>
-          <nav><Link href="/prepare/">Prepare</Link><Link href="/review/">Review</Link><Link href="/replays/">Replays</Link><Link href="/heroes/">Heroes</Link><Link href="/meta/">Meta</Link></nav>
+          <Nav />
         </header>
         <main>{children}</main>
         <footer className="foot">

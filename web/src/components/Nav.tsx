@@ -1,0 +1,23 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const LINKS: [string, string, string[]][] = [
+  ["/prepare/", "Prepare", ["/prepare"]], ["/review/", "Review", ["/review"]], ["/replays/", "Replays", ["/replays", "/match"]],
+  ["/heroes/", "Heroes", ["/heroes", "/hero/"]], ["/meta/", "Meta", ["/meta"]],
+];
+
+// Main menu. The current section is marked; Teams is listed but not available yet.
+export default function Nav() {
+  const path = usePathname() || "/";
+  return (
+    <nav aria-label="Main">
+      {LINKS.map(([href, label, roots]) => {
+        const on = roots.some((r) => path.startsWith(r));
+        return <Link key={href} href={href} aria-current={on ? "page" : undefined}>{label}</Link>;
+      })}
+      <span className="navsoon" aria-disabled="true" title="Team analytics is not available yet">Teams<i>Soon</i></span>
+    </nav>
+  );
+}
