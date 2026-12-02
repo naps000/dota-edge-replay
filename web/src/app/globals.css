@@ -385,3 +385,5 @@ a.btn.ghost { clip-path: none; border-radius: 5px; }
 .why dd { margin: 0; } .why ul { margin: 0; padding-left: 18px; } .why li { margin: 2px 0; }
 @media (max-width: 760px) { .why dl { grid-template-columns: 1fr; gap: 2px; } .why dt { margin-top: 6px; } }
 .why details { margin-top: 8px; font-size: 13px; color: var(--mut); } .why summary { cursor: pointer; font: 600 13px/1.7 var(--disp); letter-spacing: .1em; text-transform: uppercase; }
+.why.fight { border-left-color: var(--dire); } .why.cover { border-left-color: var(--rad); } .why dl { grid-template-columns: 124px 1fr; }
+@media (max-width: 760px) { .why dl { grid-template-columns: 1fr; } }

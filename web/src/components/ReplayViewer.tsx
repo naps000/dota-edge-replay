@@ -148,7 +148,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
   const fights = useMemo(() => { const f = d && derived ? findFights(d, derived.kills, derived.nwAdv) : []; fightsRef.current = f; return f; }, [d, derived]);
   const timeline = useMemo(() => (d && sel != null ? heroTimeline(d, sel) : null), [d, sel]);
   // "why did they do that?": the mechanic, the reasons read from the game state, and what came of it
-  const whys = useMemo(() => (d && derived ? explainMoments(d, derived.smokes, fights, derived.kills, derived.nwAdv, typical) : []), [d, derived, fights, typical]);
+  const whys = useMemo(() => (d && derived ? explainMoments(d, derived.smokes, fights, derived.kills, derived.nwAdv, typical, roles) : []), [d, derived, fights, typical, roles]);
   useEffect(() => { timelineRef.current = timeline; redraw(); }, [timeline, redraw]);
   useEffect(() => { selRef.current = sel; followRef.current = follow && sel != null; visionRef.current = vision; redraw(); }, [sel, follow, vision, redraw]);
 
@@ -587,16 +587,18 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
           );
         })()}
         {(() => {
-          const w = whys.find((x) => t >= x.t0 - 3 && t <= x.t1 + 12);
+          // when two things overlap, the fight is what the viewer is watching; a quiet cover moment comes last
+          const RANK = { fight: 0, roshan: 1, tormentor: 1, smoke: 2, cover: 3 };
+          const w = whys.filter((x) => t >= x.t0 - 3 && t <= x.t1 + 12).sort((a, b) => RANK[a.kind] - RANK[b.kind])[0];
           return w && (
             <div className={`why ${w.kind}`}>
               <div className="why-head"><b>Why?</b><span>{w.title}</span><button onClick={() => seek(w.t0 - 5)}>Replay it</button></div>
               <dl>
-                <dt>The plan</dt><dd>{w.plan}</dd>
-                <dt>The opening</dt><dd><ul>{w.why.map((x, i) => <li key={i}>{x}</li>)}</ul></dd>
-                <dt>Result</dt><dd>{w.result}</dd>
+                <dt>{w.labels?.[0] || "The plan"}</dt><dd>{w.plan}</dd>
+                <dt>{w.labels?.[1] || "The opening"}</dt><dd><ul>{w.why.map((x, i) => <li key={i}>{x}</li>)}</ul></dd>
+                <dt>{w.labels?.[2] || "Result"}</dt><dd>{w.result}</dd>
               </dl>
-              <details><summary>How it works</summary>{w.what}</details>
+              <details><summary>{w.kind === "fight" || w.kind === "cover" ? "How this is worked out" : "How it works"}</summary>{w.what}</details>
             </div>
           );
         })()}

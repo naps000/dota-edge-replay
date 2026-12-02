@@ -14,7 +14,8 @@ const label = (item: string) => item.replace(/_/g, " ").replace(/\b\w/g, (c) => 
 
 export interface Explain {
   t0: number; t1: number;
-  kind: "smoke" | "roshan" | "tormentor";
+  kind: "fight" | "smoke" | "roshan" | "tormentor" | "cover";
+  labels?: [string, string, string];   // headings for plan / why / result when the default three do not fit
   team: number;
   title: string;
   plan: string;      // what they were going for
@@ -28,7 +29,9 @@ const gold = (v: number) => `${(Math.round(Math.abs(v) / 100) / 10).toFixed(1)}k
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const early = (t: number, usual?: number) => (!usual ? "" : t < usual - 120 ? "earlier than usual" : t > usual + 120 ? "later than usual" : "about the usual time");
 
-export function explainMoments(d: MatchData, smokes: Smoke[], fights: Fight[], kills: GameEvent[], nwAdv: number[], typical: Record<string, number> = {}): Explain[] {
+const ROLE = ["", "carry", "mid", "offlane", "soft support", "hard support"];
+
+export function explainMoments(d: MatchData, smokes: Smoke[], fights: Fight[], kills: GameEvent[], nwAdv: number[], typical: Record<string, number> = {}, roles = ""): Explain[] {
   const out: Explain[] = [], name = (slot: number) => heroShort(d.heroes[slot].name);
   // net worth lead of a team at a time (positive = that team is ahead)
   const lead = (team: number, t: number) => (team === 2 ? 1 : -1) * (nwAdv[idxAt(d.frames.t, t)] || 0);
@@ -120,6 +123,101 @@ export function explainMoments(d: MatchData, smokes: Smoke[], fights: Fight[], k
       what: isRosh ? "Roshan drops the Aegis of the Immortal: the hero who picks it up comes back to life once, within the next five minutes. A team with the Aegis can fight or push with far less risk."
         : "The Tormentor reflects the damage it takes back onto nearby heroes, so it needs several heroes or a lot of health. Killing it gives the team a free Aghanim's Shard.",
       result: aegis && aegis.hero >= 0 ? `${name(aegis.hero)} ${aegis.type === "aegis_stolen" ? "stole" : "picked up"} the Aegis.` : isRosh ? "The Aegis pickup is not recorded in this replay." : `${e.hero >= 0 ? name(e.hero) + " got the last hit." : "Taken."}` });
+  }
+  const pos = (slot: number) => Number(roles[slot]) || 0, role = (slot: number) => (pos(slot) ? ` (${ROLE[pos(slot)]})` : "");
+  const val = (slot: number, key: "net_worth" | "level" | "lh", t: number) => d.frames.heroes[slot][key][idxAt(d.frames.t, t)] || 0;
+  const towerNear = (x: number, y: number, t: number, r: number) => d.static.find((b) => b.kind === "tower" && (b.death_t == null || t < b.death_t) && Math.hypot(b.x - x, b.y - y) < r);
+
+  // ---- team fights: why one side won ----
+  for (const f of fights) {
+    const rk = f.kills[0], dk = f.kills[1], win = rk > dk ? 2 : dk > rk ? 3 : f.swing > 0 ? 2 : 3, lose = win === 2 ? 3 : 2, why: string[] = [];
+    const at = (t: number) => d.heroes.map((h) => ({ h, st: heroAt(d, h.slot, t) }));
+    const there = (t: number, team: number) => at(t).filter((o) => o.h.team === team && o.st.alive && Math.hypot(o.st.x - f.x, o.st.y - f.y) < 2800).map((o) => o.h.slot);
+    const w0 = there(f.t0 - 2, win), l0 = there(f.t0 - 2, lose);
+    // 1. numbers when it started, and why the missing heroes were missing
+    if (w0.length !== l0.length) {
+      const more = w0.length > l0.length ? win : lose, short = more === win ? lose : win, missing = at(f.t0 - 2).filter((o) => o.h.team === short && !(short === win ? w0 : l0).includes(o.h.slot));
+      const deadNow = missing.filter((o) => !o.st.alive).map((o) => name(o.h.slot)), awayNow = missing.filter((o) => o.st.alive).map((o) => name(o.h.slot));
+      const gone = [deadNow.length ? `${list(deadNow)} ${deadNow.length > 1 ? "were" : "was"} dead` : "", awayNow.length ? `${list(awayNow)} ${awayNow.length > 1 ? "were" : "was"} elsewhere on the map` : ""].filter(Boolean).join(" and ");
+      why.push(more === win ? `${SIDE(win)} had the numbers when it started, ${w0.length} against ${l0.length}: ${gone}.`
+        : `${SIDE(win)} were outnumbered at the start, ${w0.length} against ${l0.length} (${gone}), and won anyway. The reasons below are why.`);
+    } else why.push(`It started even, ${w0.length} against ${l0.length}.`);
+    // 2. who arrived during the fight
+    for (const team of [win, lose]) {
+      const late = there(f.t1, team).filter((sl) => !(team === win ? w0 : l0).includes(sl) && kills.every((k) => !(k.target === sl && k.t >= f.t0 && k.t <= f.t1 && k.t < f.t0 + 2)));
+      const joined = d.heroes.filter((h) => h.team === team && !(team === win ? w0 : l0).includes(h.slot) && (late.includes(h.slot) || kills.some((k) => k.t >= f.t0 && k.t <= f.t1 && (k.hero === h.slot || k.target === h.slot)))).map((h) => name(h.slot));
+      if (joined.length) why.push(`${list(joined)} joined for ${SIDE(team)} after it began${team === win ? ", which tipped it" : ", but too late to turn it"}.`);
+    }
+    // 3. the first death and what it left
+    const during = kills.filter((k) => k.t >= f.t0 - 1 && k.t <= f.t1 + 1 && k.target >= 0), firstK = during[0];
+    if (firstK) {
+      const vt = d.heroes[firstK.target].team, sec = Math.max(0, Math.round(firstK.t - f.t0));
+      why.push(`${name(firstK.target)}${role(firstK.target)} died first${sec ? `, ${sec} seconds in` : ""}: ${SIDE(vt)} fought the rest a hero down${pos(firstK.target) && pos(firstK.target) <= 2 ? ", and it was one of their main damage dealers" : ""}.`);
+    }
+    // 4. gold and levels of the heroes who were actually there
+    const all = (team: number) => [...new Set([...(team === win ? w0 : l0), ...during.filter((k) => d.heroes[k.target].team === team).map((k) => k.target), ...during.filter((k) => k.hero >= 0 && d.heroes[k.hero].team === team).map((k) => k.hero)])];
+    const wa = all(win), la = all(lose), sum = (xs: number[], key: "net_worth" | "level") => xs.reduce((a, sl) => a + val(sl, key, f.t0), 0);
+    if (wa.length && la.length) {
+      const wg = sum(wa, "net_worth"), lg = sum(la, "net_worth"), wl = sum(wa, "level") / wa.length, ll = sum(la, "level") / la.length;
+      const wAvg = wg / wa.length, lAvg = lg / la.length;   // per hero, so a side that simply brought more heroes does not look richer
+      if (Math.abs(wAvg - lAvg) > 1500) why.push(wAvg > lAvg ? `${SIDE(win)}'s heroes there were richer: ${gold(wAvg)} each on average against ${gold(lAvg)}.`
+        : `${SIDE(lose)}'s heroes there were richer (${gold(lAvg)} each against ${gold(wAvg)}), so items did not decide this one.`);
+      if (Math.abs(wl - ll) >= 1) why.push(`${SIDE(wl > ll ? win : lose)} were ${Math.abs(wl - ll).toFixed(1)} levels ahead on average.`);
+    }
+    // 5. spell immunity used, a smoke that started it, a tower, the Aegis
+    const bkb = (team: number) => d.events.filter((e) => e.type === "item_use" && e.name === "black_king_bar" && e.t >= f.t0 - 3 && e.t <= f.t1 && e.hero >= 0 && d.heroes[e.hero].team === team).length;
+    const wb = bkb(win), lb = bkb(lose);
+    if (wb !== lb) why.push(`Black King Bar was used ${wb} time${wb === 1 ? "" : "s"} by ${SIDE(win)} and ${lb} by ${SIDE(lose)}.`);
+    const opener = smokes.find((m) => m.end >= f.t0 - 20 && m.t <= f.t0 && m.heroes.length >= 2);
+    if (opener) why.push(`${SIDE(opener.team)} came out of a smoke (${fmtClock(opener.t)}), so they chose where it started${opener.team === win ? "" : ", but it was not enough"}.`);
+    const tw = towerNear(f.x, f.y, f.t0, 1300);
+    if (tw) why.push(`It was fought next to a ${SIDE(tw.team)} tower, which hits the ${SIDE(tw.team === 2 ? 3 : 2)} heroes for free.`);
+    const aegis = [...d.events].reverse().find((e) => (e.type === "aegis_pickup" || e.type === "aegis_stolen") && e.t <= f.t0 && e.t >= f.t0 - 300 && e.hero >= 0);
+    if (aegis && [...wa, ...la].includes(aegis.hero)) why.push(`${name(aegis.hero)} was carrying the Aegis, a second life for ${SIDE(d.heroes[aegis.hero].team)}.`);
+    if (isNight(f.t0)) why.push("It was night, when the side that sees the other first usually gets the opening.");
+    // result: the trade, the gold swing and what the winners took with it
+    const after = d.events.find((e) => (e.type === "roshan_kill" || e.type === "building_kill" || e.type === "tormentor_kill") && e.t > f.t1 && e.t <= f.t1 + 90 && (e.type === "building_kill" ? (/goodguys|good_/.test(e.name || "") ? 3 : 2) : e.team) === win);
+    const took = !after ? "" : after.type === "roshan_kill" ? ` They turned it into Roshan at ${fmtClock(after.t)}.` : after.type === "tormentor_kill" ? ` They turned it into the Tormentor at ${fmtClock(after.t)}.` : ` They turned it into a building at ${fmtClock(after.t)}.`;
+    out.push({ t0: f.t0, t1: f.t1, kind: "fight", team: win, title: `Fight ${f.where} at ${fmtClock(f.t0)}: ${SIDE(win)} win it`, labels: ["What happened", "Why it went that way", "Result"],
+      plan: `${SIDE(win)} got ${win === 2 ? rk : dk} kill${(win === 2 ? rk : dk) === 1 ? "" : "s"} for ${win === 2 ? dk : rk} in ${Math.round(f.t1 - f.t0)} seconds.`, why,
+      result: `A swing of ${gold(f.swing)} gold towards ${SIDE(f.swing > 0 ? 2 : 3)}.${took}`,
+      what: "A fight here is a run of at least three kills close together in time and place. The reasons are read from where every hero stood, what they were worth and what was used; they do not see spell timing or mistakes in execution." });
+  }
+
+  // ---- a support standing guard while a core farms somewhere risky ----
+  if (roles.length >= 10) {
+    const covers: { core: number; sup: number; t0: number; t1: number }[] = [], STEP = 5, end = d.frames.t[d.frames.t.length - 1];
+    for (const sup of d.heroes.filter((h) => pos(h.slot) >= 4)) for (const core of d.heroes.filter((h) => h.team === sup.team && pos(h.slot) >= 1 && pos(h.slot) <= 2)) {
+      let run: { t0: number; t1: number } | null = null;
+      for (let t = 600; t <= end; t += STEP) {   // after the laning stage, where standing together is simply the lane
+        const a = heroAt(d, sup.slot, t), b = heroAt(d, core.slot, t), risky = core.team === 2 ? b.x + b.y > -6500 : b.x + b.y < 6500;   // anywhere outside their own base
+        const farming = val(core.slot, "lh", t + 15) - val(core.slot, "lh", t - 15) >= 3;
+        const quiet = !fights.some((f) => t >= f.t0 - 10 && t <= f.t1 + 10) && !d.heroes.some((h) => h.team !== core.team && (() => { const e = heroAt(d, h.slot, t); return e.alive && Math.hypot(e.x - b.x, e.y - b.y) < 1300; })());
+        const ok = a.alive && b.alive && risky && farming && quiet && Math.hypot(a.x - b.x, a.y - b.y) < 1400 && !d.static.some((bd) => bd.kind === "tower" && bd.team === core.team && (bd.death_t == null || t < bd.death_t) && Math.hypot(bd.x - b.x, bd.y - b.y) < 2200);
+        if (ok) run = run ? { t0: run.t0, t1: t } : { t0: t, t1: t };
+        else if (run && t - run.t1 > 15) { if (run.t1 - run.t0 >= 40) covers.push({ core: core.slot, sup: sup.slot, ...run }); run = null; }
+      }
+    }
+    covers.sort((a, b) => (b.t1 - b.t0) - (a.t1 - a.t0));
+    const kept: typeof covers = [];
+    for (const c of covers) if (kept.length < 8 && !kept.some((k) => k.core === c.core && c.t0 < k.t1 + 60 && c.t1 > k.t0 - 60)) kept.push(c);
+    for (const c of kept) {
+      const team = d.heroes[c.core].team, b = heroAt(d, c.core, c.t0), why: string[] = [];
+      const mates = d.heroes.filter((h) => h.team === team).sort((x, y) => val(y.slot, "net_worth", c.t0) - val(x.slot, "net_worth", c.t0));
+      const deep = team === 2 ? b.x + b.y > 0 : b.x + b.y < 0;
+      why.push(`${name(c.core)}${role(c.core)} was farming ${areaName(d, b.x, b.y)}, ${deep ? "on the enemy side of the map and " : ""}out of reach of ${SIDE(team)}'s towers: where a core farming alone gets picked off.`);
+      if (mates[0].slot === c.core) why.push(`${name(c.core)} was ${SIDE(team)}'s richest hero (${gold(val(c.core, "net_worth", c.t0))}), so losing them costs the most.`);
+      let closest = { slot: -1, dist: 1e9 };
+      for (let t = c.t0; t <= c.t1; t += 5) for (const h of d.heroes) { if (h.team === team) continue; const e = heroAt(d, h.slot, t); if (!e.alive) continue; const cb = heroAt(d, c.core, t), dist = Math.hypot(e.x - cb.x, e.y - cb.y); if (dist < closest.dist) closest = { slot: h.slot, dist }; }
+      if (closest.slot >= 0 && closest.dist >= 1300 && closest.dist < 4000) why.push(`${name(closest.slot)} came within ${(Math.round(closest.dist / 100) * 100).toLocaleString("en")} units during that time: with a second hero there, a lone ganker has to think twice.`);
+      why.push(`${name(c.sup)}${role(c.sup)} gives up their own farm to do it: a support's gold matters less than keeping the core alive and farming.`);
+      if (isNight(c.t0)) why.push("It was night, when a hero farming alone sees a gank coming much later.");
+      const lh = val(c.core, "lh", c.t1) - val(c.core, "lh", c.t0), died = kills.find((k) => k.target === c.core && k.t >= c.t0 && k.t <= c.t1 + 25);
+      out.push({ t0: c.t0, t1: c.t1, kind: "cover", team, title: `${name(c.sup)} covers ${name(c.core)} at ${fmtClock(c.t0)}`, labels: ["What is happening", "Why", "Result"],
+        plan: `${name(c.sup)} stays next to ${name(c.core)} for about ${Math.round((c.t1 - c.t0) / 5) * 5} seconds while they farm.`, why,
+        result: died ? `${name(c.core)} still died at ${fmtClock(died.t)}.` : `${name(c.core)} took ${lh} last hits in that time and was not attacked.`,
+        what: "Found from positions: a support within 1,400 units of a farming carry or mid for at least 40 seconds, outside the base and out of reach of a friendly tower, with no enemy on them. It cannot see intent, so a support who happened to be passing can be counted." });
+    }
   }
   return out.sort((a, b) => a.t0 - b.t0);
 }
