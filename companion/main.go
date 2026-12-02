@@ -11,7 +11,7 @@ package main
 
 import (
 	"crypto/rand"
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"flag"
@@ -35,6 +35,11 @@ var indexHTML []byte
 
 //go:embed web/overlay.html
 var overlayHTML []byte
+
+// Alegreya Sans (SIL Open Font License), the closest open typeface to the game's own interface font.
+//
+//go:embed web/fonts
+var fontFiles embed.FS
 
 //go:embed abilities.json
 var abilitiesJSON []byte
@@ -805,6 +810,7 @@ func (s *server) routes(mux *http.ServeMux) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(indexHTML)
 	})
+	mux.Handle("/web/fonts/", http.FileServer(http.FS(fontFiles)))
 	mux.HandleFunc("/overlay", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(overlayHTML)

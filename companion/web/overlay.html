@@ -5,7 +5,10 @@
 <style>
   /* Transparent heads-up display: nothing but text over the game. Shown only while a match is live. */
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-  body { font: 600 15px/1.3 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #f3efe8; -webkit-font-smoothing: antialiased; user-select: none; }
+  /* Dota's own font (Radiance) is used if it is installed; otherwise the bundled open look-alike */
+  @font-face { font-family: "Edge Sans"; font-weight: 400 500; src: local("Radiance"), url(/web/fonts/alegreya-sans-500.woff2) format("woff2"); }
+  @font-face { font-family: "Edge Sans"; font-weight: 600 800; src: local("Radiance Bold"), local("Radiance-Bold"), url(/web/fonts/alegreya-sans-700.woff2) format("woff2"); }
+  body { font: 600 15px/1.3 "Edge Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #f3efe8; -webkit-font-smoothing: antialiased; user-select: none; }
   body.preview { background: #1b2a22 linear-gradient(135deg, #1d3324, #2a1c1a); }
   #hud { position: fixed; inset: 0; opacity: 0; transition: opacity .4s; pointer-events: none; }
   #hud.live { opacity: var(--op, 1); }
@@ -18,7 +21,7 @@
   #guide h2 { margin: 0 0 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; } #guide h2 small { font-weight: 500; color: #8b939d; font-size: 11px; }
   #gclose { padding: 4px 12px; font: inherit; color: #14100a; background: #e3b34f; border: 0; border-radius: 7px; cursor: pointer; }
   #gtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
-  #gtabs button { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 8px; cursor: pointer; }
+  #gtabs button { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; font: 600 12px "Edge Sans", "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 8px; cursor: pointer; }
   #gtabs button.on { border-color: #e3b34f; color: #f3efe8; } #gtabs img { width: 22px; height: 22px; }
   #gtabs .against { box-shadow: inset 3px 0 #e0503c; } #gtabs .with { box-shadow: inset 3px 0 #3ec46d; } #gtabs .playing { box-shadow: inset 3px 0 #e3b34f; }
   #glines { margin: 0; padding-left: 18px; line-height: 1.5; } #glines li { margin: 5px 0; } #glines li b { color: #e3b34f; font-weight: 700; }
@@ -29,7 +32,7 @@
   #draft h2 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
   #draft h2 small { font-weight: 500; color: #8b939d; font-size: 11px; }
   #dtabs { display: flex; gap: 4px; margin-bottom: 6px; }
-  #dtabs button, #dreset, #dguide { flex: 1; padding: 4px 0; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 7px; cursor: pointer; }
+  #dtabs button, #dreset, #dguide { flex: 1; padding: 4px 0; font: 600 12px "Edge Sans", "Segoe UI", system-ui, sans-serif; color: #cfd3d8; background: #181d24; border: 1px solid #2f3843; border-radius: 7px; cursor: pointer; }
   #dtabs button.on { color: #14100a; background: #e3b34f; border-color: #e3b34f; } #dreset { flex: 0 0 54px; }
   #dgrid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1px; }
   #dgrid button { aspect-ratio: 1; padding: 1px; background: none; border: 2px solid transparent; border-radius: 6px; cursor: pointer; overflow: hidden; color: #cfd3d8; font: 600 7px/1 system-ui; }
@@ -59,7 +62,7 @@
   /* tips: one small line of text in the lower right, above the shop button, that fades by itself */
   #toast {
     position: absolute; right: 14px; bottom: 27%; max-width: 300px; padding: 3px 9px; text-align: right;
-    font-size: 13px; font-weight: 500; line-height: 1.3; color: #e8e6e0; background: rgba(12,16,34,.5); border-radius: 5px;
+    font-size: 15px; font-weight: 500; line-height: 1.25; text-wrap: balance; color: #e8e6e0; background: rgba(12,16,34,.5); border-radius: 5px;
     text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity .8s; pointer-events: none;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
@@ -107,7 +110,7 @@
   .add:hover { opacity: 1; border-color: #e3b34f; }
   #tools { display: flex; gap: 5px; }
   #datainfo { font: 500 11px "Segoe UI", system-ui, sans-serif; color: rgba(243,239,232,.6); text-shadow: 0 1px 2px #000; }
-  #tools button, #pickbtn { padding: 3px 9px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 7px; cursor: pointer; }
+  #tools button, #pickbtn { padding: 3px 9px; font: 600 12px "Edge Sans", "Segoe UI", system-ui, sans-serif; color: #f3efe8; background: rgba(10,12,15,.7); border: 1px solid rgba(255,255,255,.25); border-radius: 7px; cursor: pointer; }
   #tools button:hover { border-color: #e3b34f; } #tools button.run { border-color: #e0503c; }
   #itemmenu { position: absolute; left: 230px; top: 30%; width: 232px; padding: 8px; display: none; background: rgba(10,12,15,.94); border: 1px solid #2f3843; border-radius: 10px; }
   #itemmenu.open { display: block; } #itemmenu b { display: block; font-size: 12px; margin-bottom: 6px; }
