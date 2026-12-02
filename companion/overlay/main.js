@@ -124,6 +124,8 @@ else app.whenReady().then(async () => {
   key("Control+Alt+T", () => post("/api/cast", { tormentor: true }));
   key("Control+Alt+E", () => { setInteract(true); js("openPicker()"); });
   key("Control+Shift+M", () => js("toggleMute()"));
+  let draftOpen = false;                                                  // manual draft panel, if the game does not report the draft phase
+  key("Control+Alt+D", () => { draftOpen = !draftOpen; post("/api/draft", { open: draftOpen }); });
 
   ipcMain.on("clickable", (_e, on) => win && !win.isDestroyed() && win.setIgnoreMouseEvents(!on, { forward: true }));
   ipcMain.on("interact", (_e, on) => setInteract(on));

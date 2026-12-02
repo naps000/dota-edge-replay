@@ -62,6 +62,26 @@ Your **own** cooldowns are exact, because the game reports them live.
 
 Skill, item and hero icons are loaded from Valve's CDN (not redistributed), so the overlay needs internet for the art.
 
+### Draft mode (ranked All Pick)
+During hero selection the overlay shows a draft panel instead of the in-game display, and switches back by itself
+when the match starts. If the game does not report the draft phase, `Ctrl+Alt+D` opens and closes it by hand.
+
+The game does not send the draft to a player, so you feed it: choose **Enemy pick**, **Ally pick**, **Banned** or
+**My hero**, then click heroes in the grid (click again to remove). The panel is always clickable. It then suggests:
+
+- **Bans**: before anything is picked, the heroes that are strongest and most picked this patch. Once you mark
+  **My hero** (the hero you intend to play) or allies have picked, heroes that counter those rise to the top
+  ("counters Medusa by 8.1 points").
+- **Picks for your position**: heroes commonly played in your role, ranked by overall win rate, advantage against the
+  enemy picks so far and synergy with your allies ("+8.1 vs Broodmother"). Clicking a suggestion marks it.
+
+Enemy picks you enter carry straight into the in-game enemy panel (skills, items, buyback, role badges).
+
+The numbers come from `draft.json`: about 380,000 Divine-and-above ranked All Pick matches since 7.42a, aggregated
+through OpenDota's explorer by `python3 pipeline/draft.py`. A matchup score is how much better a hero does against
+(or with) another than the two heroes' overall win rates predict, in percentage points; pairs with fewer than 150
+games count as zero. They are averages over all skill-appropriate games, not a guarantee for one draft.
+
 ### Settings, click lock and reliability
 - **`Ctrl+Alt+Space` opens the overlay's settings panel** and makes the overlay clickable; press it again (or "Done") to lock it.
   The panel has **Size** (60-180%) and **Opacity** (25-100%) sliders, the voice switch and the hotkey list. Settings are saved.

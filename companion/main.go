@@ -24,6 +24,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +47,9 @@ var profilesJSON []byte
 
 //go:embed builds.json
 var buildsJSON []byte
+
+//go:embed draft.json
+var draftJSON []byte
 
 //go:embed benchmarks.json
 var benchJSON []byte
@@ -92,6 +96,11 @@ type server struct {
 	gold        int
 	buyback     *int            // gold missing for buyback (<= 0 = available), nil before 20:00 or when unknown
 	announced   map[string]bool // "you can afford X" already said this match
+	draft       Draft
+	allies      []string // teammates' heroes, clicked in during the draft
+	bans        []string
+	want        string // the hero the player intends to pick
+	draftOpen   bool   // draft panel forced open with the hotkey
 	match       string
 	subs        map[chan []byte]bool
 	dump        io.Writer
@@ -368,6 +377,133 @@ func (s *server) buildView() map[string]any {
 	return map[string]any{"games": b.Games, "items": items, "next": next}
 }
 
+// Draft is draft.json: hero strength, counters and synergies from top-bracket ranked All Pick.
+type Draft struct {
+	Matches int      `json:"matches"`
+	Order   []string `json:"order"`
+	Heroes  map[string]struct {
+		Games int     `json:"games"`
+		Pick  float64 `json:"pick"`
+		Win   float64 `json:"win"`
+	} `json:"heroes"`
+	Vs   [][]int `json:"vs"`   // tenths of a point: Vs[a][b] > 0 means a counters b
+	With [][]int `json:"with"` // tenths of a point: With[a][b] > 0 means a and b do well together
+	idx  map[string]int
+}
+
+func (d *Draft) adv(m [][]int, a, b string) float64 {
+	i, ok1 := d.idx[a]
+	j, ok2 := d.idx[b]
+	if !ok1 || !ok2 || i >= len(m) || j >= len(m[i]) {
+		return 0
+	}
+	return float64(m[i][j]) / 10
+}
+
+type suggestion struct {
+	Hero   string  `json:"hero"`
+	Name   string  `json:"name"`
+	Score  float64 `json:"score"`
+	Reason string  `json:"reason"`
+}
+
+// draftView lists what was clicked in and suggests bans and picks for ranked All Pick.
+//
+// Bans: heroes that are strong and popular this patch, plus heroes that counter the player's intended hero or
+// the allies already picked. Picks: heroes commonly played in the player's position, scored by overall strength,
+// advantage against the enemy picks and synergy with the allies.
+func (s *server) draftView() map[string]any {
+	d := &s.draft
+	taken := map[string]bool{}
+	for _, l := range [][]string{s.allies, s.enemies, s.bans} {
+		for _, h := range l {
+			taken[h] = true
+		}
+	}
+	top := func(list []suggestion) []suggestion {
+		sort.Slice(list, func(i, j int) bool { return list[i].Score > list[j].Score })
+		return list[:min(6, len(list))]
+	}
+	protect := append([]string{}, s.allies...)
+	if s.want != "" && !contains(protect, s.want) {
+		protect = append(protect, s.want)
+	}
+	bans, picks := []suggestion{}, []suggestion{}
+	for _, h := range d.Order {
+		m, ok := d.Heroes[h]
+		if !ok || taken[h] || h == s.want || m.Games < 500 {
+			continue
+		}
+		name := s.heroes[h].Name
+		meta := (m.Win-0.5)*100 + min(m.Pick, 0.25)*20 // strong, and likely to be picked
+		// ban
+		score, worst, worstAdv := meta, "", 0.0
+		for _, p := range protect {
+			a := d.adv(d.Vs, h, p)
+			score += 1.5 * a
+			if a > worstAdv {
+				worst, worstAdv = p, a
+			}
+		}
+		reason := fmt.Sprintf("%.1f%% win rate, in %.0f%% of games", m.Win*100, m.Pick*100)
+		if worstAdv >= 2 {
+			reason = fmt.Sprintf("counters %s by %.1f points; %.1f%% win rate", s.heroes[worst].Name, worstAdv, m.Win*100)
+		}
+		bans = append(bans, suggestion{h, name, score, reason})
+		// pick, for the player's position
+		if s.engine.Profiles[h].RoleShare[fmt.Sprint(s.cfg.Role)] < 0.15 {
+			continue
+		}
+		score = (m.Win - 0.5) * 100
+		var parts []string
+		type edge struct {
+			v    float64
+			text string
+		}
+		var edges []edge
+		for _, e := range s.enemies {
+			a := d.adv(d.Vs, h, e)
+			score += a
+			edges = append(edges, edge{a, fmt.Sprintf("%+.1f vs %s", a, s.heroes[e].Name)})
+		}
+		for _, a := range s.allies {
+			w := d.adv(d.With, h, a)
+			score += 0.5 * w
+			edges = append(edges, edge{0.5 * w, fmt.Sprintf("%+.1f with %s", w, s.heroes[a].Name)})
+		}
+		sort.Slice(edges, func(i, j int) bool { return edges[i].v > edges[j].v })
+		for _, e := range edges[:min(2, len(edges))] {
+			if e.v >= 1 {
+				parts = append(parts, e.text)
+			}
+		}
+		parts = append(parts, fmt.Sprintf("%.1f%% win rate", m.Win*100))
+		picks = append(picks, suggestion{h, name, score, strings.Join(parts, ", ")})
+	}
+	phase := strings.TrimPrefix(s.state, "DOTA_GAMERULES_STATE_")
+	return map[string]any{
+		"active": s.draftOpen || phase == "HERO_SELECTION" || phase == "STRATEGY_TIME",
+		"allies": s.allies, "enemies": s.enemies, "bans": s.bans, "want": s.want,
+		"suggest": map[string]any{"bans": top(bans), "picks": top(picks)}, "matches": d.Matches,
+	}
+}
+
+func toggleIn(list []string, h string, limit int) []string {
+	if contains(list, h) {
+		var keep []string
+		for _, x := range list {
+			if x != h {
+				keep = append(keep, x)
+			}
+		}
+		return keep
+	}
+	if len(list) < limit {
+		return append(list, h)
+	}
+	return list
+}
+
 func loadProfiles() (map[string]Profile, int, int) {
 	var f struct {
 		Matches int `json:"matches"`
@@ -475,7 +611,7 @@ func (s *server) status() map[string]any {
 	return map[string]any{
 		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
 		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice},
-		"build":    s.buildView(), "buyback": s.buyback,
+		"build":    s.buildView(), "buyback": s.buyback, "draft": s.draftView(),
 		"data":      map[string]int{"heroes": len(s.engine.Profiles), "matches": s.dataMatches},
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
 	}
@@ -493,11 +629,15 @@ func (s *server) handle(snap *Snapshot) {
 	if snap.Map.MatchID != s.match { // a new match: forget the previous enemy lineup
 		if s.match != "" {
 			s.enemies, s.carried, s.roles = nil, map[string][]string{}, map[string]int{}
+			s.allies, s.bans, s.want = nil, nil, ""
 		}
 		s.roleSet, s.announced, s.owned = false, map[string]bool{}, nil
 		s.match = snap.Map.MatchID
 	}
 	s.clock, s.state = snap.Map.Clock, snap.Map.GameState
+	if s.state == "DOTA_GAMERULES_STATE_PRE_GAME" || s.state == "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS" {
+		s.draftOpen = false // the match has started: back to the in-game overlay
+	}
 	if snap.Hero != nil {
 		s.hero = snap.Hero.Name
 		// New match: start from the position this hero is usually played in; the player can change it on the overlay.
@@ -672,6 +812,54 @@ func (s *server) routes(mux *http.ServeMux) {
 			http.Error(w, "not one of the picked enemies' buttons", http.StatusNotFound)
 		}
 	})
+	// Draft input. {"list": "enemy"|"ally"|"ban"|"want", "hero": "riki"} toggles a hero in that list;
+	// {"open": true|false} shows or hides the draft panel by hand; {"reset": true} clears everything.
+	mux.HandleFunc("/api/draft", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			List, Hero string
+			Open       *bool
+			Reset      bool
+		}
+		if !jsonPost(w, r, &in) {
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if in.Open != nil {
+			s.draftOpen = *in.Open
+		}
+		if in.Reset {
+			s.allies, s.bans, s.want, s.enemies, s.roles = nil, nil, "", nil, map[string]int{}
+		}
+		if _, ok := s.heroes[in.Hero]; ok {
+			// a hero sits in one list only: clicking it again in the same list removes it
+			was := map[string]bool{"enemy": contains(s.enemies, in.Hero), "ally": contains(s.allies, in.Hero), "ban": contains(s.bans, in.Hero), "want": s.want == in.Hero}
+			drop := func(l []string) []string {
+				if contains(l, in.Hero) {
+					return toggleIn(l, in.Hero, 99)
+				}
+				return l
+			}
+			s.enemies, s.allies, s.bans = drop(s.enemies), drop(s.allies), drop(s.bans)
+			if s.want == in.Hero {
+				s.want = ""
+			}
+			if !was[in.List] {
+				switch in.List {
+				case "enemy":
+					s.enemies = toggleIn(s.enemies, in.Hero, 5)
+				case "ally":
+					s.allies = toggleIn(s.allies, in.Hero, 4)
+				case "ban":
+					s.bans = toggleIn(s.bans, in.Hero, 16)
+				case "want":
+					s.want = in.Hero
+				}
+			}
+			s.guessRoles()
+		}
+		s.publish("status", s.status())
+	})
 	// {"scale": 1.2, "opacity": 0.8, "unlock": false, "voice": true}: any subset; saved for next time.
 	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -776,9 +964,18 @@ func (s *server) routes(mux *http.ServeMux) {
 // simulate plays a fake match so the widget can be tried without Dota.
 func (s *server) simulate() {
 	alive, dead := true, false
+	// a short draft first: hero selection with nothing picked yet (click heroes in the draft panel to try it)
+	for i := 0; i < 240; i++ {
+		time.Sleep(50 * time.Millisecond)
+		snap := &Snapshot{}
+		_ = json.Unmarshal([]byte(`{"map":{"matchid":"sim","clock_time":-90,"game_state":"DOTA_GAMERULES_STATE_HERO_SELECTION"}}`), snap)
+		s.handle(snap)
+	}
 	s.mu.Lock()
-	s.enemies = []string{"enigma", "tidehunter", "faceless_void", "lion", "sniper"}
-	s.carried = map[string][]string{"enigma": {"black_king_bar", "refresher"}, "faceless_void": {"black_king_bar"}, "sniper": {"aeon_disk"}}
+	if len(s.enemies) == 0 {
+		s.enemies = []string{"enigma", "tidehunter", "faceless_void", "lion", "sniper"}
+		s.carried = map[string][]string{"enigma": {"black_king_bar", "refresher"}, "faceless_void": {"black_king_bar"}, "sniper": {"aeon_disk"}}
+	}
 	s.guessRoles()
 	s.mu.Unlock()
 	for clock := -60; clock <= 1700; clock++ {
@@ -829,6 +1026,11 @@ func main() {
 	}
 	s.engine.Profiles, s.engine.FirstSmoke, s.dataMatches = loadProfiles()
 	_ = json.Unmarshal(override("builds.json", buildsJSON), &s.builds)
+	_ = json.Unmarshal(draftJSON, &s.draft)
+	s.draft.idx = map[string]int{}
+	for i, k := range s.draft.Order {
+		s.draft.idx[k] = i
+	}
 	s.engine.Counters = map[string][]Note{}
 	for hero, list := range s.builds.Counters {
 		for i, c := range list {
