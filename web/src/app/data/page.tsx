@@ -26,8 +26,8 @@ export default function Data() {
       {now && (
         <dl className="facts">
           <div><dt>{n(now.replays)}</dt><dd>replays to watch</dd></div>
-          <div><dt>{n(now.stats_matches)}</dt><dd>matches analysed</dd></div>
-          <div><dt>{n(now.draft_matches)}</dt><dd>matches behind draft suggestions</dd></div>
+          <div><dt>{n(now.stats_matches + now.draft_matches)}</dt><dd>matches analysed</dd></div>
+          <div><dt>{n(now.stats_matches)}</dt><dd>of them parsed in depth</dd></div>
           <div><dt>{now.hero_profiles}</dt><dd>heroes with learned notes</dd></div>
         </dl>
       )}

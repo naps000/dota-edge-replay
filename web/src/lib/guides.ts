@@ -1,7 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export interface GuideRole { share: number; games: number; wide_games: number; against: string[]; with: string[]; playing: string[] }
+export interface GuideCharts {
+  lh?: number[]; gold?: number[]; lh_base?: number[]; gold_base?: number[];
+  items?: { item: string; name: string; t: number; rate: number }[];
+  zones?: Record<string, Record<string, number>>; inv?: Record<string, [number, number]>;
+}
+export interface GuideRole { share: number; games: number; wide_games: number; against: string[]; with: string[]; playing: string[]; charts?: GuideCharts }
 export interface Matchup { hero: string; name: string; points: number }
 export interface HeroGuide {
   name: string; win: number | null; pick: number | null; main_role: number;

@@ -80,6 +80,13 @@ def main():
                 num[int(k // 60)] += 1
         curve[pos] = {m: num[m] / den[m] for m in den if den[m] >= 30}
     item_key = {v: k for k, v in KEY_ITEMS.items()}
+    # what a typical hero in each position has at 5/10/15/20 (median over hero-positions, weighted by games)
+    pos_lh, pos_gold = {}, {}
+    for pos in range(1, 6):
+        rs = [r for (_n, p), r in wide_role.items() if p == pos and r.get("lh_10_med") is not None]
+        if rs:
+            w = lambda key: [round(median(sum(([r[f"{key}_{m}_med"]] * max(1, r["n"]) for r in rs), []))) for m in (5, 10, 15, 20)]
+            pos_lh[pos], pos_gold[pos] = w("lh"), w("gold")
 
     def matchups(hero):
         if hero not in ix:
@@ -253,8 +260,26 @@ def main():
                 against.append("They are strongest against: " + ", ".join(f"{m['name']} (+{m['points']})" for m in mu["good_vs"]) + ". Expect a harder game on those heroes.")
                 playing.append("Best against: " + ", ".join(f"{m['name']} (+{m['points']})" for m in mu["good_vs"]) + ". Worst against: " + ", ".join(f"{m['name']} ({m['points']})" for m in mu["bad_vs"]) + ".")
                 with_.append("Best partners: " + ", ".join(f"{m['name']} (+{m['points']})" for m in mu["partners"]) + ".")
+            # numbers behind the charts on the hero page
+            charts = {}
+            if row and row.get("lh_10_med") is not None:
+                charts["lh"] = [round(row[f"lh_{m}_med"]) for m in (5, 10, 15, 20)]
+                charts["gold"] = [round(row[f"gold_{m}_med"]) for m in (5, 10, 15, 20)]
+                charts["lh_base"], charts["gold_base"] = pos_lh.get(pos), pos_gold.get(pos)
+                charts["items"] = [{"item": i["item"], "name": item_label(i["item"]), "t": int(i["median_t"]), "rate": round(i["buy_rate"], 2)}
+                                   for i in sorted((i for i in row["items"] if i["item"] not in TRIVIAL and i["buy_rate"] >= 0.25), key=lambda i: i["median_t"])[:8]]
+            if n >= MIN:
+                zones, inv = {}, {}
+                for a, b in PHASES:
+                    sts = [s for s in (phase_stats(p, a, b) for p in ps) if s]
+                    if len(sts) >= MIN:
+                        z = sum((s[0] for s in sts), Counter())
+                        tot = sum(z.values()) or 1
+                        zones[f"{a}-{b}"] = {k: round(v / tot, 3) for k, v in z.items()}
+                        inv[f"{a}-{b}"] = [round(median(s[1] for s in sts), 3), round(base_phase[pos].get((a, b), (0, 0))[0], 3)]
+                charts["zones"], charts["inv"] = zones, inv
             roles[str(pos)] = {"share": round(shares[pos] / total, 2), "games": n, "wide_games": row["n"] if row else 0,
-                               "against": against, "with": with_, "playing": playing}
+                               "against": against, "with": with_, "playing": playing, "charts": charts}
         if roles:
             main_role = max(roles, key=lambda r: (roles[r]["share"], roles[r]["games"]))
             out[hero] = {"name": name, "win": meta.get("win"), "pick": meta.get("pick"), "main_role": int(main_role), "roles": roles, "matchups": mu}

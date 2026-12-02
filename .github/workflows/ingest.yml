@@ -64,6 +64,7 @@ jobs:
           python3 pipeline/builds.py
           python3 pipeline/draft.py
           python3 pipeline/guides.py
+          python3 pipeline/site_data.py
           python3 pipeline/dataset_log.py
           python3 pipeline/check_data.py
       - run: |

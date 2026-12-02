@@ -1,63 +1,105 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import type { MatchSummary, Tier } from "@/lib/types";
-import { fmtClock, heroIcon, heroShort } from "@/lib/dota";
+import { useEffect, useMemo, useState } from "react";
+import type { MatchLite } from "@/lib/site";
+import { fmtClock, heroIcon } from "@/lib/dota";
 
-const TIERS: [Tier, string][] = [["pro", "Pro"], ["high_mmr", "High MMR"], ["personal", "My games"]];
-const TIER_LABEL: Record<Tier, string> = { pro: "Pro", high_mmr: "High MMR", personal: "My game" };
 const PAGE = 30;
+const ROLES = ["Any role", "Carry", "Mid", "Offlane", "Soft support", "Hard support"];
+const BRACKETS: [string, string][] = [["", "All brackets"], ["pro", "Pro"], ["immortal", "Immortal"], ["divine", "Divine"], ["personal", "My games"]];
+const LENGTHS: [string, string, number, number][] = [["", "Any length", 0, 1e9], ["short", "Under 30 min", 0, 1800], ["mid", "30–45 min", 1800, 2700], ["long", "Over 45 min", 2700, 1e9]];
+const BADGE: Record<string, string> = { pro: "Pro", immortal: "Immortal", divine: "Divine", high_mmr: "High MMR", personal: "My game" };
 const day = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
-export default function MatchList({ matches }: { matches: MatchSummary[] }) {
-  const [tier, setTier] = useState<Tier | "all">("all");
+export default function MatchList({ matches, names }: { matches: MatchLite[]; names: Record<string, string> }) {
+  const [hero, setHero] = useState("");       // hero key
+  const [typed, setTyped] = useState("");     // text in the hero box
+  const [role, setRole] = useState(0);
+  const [bracket, setBracket] = useState("");
+  const [length, setLength] = useState("");
   const [shown, setShown] = useState(PAGE);
-  const tierOf = (m: MatchSummary): Tier => m.tier || "personal";
-  const tabs = TIERS.filter(([k]) => matches.some((m) => tierOf(m) === k));
-  const list = tier === "all" ? matches : matches.filter((m) => tierOf(m) === tier);
-  const pick = (k: Tier | "all") => { setTier(k); setShown(PAGE); };
+  const keyOf = useMemo(() => Object.fromEntries(Object.entries(names).map(([k, v]) => [v.toLowerCase(), k])), [names]);
+
+  // filters live in the URL, so a search can be shared or linked from a hero page (/?hero=invoker&role=2&bracket=immortal)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const h = q.get("hero") || "";
+    if (names[h]) { setHero(h); setTyped(names[h]); }
+    setRole(Number(q.get("role")) || 0); setBracket(q.get("bracket") || ""); setLength(q.get("length") || "");
+  }, [names]);
+  useEffect(() => {
+    const q = new URLSearchParams();
+    if (hero) q.set("hero", hero);
+    if (role) q.set("role", String(role));
+    if (bracket) q.set("bracket", bracket);
+    if (length) q.set("length", length);
+    const s = q.toString();
+    window.history.replaceState(null, "", window.location.pathname + (s ? "?" + s : "") + (s ? "#replays" : window.location.hash));
+  }, [hero, role, bracket, length]);
+
+  const list = useMemo(() => {
+    const [, , lo, hi] = LENGTHS.find((l) => l[0] === length) || LENGTHS[0];
+    return matches.filter((m) => {
+      if (bracket && m.bracket !== bracket && m.tier !== bracket) return false;
+      if (m.dur < lo || m.dur >= hi) return false;
+      if (hero) {
+        const i = m.heroes.indexOf(hero);
+        if (i < 0 || (role && Number(m.pos[i]) !== role)) return false;
+      } else if (role) return false; // a role needs a hero to apply to
+      return true;
+    });
+  }, [matches, hero, role, bracket, length]);
+
+  const pickHero = (text: string) => { setTyped(text); const k = keyOf[text.trim().toLowerCase()]; setHero(k || ""); if (!k) setRole(0); setShown(PAGE); };
+  const active = hero || bracket || length;
 
   return (
     <>
-      {tabs.length > 1 && (
-        <div className="tabs" role="tablist">
-          <button role="tab" aria-selected={tier === "all"} onClick={() => pick("all")}>All <span>{matches.length}</span></button>
-          {tabs.map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={tier === k} onClick={() => pick(k)}>
-              {label} <span>{matches.filter((m) => tierOf(m) === k).length}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="filters">
+        <input list="heroes" value={typed} placeholder="Hero, e.g. Invoker" aria-label="Hero" onChange={(e) => pickHero(e.target.value)} />
+        <datalist id="heroes">{Object.values(names).sort().map((n) => <option key={n} value={n} />)}</datalist>
+        <select value={role} disabled={!hero} aria-label="Role" onChange={(e) => { setRole(Number(e.target.value)); setShown(PAGE); }}>
+          {ROLES.map((r, i) => <option key={i} value={i}>{r}</option>)}
+        </select>
+        <select value={bracket} aria-label="Bracket" onChange={(e) => { setBracket(e.target.value); setShown(PAGE); }}>
+          {BRACKETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+        <select value={length} aria-label="Game length" onChange={(e) => { setLength(e.target.value); setShown(PAGE); }}>
+          {LENGTHS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+        {active && <button onClick={() => { pickHero(""); setBracket(""); setLength(""); }}>Clear</button>}
+        <span className="mut count">{list.length.toLocaleString("en")} of {matches.length.toLocaleString("en")} replays</span>
+      </div>
+      {typed && !hero && <p className="mut">Pick a hero from the list to filter by it.</p>}
       <div className="cards">
         {list.slice(0, shown).map((m) => {
-          const names = m.teams ?? ["Radiant", "Dire"];
+          const teamNames = m.teams ?? ["Radiant", "Dire"];
           return (
-            <Link key={m.match_id} href={`/match/${m.match_id}/`} className="card">
+            <Link key={m.id} href={`/match/${m.id}/`} className="card">
               <div className="card-top">
-                <span className={`badge ${tierOf(m)}`}>{TIER_LABEL[tierOf(m)]}</span>
-                <span className="mut">{m.league || `Match ${m.match_id}`}</span>
+                <span className={`badge ${m.tier}`}>{BADGE[m.bracket] || BADGE[m.tier] || m.tier}</span>
+                <span className="mut">{m.league || `Match ${m.id}`}</span>
               </div>
-              {[2, 3].map((team) => {
-                const won = (team === 2) === m.radiant_win;
+              {[0, 1].map((side) => {
+                const won = (side === 0) === m.rw;
                 return (
-                  <div key={team} className={`side-row ${team === 2 ? "rad" : "dire"}${won ? " won" : ""}`}>
+                  <div key={side} className={`side-row ${side === 0 ? "rad" : "dire"}${won ? " won" : ""}`}>
                     <div className="who">
-                      <b>{names[team - 2]}</b>
+                      <b>{teamNames[side]}</b>
                       <div className="lineup">
-                        {m.heroes.map((h, i) => h.team === team && (
-                          <img key={i} src={heroIcon(h.name)} alt={heroShort(h.name)} title={heroShort(h.name)} loading="lazy" width={28} height={28}
-                            className={i === m.focus_slot ? "focus" : ""} />
+                        {m.heroes.slice(side * 5, side * 5 + 5).map((h, i) => (
+                          <img key={i} src={heroIcon(h)} alt={names[h] || h} title={`${names[h] || h}${m.pos ? ` · position ${m.pos[side * 5 + i]}` : ""}`} loading="lazy" width={28} height={28}
+                            className={(side * 5 + i === m.focus ? "focus " : "") + (h === hero ? "hit" : "")} />
                         ))}
                       </div>
                     </div>
-                    <span className="kills">{team === 2 ? m.radiant_score : m.dire_score}</span>
+                    <span className="kills">{side === 0 ? m.rs : m.ds}</span>
                   </div>
                 );
               })}
               <div className="card-foot mut">
-                <span>{fmtClock(m.duration)}</span><span>{m.patch}</span><span>{day.format(new Date(m.start_time * 1000))}</span>
+                <span>{fmtClock(m.dur)}</span><span>{m.patch}</span><span>{day.format(new Date(m.start * 1000))}</span>
                 <span className="watch">Watch →</span>
               </div>
             </Link>
@@ -65,7 +107,7 @@ export default function MatchList({ matches }: { matches: MatchSummary[] }) {
         })}
       </div>
       {list.length > shown && <button className="more" onClick={() => setShown(shown + PAGE)}>Show more</button>}
-      {!matches.length && <p className="mut">No matches built yet. Run <code>pipeline/build_matches.py</code>.</p>}
+      {!list.length && <p className="mut">No replays match these filters.</p>}
     </>
   );
 }

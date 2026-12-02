@@ -8,14 +8,22 @@ professional and top-bracket matches, and a pipeline to keep adding more.
 > Valve Corporation. This is a fan project for learning and analysis. See [Legal & credits](#legal--credits).
 
 ## Features
-- **Replay-accurate positions** for all 10 heroes (1 Hz, interpolated), lane/neutral/siege creeps, Roshan and Tormentors (0.5 Hz, interpolated per creep).
-- **Match library** with Pro, High MMR and personal tabs. Pro matches show league and team names.
-- **Simple viewer**: map, one control bar, and a gold/XP graph that doubles as the timeline (click or drag to scrub).
-- **Per-hero panel**: level, K/D/A, net worth, HP and items at the current time. Kill & objective feed; click an event to jump to it.
-- **Works on phones**: pinch to zoom, drag to pan, sharp on high-DPI screens. The canvas only redraws when something changes.
-- **Share links**: `?t=<seconds>` is kept in the URL while paused.
-- Keys: Space = play/pause, ←/→ = ±5 s (Shift for ±30 s). Wheel = zoom at the cursor, double-click = reset.
-- Layer toggles (terrain, creeps, wards, trails, names, camps) live in a small "Layers" menu on the map.
+**Website**
+- **Replay finder**: filter the replays by hero, the hero's role, bracket (Pro / Immortal / Divine) and game length; the search lives in the
+  URL (`/?hero=invoker&role=2&bracket=immortal`).
+- **Replay viewer**: hero and creep positions, buildings, Twin Gates, camps, Roshan and Tormentor spots, wards, items, net worth and XP.
+  Study tools: detected **fights** with a summary and "Next fight" (`F`), **key moments** on the timeline (Roshan, Tormentor, towers,
+  barracks, fight bands), a per-hero **item and ability timeline** with a **follow** camera (click a hero row), an approximate
+  **vision** layer per team, and **guide insights** for the ten heroes shown at the time they usually apply.
+- **Hero guides** for all 127 heroes: last-hit curve against the position's norm, item timings, where the hero spends each phase,
+  against / with / as notes per position, a sortable matchup table, and links to replays of that hero.
+- **Meta**: heroes by role with win and pick rates, strongest counters and partners, most-bought items.
+- **Review your game**: paste a match ID; the browser fetches it from OpenDota and compares farm, items and deaths with the benchmark
+  for that hero and position. Nothing is stored.
+- **Data** and **Overlay** pages describe the dataset and the in-game overlay.
+
+**Viewer controls**: Space = play/pause, ←/→ = ±5 s (Shift for ±30 s), `F` / Shift+`F` = next / previous fight, wheel or pinch = zoom,
+drag = pan, double-click = reset. `?t=<seconds>` is kept in the URL while paused.
 
 ## Architecture
 ```

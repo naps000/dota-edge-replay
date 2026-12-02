@@ -28,6 +28,16 @@
  "history": [
   {
    "date": "2026-12-02",
+   "commit": "ea3e0f4",
+   "summary": "Overlay guidance levels: fully guided, some guidance, custom, notes only"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "7f220ae",
+   "summary": "Dataset at 1,637 matches; stats-only ingest no longer rewrites the index"
+  },
+  {
+   "date": "2026-12-02",
    "commit": "298c882",
    "summary": "Overlay: guide as a one-line coming-up feed instead of a big panel"
   },

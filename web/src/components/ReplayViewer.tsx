@@ -6,6 +6,12 @@ import { loadCreeps, loadMatch } from "@/lib/load";
 import { mapForPatch } from "@/lib/maps";
 import { advantage, countUpTo, heroAt, idxAt, inventoryAt, kdaTimes, viewBounds } from "@/lib/timeline";
 import { TEAM_COLOR, fmtClock, heroIcon, heroShort, itemIcon, unitShort } from "@/lib/dota";
+import { findFights, heroTimeline, isNight, keyMoments, type Fight, type Moment } from "@/lib/study";
+import Link from "next/link";
+
+// A timed guide note for one of the ten heroes: [usual time, kind, one line].
+export type Insight = [number, string, string];
+type Vision = "off" | "radiant" | "dire";
 
 type LayerKey = "backdrop" | "objectives" | "camps" | "creeps" | "wards" | "trails" | "labels";
 const LAYERS: [LayerKey, string][] = [
@@ -14,7 +20,7 @@ const LAYERS: [LayerKey, string][] = [
 ];
 const FEED_TYPES = new Set(["kill", "building_kill", "roshan_kill", "aegis_pickup", "aegis_stolen", "aegis_denied", "tormentor_kill"]);
 const SPEEDS = [1, 2, 4, 8, 16];
-const CHART_H = 64;
+const CHART_H = 84;
 const MAX_ZOOM = 6;
 const CREEP_COLOR = ["rgba(120,230,150,.9)", "rgba(255,130,110,.9)", "rgba(240,200,80,.85)"];
 
@@ -60,7 +66,13 @@ function describe(e: GameEvent, d: MatchData): string {
   }
 }
 
-export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
+export default function ReplayViewer({ summary, insights = [] }: { summary: MatchSummary; insights?: Insight[] }) {
+  const [sel, setSel] = useState<number | null>(null);   // selected hero slot: timeline, follow camera
+  const [follow, setFollow] = useState(false);
+  const [vision, setVision] = useState<Vision>("off");
+  const selRef = useRef<number | null>(null), followRef = useRef(false), visionRef = useRef<Vision>("off");
+  const abilCv = useRef<HTMLCanvasElement>(null);
+  const fogCv = useRef<HTMLCanvasElement | null>(null);
   const [d, setD] = useState<MatchData | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [tick, setTick] = useState(0); // throttled copy of tRef for the React panels
@@ -115,11 +127,18 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       feed: d.events.filter((e) => FEED_TYPES.has(e.type)),
       kills: d.events.filter((e) => e.type === "kill" && !e.extra?.includes("reincarnated")),
       kda: kdaTimes(d),
+      moments: keyMoments(d),
       // kill times per team (index 0 Radiant, 1 Dire) for the live score
       score: [2, 3].map((tm) => d.events.filter((e) => e.type === "kill" && !e.extra?.includes("reincarnated") && d.heroes[e.target]?.team !== tm).map((e) => e.t)),
       backdropImg: map.backdrop ? img(map.backdrop.src, redraw) : null,
     };
   }, [d, redraw]);
+  const timelineRef = useRef<ReturnType<typeof heroTimeline> | null>(null);
+  const fightsRef = useRef<Fight[]>([]);
+  const fights = useMemo(() => { const f = d && derived ? findFights(d, derived.kills, derived.nwAdv) : []; fightsRef.current = f; return f; }, [d, derived]);
+  const timeline = useMemo(() => (d && sel != null ? heroTimeline(d, sel) : null), [d, sel]);
+  useEffect(() => { timelineRef.current = timeline; redraw(); }, [timeline, redraw]);
+  useEffect(() => { selRef.current = sel; followRef.current = follow && sel != null; visionRef.current = vision; redraw(); }, [sel, follow, vision, redraw]);
 
   const seek = useCallback((t: number) => {
     if (!d) return;
@@ -154,6 +173,13 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
     const g = cv.getContext("2d")!;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const L = layersRef.current, t = tRef.current, { vb, map } = derived, v = viewRef.current;
+    if (followRef.current && selRef.current != null) {   // camera locked on the selected hero
+      const st = heroAt(d, selRef.current, t);
+      v.zoom = Math.max(v.zoom, 2.5);
+      const lim = (vb.size * (1 - 1 / v.zoom)) / 2;
+      v.cx = Math.max(-lim, Math.min(lim, st.x - (vb.x0 + vb.size / 2)));
+      v.cy = Math.max(-lim, Math.min(lim, st.y - (vb.y0 + vb.size / 2)));
+    }
     const span = vb.size / v.zoom;
     const wx0 = vb.x0 + vb.size / 2 + v.cx - span / 2, wy0 = vb.y0 + vb.size / 2 + v.cy - span / 2;
     const k = S / span; // px per world unit
@@ -285,6 +311,32 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       }
     }
 
+    // vision: darken what the chosen team cannot see. Approximate: flat circles, no trees or high ground.
+    if (visionRef.current !== "off") {
+      const team = visionRef.current === "radiant" ? 2 : 3, night = isNight(t);
+      const fog = fogCv.current || (fogCv.current = document.createElement("canvas"));
+      if (fog.width !== cv.width) { fog.width = cv.width; fog.height = cv.height; }
+      const f = fog.getContext("2d")!;
+      f.setTransform(dpr, 0, 0, dpr, 0, 0); f.globalCompositeOperation = "source-over"; f.clearRect(0, 0, S, S);
+      f.fillStyle = "rgba(4,6,10,.62)"; f.fillRect(0, 0, S, S);
+      f.globalCompositeOperation = "destination-out"; f.fillStyle = "#000";
+      const see = (x: number, y: number, r: number) => { const [px, py] = P(x, y); f.beginPath(); f.arc(px, py, r * k, 0, 7); f.fill(); };
+      for (const h of d.heroes) { if (h.team !== team) continue; const st = heroAt(d, h.slot, t); if (st.alive) see(st.x, st.y, night ? 800 : 1800); }
+      for (const s of d.static) {
+        if (s.team !== team || (s.death_t != null && t >= s.death_t)) continue;
+        if (s.kind === "tower") see(s.x, s.y, night ? 800 : 1900); else if (s.kind === "ancient" || s.kind === "barracks" || s.kind === "fountain") see(s.x, s.y, 1200);
+      }
+      for (const w of d.wards) { if (w.team === team && w.type === "obs" && t >= w.t0 && (w.t1 == null || t < w.t1)) see(w.x, w.y, 1600); }
+      if (C.t.length) {
+        const si = idxAt(C.t, t);
+        for (const id of C.bySample[si]) {
+          if (C.kind[id] !== (team === 2 ? CreepKind.Radiant : CreepKind.Dire)) continue;
+          const o = C.off[id] + si - C.start[id]; see(C.x[o], C.y[o], 750);
+        }
+      }
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fog, 0, 0); g.restore();
+    }
+
     // heroes (dead ones first so the living are on top)
     const HR = Math.max(10, 340 * mk), labels = L.labels || v.zoom >= 2;
     const states = d.heroes.map((h) => ({ h, st: heroAt(d, h.slot, t) })).sort((a, b) => Number(a.st.alive) - Number(b.st.alive));
@@ -297,6 +349,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       g.restore();
       g.lineWidth = me ? 3.5 : 2.5; g.strokeStyle = me ? "#f2cc60" : TEAM_COLOR[h.team];
       g.beginPath(); g.arc(px, py, HR, 0, 7); g.stroke();
+      if (h.slot === selRef.current) { g.lineWidth = 2; g.strokeStyle = "#fff"; g.setLineDash([4, 3]); g.beginPath(); g.arc(px, py, HR + 5, 0, 7); g.stroke(); g.setLineDash([]); }
       if (st.alive && st.maxHp > 0) {
         g.fillStyle = "#000"; g.fillRect(px - HR, py + HR + 2, 2 * HR, 4);
         g.fillStyle = "#3fb950"; g.fillRect(px - HR, py + HR + 2, (2 * HR * st.hp) / st.maxHp, 4);
@@ -319,6 +372,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       c.drawImage(base, 0, 0);
       c.fillStyle = "#fff"; c.fillRect(((t - T[0]) / (T.at(-1)! - T[0])) * W - dpr, 0, 2 * dpr, cc.height);
     }
+    drawAbilities(abilCv.current, d, timelineRef.current, selRef.current, t, dpr);
   };
 
   // Size both canvases to the stage (device-pixel sharp) and rebuild the static chart layer.
@@ -335,7 +389,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       cv.width = cv.height = Math.round(S * dpr); cv.style.width = cv.style.height = S + "px";
       cc.width = Math.round(S * dpr); cc.height = Math.round(CHART_H * dpr); cc.style.width = S + "px"; cc.style.height = CHART_H + "px";
       stage.style.setProperty("--map", S + "px");
-      chartBase.current = renderChart(cc.width, cc.height, dpr, d, derived.nwAdv, derived.xpAdv, derived.kills);
+      chartBase.current = renderChart(cc.width, cc.height, dpr, d, derived.nwAdv, derived.xpAdv, derived.kills, fightsRef.current, derived.moments);
       drawRef.current();
     };
     fit();
@@ -371,6 +425,10 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
       if (e.code === "Space") { e.preventDefault(); setPlaying((p) => !p); }
       if (e.code === "ArrowRight") seek(tRef.current + (e.shiftKey ? 30 : 5));
       if (e.code === "ArrowLeft") seek(tRef.current - (e.shiftKey ? 30 : 5));
+      if (e.code === "KeyF") {   // F: next fight, Shift+F: previous
+        const f = e.shiftKey ? [...fightsRef.current].reverse().find((x) => x.t0 - 8 < tRef.current - 1) : fightsRef.current.find((x) => x.t0 - 8 > tRef.current + 1);
+        if (f) seek(f.t0 - 8);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -461,6 +519,8 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
             {LAYERS.map(([k, label]) => (
               <label key={k}><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} /> {label}</label>
             ))}
+            <label title="What that team could see: heroes, towers, observer wards and lane creeps. Approximate: it ignores trees and high ground.">Vision{" "}
+              <select value={vision} onChange={(e) => setVision(e.target.value as Vision)}><option value="off">off</option><option value="radiant">Radiant</option><option value="dire">Dire</option></select></label>
           </details>
         </div>
         <div className="controls">
@@ -471,6 +531,7 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
             {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
           </select>
           <span className="clock">{fmtClock(t)} <span className="mut">/ {fmtClock(d.meta.game_end_t)}</span></span>
+          {fights.length > 0 && <button title="Jump to the next fight (F; Shift+F for the previous one)" onClick={() => { const f = fights.find((x) => x.t0 - 8 > tRef.current + 1) || fights[0]; seek(f.t0 - 8); }}>Next fight</button>}
           <span className="adv"><i className="dot gold" />Gold {adv(nw)}<i className="dot xp" />XP {adv(xa)}</span>
           <button onClick={() => {
             const u = new URL(window.location.href); u.searchParams.set("t", String(Math.round(tRef.current)));
@@ -478,6 +539,35 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
           }}>{copied ? "Copied" : "Share"}</button>
         </div>
         <canvas ref={chartCv} className="chart" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }} onPointerMove={scrub} />
+        {(() => {   // what usually happens around now for these ten heroes, from the hero guides
+          const near = insights.filter(([it]) => it >= t - 20 && it <= t + 90).slice(0, 3);
+          const fight = fights.find((f) => t >= f.t0 - 8 && t <= f.t1 + 6);
+          return (near.length > 0 || fight) && (
+            <div className="insights">
+              {fight && <div className="ins fightnow"><b>{fmtClock(fight.t0)}</b>{fight.text}</div>}
+              {near.map(([it, kind, text], i) => <div key={i} className={`ins ${it <= t ? "now" : ""}`} onClick={() => seek(it)}><b>{fmtClock(it)}</b><span className="mut">usually</span>{text}</div>)}
+            </div>
+          );
+        })()}
+        {sel != null && timeline && (
+          <div className="htl">
+            <div className="htl-head">
+              <img src={heroIcon(d.heroes[sel].name)} alt="" width={22} height={22} /><b>{heroShort(d.heroes[sel].name)}</b>
+              <label><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow</label>
+              <Link href={`/hero/${d.heroes[sel].name.replace("npc_dota_hero_", "")}/`}>Guide →</Link>
+              <button onClick={() => { setSel(null); setFollow(false); }}>Close</button>
+            </div>
+            <div className="htl-items">
+              {timeline.items.map((i) => (
+                <button key={i.item} className={i.t <= t ? "" : "future"} title={`${i.item.replace(/_/g, " ")} at ${fmtClock(i.t)}`} onClick={() => seek(i.t - 3)}>
+                  <img src={itemIcon(i.item)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /><span>{fmtClock(i.t)}</span>
+                </button>
+              ))}
+            </div>
+            {timeline.abilities.length > 0 && <canvas ref={abilCv} className="abil" style={{ height: timeline.abilities.length * 16 + 4 }}
+              onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(), T = d.frames.t; seek(T[0] + ((e.clientX - r.left) / r.width) * (T.at(-1)! - T[0])); }} />}
+          </div>
+        )}
         {derived.map.staleNotes.length > 0 && <div className="note">{derived.map.staleNotes.join(" ")}</div>}
       </div>
 
@@ -495,11 +585,12 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
               const st = heroAt(d, h.slot, t), inv = inventoryAt(d, h.slot, t), kda = derived.kda[h.slot];
               const me = h.slot === d.meta.focus_slot;
               return (
-                <div key={h.slot} className={`hero${st.alive ? "" : " dead"}${me ? " me" : ""}`}>
+                <div key={h.slot} className={`hero${st.alive ? "" : " dead"}${me ? " me" : ""}${sel === h.slot ? " sel" : ""}`} onClick={() => setSel(sel === h.slot ? null : h.slot)}
+                  title="Click for this hero's item and ability timeline">
                   <img src={heroIcon(h.name)} alt="" width={28} height={28} />
                   <div className="hmain">
                     <div className="hrow">
-                      <b>{heroShort(h.name)}</b><span className="mut">{st.level}</span>
+                      <Link href={`/hero/${h.name.replace("npc_dota_hero_", "")}/`} onClick={(e) => e.stopPropagation()} title="Open this hero's guide"><b>{heroShort(h.name)}</b></Link><span className="mut">{st.level}</span>
                       <span className="kda">{countUpTo(kda.k, t)}/{countUpTo(kda.d, t)}/{countUpTo(kda.a, t)}</span>
                       <span className="nw">{(st.netWorth / 1000).toFixed(1)}k</span>
                     </div>
@@ -517,6 +608,18 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
             })}
           </div>
         ))}
+        {fights.length > 0 && (
+          <>
+            <h3 className="feed-h">Fights <span className="mut">· {fights.length}</span></h3>
+            <div className="feed fights">
+              {fights.map((f, i) => (
+                <div key={i} className={`ev${f.t0 <= t ? "" : " future"}`} onClick={() => seek(f.t0 - 8)}>
+                  <span className="mut">{fmtClock(f.t0)}</span> <span style={{ color: f.kills[0] === f.kills[1] ? "#8b939d" : TEAM_COLOR[f.kills[0] > f.kills[1] ? 2 : 3] }}>●</span> {f.text.replace("Fight ", "")}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
         <h3 className="feed-h">Kills &amp; objectives</h3>
         <div className="feed" ref={feedRef}>
           {derived.feed.map((e, i) => {
@@ -534,7 +637,25 @@ export default function ReplayViewer({ summary }: { summary: MatchSummary }) {
 }
 
 // Static part of the timeline (net worth area, XP line, kill ticks), drawn once per size.
-function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number[], xp: number[], kills: GameEvent[]): HTMLCanvasElement {
+// The selected hero's most-cast abilities, one row each, with a tick per cast.
+function drawAbilities(cv: HTMLCanvasElement | null, d: MatchData, tl: ReturnType<typeof heroTimeline> | null, slot: number | null, t: number, dpr: number) {
+  if (!cv || !tl || slot == null || !tl.abilities.length) return;
+  const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext("2d")!, T = d.frames.t, t0 = T[0], t1 = T.at(-1)!, row = 16 * dpr, left = 96 * dpr;
+  const X = (tt: number) => left + ((tt - t0) / (t1 - t0)) * (w - left);
+  g.clearRect(0, 0, w, h);
+  g.font = `500 ${10 * dpr}px ${FONT}`; g.textBaseline = "middle";
+  tl.abilities.forEach((a, i) => {
+    const y = i * row + row / 2 + 2 * dpr;
+    g.fillStyle = "#8b939d"; g.textAlign = "left"; g.fillText(a.label.slice(0, 16), 2 * dpr, y);
+    g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(left, y - 0.5 * dpr, w - left, dpr);
+    for (const ct of a.times) { g.fillStyle = ct <= t ? TEAM_COLOR[d.heroes[slot].team] : "rgba(255,255,255,.3)"; g.fillRect(X(ct) - dpr, y - 5 * dpr, 2 * dpr, 10 * dpr); }
+  });
+  g.fillStyle = "#fff"; g.fillRect(X(t) - dpr / 2, 0, dpr, h);
+}
+
+function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number[], xp: number[], kills: GameEvent[], fights: Fight[] = [], moments: Moment[] = []): HTMLCanvasElement {
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d")!, T = d.frames.t, t0 = T[0], t1 = T.at(-1)!;
@@ -556,5 +677,23 @@ function renderChart(W: number, H: number, dpr: number, d: MatchData, nw: number
   path(nw); g.strokeStyle = "#e3b34f"; g.stroke();
   path(xp); g.strokeStyle = "#58a6ff"; g.stroke();
   for (const k of kills) { g.fillStyle = TEAM_COLOR[d.heroes[k.target]?.team === 2 ? 3 : 2] || "#fff"; g.fillRect(X(k.t), 0, 2 * dpr, 5 * dpr); }
+  // fights: a band over their duration, in the winner's colour
+  for (const f of fights) {
+    g.fillStyle = f.kills[0] === f.kills[1] ? "rgba(255,255,255,.10)" : f.kills[0] > f.kills[1] ? "rgba(62,196,109,.20)" : "rgba(224,80,60,.20)";
+    g.fillRect(X(f.t0 - 4), 6 * dpr, Math.max(3 * dpr, X(f.t1 + 4) - X(f.t0 - 4)), H - 6 * dpr);
+  }
+  // key moments along the bottom: Roshan and Tormentor as letters, towers and barracks as small blocks in the colour of the team that lost them
+  g.textAlign = "center"; g.font = `700 ${9 * dpr}px ${FONT}`;
+  for (const m of moments) {
+    const x = X(m.t);
+    if (m.kind === "roshan" || m.kind === "tormentor") {
+      g.fillStyle = m.kind === "roshan" ? "#ff7b72" : "#d2a8ff"; g.beginPath(); g.arc(x, H - 20 * dpr, 6 * dpr, 0, 7); g.fill();
+      g.fillStyle = "#000"; g.fillText(m.kind === "roshan" ? "R" : "T", x, H - 17 * dpr);
+    } else {
+      g.fillStyle = m.label.startsWith("Radiant") ? TEAM_COLOR[2] : TEAM_COLOR[3];
+      const s = (m.kind === "barracks" ? 6 : 4) * dpr; g.fillRect(x - s / 2, H - 12 * dpr - s / 2, s, s);
+    }
+  }
+  g.textAlign = "left";
   return cv;
 }
