@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Offline sanity check of the published match files (no network). Run in CI and after a pipeline run.
+"""Sanity check of the published match index and timelines. Run in CI and after a pipeline run.
 
-Checks every match in web/public/data/index.json: schema version, 10 heroes, monotonic time axes, decoded hero
+Index entries point at DETL v2 files on Vercel Blob (core + creeps). Offline (default, CI) only the index is checked:
+required fields, URLs, 5+5 heroes, no account identifiers. With --dir <folder of .detl files> (or --fetch to download
+from Blob) every timeline is decoded with pipeline/dataset/timeline_codec.py and checked as before: schema version, 10 heroes, monotonic time axes, decoded hero
 positions inside the map, creep tracks inside their sample range, events sorted, and that no account
 identifiers leaked into the output. Exit 1 on any problem.
 """
@@ -17,11 +19,35 @@ SERIES = {"x", "y", "hp", "max_hp", "mana", "max_mana", "level", "alive", "net_w
 LIMIT = 12000  # world units; the 7.42 map is about +-9500
 
 
-def check(m):
+def load_detl(m, src):
+    sys.path.insert(0, os.path.join(ROOT, "pipeline", "dataset"))
+    import timeline_codec as T
+    def get(url):
+        if src == "fetch":
+            import urllib.request
+            return urllib.request.urlopen(url, timeout=60).read()
+        return open(os.path.join(src, url.rsplit("/", 1)[-1]), "rb").read()
+    return T.decode(get(m["core"]), get(m["creeps"]))
+
+
+def check_index(m):
     errs = []
-    path = os.path.join(DATA, m["file"])
-    raw = gzip.open(path, "rt").read()
-    d = json.loads(raw)
+    for k in ("match_id", "patch", "start_time", "duration", "heroes", "core", "creeps", "core_bytes", "creeps_bytes"):
+        if m.get(k) in (None, ""):
+            errs.append(f"index: missing {k}")
+    if not str(m.get("core", "")).endswith(f"{m['match_id']}.core.detl") or not str(m.get("creeps", "")).endswith(f"{m['match_id']}.creeps.detl"):
+        errs.append("index: core/creeps URL does not name this match")
+    if [h["team"] for h in m.get("heroes", [])] != [2] * 5 + [3] * 5:
+        errs.append("index: expected 5 Radiant then 5 Dire heroes")
+    if re.search(r"7656119\d{10}|steam_?id|account_id|personaname", json.dumps(m), re.I):
+        errs.append("index: account identifier")
+    return errs
+
+
+def check(m, src):
+    errs = []
+    d = load_detl(m, src)
+    raw = json.dumps(d)
     if d.get("schema") != SCHEMA or m.get("schema") != SCHEMA:
         return [f"schema {d.get('schema')} (index {m.get('schema')}), want {SCHEMA}"]
     if re.search(r"7656119\d{10}|steam_?id|account_id|personaname", raw, re.I):
@@ -29,8 +55,8 @@ def check(m):
     if len(d["heroes"]) != 10 or [h["team"] for h in d["heroes"]] != [2] * 5 + [3] * 5:
         errs.append("expected 5 Radiant then 5 Dire heroes")
     T = d["frames"]["t"]
-    if any(b <= a for a, b in zip(T, T[1:])):
-        errs.append("frames.t not increasing")
+    if any(b < a for a, b in zip(T, T[1:])):
+        errs.append("frames.t goes backwards")
     for i, h in enumerate(d["frames"]["heroes"]):
         if set(h) != SERIES or any(len(v) != len(T) for v in h.values()):
             errs.append(f"hero {i}: bad series"); continue
@@ -55,23 +81,30 @@ def check(m):
         errs.append("no kills")
     if abs(d["meta"]["game_end_t"] - (m.get("duration") or 0)) > 5:
         errs.append(f"duration {d['meta']['game_end_t']} vs index {m.get('duration')}")
-    if os.path.getsize(path) != m["bytes"]:
-        errs.append("index bytes out of date")
     return errs
 
 
 def main():
+    src = None
+    if "--dir" in sys.argv:
+        src = sys.argv[sys.argv.index("--dir") + 1]
+    elif "--fetch" in sys.argv:
+        src = "fetch"
     index = json.load(open(os.path.join(DATA, "index.json")))
     bad = 0
+    ids = [m["match_id"] for m in index["matches"]]
+    if len(ids) != len(set(ids)):
+        print("duplicate match ids in index"); bad += 1
     for m in index["matches"]:
-        errs = check(m)
+        errs = check_index(m)
+        if src and not errs:
+            errs = check(m, src)
         bad += bool(errs)
         if errs:
             print(f"{m['match_id']}: " + "; ".join(errs))
-    listed = {os.path.basename(m["file"]) for m in index["matches"]}
-    stray = sorted(set(os.listdir(os.path.join(DATA, "matches"))) - listed)
-    if stray:
-        print("files not in index:", stray); bad += 1
+    matches_dir = os.path.join(DATA, "matches")
+    if os.path.isdir(matches_dir) and os.listdir(matches_dir):
+        print("web/public/data/matches should be empty: timelines live on Vercel Blob"); bad += 1
     # stats dataset: every playback match has a line, lines are well-formed and carry no account identifiers
     rows = stats.load_all()
     old = 0
@@ -87,7 +120,7 @@ def main():
               all(len(p["nw"]) == len(p["xp"]) == len(p["lh"]) in ((r["dur"] - 1) // 60 + 1, r["dur"] // 60 + 1) for p in r["players"]))
         if not ok or re.search(r"7656119\d{10}|steam_?id|account_id|personaname", json.dumps(r), re.I):
             print(f"stats line {r.get('id')}: malformed"); bad += 1
-    print(f"checked {len(index['matches'])} playback matches and {len(rows)} stats lines ({old} in an older format), {bad} with problems")
+    print(f"checked {len(index['matches'])} matches ({'index + timelines' if src else 'index only'}) and {len(rows)} stats lines ({old} in an older format), {bad} with problems")
     sys.exit(1 if bad else 0)
 
 

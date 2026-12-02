@@ -110,8 +110,10 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
   - "Earthshaker usually has Blink Dagger around 10:42" and "… reaches level 6 around 5:56. Echo Slam will be available"
   - "High-level teams use their first smoke around 12:20"
 
-  Every note states how many games it comes from. Heroes below the minimum (8 games) get no learned notes yet, so
-  coverage grows as more matches are ingested. Rebuild with `python3 pipeline/profiles.py` after an ingest.
+  Every note states how many games it comes from. All 127 heroes have notes: item timings and lane results come from
+  the wide OpenDota-parsed sample (`web/public/data/benchmarks/hero_role_benchmarks.json`), and the farm/fight/level-6
+  notes from the replay-derived stats lines, for heroes with at least 8 such games. Rebuild with
+  `python3 pipeline/profiles.py` after an ingest.
   Camp stacking is not measured in the replays. Stacking tips are instead assumed from the hero: a hand-kept list of
   heroes that usually farm stacks (Sven, Luna, Medusa, Templar Assassin, Alchemist and others) in `tips.json`.
 

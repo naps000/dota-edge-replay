@@ -12,3 +12,9 @@ parser/bin/
 .DS_Store
 companion/companion
 companion/companion.exe
+# dataset: timelines live on Vercel Blob, raw OpenDota data (has account ids) never goes in git
+*.detl
+web/public/data/timelines/
+raw/
+replays_cache/
+__pycache__/

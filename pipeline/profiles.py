@@ -16,6 +16,22 @@ import stats
 
 OUT = os.path.join(stats.ROOT, "companion", "profiles.json")
 ABILITIES = os.path.join(stats.ROOT, "companion", "abilities.json")
+# Per hero+role medians from OpenDota-parsed matches (pipeline/dataset/features.py): the larger sample, used for
+# item timings and lane results so that every hero has notes even before it has enough replay-derived games.
+HERO_ROLE = os.path.join(stats.ROOT, "web", "public", "data", "benchmarks", "hero_role_benchmarks.json")
+
+
+def hero_role_rows():
+    """{hero display name: its best-sampled row}, preferring top-bracket 7.42a pubs, then pro games."""
+    if not os.path.exists(HERO_ROLE):
+        return {}
+    best = {}
+    order = {("immortal", "7.42a"): 3, ("divine", "7.42a"): 3, ("pro", "7.42+7.42a"): 1}
+    for r in json.load(open(HERO_ROLE))["rows"]:
+        rank = order.get((r["bracket"], r["patch_scope"]))
+        if rank and (r["hero"] not in best or (rank, r["n"]) > best[r["hero"]][0]):
+            best[r["hero"]] = ((rank, r["n"]), r)
+    return {k: v[1] for k, v in best.items()}
 PHASES = [(5, 10), (10, 15), (15, 20), (20, 30)]
 ZONE_TEXT = {"J": "their own jungle", "E": "your side of the map", "S": "their safe lane", "O": "their off lane", "M": "mid lane"}
 # Purchases that change what a hero can do; timings are announced for these.
@@ -29,6 +45,18 @@ KEY_ITEMS = {
     "greater_crit": "Daedalus", "monkey_king_bar": "Monkey King Bar", "satanic": "Satanic", "harpoon": "Harpoon", "shivas_guard": "Shiva's Guard",
     "spirit_vessel": "Spirit Vessel", "lotus_orb": "Lotus Orb", "nullifier": "Nullifier", "abyssal_blade": "Abyssal Blade", "diffusal_blade": "Diffusal Blade",
 }
+
+
+KEY_ITEMS.update({"aghanims_shard": "Aghanim's Shard", "travel_boots": "Boots of Travel", "octarine_core": "Octarine Core", "kaya": "Kaya",
+                  "meteor_hammer": "Meteor Hammer", "rod_of_atos": "Rod of Atos", "aether_lens": "Aether Lens", "arcane_boots": "Arcane Boots",
+                  "urn_of_shadows": "Urn of Shadows", "solar_crest": "Solar Crest", "pavise": "Pavise", "tranquil_boots": "Tranquil Boots"})
+# Early staples that say nothing about a hero's timing.
+TRIVIAL = {"boots", "magic_wand", "null_talisman", "wraith_band", "bracer", "ring_of_basilius", "pers", "soul_ring", "phase_boots", "power_treads",
+           "soul_booster", "mystic_staff", "oblivion_staff", "headdress", "buckler", "falcon_blade", "orb_of_corrosion"}
+
+
+def item_label(key):
+    return KEY_ITEMS.get(key) or " ".join(w.capitalize() for w in key.split("_"))
 
 
 def mmss(t):
@@ -63,13 +91,18 @@ def main():
     avg = {pos: {ph: (median(x[0] for x in v), median(x[1] for x in v)) for ph, v in d.items()} for pos, d in base.items()}
 
     out = {}
-    for hero, ps in sorted(games.items()):
+    wide = hero_role_rows()
+    for hero in sorted(heroes):
+        ps = games.get(hero, [])
         n = len(ps)
-        if n < min_games or hero not in heroes:
-            continue
         name = heroes[hero]["name"]
-        pos = Counter(p["pos"] for p in ps).most_common(1)[0][0]
+        row = wide.get(name)
+        if n < min_games and not row:
+            continue
         enemy, own = [], []
+        pos = Counter(p["pos"] for p in ps).most_common(1)[0][0] if ps else int(row["role"][-1])
+        if n < min_games:
+            ps = []  # too few replay-derived games for behaviour notes; item and lane notes below still apply
         # phases: fighter or farmer, compared with the same position
         phase_notes = []
         for a, b in PHASES:
@@ -90,24 +123,36 @@ def main():
                                     f"Pressure them or take objectives elsewhere"))
         for _, at, text in sorted(phase_notes, reverse=True)[:2]:
             enemy.append({"at": at, "text": f"{text} ({n} high-level games)"})
-        # item timings
-        timings = defaultdict(list)
-        for p in ps:
-            for t, item in p["items"]:
-                if item in KEY_ITEMS:
-                    timings[item].append(t)
-        items = sorted(((median(ts), KEY_ITEMS[i], len(ts) / n) for i, ts in timings.items() if len(ts) / n >= 0.4), key=lambda x: x[0])
-        for t, label, share in items[:3]:
-            enemy.append({"at": max(0, int(t) - 45), "text": f"{name} usually has {label} around {mmss(t)} ({round(100 * share)}% of {n} games)"})
+        # item timings and lane results from the wide sample, else from the replay-derived games
+        items = []
+        if row:
+            cand = [i for i in row["items"] if i["item"] not in TRIVIAL]
+            picked = [i for i in cand if i["buy_rate"] >= 0.4] or sorted(cand, key=lambda i: -i["buy_rate"])[:2]  # always something
+            items = sorted(((i["median_t"], item_label(i["item"]), i["buy_rate"], row["n"]) for i in picked), key=lambda x: x[0])
+            where = "top-bracket" if row["bracket"] in ("immortal", "divine") else "pro"
+            if row.get("lane_n", 0) >= 15:
+                if row["lane_lost_pct"] >= 0.4:
+                    enemy.append({"at": 30, "text": f"{name} loses the lane in {round(100 * row['lane_lost_pct'])}% of {row['lane_n']} {where} games. Pressure them early"})
+                elif row["lane_won_pct"] >= 0.4:
+                    enemy.append({"at": 30, "text": f"{name} wins the lane in {round(100 * row['lane_won_pct'])}% of {row['lane_n']} {where} games. Play the lane safely and ask for help"})
+        elif ps:
+            timings = defaultdict(list)
+            for p in ps:
+                for t, item in p["items"]:
+                    if item in KEY_ITEMS:
+                        timings[item].append(t)
+            items = sorted(((median(ts), KEY_ITEMS[i], len(ts) / n, n) for i, ts in timings.items() if len(ts) / n >= 0.4), key=lambda x: x[0])
+        for t, label, share, games_n in items[:3]:
+            enemy.append({"at": max(0, int(t) - 45), "text": f"{name} usually has {label} around {mmss(t)} ({round(100 * share)}% of {games_n} games)"})
             own.append({"at": max(0, int(t) - 150), "text": f"High-level {name} players have {label} by {mmss(t)}"})
         # level 6, for heroes whose ultimate is worth a warning
         six = [p["lvl6"] for p in ps if p["lvl6"] > 0]
         big_ult = any(s["ult"] and max(s["cd"]) >= 60 for s in heroes[hero]["skills"])
-        if big_ult and len(six) >= min_games:
+        if big_ult and ps and len(six) >= min_games:
             ult = next(s["name"] for s in heroes[hero]["skills"] if s["ult"])
             enemy.append({"at": int(median(six)) - 30, "text": f"{name} usually reaches level 6 around {mmss(median(six))}. {ult} will be available"})
         if enemy or own:
-            out[hero] = {"name": name, "games": n, "position": pos, "enemy": sorted(enemy, key=lambda x: x["at"]), "own": sorted(own, key=lambda x: x["at"])}
+            out[hero] = {"name": name, "games": n, "wide_games": row["n"] if row else 0, "position": pos, "enemy": sorted(enemy, key=lambda x: x["at"]), "own": sorted(own, key=lambda x: x["at"])}
 
     # team habit: first Smoke of Deceit
     firsts = []
@@ -121,7 +166,9 @@ def main():
         general["first_smoke"] = int(median(firsts))
     with open(OUT, "w") as f:
         json.dump({"matches": len(rows), "min_games": min_games, "general": general, "heroes": out}, f, indent=1, ensure_ascii=False)
-    print(f"wrote {OUT}: {len(out)} heroes with notes from {len(rows)} matches (min {min_games} games); general: {general}")
+    behaviour = sum(h["games"] >= min_games for h in out.values())
+    print(f"wrote {OUT}: {len(out)} heroes with notes ({behaviour} with behaviour notes from {len(rows)} replay-derived matches, "
+          f"min {min_games} games); general: {general}")
 
 
 if __name__ == "__main__":

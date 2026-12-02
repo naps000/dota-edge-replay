@@ -38,7 +38,10 @@ import patches as letter
 import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT, "web", "public", "data")
+# Schema-3 JSON goes to the (uncommitted) data folder; pipeline/dataset/convert_timelines.py turns it into DETL files for
+# Vercel Blob and publish_index.py writes web/public/data/index.json. See docs/DATASET.md.
+DATA_DIR = os.environ.get("DOTA_EDGE_DATA") or os.path.join(os.path.dirname(ROOT), "dota-edge-data")
+OUT_DIR = os.environ.get("MATCH_OUT_DIR") or os.path.join(DATA_DIR, "site_json")
 CACHE = os.environ.get("REPLAY_CACHE", os.path.join(os.path.dirname(ROOT), "replays"))
 RELAY = os.environ.get("REPLAY_RELAY", "")
 OD = "https://api.opendota.com/api"

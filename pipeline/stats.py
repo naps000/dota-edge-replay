@@ -6,7 +6,7 @@ The stats line keeps only what comparisons need: per-minute net worth / XP / las
 K/D/A, item timings, kills, wards and objectives. Lines live in data/stats/<patch>.jsonl, sorted by match id.
 
 Usage:
-  python3 pipeline/stats.py            # (re)build lines for every playback file in web/public/data
+  python3 pipeline/stats.py            # (re)build lines for every published match (timelines are fetched from Vercel Blob)
   python3 pipeline/stats.py --info     # print dataset size per patch
   python3 pipeline/stats.py --benchmarks   # write companion/benchmarks.json (median last hits per position and minute)
 
@@ -211,10 +211,40 @@ def main():
             print(f"{f}: {n} matches, {os.path.getsize(p)/1e3:.0f} KB ({os.path.getsize(p)/1e3/max(1,n):.1f} KB/match, "
                   f"{len(gzip.compress(open(p,'rb').read()))/1e3/max(1,n):.1f} KB gzipped)")
         return
+    save(from_index())
+
+
+def from_index(only_missing=False):
+    """Stats lines for every match in web/public/data/index.json, decoded from its core timeline on Vercel Blob.
+
+    Timelines are cached in $STATS_CACHE (default: the system temp folder). Needs numpy and zstandard.
+    """
+    import tempfile, urllib.request
+    sys.path.insert(0, os.path.join(ROOT, "pipeline", "dataset"))
+    import timeline_codec
+    cache = os.environ.get("STATS_CACHE") or os.path.join(tempfile.gettempdir(), "dota-edge-detl")
+    os.makedirs(cache, exist_ok=True)
+    have = {k for k, r in load_all().items() if r.get("v") == VERSION} if only_missing else set()
     index = json.load(open(os.path.join(DATA, "index.json")))
-    rows = [summarize(json.load(gzip.open(os.path.join(DATA, m["file"]), "rt"))) for m in index["matches"]]
-    save(rows)
-    print(f"wrote {len(rows)} stats lines to {STATS_DIR}")
+    rows = []
+    for n, m in enumerate(index["matches"], 1):
+        if int(m["match_id"]) in have:
+            continue
+        path = os.path.join(cache, f"{m['match_id']}.core.detl")
+        if not os.path.exists(path):
+            req = urllib.request.Request(m["core"], headers={"User-Agent": "dota-edge-stats/0.3"})
+            with urllib.request.urlopen(req, timeout=120) as r, open(path + ".part", "wb") as f:
+                f.write(r.read())
+            os.replace(path + ".part", path)
+        d = timeline_codec.decode_core(open(path, "rb").read())
+        for k in ("tier", "league", "teams", "start_time", "radiant_win", "radiant_score", "dire_score", "patch"):
+            if m.get(k) is not None:  # the index is the source of truth for match metadata
+                d["meta"][k] = m[k]
+        rows.append(summarize(d))
+        if n % 50 == 0:
+            print(f"  {n}/{len(index['matches'])}")
+    print(f"built {len(rows)} stats lines from the published timelines")
+    return rows
 
 
 if __name__ == "__main__":

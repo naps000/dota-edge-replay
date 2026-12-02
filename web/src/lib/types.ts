@@ -100,8 +100,13 @@ export interface MatchSummary {
   dire_score: number;
   heroes: { name: string; team: Team }[];
   focus_slot: number;
-  file: string;
-  bytes: number;
+  file?: string;      // legacy schema-3 JSON under /data (gzip)
+  bytes?: number;
+  core?: string;      // DETL core file URL (Vercel Blob): heroes, events, wards, inventory
+  creeps?: string;    // DETL creeps file URL, loaded lazily
+  core_bytes?: number;
+  creeps_bytes?: number;
+  bracket?: string;   // pro | immortal | divine | personal
   tier?: Tier;
   league?: string;
   teams?: [string, string];
