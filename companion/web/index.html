@@ -97,7 +97,7 @@ $("voice").onclick = () => { voice = !voice; try { localStorage.setItem("voice",
 $("test").onclick = () => alertNow({ text: "Power rune at 6:00", clock: st.clock });
 // ---- hotkey editor (this page can take the keyboard; the overlay never does) ----
 const KEYS = [["settings", "Open overlay settings"], ["ult", "Enemy used ultimate (then 1–5)", true], ["buyback", "Enemy bought back (then 1–5)", true],
-  ["roshan", "Roshan died"], ["tormentor", "Tormentor died"], ["enemies", "Pick enemy heroes"], ["draft", "Draft panel"], ["guide", "Hero guides"], ["mute", "Mute voice"], ["toggle", "Hide / show overlay"]];
+  ["roshan", "Roshan died"], ["tormentor", "Tormentor died"], ["enemies", "Pick enemy heroes"], ["draft", "Draft panel"], ["guide", "Coming-up notes on/off"], ["mute", "Mute voice"], ["toggle", "Hide / show overlay"]];
 let recording = null, shownKeys = "";
 const pretty = (v) => (v || "").replace(/Control/g, "Ctrl");
 function renderKeys() {

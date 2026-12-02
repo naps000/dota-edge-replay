@@ -110,7 +110,8 @@ type Alert struct {
 	ID    string `json:"id"`
 	Clock int    `json:"clock"`
 	Text  string `json:"text"`
-	Kind  string `json:"kind"` // timer | state
+	Short string `json:"short,omitempty"` // one-line form for the screen; Text is spoken
+	Kind  string `json:"kind"`            // timer | state
 }
 
 // Engine turns a stream of snapshots into alerts. It remembers what it already said for the current match.
@@ -168,8 +169,43 @@ func (p Profile) notesFor(role int) (enemy, own []Note) {
 }
 
 type Note struct {
-	At   int    `json:"at"`
-	Text string `json:"text"`
+	At    int    `json:"at"`    // when to say it (game clock)
+	T     int    `json:"t"`     // usual time of the event it announces
+	Short string `json:"short"` // one line for the screen
+	Text  string `json:"text"`  // full sentence, spoken
+}
+
+// Upcoming lists the next learned notes for this match (enemies in their positions, the player's hero, allies),
+// soonest first: what the overlay shows as a one-line-per-item feed.
+func (e *Engine) Upcoming(hero string, limit int) []map[string]any {
+	type item struct {
+		n    Note
+		kind string
+	}
+	var all []item
+	for _, k := range e.Enemies {
+		notes, _ := e.Profiles[k].notesFor(e.EnemyRoles[k])
+		for _, n := range notes {
+			all = append(all, item{n, "enemy"})
+		}
+	}
+	for _, k := range e.Allies {
+		for _, n := range e.Profiles[k].Ally {
+			all = append(all, item{n, "ally"})
+		}
+	}
+	_, mine := e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].notesFor(e.Role)
+	for _, n := range mine {
+		all = append(all, item{n, "own"})
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].n.At < all[j].n.At })
+	out := []map[string]any{}
+	for _, it := range all {
+		if it.n.T > e.lastClock && len(out) < limit && it.n.Short != "" { // still ahead: the event has not happened yet
+			out = append(out, map[string]any{"in": max(0, it.n.At-e.lastClock), "t": it.n.T, "short": it.n.Short, "kind": it.kind, "said": it.n.At <= e.lastClock})
+		}
+	}
+	return out
 }
 
 // Tip is a situational hint from tips.json.
@@ -536,11 +572,12 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 	if s.Hero != nil {
 		hero = s.Hero.Name
 	}
-	tip := func(key, text string) {
+	tipLine := func(key, short, text string) {
 		if e.once("tip:"+key, clock, 0) {
-			e.queue = append(e.queue, Alert{ID: "tip", Kind: "tip", Text: text})
+			e.queue = append(e.queue, Alert{ID: "tip", Kind: "tip", Text: text, Short: short})
 		}
 	}
+	tip := func(key, text string) { tipLine(key, "", text) }
 	night := false
 	if s.Map.Daytime != nil {
 		night = e.wasDay != nil && *e.wasDay && !*s.Map.Daytime
@@ -594,21 +631,21 @@ func (e *Engine) Update(s *Snapshot) []Alert {
 		notes, _ := e.Profiles[k].notesFor(e.EnemyRoles[k])
 		for i, n := range notes {
 			if clock >= n.At && clock < n.At+20 {
-				tip(fmt.Sprintf("enemy:%s:%d:%d", k, e.EnemyRoles[k], i), n.Text)
+				tipLine(fmt.Sprintf("enemy:%s:%d:%d", k, e.EnemyRoles[k], i), n.Short, n.Text)
 			}
 		}
 	}
 	for _, k := range e.Allies {
 		for i, n := range e.Profiles[k].Ally {
 			if clock >= n.At && clock < n.At+20 {
-				tip(fmt.Sprintf("ally:%s:%d", k, i), n.Text)
+				tipLine(fmt.Sprintf("ally:%s:%d", k, i), n.Short, n.Text)
 			}
 		}
 	}
 	_, mine := e.Profiles[strings.TrimPrefix(hero, "npc_dota_hero_")].notesFor(e.Role)
 	for i, n := range mine {
 		if clock >= n.At && clock < n.At+20 {
-			tip(fmt.Sprintf("own:%d:%d", e.Role, i), n.Text)
+			tipLine(fmt.Sprintf("own:%d:%d", e.Role, i), n.Short, n.Text)
 		}
 	}
 	if support && e.FirstSmoke > 60 && clock >= e.FirstSmoke-60 && clock < e.FirstSmoke-40 {

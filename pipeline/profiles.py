@@ -211,8 +211,9 @@ def main():
         """
         enemy, own, ally = [], [], []
 
-        def add(lst, kind, t, text):
-            lst.append({"at": max(0, int(t) - LEAD[kind]), "t": int(t), "text": text})
+        def add(lst, kind, t, short, text):
+            """short = the one-line form shown on screen; text = the full sentence, spoken."""
+            lst.append({"at": max(0, int(t) - LEAD[kind]), "t": int(t), "short": short, "text": text})
 
         n = len(ps)
         if n < min_games:
@@ -230,23 +231,23 @@ def main():
             where, share = max(((z, zones[z] / total) for z in ZONE_TEXT), key=lambda x: x[1])
             if inv >= max(0.25, ACTIVE * base_inv):
                 every = "minute" if round(1 / inv) <= 1 else f"{round(1 / inv)} minutes"
-                phase_notes.append((inv / max(base_inv, 0.05), a * 60, f"From {a}:00 {name} usually gets very active: until {b}:00 they join a kill about every {every}. "
+                phase_notes.append((inv / max(base_inv, 0.05), a * 60, f"{name}: very active {a}-{b} min, keep a TP ready", f"From {a}:00 {name} usually gets very active: until {b}:00 they join a kill about every {every}. "
                                     f"Expect ganks, keep a TP ready and do not farm alone"))
             elif inv <= FARMING * base_inv and lh >= base_lh and pos <= 3:
                 spot = f", {round(100 * share)}% of the time in {ZONE_TEXT[where]}" if share >= 0.4 else ""  # only a clear favourite area
-                phase_notes.append((base_inv / max(inv, 0.02), a * 60, f"From {a}:00 to {b}:00 {name} usually farms and rarely fights{spot}. "
+                phase_notes.append((base_inv / max(inv, 0.02), a * 60, f"{name}: farming {a}-{b} min, pressure them", f"From {a}:00 to {b}:00 {name} usually farms and rarely fights{spot}. "
                                     f"Plan pressure on them now, or an objective on the other side"))
             alive = [p for p in ps if len(p["zone"]) >= b]
             d = sum(sum(a * 60 <= t < b * 60 for t in p["deaths"]) for p in alive) / max(1, len(alive))
             if len(alive) >= min_games and d >= 0.5 and d >= KILLABLE * death_base[pos].get((a, b), 9):
                 deaths.append((d / death_base[pos][(a, b)], a, b, d))
-        for _, t, text in sorted(phase_notes, reverse=True)[:2]:
-            add(enemy, "phase", t, f"{text} ({n} high-level games)")
+        for _, t, short, text in sorted(phase_notes, reverse=True)[:2]:
+            add(enemy, "phase", t, short, f"{text} ({n} high-level games)")
         if deaths:
             ratio, a, b, d = max(deaths)
-            add(enemy, "window", a * 60, f"From {a}:00 to {b}:00 {name} is at their most killable: they die {d:.1f} times in that window, {ratio:.1f} times the "
+            add(enemy, "window", a * 60, f"{name}: most killable {a}-{b} min, set up a kill", f"From {a}:00 to {b}:00 {name} is at their most killable: they die {d:.1f} times in that window, {ratio:.1f} times the "
                 f"{ROLE_NAME[pos]} norm. Set up a kill on them ({n} games)")
-            add(own, "window", a * 60, f"Your danger window is {a}:00 to {b}:00: high-level {name} players die {d:.1f} times there, {ratio:.1f} times the norm. "
+            add(own, "window", a * 60, f"You: danger window {a}-{b} min, play safe", f"Your danger window is {a}:00 to {b}:00: high-level {name} players die {d:.1f} times there, {ratio:.1f} times the norm. "
                 f"Watch your position and finish a defensive item")
         # item timings and lane results from the wide sample, else from the replay-derived games
         items = []
@@ -257,9 +258,9 @@ def main():
             where = "top-bracket" if row["bracket"] in ("immortal", "divine") else "pro"
             if row.get("lane_n", 0) >= 15:
                 if row["lane_lost_pct"] >= 0.4:
-                    add(enemy, "lane", 60, f"{name} loses the lane in {round(100 * row['lane_lost_pct'])}% of {row['lane_n']} {where} games. Pressure them from the first wave")
+                    add(enemy, "lane", 60, f"{name}: weak laner ({round(100 * row['lane_lost_pct'])}% lost), pressure early", f"{name} loses the lane in {round(100 * row['lane_lost_pct'])}% of {row['lane_n']} {where} games. Pressure them from the first wave")
                 elif row["lane_won_pct"] >= 0.4:
-                    add(enemy, "lane", 60, f"{name} wins the lane in {round(100 * row['lane_won_pct'])}% of {row['lane_n']} {where} games. "
+                    add(enemy, "lane", 60, f"{name}: strong laner ({round(100 * row['lane_won_pct'])}% won), farm near your tower", f"{name} wins the lane in {round(100 * row['lane_won_pct'])}% of {row['lane_n']} {where} games. "
                         f"Keep the wave near your tower, farm safely and ask your support for pulls")
         elif ps:
             timings = defaultdict(list)
@@ -275,11 +276,11 @@ def main():
             spike = n_it >= min_games and after >= ITEM_SPIKE * usual * max(before, 1) and after / n_it >= 1
             if spike:
                 text += f". It is a power spike: they join {after / n_it:.1f} kills in the four minutes after it, against {before / n_it:.1f} before. Fight before it lands"
-            add(enemy, "item", t, text)
+            add(enemy, "item", t, f"{name}: {label} ~{mmss(t)}" + (", power spike: fight before it" if spike else ""), text)
             if len(ally) < 2:  # what a teammate should know: when this ally's key items land
-                add(ally, "item", t, f"Your {name} usually has {label} around {mmss(t)}."
+                add(ally, "item", t, f"Ally {name}: {label} ~{mmss(t)}" + (", group up then" if spike else ""), f"Your {name} usually has {label} around {mmss(t)}."
                     + (" They fight much more once they have it: be ready to group up" if spike else " Plan your next fight around it"))
-            add(own, "own_item", t, f"High-level {name} players have {label} by {mmss(t)}")
+            add(own, "own_item", t, f"You: {label} by {mmss(t)} is the usual pace", f"High-level {name} players have {label} by {mmss(t)}")
         # early power spike: the level (2-5) at which the hero joins kills far more often than others in its position
         rates, n_lv = level_rates([p for p in ps if p["pos"] == pos])  # only games in this position, against its own baseline
         if n_lv >= min_games:
@@ -287,9 +288,9 @@ def main():
             ratio, L = max(spikes, default=(0, 0))
             if ratio >= LEVEL_SPIKE:
                 when = median(p["lv"][L - 2] for p in ps if p["pos"] == pos and p.get("lv") and p["lv"][L - 2] > 0)
-                add(enemy, "spike", when, f"Careful soon: {name} reaches level {L} around {mmss(when)} and is dangerous then, joining kills "
+                add(enemy, "spike", when, f"{name}: dangerous at level {L} (~{mmss(when)}), play back", f"Careful soon: {name} reaches level {L} around {mmss(when)} and is dangerous then, joining kills "
                     f"{ratio:.1f} times as often as other {ROLE_NAME[pos]} heroes at that level. Play back until it passes ({n_lv} games)")
-                add(own, "spike", when, f"Your early spike is level {L}, around {mmss(when)}: high-level {name} players join {ratio:.1f} times as many kills as other "
+                add(own, "spike", when, f"You: spike at level {L} (~{mmss(when)}), look for a kill", f"Your early spike is level {L}, around {mmss(when)}: high-level {name} players join {ratio:.1f} times as many kills as other "
                     f"{ROLE_NAME[pos]} heroes then. Set up a kill for it")
         # ganks: how often and when the hero shows up for a kill in another lane during the laning stage
         if len(ps) >= min_games:
@@ -299,7 +300,7 @@ def main():
                 first = median(t for t, _ in rots)
                 to, cnt = Counter(z for _, z in rots).most_common(1)[0]
                 where = f", most often to {YOUR_LANE[to]}" if cnt / len(rots) >= 0.5 else ""
-                add(enemy, "gank", first, f"{name} usually starts ganking around {mmss(first)}: in {round(100 * share)}% of {len(ps)} high-level games they join a kill "
+                add(enemy, "gank", first, f"{name}: ganks from ~{mmss(first)}" + (f", {YOUR_LANE[to].split(', which is ')[-1]}" if cnt / len(rots) >= 0.5 else "") + ", call missing", f"{name} usually starts ganking around {mmss(first)}: in {round(100 * share)}% of {len(ps)} high-level games they join a kill "
                     f"in another lane before 10:00{where}. Ward the river and call them missing")
         # level 6 and the ultimate, for heroes whose ultimate is worth a warning
         six = [p["lvl6"] for p in ps if p["lvl6"] > 0]
@@ -308,6 +309,7 @@ def main():
             ult = next(s["name"] for s in heroes[hero]["skills"] if s["ult"])
             s6 = median(six)
             text = f"{name} usually reaches level 6 around {mmss(s6)}. {ult} will be available"
+            short = f"{name}: level 6 ~{mmss(s6)}, {ult} up"
             # how the ultimate is actually used, from games with a full timeline
             casts = [[t for t in p["ult"] if t >= p["lvl6"] - 5] for p in ps if p.get("ult") is not None and p["lvl6"] > 0]
             used = [c for c in casts if c]
@@ -324,8 +326,9 @@ def main():
                 elif in_fight <= 0.3:
                     text += f", only {round(100 * in_fight)}% of casts with a kill: it is mostly a farming, pushing or escape tool"
                 text += f" ({len(used)} games)"
-            add(enemy, "ult", s6, text)
-            add(ally, "ult", s6, f"Your {name} usually reaches level 6 around {mmss(s6)}. {ult} will be up: set up a fight for it")
+                short = f"{name}: level 6 ~{mmss(s6)}, first {ult} ~{mmss(first)}"
+            add(enemy, "ult", s6, short, text)
+            add(ally, "ult", s6, f"Ally {name}: level 6 ~{mmss(s6)}, fight around {ult}", f"Your {name} usually reaches level 6 around {mmss(s6)}. {ult} will be up: set up a fight for it")
         return sorted(enemy, key=lambda x: x["at"]), sorted(own, key=lambda x: x["at"]), sorted(ally, key=lambda x: x["at"])
 
     for hero in sorted(heroes):

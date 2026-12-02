@@ -68,6 +68,7 @@ type config struct {
 	Opacity float64 `json:"opacity"` // 0.25 - 1
 	Unlock  bool    `json:"unlock"`  // true: buttons are always clickable; false: only in interact mode
 	Voice   *bool   `json:"voice"`   // spoken reminders (default on)
+	Feed    *bool   `json:"feed"`    // the one-line "coming up" list of hero notes (default on)
 	// Hotkeys by action, as Electron accelerators ("Control+Alt+R"). "ult" and "buyback" are modifier
 	// prefixes: the overlay adds +1 … +5 for the five enemies.
 	Hotkeys map[string]string `json:"hotkeys"`
@@ -698,7 +699,8 @@ func (s *server) publish(kind string, v any) {
 func (s *server) status() map[string]any {
 	return map[string]any{
 		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
-		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice, "hotkeys": s.cfg.Hotkeys},
+		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice, "feed": s.cfg.Feed == nil || *s.cfg.Feed, "hotkeys": s.cfg.Hotkeys},
+		"upcoming": s.engine.Upcoming(s.hero, 5),
 		"build":    s.buildView(), "buyback": s.buyback, "draft": s.draftView(),
 		"data":      map[string]int{"heroes": len(s.engine.Profiles), "matches": s.dataMatches},
 		"connected": time.Since(s.lastSeen) < 30*time.Second,
@@ -981,9 +983,9 @@ func (s *server) routes(mux *http.ServeMux) {
 	// {"scale": 1.2, "opacity": 0.8, "unlock": false, "voice": true}: any subset; saved for next time.
 	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
-			Scale, Opacity *float64
-			Unlock, Voice  *bool
-			Hotkeys        map[string]string // action -> accelerator; "" or "default" restores the default
+			Scale, Opacity      *float64
+			Unlock, Voice, Feed *bool
+			Hotkeys             map[string]string // action -> accelerator; "" or "default" restores the default
 		}
 		if !jsonPost(w, r, &in) {
 			return
@@ -1001,6 +1003,9 @@ func (s *server) routes(mux *http.ServeMux) {
 		}
 		if in.Voice != nil {
 			s.cfg.Voice = in.Voice
+		}
+		if in.Feed != nil {
+			s.cfg.Feed = in.Feed
 		}
 		for action, v := range in.Hotkeys {
 			if def, ok := defaultHotkeys[action]; ok && (v == "" || v == "default") {

@@ -68,6 +68,13 @@
   .chip.ult { border-left: 3px solid #e3b34f; } .chip.ready b { color: #3ec46d; }
   .chip.soon { background: rgba(227,179,79,.22); }
   .sep { height: 4px; }
+  /* guide feed: the next hero notes, one line each, soonest first */
+  #feed { position: absolute; left: 10px; top: 9%; display: grid; gap: 3px; justify-items: start; max-width: 34%; }
+  #hud.draft #feed { display: none; }
+  .fline { display: flex; gap: 8px; align-items: baseline; padding: 2px 9px; font-size: 12.5px; font-weight: 600; background: rgba(10,12,15,.6); border-radius: 7px; text-shadow: 0 1px 2px #000;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; border-left: 3px solid #e0503c; }
+  .fline.own { border-left-color: #e3b34f; } .fline.ally { border-left-color: #3ec46d; }
+  .fline b { font-variant-numeric: tabular-nums; color: #e3b34f; min-width: 30px; } .fline.now { background: rgba(227,179,79,.22); }
   #build { display: flex; gap: 3px; margin: 4px 0; padding: 4px; background: rgba(10,12,15,.55); border-radius: 8px; }
   .bitem { position: relative; width: 34px; text-align: center; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; color: #cfd3d8; text-shadow: 0 1px 2px #000; }
   .bitem img { width: 34px; height: 25px; border-radius: 4px; display: block; object-fit: cover; }
@@ -115,13 +122,14 @@
   #grid button:hover { opacity: 1; } #grid button.on { border-color: #e0503c; opacity: 1; background: rgba(224,80,60,.2); }
   #grid img { width: 100%; height: 100%; object-fit: contain; display: block; }
 </style>
-<div id="hud"><div id="toast"></div><div id="strip"></div><div id="enemies"></div>
+<div id="hud"><div id="toast"></div><div id="strip"></div><div id="feed"></div><div id="enemies"></div>
   <div id="panel" class="clickable">
     <h2><span>Overlay settings</span><button id="lock">Done</button></h2>
     <label>Size <input type="range" id="scale" min="0.6" max="1.8" step="0.05"><span id="scalev"></span></label>
     <label>Opacity <input type="range" id="opacity" min="0.25" max="1" step="0.05"><span id="opv"></span></label>
     <label class="check"><input type="checkbox" id="unlock"><span>Buttons always clickable (off: only while this panel is open)</span></label>
     <label class="check"><input type="checkbox" id="voice"><span>Spoken reminders</span></label>
+    <label class="check"><input type="checkbox" id="feedon"><span>Coming-up notes, one line each (top left)</span></label>
     <table id="keys"></table>
     <button id="rebind" style="margin-top:8px;padding:4px 12px;font:inherit;color:#f3efe8;background:#181d24;border:1px solid #2f3843;border-radius:7px;cursor:pointer">Change hotkeys…</button>
   </div>
@@ -189,7 +197,7 @@ function renderEnemies(live) {
   const torm = document.createElement("button"), tormRun = (st.timers || []).some((g) => g.id === "tormentor"); torm.className = "clickable" + (tormRun ? " run" : "");
   torm.textContent = tormRun ? "Tormentor ✕" : "Tormentor died"; torm.title = "Start the 10:00 Tormentor respawn timer (Ctrl+Alt+T)";
   torm.onclick = () => post("/api/cast", { tormentor: true, id: "toggle" });
-  const gb = document.createElement("button"); gb.className = "clickable"; gb.textContent = "Guide"; gb.title = "Data-backed guide for your hero, each enemy and each ally (Ctrl+Alt+G)"; gb.onclick = () => openGuide();
+  const gb = document.createElement("button"); gb.className = "clickable"; gb.textContent = "Full guides"; gb.title = "Open the full guide for your hero, each enemy and each ally"; gb.onclick = () => openGuide();
   tools.append(pb, rosh, torm, gb); box.append(tools);
   const mine = document.createElement("div"); mine.id = "myrole"; mine.append("My role");
   for (let r = 1; r <= 5; r++) { const b = document.createElement("button"); b.className = "clickable" + (st.role === r ? " on" : ""); b.textContent = r; b.title = ROLE[r]; b.onclick = () => post("/api/role", { role: r }); mine.append(b); }
@@ -263,6 +271,7 @@ function drawGuide() {
     lines.append(li);
   }
 }
+window.toggleFeed = () => saveSetting({ feed: !(st.settings && st.settings.feed !== false) });
 window.openGuide = async (force) => {
   const el = document.getElementById("guide"), open = force === true ? true : !el.classList.contains("open");
   el.classList.toggle("open", open);
@@ -317,7 +326,7 @@ const inShell = !!window.overlayShell;
 let interact = !inShell;            // in a plain browser everything is clickable; in the desktop overlay it starts locked
 const KEY_LABELS = [["settings", "Open or close this panel (makes the overlay clickable)"], ["ult", "Enemy 1–5 used their ultimate", " + 1 … 5"],
   ["buyback", "Enemy 1–5 bought back", " + 1 … 5"], ["roshan", "Roshan died"], ["tormentor", "Tormentor died"], ["enemies", "Pick the enemy heroes"],
-  ["draft", "Show or hide the draft panel"], ["guide", "Open the hero guides"], ["mute", "Mute or unmute the voice"], ["toggle", "Hide or show the overlay"]];
+  ["draft", "Show or hide the draft panel"], ["guide", "Show or hide the coming-up notes"], ["mute", "Mute or unmute the voice"], ["toggle", "Hide or show the overlay"]];
 let keysSent = "";
 function applyHotkeys(keys) {
   if (!keys) return;
@@ -342,7 +351,7 @@ function applySettings() {
     const el = document.getElementById(id); if (document.activeElement !== el) el.value = v;
     document.getElementById(out).textContent = Math.round(v * 100) + "%";
   }
-  document.getElementById("unlock").checked = !!set.unlock; document.getElementById("voice").checked = set.voice !== false;
+  document.getElementById("unlock").checked = !!set.unlock; document.getElementById("voice").checked = set.voice !== false; document.getElementById("feedon").checked = set.feed !== false;
   muted = set.voice === false;
 }
 window.setInteract = (on) => { interact = !!on; applySettings(); if (!interact) { closeItemMenu(); document.getElementById("picker").classList.remove("open"); document.getElementById("guide").classList.remove("open"); setClickable(false); } };
@@ -351,6 +360,7 @@ document.getElementById("scale").oninput = (e) => saveSetting({ scale: Number(e.
 document.getElementById("opacity").oninput = (e) => saveSetting({ opacity: Number(e.target.value) });
 document.getElementById("unlock").onchange = (e) => saveSetting({ unlock: e.target.checked });
 document.getElementById("voice").onchange = (e) => saveSetting({ voice: e.target.checked });
+document.getElementById("feedon").onchange = (e) => saveSetting({ feed: e.target.checked });
 document.getElementById("rebind").onclick = () => window.overlayShell && window.overlayShell.openSettings && window.overlayShell.openSettings();
 document.getElementById("lock").onclick = () => { if (window.overlayShell) window.overlayShell.setInteract(false); window.setInteract(false); };
 
@@ -364,6 +374,11 @@ function render() {
   if (!live) return;
   for (const c of (st.cooldowns || []).slice(0, 4)) strip.append(chip((c.ult ? "ult " : "") + (c.seconds ? "" : "ready"), c.label, c.seconds ? fmt(c.seconds) : "ready", skillIcon(c.name)));
   if (st.buyback != null) strip.append(chip(st.buyback <= 0 ? "ready" : "soon", "Buyback", st.buyback <= 0 ? "ready" : st.buyback + " short"));
+  const feed = document.getElementById("feed"); feed.innerHTML = "";
+  if (!st.settings || st.settings.feed !== false) for (const u of st.upcoming || []) {
+    const d = document.createElement("div"), b = document.createElement("b"); d.className = "fline " + u.kind + (u.said ? " now" : "");
+    b.textContent = fmt(u.t); d.append(b, u.short); d.title = u.short; feed.append(d);
+  }
   for (const g of st.timers || []) strip.append(chip(g.left <= 30 ? "soon" : "", g.label, fmt(g.left)));
   if (st.build && st.build.items.length) {     // usual build for this hero and role; the next item shows the gold still needed
     const row = document.createElement("div"); row.id = "build"; row.title = `Usual build in ${st.build.games} high-level games`;
@@ -380,15 +395,15 @@ function render() {
   if (up.length && strip.children.length) { const s = document.createElement("div"); s.className = "sep"; strip.append(s); }
   for (const { r, at } of up) strip.append(chip(at - st.clock <= r.lead ? "soon" : "", r.text.split(". ")[0].replace(" at {at}", "").replace("{at}", fmt(at)), fmt(at - st.clock)));
 }
-function toast(text, kind) {
-  const t = document.getElementById("toast"); t.textContent = text; t.className = "on" + (kind === "tip" ? " tip" : "");
+function toast(text, kind, short) {
+  const t = document.getElementById("toast"); t.textContent = short || text;   // one line on screen; the full sentence is spoken t.className = "on" + (kind === "tip" ? " tip" : "");
   hideAt = Date.now() + (kind === "tip" ? 9000 : 6000); setTimeout(() => { if (Date.now() >= hideAt) t.classList.remove("on"); }, hideAt - Date.now() + 50);
   if (q.get("voice") !== "0" && !muted && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(text.replace(/(\d+):00/g, "$1 minutes")); u.rate = 1.05; speechSynthesis.speak(u); }
 }
 function load() { fetch("/api/state").then((r) => r.json()).then((j) => { rules = j.rules; st = j.status; render(); }).catch(() => setTimeout(load, 2000)); }
 function connect() {
   const es = new EventSource("/events");
-  es.onmessage = (m) => { const j = JSON.parse(m.data); if (j.type === "status") { st = j.data; render(); } else if (j.type === "alert") toast(j.data.text, j.data.kind); };
+  es.onmessage = (m) => { const j = JSON.parse(m.data); if (j.type === "status") { st = j.data; render(); } else if (j.type === "alert") toast(j.data.text, j.data.kind, j.data.short); };
   es.onerror = () => { st.connected = false; render(); };
 }
 load(); connect();

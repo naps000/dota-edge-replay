@@ -121,7 +121,7 @@ else app.whenReady().then(async () => {
     mute: () => js("toggleMute()"),
     enemies: () => { setInteract(true); js("openPicker()"); },
     draft: () => { draftOpen = !draftOpen; post("/api/draft", { open: draftOpen }); },   // manual draft panel
-    guide: () => { setInteract(true); js("openGuide(true)"); },
+    guide: () => js("toggleFeed()"),                                     // the one-line coming-up notes
     roshan: () => post("/api/cast", { roshan: true }),
     tormentor: () => post("/api/cast", { tormentor: true }),
   };

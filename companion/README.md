@@ -180,9 +180,13 @@ Besides fixed reminders, the companion gives short situational tips (blue "Tip" 
 Rebuild the item data with `python3 pipeline/builds.py` (writes `builds.json`).
 
 ### Hero guides (all 127 heroes)
-`Ctrl+Alt+G`, or the **Guide** button, opens a panel with the guides that matter in this match: **playing** your hero,
-**against** each enemy (in the position shown on its badge) and **with** each ally you entered in the draft panel.
-The same guides are on the site under Heroes.
+In a match the guide is delivered **one line at a time, when it matters**. A small "coming up" list at the top left shows
+the next five notes for this match, soonest first, each with the usual time of its event: red for an enemy, green for an
+ally, gold for your own hero ("7:23  Batrider: level 6 ~5:48, first Flaming Lasso ~7:23"). When a note's moment comes
+it pops up as that same single line and the full sentence is spoken. `Ctrl+Alt+G` hides or shows the list.
+
+The complete guide (**playing** your hero, **against** each enemy in its badge position, **with** each ally) is still
+available as a panel from **Full guides** when the overlay is unlocked, and on the site under Heroes.
 
 `python3 pipeline/guides.py` writes them (`guides.json`): for every hero and position with data, lines on strength this
 patch, lane results, last-hit medians, early level spike, ganks, level 6 and how the ultimate is used, item timings and
