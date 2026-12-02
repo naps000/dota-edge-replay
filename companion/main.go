@@ -134,8 +134,9 @@ type server struct {
 	draft       Draft
 	allies      []string // teammates' heroes, clicked in during the draft
 	bans        []string
-	want        string // the hero the player intends to pick
-	draftOpen   bool   // draft panel forced open with the hotkey
+	want        string    // the hero the player intends to pick
+	draftOpen   bool      // draft panel forced open with the hotkey
+	draftSince  time.Time // when hero selection began
 	guides      map[string]Guide
 	match       string
 	subs        map[chan []byte]bool
@@ -632,6 +633,7 @@ func (s *server) draftView() map[string]any {
 	phase := strings.TrimPrefix(s.state, "DOTA_GAMERULES_STATE_")
 	return map[string]any{
 		"active": s.draftOpen || phase == "HERO_SELECTION" || phase == "STRATEGY_TIME",
+		"phase":  phase, "elapsed": int(time.Since(s.draftSince).Seconds()),
 		"allies": s.allies, "enemies": s.enemies, "bans": s.bans, "want": s.want,
 		"suggest": map[string]any{"bans": top(bans), "picks": top(picks)}, "matches": d.Matches,
 	}
@@ -770,7 +772,7 @@ func (s *server) publish(kind string, v any) {
 
 func (s *server) status() map[string]any {
 	return map[string]any{
-		"clock": s.clock, "state": s.state, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
+		"clock": s.clock, "state": s.state, "match": s.match, "hero": s.hero, "role": s.cfg.Role, "cooldowns": s.cds, "enemies": s.enemyView(), "timers": s.globalTimers(),
 		"settings": map[string]any{"scale": s.cfg.Scale, "opacity": s.cfg.Opacity, "unlock": s.cfg.Unlock, "voice": s.cfg.Voice == nil || *s.cfg.Voice, "feed": s.cfg.Feed == nil || *s.cfg.Feed, "hotkeys": s.cfg.Hotkeys},
 		"upcoming": s.engine.Upcoming(s.hero, 5, func(cat string) bool { return s.cfg.Level == "notes" || s.allowed(cat) }),
 		"guidance": map[string]any{"level": s.cfg.Level, "cats": s.cfg.Cats, "categories": Categories},
@@ -797,12 +799,18 @@ func (s *server) handle(snap *Snapshot) {
 		s.roleSet, s.announced, s.owned = false, map[string]bool{}, nil
 		s.match = snap.Map.MatchID
 	}
+	if snap.Map.GameState == "DOTA_GAMERULES_STATE_HERO_SELECTION" && s.state != snap.Map.GameState {
+		s.draftSince = time.Now() // hero selection just began: the draft panel times its steps from here
+	}
 	s.clock, s.state = snap.Map.Clock, snap.Map.GameState
 	if s.state == "DOTA_GAMERULES_STATE_PRE_GAME" || s.state == "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS" {
 		s.draftOpen = false // the match has started: back to the in-game overlay
 	}
 	if snap.Hero != nil {
 		s.hero = snap.Hero.Name
+		if h := strings.TrimPrefix(s.hero, "npc_dota_hero_"); h != "" && (strings.HasSuffix(s.state, "STRATEGY_TIME") || strings.HasSuffix(s.state, "HERO_SELECTION")) {
+			s.want = h // the game reports the hero the player locked in: no need to click it
+		}
 		// New match: start from the position this hero is usually played in; the player can change it on the overlay.
 		if p, ok := s.engine.Profiles[strings.TrimPrefix(s.hero, "npc_dota_hero_")]; ok && !s.roleSet && p.Position >= 1 {
 			s.roleSet = true

@@ -22,6 +22,11 @@ To remove it, delete `game/dota/cfg/gamestate_integration/gamestate_integration_
 reminders appear as one small line of text in the lower right that fades after six seconds, and a small strip on the right shows your ultimate and big-item
 cooldowns and the next timers. It appears when a match starts and is invisible in the menus.
 
+**No hotkeys needed for a normal game.** During hero selection the draft panel is open and clickable by itself and
+walks through ranked All Pick in three steps: bans, enemy picks, then a last check in strategy time. When the game
+starts the overlay locks, so clicks go to Dota. If fewer than five enemy heroes were entered, a hero picker opens
+once; it closes and locks by itself after the fifth hero, or on Skip. The hero you lock in is read from the game.
+
 1. Unzip the overlay and run `DOTA EDGE Overlay.exe`. It starts the companion for you and lives in the system tray.
 2. Add `-gamestateintegration` to Dota 2's launch options (see above) and set Dota's display mode to **Borderless Window**
    (exclusive fullscreen hides every other window).

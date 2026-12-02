@@ -382,3 +382,17 @@ func TestBuildSuggestsOnlyOnePairOfBoots(t *testing.T) {
 		t.Fatalf("wearing Guardian Greaves: want no other boots, got %v", got)
 	}
 }
+
+// The overlay page is one file of inline script. A careless edit once removed the code that lets the window
+// take clicks; this keeps the pieces every button depends on from disappearing unnoticed.
+func TestOverlayPageKeepsItsClickCode(t *testing.T) {
+	page := string(overlayHTML)
+	for _, need := range []string{
+		"const setClickable =", `addEventListener("mousemove"`, "function finishPicker()", "async function openPicker()",
+		"function drawGuide()", "async function renderDraft()", "function draftStep(", "window.setInteract =", "function toast(",
+	} {
+		if !strings.Contains(page, need) {
+			t.Errorf("overlay.html lost %q", need)
+		}
+	}
+}

@@ -44,14 +44,15 @@ export default function Overlay() {
           and then lives in the system tray.</li>
         <li>In Steam: right-click Dota 2 → Properties → Launch Options → add <code>-gamestateintegration</code>. Restart Dota.</li>
         <li>In Dota&apos;s video settings choose <b>Borderless Window</b>. In exclusive fullscreen no other window can appear over the game.</li>
-        <li>Play. The overlay shows a draft panel during hero selection and switches to the in-game display at the horn.</li>
+        <li>Play. No hotkeys are needed: the draft panel is open and clickable during hero selection, and the overlay locks by itself when the game starts so your clicks go to Dota.</li>
       </ol>
       <p>To see it without Dota, start it as <code>&quot;DOTA EDGE Overlay.exe&quot; --simulate</code>.</p>
 
       <h2>During the draft</h2>
       <img className="shot" src="/overlay/draft.webp" alt="The draft panel: hero grid with picks marked, suggested bans and suggested picks" loading="lazy" />
       <ul>
-        <li>The game does not send the draft to a player, so you feed it: choose Enemy pick, Ally pick, Banned or My hero, then click heroes.</li>
+        <li>The game does not send the draft to a player, so you click it in. The panel follows ranked All Pick in three steps: bans, enemy picks, then a last check in strategy time. Your own hero is read from the game.</li>
+        <li>If the game starts before all five enemies are entered, a hero picker opens once. It closes and locks after the fifth hero, or when you press Skip.</li>
         <li><b>Ban suggestions</b>: the strongest heroes this patch, then heroes that counter the hero you mark as yours.</li>
         <li><b>Pick suggestions</b> for your position, from win rate, advantage against the enemy picks and synergy with allies.</li>
         <li>The enemies you enter carry into the match automatically.</li>

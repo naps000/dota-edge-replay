@@ -29,6 +29,8 @@
   #draft { position: absolute; right: 14px; top: 6%; width: 500px; max-height: 90%; overflow: auto; padding: 12px; display: none; font-weight: 500; font-size: 12px;
     background: rgba(10,12,15,.93); border: 1px solid #2f3843; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   #hud.draft #draft { display: block; }
+  #dstep { margin: 0 0 8px; padding: 7px 10px; border-left: 3px solid #45c8ff; background: rgba(69,200,255,.1); border-radius: 0 6px 6px 0; font-size: 14px; font-weight: 600; } #dstep:empty { display: none; }
+  #dstep small { display: block; font-weight: 500; font-size: 11.5px; color: #aab4c0; }
   #draft h2 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
   #draft h2 small { font-weight: 500; color: #8b939d; font-size: 11px; }
   #dtabs { display: flex; gap: 4px; margin-bottom: 6px; }
@@ -146,6 +148,7 @@
   </div>
   <div id="draft" class="clickable always">
     <h2><span>Draft <small id="dsub"></small></span><span id="drole"></span></h2>
+    <div id="dstep"></div>
     <div id="dtabs"><button data-m="enemy">Enemy pick</button><button data-m="ally">Ally pick</button><button data-m="ban">Banned</button><button data-m="want">My hero</button><button id="dreset">Clear</button><button id="dguide" style="flex:0 0 58px">Guide</button></div>
     <div id="dgrid"></div>
     <div class="dcols"><div><h3>Suggested bans</h3><div id="sbans"></div></div><div><h3 id="spt">Suggested picks</h3><div id="spicks"></div></div></div>
@@ -245,15 +248,51 @@ async function openPicker() {
     b.onclick = () => {
       if (picked.includes(key)) picked = picked.filter((x) => x !== key); else if (picked.length < 5) picked.push(key);
       b.className = picked.includes(key) ? "on" : "";
-      document.getElementById("picktitle").textContent = `Pick the five enemy heroes (${picked.length}/5)`;
+      document.getElementById("picktitle").textContent = `${autoPick ? "Game started: click" : "Pick"} the five enemy heroes (${picked.length}/5)`;
+      if (autoPick && picked.length === 5) finishPicker();   // all five entered: save and lock by itself
     };
     grid.append(b);
   }
-  document.getElementById("picktitle").textContent = `Pick the five enemy heroes (${picked.length}/5)`;
+  document.getElementById("picktitle").textContent = `${autoPick ? "Game started: click" : "Pick"} the five enemy heroes (${picked.length}/5)`;
+  document.getElementById("pickdone").textContent = autoPick ? "Skip" : "Done";
   document.getElementById("picker").classList.add("open");
 }
 window.openPicker = openPicker;
 window.toggleMute = () => { muted = !muted; saveSetting({ voice: !muted }); if (muted && "speechSynthesis" in window) speechSynthesis.cancel(); show(muted ? "Voice muted" : "Voice on"); };
+// Save the enemy picks and close. If the picker opened by itself at game start, the overlay locks again.
+let autoPick = false, askedFor = "";
+function finishPicker() {
+  document.getElementById("picker").classList.remove("open"); post("/api/enemies", { heroes: picked }); setClickable(false);
+  if (autoPick) { autoPick = false; if (window.overlayShell) window.overlayShell.setInteract(false); window.setInteract(false); }
+}
+document.getElementById("pickdone").onclick = finishPicker;
+// In the desktop overlay the window ignores the mouse except while the cursor is over a .clickable element.
+const setClickable = (on) => window.overlayShell && window.overlayShell.setClickable(on);
+addEventListener("mousemove", (e) => {
+  // locked: never take the mouse from the game, except on the draft panel, which is always clickable
+  const allowed = interact || (st.settings && st.settings.unlock) || (e.target.closest && e.target.closest(".always"));
+  setClickable(!!(allowed && e.target.closest && e.target.closest(".clickable")));
+});
+
+// ---- hero guides ----
+let guideData = [], guideIdx = 0;
+const KIND = { playing: "Playing", against: "Against", with: "With" };
+function drawGuide() {
+  const tabs = document.getElementById("gtabs"), lines = document.getElementById("glines"); tabs.innerHTML = ""; lines.innerHTML = "";
+  if (!guideData.length) { lines.innerHTML = "<li>No heroes yet. Pick your hero, or click in the enemy and ally picks in the draft panel.</li>"; return; }
+  guideIdx = Math.min(guideIdx, guideData.length - 1);
+  guideData.forEach((g, i) => {
+    const b = document.createElement("button"); b.className = g.kind + (i === guideIdx ? " on" : ""); b.append(heroIcon(g.hero), `${KIND[g.kind]} ${g.name}`);
+    b.onclick = () => { guideIdx = i; drawGuide(); }; tabs.append(b);
+  });
+  const g = guideData[guideIdx];
+  document.getElementById("gsub").textContent = `${KIND[g.kind].toLowerCase()} ${g.name} as ${ROLE[g.role]}`;
+  for (const text of g.lines || []) {
+    const li = document.createElement("li"), cut = text.indexOf(": ");
+    if (cut > 0 && cut < 28) { const b = document.createElement("b"); b.textContent = text.slice(0, cut + 1); li.append(b, text.slice(cut + 1)); } else li.textContent = text;
+    lines.append(li);
+  }
+}
 window.toggleFeed = () => saveSetting({ feed: !(st.settings && st.settings.feed !== false) });
 window.openGuide = async (force) => {
   const el = document.getElementById("guide"), open = force === true ? true : !el.classList.contains("open");
@@ -265,7 +304,14 @@ window.openGuide = async (force) => {
 document.getElementById("gclose").onclick = () => document.getElementById("guide").classList.remove("open");
 
 // ---- draft mode: click in picks and bans, get ban and pick suggestions; hides itself when the match starts ----
-let draftMode = "enemy", draftBuilt = false;
+let draftMode = "enemy", draftBuilt = false, stepSeen = "";
+const BAN_SECONDS = 15;   // ranked All Pick opens with a short ban phase; the tabs still work at any time
+// Which step of ranked All Pick the draft is in, from the game's own state and the time since hero selection began.
+function draftStep(d) {
+  if (d.phase === "STRATEGY_TIME") return "last";
+  if (d.phase === "HERO_SELECTION") return d.elapsed < BAN_SECONDS ? "ban" : "pick";
+  return "";
+}
 async function renderDraft() {
   const d = st.draft, hud = document.getElementById("hud");
   hud.classList.toggle("draft", !!(d && d.active));
@@ -284,6 +330,13 @@ async function renderDraft() {
     document.getElementById("dreset").onclick = () => post("/api/draft", { reset: true });
     document.getElementById("dguide").onclick = () => openGuide(true);
   }
+  const step = draftStep(d), nEnemy = (d.enemies || []).length;
+  if (step !== stepSeen) { stepSeen = step; if (step === "ban") draftMode = "ban"; else if (step) draftMode = "enemy"; }   // switch tab once per step
+  const head = document.getElementById("dstep"); head.innerHTML = "";
+  const [title, sub] = { ban: ["Step 1 of 3 · Bans", "Click the heroes that get banned. Suggestions are below."],
+    pick: [`Step 2 of 3 · Enemy picks (${nEnemy}/5)`, "Click each enemy hero as it shows up. Use the Ally pick tab for your team."],
+    last: [nEnemy < 5 ? `Step 3 of 3 · Finish the enemy picks (${nEnemy}/5)` : "Step 3 of 3 · All five enemies entered", "The overlay locks by itself when the game starts."] }[step] || [];
+  if (title) { const sm = document.createElement("small"); sm.textContent = sub; head.append(title, sm); }
   for (const t of document.querySelectorAll("#dtabs button[data-m]")) t.className = t.dataset.m === draftMode ? "on" : "";
   const cls = {}; for (const h of d.enemies || []) cls[h] = "enemy"; for (const h of d.allies || []) cls[h] = "ally"; for (const h of d.bans || []) cls[h] = "ban"; if (d.want) cls[d.want] = "want";
   for (const b of grid.children) b.className = cls[b.dataset.hero] || "";
@@ -363,6 +416,11 @@ function render() {
   applySettings();
   renderDraft();
   const live = st.connected && /IN_PROGRESS|PRE_GAME/.test(st.state);
+  // Game started without all five enemies entered: ask once per match, then lock again when they are in (or skipped).
+  if (inShell && live && st.match && askedFor !== st.match && !(st.draft && st.draft.active)) {
+    askedFor = st.match;
+    if ((st.enemies || []).length < 5) { autoPick = true; openPicker(); }
+  }
   document.getElementById("hud").classList.toggle("live", live);
   const strip = document.getElementById("strip"); strip.innerHTML = "";
   renderEnemies(live);
