@@ -5,7 +5,7 @@
 # (or falls back to ReDota's public HTTPS proxy). Valve keeps replays for about 1-2 weeks.
 # Output goes to public/$VITE_ASSET_BASE (git-ignored): m/<id>.dat, icons, models/<hero>.glb, m/index.json.
 set -euo pipefail
-id=${1:?match id}; focus=${2:-76561198091132926}
+id=${1:?match id}; focus=${2:-0}   # no default account: pass your own steam id64 to mark your hero
 here=$(cd "$(dirname "$0")" && pwd); app=$(dirname "$here"); repo=$(dirname "$app")
 base=$(grep -E '^VITE_ASSET_BASE=' "$app/.env.local" | cut -d= -f2)
 out="$app/public$base"; work="${WORK:-$app/.work}"; mkdir -p "$out/m" "$out/icons" "$out/models" "$work"

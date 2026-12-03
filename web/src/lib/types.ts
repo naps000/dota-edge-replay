@@ -35,14 +35,15 @@ export interface Ward {
 
 export interface GameEvent {
   t: number;
-  type: string; // kill | building_kill | roshan_kill | roshan_spawn | aegis_* | tormentor_* | purchase | ability | item_use | deward
+  type: string; // kill | building_kill | roshan_kill | roshan_spawn | aegis_* | tormentor_* | purchase | ability | item_use | deward | invis | tree_cut | tree_grow
   hero: number;
   target: number;
   name?: string;
   team?: number;
-  x?: number;
+  x?: number;   // kills: where the victim died. Casts (newer replays): the point or hero it was aimed at
   y?: number;
   extra?: string;
+  t1?: number;  // interval events (invis): when it ended
 }
 
 export interface InvChange {

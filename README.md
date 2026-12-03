@@ -43,6 +43,18 @@ site for AI assistants. Player profiles and bare scoreboards are marked noindex.
 Two optional settings on the Vercel project: `GOOGLE_SITE_VERIFICATION` (Search Console ownership) and
 `NEXT_PUBLIC_GA_ID` (a Google Analytics `G-…` id; no tag is loaded without it).
 
+## 2D and 3D replay views
+Every replay page has a 2D / 3D switch. The 3D view (three.js, downloaded only when opened) drapes the map backdrop
+over the real ground levels and shows trees, buildings, creeps, wards and the ten heroes with the same clock,
+selection, follow camera and vision setting as the 2D map. Shapes are simple stand-ins of our own and hero portraits
+are ordinary page images, so **no game models or textures are hosted on the site**; `web/public/maps/7.42/world.json`
+holds only ground levels and tree coordinates.
+
+Vision in both views is a line of sight: blocked by higher ground and by standing trees. Replays parsed from now on
+also carry where each spell was aimed, every hero's time under smoke or invisibility, and trees being cut and
+regrowing, so those show exactly; older replays fall back to estimates. The phone-first viewer the 3D view grew out
+of lives in `mobile/`; see `docs/HANDOFF-3d-into-dota-edge.md`.
+
 ## Checking the replay explanations
 The "Why?" cards in the replay viewer (smokes, fights, Roshan, Tormentor, a support covering a core) are worked out
 from each replay, so they are checked against all of them, not a few examples:

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"math/bits"
 	"os"
 	"sort"
 	"strings"
@@ -148,9 +149,22 @@ type Event struct {
 	X      float64 `json:"x,omitempty"`
 	Y      float64 `json:"y,omitempty"`
 	Extra  string  `json:"extra,omitempty"`
+	T1     float64 `json:"t1,omitempty"` // interval events (invisibility): when it ended
 	raw    float64
 	useRaw bool
+	t1Set  bool
 }
+
+// A cast order as the players' clients sent it: which ability, and where or at whom it was aimed.
+type castOrder struct {
+	tick    uint32
+	ability string
+	x, y    float64
+	ground  bool // aimed at a point on the ground, not at a unit
+}
+
+// Modifiers that hide a hero but that the combat log does not flag as invisibility.
+var alsoInvisible = map[string]bool{"modifier_item_glimmer_cape_fade": true}
 
 type InvChange struct {
 	T     float64  `json:"t"`
@@ -192,6 +206,11 @@ func main() {
 		openTrack   = map[int32]*creepTrack{} // entity index -> track being extended
 		lastXY      = map[int][2]float64{}    // hero slot -> last known position
 		lastYaw     = map[int]float64{}       // hero slot -> last known facing (degrees)
+		killSeries  = map[int][]int32{}       // hero slot -> scoreboard kills at every hero sample
+		lastOrder   = map[int]*castOrder{}    // hero slot -> the last cast order it was given
+		openInvis   = map[string]*Event{}     // "slot|modifier" -> invisibility interval still running
+		treeState   = map[int]uint64{}        // word index -> standing-tree bits
+		treeTick    uint32
 		creepRaw    []float64
 		unitTypes   []string
 		unitTypeIdx = map[string]int{}
@@ -286,6 +305,15 @@ func main() {
 		return -1
 	}
 	addEvent := func(e *Event) { events = append(events, e) }
+	// index of a hero's row in the player resource: the compact player id (0..9)
+	prIndex := func(h *Hero) int32 {
+		for _, o := range heroes {
+			if o.PlayerID%2 != 0 || o.PlayerID > 18 {
+				return h.PlayerID
+			}
+		}
+		return h.PlayerID / 2
+	}
 
 	resolveHeroes := func() {
 		if pr == nil || len(heroes) == 10 {
@@ -411,6 +439,11 @@ func main() {
 			s.LH = append(s.LH, z(lh))
 			s.DN = append(s.DN, z(dn))
 			s.Yaw = append(s.Yaw, z(lastYaw[i]))
+			if pr != nil {
+				killSeries[i] = append(killSeries[i], z(num(pr, fmt.Sprintf("m_vecPlayerTeamData.%04d.m_iKills", prIndex(h)))))
+			} else {
+				killSeries[i] = append(killSeries[i], 0)
+			}
 			// inventory
 			if e != nil {
 				items := make([]string, 12)
@@ -485,6 +518,32 @@ func main() {
 			}
 		case cn == "CDOTA_PlayerResource":
 			pr = e
+		case cn == "CDOTA_DataSpectator":
+			// World trees as the spectator sees them (each team has its own copy, limited by fog): one bit per tree,
+			// 1 = standing. Checked once a second; a tree that falls or regrows becomes an
+			// event carrying the game's own tree number (the map's tree list in that order turns it into a position).
+			if p.Tick-treeTick >= ticksPerSec {
+				treeTick = p.Tick
+				for w := 0; w < 256; w++ {
+					v, ok := e.Get(fmt.Sprintf("m_bWorldTreeState.%04d", w)).(uint64)
+					if !ok {
+						continue
+					}
+					old, seen := treeState[w]
+					treeState[w] = v
+					if diff := old ^ v; seen && diff != 0 && bits.OnesCount64(diff) <= 16 { // more at once is the map being set up
+						for b := 0; b < 64; b++ {
+							if diff&(1<<uint(b)) != 0 {
+								typ := "tree_cut"
+								if v&(1<<uint(b)) != 0 {
+									typ = "tree_grow"
+								}
+								addEvent(&Event{Type: typ, Hero: -1, Target: -1, Name: fmt.Sprint(w*64 + b), raw: rawTime(), useRaw: true})
+							}
+						}
+					}
+				}
+			}
 		case cn == "CDOTA_DataRadiant":
 			dataTeam[2] = e
 		case cn == "CDOTA_DataDire":
@@ -610,6 +669,30 @@ func main() {
 		return nil
 	})
 
+	// Cast orders carry what the combat log leaves out: the point on the ground a spell or item was aimed at.
+	p.Callbacks.OnCDOTAUserMsg_SpectatorPlayerUnitOrders(func(m *dota.CDOTAUserMsg_SpectatorPlayerUnitOrders) error {
+		const castPosition, castTarget, castTargetTree = 5, 6, 7
+		ot := m.GetOrderType()
+		if ot != castPosition && ot != castTarget && ot != castTargetTree {
+			return nil
+		}
+		ae := p.FindEntity(m.GetAbilityId())
+		if ae == nil {
+			return nil
+		}
+		o := &castOrder{tick: p.Tick, ability: strings.TrimPrefix(entName(ae), "item_"), ground: ot == castPosition}
+		if pos := m.GetPosition(); pos != nil && ot == castPosition {
+			o.x, o.y = float64(pos.GetX()), float64(pos.GetY())
+		} else if te := p.FindEntity(m.GetTargetIndex()); te != nil {
+			o.x, o.y, _ = worldXY(te)
+		}
+		for _, u := range m.GetUnits() {
+			if h, ok := heroByEnt[u]; ok {
+				lastOrder[h.Slot] = o
+			}
+		}
+		return nil
+	})
 	p.Callbacks.OnCMsgDOTACombatLogEntry(func(m *dota.CMsgDOTACombatLogEntry) error {
 		ts := float64(m.GetTimestamp())
 		if ts > 0 && len(offsets) < 50 {
@@ -679,7 +762,42 @@ func main() {
 			if lvl := m.GetAbilityLevel(); lvl > 0 && typ == "ability" {
 				ev.Extra = fmt.Sprintf("lvl=%d", lvl)
 			}
+			// where it landed: the point of the matching cast order (given up to 10 s earlier: walking into range
+			// and the cast animation come between the order and the cast), else the target hero's position
+			if o := lastOrder[s]; o != nil && o.ability == ev.Name && p.Tick-o.tick <= 10*ticksPerSec && (o.x != 0 || o.y != 0) {
+				ev.X, ev.Y = math.Round(o.x), math.Round(o.y)
+				if o.ground {
+					ev.Extra = strings.TrimPrefix(ev.Extra+";ground", ";")
+				}
+			} else if th, ok := heroByName[clName(m.GetTargetName())]; ok && th.Slot != s {
+				if te := p.FindEntity(th.entIdx); te != nil {
+					if x, y, ok := worldXY(te); ok {
+						ev.X, ev.Y = math.Round(x), math.Round(y)
+					}
+				}
+			}
 			addEvent(ev)
+		case dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_MODIFIER_ADD, dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_MODIFIER_REMOVE:
+			// Invisibility as the game itself flags it (smoke, runes, items, abilities): one interval per hero and modifier.
+			mod := clName(m.GetInflictorName())
+			if !m.GetIsTargetHero() || m.GetIsTargetIllusion() || !(m.GetInvisibilityModifier() || alsoInvisible[mod]) {
+				return nil
+			}
+			s := slotOf(clName(m.GetTargetName()))
+			if s < 0 {
+				return nil
+			}
+			key := fmt.Sprintf("%d|%s", s, mod)
+			if m.GetType() == dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_MODIFIER_ADD {
+				if openInvis[key] == nil {
+					ev := &Event{T: ts, Type: "invis", Hero: s, Target: -1, Name: strings.TrimPrefix(mod, "modifier_")}
+					openInvis[key] = ev
+					addEvent(ev)
+				}
+			} else if ev := openInvis[key]; ev != nil {
+				ev.T1, ev.t1Set = ts, true
+				delete(openInvis, key)
+			}
 		}
 		return nil
 	})
@@ -773,12 +891,54 @@ func main() {
 			}
 		}
 	}
+	// Kills the log gives to a tower, creep or neutral: the scoreboard still credits a hero when one earned it.
+	// Find the enemy whose kill count went up without a kill of their own in the log around that moment.
+	killsAt := func(slot int, raw float64) int32 {
+		ks := killSeries[slot]
+		i := sort.SearchFloat64s(frameRaw, raw)
+		if i >= len(ks) {
+			i = len(ks) - 1
+		}
+		if i < 0 {
+			return 0
+		}
+		return ks[i]
+	}
+	for _, e := range events {
+		if e.Type != "kill" || e.Hero >= 0 || e.Target < 0 || strings.Contains(e.Extra, "reincarnated") {
+			continue
+		}
+		raw := e.T - off // combat-log time -> the replay's own clock
+		for _, h := range heroes {
+			if h.Team == heroes[e.Target].Team {
+				continue
+			}
+			gained := killsAt(h.Slot, raw+1.5) - killsAt(h.Slot, raw-1.5)
+			for _, o := range events { // minus the kills the log already gave this hero in the same window
+				if o.Type == "kill" && o.Hero == h.Slot && math.Abs(o.T-e.T) <= 1.5 && !strings.Contains(o.Extra, "reincarnated") {
+					gained--
+				}
+			}
+			if gained > 0 {
+				e.Hero = h.Slot
+				e.Extra = strings.TrimPrefix(e.Extra+";credited", ";")
+				break
+			}
+		}
+	}
 	// events -> game clock
 	for _, e := range events {
 		if e.useRaw {
 			e.T = clock(e.raw)
 		} else {
 			e.T = r1(e.T - gameStart)
+		}
+		if e.Type == "invis" {
+			if e.t1Set {
+				e.T1 = r1(e.T1 - gameStart)
+			} else {
+				e.T1 = endT // still running when the game ended
+			}
 		}
 	}
 	sort.SliceStable(events, func(a, b int) bool { return events[a].T < events[b].T })

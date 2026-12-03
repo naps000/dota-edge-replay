@@ -10,6 +10,11 @@ import { findFights, findSmokes, heroTimeline, isNight, keyMoments, type Fight, 
 import { explainMoments } from "@/lib/explain";
 import Link from "next/link";
 import MatchStats from "@/components/MatchStats";
+import dynamic from "next/dynamic";
+import { type Vision as VisionGrid, type World, type TreeLog, computeVision, invisibleAt, loadWorld, newVision, revealed, seenAt, treeLog, treesDown } from "@/lib/world";
+
+// The 3D view and three.js are fetched only when someone switches to 3D.
+const View3D = dynamic(() => import("@/components/View3D"), { ssr: false, loading: () => <div className="view3d loading"><span className="spin" /> Loading the 3D view…</div> });
 
 // A timed guide note for one of the ten heroes: [usual time, kind, one line].
 export type Insight = [number, string, string];
@@ -53,6 +58,13 @@ function buildingLabel(n: string): string {
   return n.replace(/^(npc_)?dota_/, "").replace("goodguys", "Radiant").replace("badguys", "Dire").replace("good_", "Radiant ").replace("bad_", "Dire ").replace(/_/g, " ");
 }
 
+// first index whose time is at or after t (events in time order)
+function lowerBound(list: { t: number }[], t: number): number {
+  let lo = 0, hi = list.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].t < t) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+
 function describe(e: GameEvent, d: MatchData): string {
   const hn = (s: number) => (s >= 0 ? heroShort(d.heroes[s].name) : "");
   switch (e.type) {
@@ -85,6 +97,10 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
   const [speed, setSpeed] = useState(8);
   const [layers, setLayers] = useState<Record<LayerKey, boolean>>({ backdrop: true, objectives: true, camps: true, creeps: true, wards: true, smokes: true, trails: true, labels: false });
   const [copied, setCopied] = useState(false);
+  const [mode, setMode] = useState<"2d" | "3d">("2d");
+  // ground levels and trees of the map: sharper vision in 2D, and the terrain of the 3D view
+  const [world, setWorld] = useState<World | null>(null);
+  const worldRef = useRef<{ world: World; vis: VisionGrid; log: TreeLog | null; down: Uint8Array; at: number; team: number; img: HTMLCanvasElement | null } | null>(null);
   const tRef = useRef(0);
   const speedRef = useRef(speed);
   const layersRef = useRef(layers);
@@ -127,11 +143,12 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
     const map = mapForPatch(d.meta.patch);
     d.heroes.forEach((h) => img(heroIcon(h.name), redraw));
     const smokes = findSmokes(d);
+    const casts = d.events.filter((e) => e.type === "ability" && e.hero >= 0);
     // smokes join the feed as their own lines: who went, and how long it held
     const smokeFeed: GameEvent[] = smokes.map((m) => ({ t: m.t, type: "smoke", hero: m.user, target: -1, team: m.team,
       extra: `${m.team === 2 ? "Radiant" : "Dire"} smoke: ${m.heroes.map((h) => heroShort(d.heroes[h.slot].name)).join(", ")} (held about ${Math.round(m.end - m.t)}s)` }));
     return {
-      smokes,
+      smokes, casts,
       vb: viewBounds(d), map,
       nwAdv: advantage(d, "net_worth"), xpAdv: advantage(d, "xp"),
       feed: [...d.events.filter((e) => FEED_TYPES.has(e.type)), ...smokeFeed].sort((a, b) => a.t - b.t),
@@ -143,6 +160,13 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
       backdropImg: map.backdrop ? img(map.backdrop.src, redraw) : null,
     };
   }, [d, redraw]);
+  useEffect(() => {
+    let live = true; worldRef.current = null; setWorld(null);
+    if (d) loadWorld(d.meta.patch).then((w) => { if (!live || !w) return; worldRef.current = { world: w, vis: newVision(w), log: treeLog(d, w), down: new Uint8Array(w.trees.length / 2), at: -1e9, team: 0, img: null }; setWorld(w); redraw(); });
+    return () => { live = false; };
+    // the map data depends on the match's patch only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d?.meta.match_id, d?.meta.patch]);
   const timelineRef = useRef<ReturnType<typeof heroTimeline> | null>(null);
   const fightsRef = useRef<Fight[]>([]);
   const fights = useMemo(() => { const f = d && derived ? findFights(d, derived.kills, derived.nwAdv) : []; fightsRef.current = f; return f; }, [d, derived]);
@@ -331,30 +355,64 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
       }
     }
 
-    // vision: darken what the chosen team cannot see. Approximate: flat circles, no trees or high ground.
+    // trees that are cut right now: a bare patch over the painted tree (replays parsed since trees were recorded)
+    const W3 = worldRef.current;
+    if (W3 && W3.log) {
+      treesDown(W3.log, W3.world, t, W3.down);
+      g.fillStyle = "rgba(92,74,48,.9)";
+      for (let i = 0; i < W3.down.length; i++) if (W3.down[i]) { const [px, py] = P(W3.world.trees[i * 2], W3.world.trees[i * 2 + 1]); g.beginPath(); g.arc(px, py, Math.max(1.5, 52 * k), 0, 7); g.fill(); }
+    }
+
+    // vision: darken what the chosen team cannot see. With the map's ground levels and trees it is a real line of sight
+    // (high ground and standing trees block it); without them it falls back to plain circles.
+    let visNow: VisionGrid | null = null, visTeam = 0;
     if (visionRef.current !== "off") {
       const team = visionRef.current === "radiant" ? 2 : 3, night = isNight(t);
+      visTeam = team;
       const fog = fogCv.current || (fogCv.current = document.createElement("canvas"));
       if (fog.width !== cv.width) { fog.width = cv.width; fog.height = cv.height; }
       const f = fog.getContext("2d")!;
       f.setTransform(dpr, 0, 0, dpr, 0, 0); f.globalCompositeOperation = "source-over"; f.clearRect(0, 0, S, S);
-      f.fillStyle = "rgba(4,6,10,.62)"; f.fillRect(0, 0, S, S);
-      f.globalCompositeOperation = "destination-out"; f.fillStyle = "#000";
-      const see = (x: number, y: number, r: number) => { const [px, py] = P(x, y); f.beginPath(); f.arc(px, py, r * k, 0, 7); f.fill(); };
-      for (const h of d.heroes) { if (h.team !== team) continue; const st = heroAt(d, h.slot, t); if (st.alive) see(st.x, st.y, night ? 800 : 1800); }
-      for (const s of d.static) {
-        if (s.team !== team || (s.death_t != null && t >= s.death_t)) continue;
-        if (s.kind === "tower") see(s.x, s.y, night ? 800 : 1900); else if (s.kind === "ancient" || s.kind === "barracks" || s.kind === "fountain") see(s.x, s.y, 1200);
-      }
-      for (const w of d.wards) { if (w.team === team && w.type === "obs" && t >= w.t0 && (w.t1 == null || t < w.t1)) see(w.x, w.y, WARD.obs); }
-      if (C.t.length) {
-        const si = idxAt(C.t, t);
-        for (const id of C.bySample[si]) {
-          if (C.kind[id] !== (team === 2 ? CreepKind.Radiant : CreepKind.Dire)) continue;
-          const o = C.off[id] + si - C.start[id]; see(C.x[o], C.y[o], 750);
+      if (W3) {
+        if (Math.abs(W3.at - t) > 0.25 || W3.team !== team) {
+          W3.at = t; W3.team = team; computeVision(W3.vis, d, W3.world, W3.log ? W3.down : null, team, t);
+          const im = W3.img || (W3.img = document.createElement("canvas")); im.width = W3.vis.w; im.height = W3.vis.h;
+          const ic = im.getContext("2d")!, px = ic.createImageData(W3.vis.w, W3.vis.h);
+          for (let j = 0; j < W3.vis.h; j++) for (let i = 0; i < W3.vis.w; i++) { const o = ((W3.vis.h - 1 - j) * W3.vis.w + i) * 4; px.data[o] = 4; px.data[o + 1] = 6; px.data[o + 2] = 10; px.data[o + 3] = W3.vis.seen[j * W3.vis.w + i] ? 0 : 165; }
+          ic.putImageData(px, 0, 0);
+        }
+        visNow = W3.vis;
+        const [ax, ay] = P(W3.vis.minX, W3.vis.minY + W3.vis.h * 128), [bx, by] = P(W3.vis.minX + W3.vis.w * 128, W3.vis.minY);
+        f.imageSmoothingEnabled = true; f.drawImage(W3.img!, ax, ay, bx - ax, by - ay);
+      } else {
+        f.fillStyle = "rgba(4,6,10,.62)"; f.fillRect(0, 0, S, S);
+        f.globalCompositeOperation = "destination-out"; f.fillStyle = "#000";
+        const see = (x: number, y: number, r: number) => { const [px, py] = P(x, y); f.beginPath(); f.arc(px, py, r * k, 0, 7); f.fill(); };
+        for (const h of d.heroes) { if (h.team !== team) continue; const st = heroAt(d, h.slot, t); if (st.alive) see(st.x, st.y, night ? 800 : 1800); }
+        for (const s of d.static) {
+          if (s.team !== team || (s.death_t != null && t >= s.death_t)) continue;
+          if (s.kind === "tower") see(s.x, s.y, night ? 800 : 1900); else if (s.kind === "ancient" || s.kind === "barracks" || s.kind === "fountain") see(s.x, s.y, 1200);
+        }
+        for (const w of d.wards) { if (w.team === team && w.type === "obs" && t >= w.t0 && (w.t1 == null || t < w.t1)) see(w.x, w.y, WARD.obs); }
+        if (C.t.length) {
+          const si = idxAt(C.t, t);
+          for (const id of C.bySample[si]) {
+            if (C.kind[id] !== (team === 2 ? CreepKind.Radiant : CreepKind.Dire)) continue;
+            const o = C.off[id] + si - C.start[id]; see(C.x[o], C.y[o], 750);
+          }
         }
       }
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fog, 0, 0); g.restore();
+    }
+
+    // casts: a ring where an ability landed (the aimed point in newer replays, else the target hero or the caster)
+    for (let i = lowerBound(derived.casts, t - 1.5); i < derived.casts.length && derived.casts[i].t <= t; i++) {
+      const e = derived.casts[i], age = (t - e.t) / 1.5, c = heroAt(d, e.hero, e.t), tgt = e.x || e.y ? { x: e.x!, y: e.y! } : e.target >= 0 ? heroAt(d, e.target, e.t) : c;
+      const [px, py] = P(tgt.x, tgt.y), [cx2, cy2] = P(c.x, c.y);
+      g.save(); g.globalAlpha = 0.8 * (1 - age); g.strokeStyle = TEAM_COLOR[d.heroes[e.hero].team] || "#fff"; g.lineWidth = 2;
+      g.beginPath(); g.arc(px, py, Math.max(5, (120 + 180 * age) * k), 0, 7); g.stroke();
+      if (Math.hypot(px - cx2, py - cy2) > 6) { g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(cx2, cy2); g.lineTo(px, py); g.stroke(); }
+      g.restore();
     }
 
     // Smoke of Deceit: a cloud where it was used, then a purple ring that travels with each smoked hero until it breaks
@@ -374,7 +432,9 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
     const states = d.heroes.map((h) => ({ h, st: heroAt(d, h.slot, t) })).sort((a, b) => Number(a.st.alive) - Number(b.st.alive));
     for (const { h, st } of states) {
       const [px, py] = P(st.x, st.y), me = h.slot === d.meta.focus_slot, icon = img(heroIcon(h.name));
-      g.globalAlpha = st.alive ? 1 : 0.3;
+      const how = invisibleAt(d, h.slot, t);
+      const unseen = visTeam !== 0 && h.team !== visTeam && ((visNow ? !seenAt(visNow, st.x, st.y) : false) || (!!how && !revealed(d, h.slot, t, st.x, st.y, how)));
+      g.globalAlpha = !st.alive ? 0.3 : unseen ? 0.32 : 1;
       g.save(); g.beginPath(); g.arc(px, py, HR, 0, 7);
       g.fillStyle = TEAM_COLOR[h.team]; g.fill();
       if (icon.complete && icon.naturalWidth) { g.clip(); g.drawImage(icon, px - HR, py - HR, 2 * HR, 2 * HR); }
@@ -551,7 +611,17 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
     <>
     <div className="viewer">
       <div className="stage" ref={stageRef}>
-        <div className="mapwrap">
+        <div className={`mapwrap ${mode === "3d" ? "is3d" : ""}`}>
+          {mode === "3d" && world && (
+            <View3D d={d} world={world} backdrop={derived.map.backdrop || null} smokes={derived.smokes} getT={() => tRef.current} getSel={() => selRef.current}
+              getFollow={() => followRef.current} getVision={() => visionRef.current} onSelect={(slot) => setSel((cur) => (cur === slot ? null : slot))} />
+          )}
+          {world && (
+            <div className="dim" role="group" aria-label="View">
+              <button aria-pressed={mode === "2d"} onClick={() => setMode("2d")}>2D</button>
+              <button aria-pressed={mode === "3d"} onClick={() => setMode("3d")}>3D</button>
+            </div>
+          )}
           <canvas ref={mapCv} className="map" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp} onDoubleClick={resetView} />
           <details className="layers">
@@ -559,7 +629,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
             {LAYERS.map(([k, label]) => (
               <label key={k}><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} /> {label}</label>
             ))}
-            <label title="What that team could see: heroes, towers, observer wards and lane creeps. Approximate: it ignores trees and high ground.">Vision{" "}
+            <label title="What that team could see: heroes, towers, observer wards and lane creeps, blocked by high ground and standing trees. Enemy heroes it could not see are drawn faint. Spell vision is not modelled.">Vision{" "}
               <select value={vision} onChange={(e) => setVision(e.target.value as Vision)}><option value="off">off</option><option value="radiant">Radiant</option><option value="dire">Dire</option></select></label>
           </details>
         </div>

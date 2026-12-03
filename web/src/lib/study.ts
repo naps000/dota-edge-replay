@@ -63,6 +63,20 @@ export interface Smoke { t: number; user: number; team: number; x: number; y: nu
 // Every Smoke of Deceit used: who was under it and for how long. The replay records the use, not when the smoke
 // broke, so the end is worked out from positions (near an enemy hero or tower) and is approximate.
 export function findSmokes(d: MatchData): Smoke[] {
+  // Newer replays record every hero's time under smoke exactly: group those by team and start time.
+  const exact = d.events.filter((e) => e.type === "invis" && e.name === "smoke_of_deceit" && e.hero >= 0 && d.heroes[e.hero] && (e.t1 ?? e.t) > e.t);
+  if (exact.length) {
+    const groups: Smoke[] = [];
+    for (const e of exact) {
+      const team = d.heroes[e.hero].team, at = heroAt(d, e.hero, e.t);
+      let g = groups.find((m) => m.team === team && e.t - m.t < 50 && e.t >= m.t - 1 && m.heroes.some((h) => { const p = heroAt(d, h.slot, e.t); return Math.hypot(p.x - at.x, p.y - at.y) < 1500; }));
+      if (!g) { const user = d.events.find((u) => u.type === "item_use" && u.name === "smoke_of_deceit" && Math.abs(u.t - e.t) < 2 && u.hero >= 0 && d.heroes[u.hero]?.team === team); g = { t: e.t, user: user ? user.hero : e.hero, team, x: at.x, y: at.y, heroes: [], end: e.t }; groups.push(g); }
+      const mine = g.heroes.find((h) => h.slot === e.hero);
+      if (mine) mine.to = Math.max(mine.to, e.t1!); else g.heroes.push({ slot: e.hero, from: e.t, to: e.t1! });
+      g.end = Math.max(g.end, e.t1!);
+    }
+    return groups.filter((g) => g.t >= -60);   // not the smokes of the pre-game shuffle
+  }
   const out: Smoke[] = [], towers = d.static.filter((s) => s.kind === "tower");
   const near = (ax: number, ay: number, bx: number, by: number, r: number) => (ax - bx) ** 2 + (ay - by) ** 2 <= r * r;
   for (const e of d.events) {
