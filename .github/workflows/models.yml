@@ -21,7 +21,6 @@ jobs:
     env:
       BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
       HEROES: ${{ inputs.heroes }}
-      WORK: ${{ runner.temp }}/work
     steps:
       - name: Check the hero names
         run: |
@@ -34,7 +33,7 @@ jobs:
           node-version: 22
       - run: npm ci
         working-directory: mobile/scripts
-      - run: mobile/scripts/build-all.sh "$RUNNER_TEMP/models" $HEROES
+      - run: WORK="$RUNNER_TEMP/work" mobile/scripts/build-all.sh "$RUNNER_TEMP/models" $HEROES
       - run: |
           npm install --no-save @vercel/blob
           node pipeline/dataset/upload_models.mjs "$RUNNER_TEMP/models" models/v1/ "$RUNNER_TEMP/models.json"
