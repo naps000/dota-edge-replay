@@ -2,8 +2,9 @@
 
 // The replay in 3D: the map backdrop draped over the real ground levels, trees that fall and regrow, buildings,
 // creeps, wards and the ten heroes, with the same clock and selection as the 2D map. three.js is loaded only when
-// this view is opened. Shapes are our own simple low-poly stand-ins; hero portraits are ordinary page images
-// floated over the scene, so no game models or textures are copied onto this site.
+// this view is opened. Without models it shows simple low-poly stand-ins of our own, with hero portraits as page
+// images floated over the scene. When /data/models.json lists a model store, heroes, lane creeps, Roshan and the
+// buildings are loaded from it as small animated models (run, attack, cast, die) and replace the stand-ins one by one.
 import { useEffect, useRef } from "react";
 import type * as T from "three";
 import { CreepKind, type MatchData } from "@/lib/types";
@@ -16,6 +17,9 @@ import { type World, computeVision, invisibleAt, level, newVision, revealed, see
 const S = 1 / 100;          // world units -> scene units
 const LV = 1.28;            // one ground level (128 world units)
 const TOKEN_H = 2.6;        // how high a hero's portrait floats
+const MODEL_K = (1 / 0.0254) * S * 1.5;   // model metres -> scene units, 1.5x life size so units read from above
+const CREEP_MODELS = 40;    // the nearest lane creeps get animated models; the rest stay simple shapes
+type Actor = { root: T.Object3D; mixer: T.AnimationMixer | null; actions: Record<string, T.AnimationAction>; cur: string };
 
 export interface View3DProps {
   d: MatchData; world: World; backdrop: Backdrop | null; smokes: Smoke[];
@@ -65,6 +69,39 @@ export default function View3D(p: View3DProps) {
       controls.target.set(0, 0, 0);
       scene.add(new THREE.HemisphereLight(0xe6efff, 0x3a2e22, 1.7));
       const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(-30, 60, 25); scene.add(sun);
+
+      // ---- models (optional): a manifest names the store and what it holds ----
+      const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (dead) return;
+      let loadModel: (name: string) => Promise<{ scene: T.Object3D; animations: T.AnimationClip[] } | null> = async () => null;
+      let cloneSkinned: (o: T.Object3D) => T.Object3D = (o) => o.clone();
+      if (store) {
+        const [{ GLTFLoader }, { MeshoptDecoder }, SkeletonUtils] = await Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js"), import("three/examples/jsm/utils/SkeletonUtils.js")]);
+        if (dead) return;
+        const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); cloneSkinned = (o) => SkeletonUtils.clone(o);
+        const cache = new Map<string, Promise<{ scene: T.Object3D; animations: T.AnimationClip[] } | null>>();
+        loadModel = (name) => {
+          if (!cache.has(name)) cache.set(name, (async () => {
+            const res = await fetch(`${store.base}${name}.glbz`); if (!res.ok) return null;
+            let buf = await res.arrayBuffer(); const u8 = new Uint8Array(buf);
+            if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+            const g = await loader.parseAsync(buf, ""); return { scene: g.scene, animations: g.animations };
+          })().catch(() => null));
+          return cache.get(name)!;
+        };
+      }
+      const actor = (src: { scene: T.Object3D; animations: T.AnimationClip[] }, scale: number, share = false): Actor => {
+        const root = share ? cloneSkinned(src.scene) : src.scene; root.scale.setScalar(scale);
+        const mixer = src.animations.length ? new THREE.AnimationMixer(root) : null, actions: Record<string, T.AnimationAction> = {};
+        if (mixer) for (const c of src.animations) actions[c.name] = mixer.clipAction(c);
+        if (actions.die) { actions.die.setLoop(THREE.LoopOnce, 1); actions.die.clampWhenFinished = true; }
+        return { root, mixer, actions, cur: "" };
+      };
+      const play = (a: Actor, name: string) => {
+        const next = a.actions[name] || a.actions.idle; if (!next || a.cur === name) return;
+        next.reset(); if (a.cur && a.actions[a.cur]) next.crossFadeFrom(a.actions[a.cur], name === "die" ? 0.1 : 0.2, false);
+        next.play(); a.cur = name;
+      };
 
       // ---- terrain: the backdrop on the height grid, dimmed where the chosen team cannot see ----
       const vis = newVision(world);
@@ -126,7 +163,14 @@ export default function View3D(p: View3DProps) {
           gem = new THREE.Mesh(new THREE.OctahedronGeometry(1.9), glow); gem.position.y = 3.2; gem.scale.y = 1.35; grp.add(base, gem);
         }
         grp.position.copy(at(s.x, s.y)); scene.add(grp);
-        return { s, grp, gem };
+        const b = { s, grp, gem, model: null as T.Object3D | null, shapes: [...grp.children] };
+        const key = `${s.kind}_${s.team === 2 ? "radiant" : "dire"}`;
+        if (store?.units.includes(key)) loadModel(key).then((m) => {
+          if (dead || !m) return;
+          const a = actor(m, (1 / 0.0254) * S, true); a.root.position.copy(at(s.x, s.y)); scene.add(a.root); play(a, "idle");
+          b.model = a.root; for (const o of b.shapes) o.visible = false;
+        });
+        return b;
       });
 
       // ---- creeps and wards: instanced ----
@@ -135,6 +179,17 @@ export default function View3D(p: View3DProps) {
       const creepCol = [new THREE.Color(0x78e696), new THREE.Color(0xff826e), new THREE.Color(0xf0c850), new THREE.Color(0xff7b72), new THREE.Color(0xd2a8ff)];
       const WARD_MAX = 80, wardGeo = new THREE.CylinderGeometry(0.1, 0.16, 1.1, 5); wardGeo.translate(0, 0.55, 0);
       const wards = new THREE.InstancedMesh(wardGeo, new THREE.MeshLambertMaterial({ emissive: 0x333333 }), WARD_MAX); wards.frustumCulled = false; scene.add(wards);
+      // animated creep models for the creeps nearest the camera: a small pool per kind, handed out by creep id
+      const creepSrc: Record<string, { scene: T.Object3D; animations: T.AnimationClip[] }> = {}, creepPool: Record<string, Actor[]> = {}, creepOwner = new Map<number, Actor>(), creepYaw = new Map<number, number>();
+      for (const k of ["creep_radiant_melee", "creep_radiant_siege", "creep_dire_melee", "creep_dire_siege", "roshan"]) if (store?.units.includes(k)) loadModel(k).then((m) => { if (m && !dead) { creepSrc[k] = m; creepPool[k] = []; } });
+      const takeCreep = (id: number, key: string): Actor | null => {
+        const have = creepOwner.get(id); if (have) return have;
+        const src = creepSrc[key]; if (!src) return null;
+        let a = creepPool[key].find((x) => !x.root.visible);
+        if (!a) { if (creepPool[key].length >= CREEP_MODELS) return null; a = actor(src, key === "roshan" ? MODEL_K * 0.9 : MODEL_K, true); scene.add(a.root); creepPool[key].push(a); }
+        a.root.visible = true; a.root.userData.id = id; creepOwner.set(id, a); return a;
+      };
+      const yQ = new THREE.Quaternion(), tiltQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SIDE = new THREE.Vector3(1, 0, 0);
       const obsCol = new THREE.Color(0xf2cc60), senCol = new THREE.Color(0x58a6ff), one = new THREE.Vector3(1, 1, 1), v3 = new THREE.Vector3();
 
       // ---- heroes: a base and pillar in the scene, the portrait as a page element above it ----
@@ -148,7 +203,13 @@ export default function View3D(p: View3DProps) {
         const tag = document.createElement("button"); tag.className = `tag3d ${h.team === 2 ? "rad" : "dire"}`; tag.title = heroShort(h.name);
         tag.innerHTML = `<img src="${heroIcon(h.name)}" alt="${heroShort(h.name)}" draggable="false"><i><u></u></i>`;
         tag.onclick = () => props.current.onSelect(h.slot); tagBox.appendChild(tag);
-        return { h, grp, veil, tag, bar: tag.querySelector("u") as HTMLElement, last: new THREE.Vector3(), yaw: 0 };
+        const H = { h, grp, veil, tag, bar: tag.querySelector("u") as HTMLElement, last: new THREE.Vector3(), yaw: 0, actor: null as Actor | null, marks: [nose, pole] };
+        const key = h.name.replace("npc_dota_hero_", "");
+        if (store?.heroes.includes(key)) loadModel(key).then((m) => {
+          if (dead || !m) return;
+          H.actor = actor(m, MODEL_K); grp.add(H.actor.root); play(H.actor, "idle"); for (const o of H.marks) o.visible = false;   // the model replaces the pointer and pole; the team ring stays
+        });
+        return H;
       });
 
       // ---- casts: a ring where an ability landed, fading out ----
@@ -158,9 +219,12 @@ export default function View3D(p: View3DProps) {
       const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
 
-      let visT = -1e9, visTeam = 0, treeT = -1e9;
+      let visT = -1e9, visTeam = 0, treeT = -1e9, lastT = NaN, lastNow = performance.now();
+      const lane: { id: number; x: number; y: number; kind: number; big: boolean; moving: boolean; dx: number; dy: number; dying: number; d2: number }[] = [];
       const frame = () => {
         raf = requestAnimationFrame(frame);
+        // animations advance in real time while the replay is moving, and hold their pose while it is paused
+        const now = performance.now(), tNow = props.current.getT(), dt = tNow !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = tNow;
         const P = props.current, t = P.getT(), sel = P.getSel(), vTeam = P.getVision() === "off" ? 0 : P.getVision() === "radiant" ? 2 : 3, rect = el.getBoundingClientRect();
         // trees
         if (log && Math.abs(t - treeT) > 0.4) {
@@ -172,20 +236,44 @@ export default function View3D(p: View3DProps) {
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
         terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; terrainMat.uniforms.night.value = isNight(t) ? 0.55 : 0;
         // buildings
-        for (const b of buildings) { const alive = b.s.death_t == null || t < b.s.death_t; b.gem.visible = alive; b.grp.scale.y = alive ? 1 : 0.3; }
-        // creeps
-        const C = d.creeps; let n = 0;
-        if (C.t.length) {
-          const si = idxAt(C.t, t), u = si + 1 < C.t.length ? Math.max(0, Math.min(1, (t - C.t[si]) / (C.t[si + 1] - C.t[si] || 1))) : 0;
-          for (const id of C.bySample[si]) {
-            if (n >= CREEP_MAX) break;
-            const o = C.off[id] + si - C.start[id], kind = C.kind[id]; let x = C.x[o], y = C.y[o];
-            if (si + 1 < C.start[id] + C.len[id]) { x += (C.x[o + 1] - x) * u; y += (C.y[o + 1] - y) * u; }
-            if (vTeam && kind !== vTeam - 2 && !seenAt(vis, x, y)) continue;   // the other side's creeps in the dark
-            const k = kind >= CreepKind.Roshan ? 3.4 : C.big[id] ? 1.5 : 1;
-            creeps.setMatrixAt(n, m4.compose(at(x, y), q, v3.set(k, k, k))); creeps.setColorAt(n, creepCol[Math.min(4, kind)]); n++;
-          }
+        for (const b of buildings) {
+          const alive = b.s.death_t == null || t < b.s.death_t;
+          if (b.model) { b.model.visible = alive; for (const o of b.shapes) o.visible = !alive && o !== b.gem; b.grp.scale.y = 0.3; }   // a fallen building leaves its plain rubble
+          else { b.gem.visible = alive; b.grp.scale.y = alive ? 1 : 0.3; }
         }
+        // creeps: gather the living ones and those that died in the last moments
+        const C = d.creeps; let n = 0; lane.length = 0;
+        if (C.t.length) {
+          const si = idxAt(C.t, t), u = si + 1 < C.t.length ? Math.max(0, Math.min(1, (t - C.t[si]) / (C.t[si + 1] - C.t[si] || 1))) : 0, tx = controls.target.x / S, ty = -controls.target.z / S;
+          const add = (id: number, dying: number) => {
+            const end = C.start[id] + C.len[id] - 1, at0 = Math.min(si, end), o = C.off[id] + at0 - C.start[id], kind = C.kind[id]; let x = C.x[o], y = C.y[o], dx = 0, dy = 0;
+            if (!dying && si + 1 <= end) { dx = C.x[o + 1] - x; dy = C.y[o + 1] - y; x += dx * u; y += dy * u; } else if (o > C.off[id]) { dx = x - C.x[o - 1]; dy = y - C.y[o - 1]; }
+            if (vTeam && kind !== vTeam - 2 && !seenAt(vis, x, y)) return;   // the other side's creeps in the dark
+            lane.push({ id, x, y, kind, big: !!C.big[id], moving: !dying && Math.hypot(dx, dy) > 40, dx, dy, dying, d2: (x - tx) ** 2 + (y - ty) ** 2 });
+          };
+          for (const id of C.bySample[si]) add(id, 0);
+          if (si > 0) for (const id of C.bySample[si - 1]) { const end = C.start[id] + C.len[id] - 1; if (end < si && t - C.t[end] < 1.4 && C.kind[id] < CreepKind.Roshan) add(id, Math.max(0.01, (t - C.t[end]) / 1.4)); }
+        }
+        lane.sort((a, b) => a.d2 - b.d2);
+        const usedNow = new Set<number>(); let modeled = 0;
+        for (const c of lane) {
+          if (c.moving || !creepYaw.has(c.id)) { if (c.dx || c.dy) creepYaw.set(c.id, Math.atan2(c.dx, -c.dy)); }
+          const yaw = creepYaw.get(c.id) || 0, here = at(c.x, c.y), rosh = c.kind === CreepKind.Roshan;
+          const key = rosh ? "roshan" : c.kind <= CreepKind.Dire ? `creep_${c.kind === CreepKind.Radiant ? "radiant" : "dire"}_${c.big ? "siege" : "melee"}` : "";
+          const a = key && (rosh || modeled < CREEP_MODELS) ? takeCreep(c.id, key) : null;
+          if (a) {   // animated model: run while moving, attack while standing its ground, tip over when it dies
+            modeled++; usedNow.add(c.id); a.root.position.copy(here); a.root.rotation.set(c.dying ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= c.dying * 0.5;
+            play(a, c.dying ? "idle" : c.moving ? "run" : rosh ? "idle" : "attack"); if (a.mixer && !c.dying) a.mixer.update(dt);
+            continue;
+          }
+          if (n >= CREEP_MAX) continue;
+          // simple shape with its own motion: a hop while walking, a lunge while fighting, a fall when it dies
+          const k = c.kind >= CreepKind.Roshan ? 3.4 : c.big ? 1.5 : 1, ph = t * 9 + c.id;
+          yQ.setFromAxisAngle(UP, yaw); tiltQ.setFromAxisAngle(SIDE, c.dying ? c.dying * 1.5 : c.moving ? 0.18 : 0.12 + Math.max(0, Math.sin(ph * 0.8)) * 0.5); yQ.multiply(tiltQ);
+          if (c.moving) here.y += Math.abs(Math.sin(ph)) * 0.14; if (c.dying) here.y -= c.dying * 0.35;
+          creeps.setMatrixAt(n, m4.compose(here, yQ, v3.set(k, k, k))); creeps.setColorAt(n, creepCol[Math.min(4, c.kind)]); n++;
+        }
+        for (const [id, a] of creepOwner) if (!usedNow.has(id)) { a.root.visible = false; creepOwner.delete(id); creepYaw.delete(id); }
         creeps.count = n; creeps.instanceMatrix.needsUpdate = true; if (creeps.instanceColor) creeps.instanceColor.needsUpdate = true;
         // wards
         let wn = 0;
@@ -195,12 +283,27 @@ export default function View3D(p: View3DProps) {
         for (const H of heroes) {
           const st = heroAt(d, H.h.slot, t), p3 = at(st.x, st.y);
           const mv = Math.hypot(p3.x - H.last.x, p3.z - H.last.z); if (mv > 0.02 && mv < 8) H.yaw = Math.atan2(p3.x - H.last.x, p3.z - H.last.z);
-          H.last.copy(p3); H.grp.position.copy(p3); H.grp.rotation.y = H.yaw;
+          H.last.copy(p3); H.grp.position.copy(p3);
+          if (H.actor) {
+            // what the hero is doing, read from the replay: dead, casting, on the move, or fighting whatever is in reach
+            const before = heroAt(d, H.h.slot, t - 0.4), speed = Math.hypot(st.x - before.x, st.y - before.y) / 0.4;
+            let ci = idxCast(casts, t - 0.7), casting = false; for (; ci < casts.length && casts[ci].t <= t; ci++) if (casts[ci].hero === H.h.slot) casting = true;
+            let foe: { x: number; y: number } | null = null, best = 650 * 650;
+            if (st.alive && speed < 70) {
+              for (const o of d.heroes) { if (o.team === H.h.team) continue; const e = heroAt(d, o.slot, t); const r = (e.x - st.x) ** 2 + (e.y - st.y) ** 2; if (e.alive && r < best) { best = r; foe = e; } }
+              for (const c of lane) { if (c.dying || c.kind === H.h.team - 2) continue; const r = (c.x - st.x) ** 2 + (c.y - st.y) ** 2; if (r < best) { best = r; foe = c; } }
+              for (const b of buildings) { if (b.s.team === H.h.team || (b.s.death_t != null && t >= b.s.death_t)) continue; const r = (b.s.x - st.x) ** 2 + (b.s.y - st.y) ** 2; if (r < best) { best = r; foe = b.s; } }
+            }
+            if (foe) H.yaw = Math.atan2(foe.x - st.x, -(foe.y - st.y));
+            play(H.actor, !st.alive ? "die" : casting ? "cast" : speed >= 70 ? "run" : foe ? "attack" : "idle");
+            if (H.actor.mixer) H.actor.mixer.update(dt);
+          }
+          H.grp.rotation.y = H.yaw;
           const how = invisibleAt(d, H.h.slot, t) || (P.smokes.some((m) => m.heroes.some((x) => x.slot === H.h.slot && t >= x.from && t < x.to)) ? "smoke" : null);
           const enemy = !!vTeam && H.h.team !== vTeam, hidden = enemy && (!seenAt(vis, st.x, st.y) || (!!how && !revealed(d, H.h.slot, t, st.x, st.y, how)));
-          H.veil.visible = !!how && st.alive; H.grp.visible = true; H.grp.scale.setScalar(st.alive ? 1 : 0.6);
-          v3.copy(p3); v3.y += TOKEN_H + 0.5; v3.project(camera);
-          const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1, dist = camera.position.distanceTo(p3), size = Math.max(22, Math.min(46, 1500 / dist));
+          H.veil.visible = !!how && st.alive; H.grp.visible = true; H.grp.scale.setScalar(st.alive || H.actor ? 1 : 0.6);
+          v3.copy(p3); v3.y += (H.actor ? 3.3 : TOKEN_H) + 0.5; v3.project(camera);
+          const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1, dist = camera.position.distanceTo(p3), size = Math.max(H.actor ? 18 : 22, Math.min(H.actor ? 34 : 46, (H.actor ? 1100 : 1500) / dist));
           H.tag.style.display = on ? "" : "none";
           if (on) {
             H.tag.style.transform = `translate(${((v3.x + 1) / 2) * rect.width}px, ${((1 - v3.y) / 2) * rect.height}px) translate(-50%, -100%)`;

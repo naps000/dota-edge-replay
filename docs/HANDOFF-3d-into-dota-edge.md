@@ -7,8 +7,11 @@ added on top, what it means for your viewer, and what is still open.
 - **2D / 3D switch on every replay page** (`web/src/components/View3D.tsx`, three.js loaded only on switch). Terrain is the
   backdrop on your elevation grid, trees are instanced cones, buildings and creeps are simple shapes of our own.
   Heroes are a base and pole in the scene with the portrait as a page `<img>` floated above it.
-- **No game models or textures are hosted on d2edge.com.** Your `elev.dat` and `trees.bin` went in as
-  `web/public/maps/7.42/world.json` (ground levels and tree coordinates only). Hero models stay in your private deployment.
+- **Models are optional and live in Blob storage, not in git.** Your `elev.dat` and `trees.bin` went in as
+  `web/public/maps/7.42/world.json`. At the owner's request the 3D view can also load your reduced hero models, plus
+  lane creeps, Roshan and buildings built the same way (`mobile/scripts/fetch_units.py`, `build-all.sh`). The "Build 3D
+  models" job publishes them and commits `web/public/data/models.json`; without that file the view uses plain shapes.
+  Creeps play run and attack clips and tip over when they die; heroes pick run, attack, cast or die from the replay.
 - **Vision is line of sight** in both views (`web/src/lib/world.ts`): blocked by higher ground and by standing trees,
   from heroes, towers, observer wards and lane creeps. Enemy heroes the chosen team could not see are drawn faint.
 
@@ -30,8 +33,8 @@ About a quarter of cuts have numbers outside 180..2573 (seen: 48â€“120 and 8295â
 **If you can export the map's tree entities with their own ids from the game files, that closes the gap.**
 
 ## Still open from your list
-- 4. Buildings and creeps are still stand-in shapes (ours are a little more shaped, but not models).
-- 5. Gyrocopter's cast animation and default cosmetics: untouched, they only matter with hero models.
+- 4. Done with models from the same dataset (towers, melee barracks, Ancients, lane creeps, Roshan). Neutral creeps are still shapes.
+- 5. Gyrocopter's cast animation and default cosmetics: untouched.
 - 7. "Open any match ID": DOTA EDGE already has it (`/api/parse` starts the `Parse match` GitHub job, free). It is
   switched off until `GITHUB_DISPATCH_TOKEN` is set on the Vercel project.
 - Riki-style permanent invisibility and spell vision are not modelled. Flying vision is not modelled.

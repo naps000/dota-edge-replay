@@ -1,0 +1,54 @@
+# Builds the small animated 3D models the replay view can show (every hero, lane creeps, Roshan, buildings),
+# publishes them to Vercel Blob and commits the manifest that switches them on. Manual only.
+# The models are Valve's art, taken from a public export of the game files. They are built here and stored in Blob;
+# they are never committed to this repository. Delete web/public/data/models.json to switch them off again.
+name: Build 3D models
+on:
+  workflow_dispatch:
+    inputs:
+      heroes:
+        description: Hero short names separated by spaces (empty = every hero)
+        required: false
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+      HEROES: ${{ inputs.heroes }}
+      WORK: ${{ runner.temp }}/work
+    steps:
+      - name: Check the hero names
+        run: |
+          for h in $HEROES; do [[ "$h" =~ ^[a-z_]{2,40}$ ]] || { echo "not a hero short name: $h"; exit 1; }; done
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: mobile/scripts
+      - run: mobile/scripts/build-all.sh "$RUNNER_TEMP/models" $HEROES
+      - run: |
+          npm install --no-save @vercel/blob
+          node pipeline/dataset/upload_models.mjs "$RUNNER_TEMP/models" models/v1/ "$RUNNER_TEMP/models.json"
+          python3 - "$RUNNER_TEMP/models.json" web/public/data/models.json <<'PY'
+          import json, os, sys
+          new = json.load(open(sys.argv[1]))
+          if os.path.exists(sys.argv[2]):   # a partial run adds to what is already published
+              old = json.load(open(sys.argv[2]))
+              new["heroes"] = sorted(set(old.get("heroes", [])) | set(new["heroes"])); new["units"] = sorted(set(old.get("units", [])) | set(new["units"]))
+          json.dump(new, open(sys.argv[2], "w"))
+          print(len(new["heroes"]), "heroes and", len(new["units"]), "units listed")
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data/models.json
+          git diff --cached --quiet || { git commit -m "3D models manifest [skip ci]" && git pull --rebase -q origin main && git push origin HEAD:main; }

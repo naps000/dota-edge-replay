@@ -18,3 +18,7 @@ web/public/data/timelines/
 raw/
 replays_cache/
 __pycache__/
+
+# locally built 3D models for testing (the real ones live in Blob storage, never in git)
+web/public/models-dev/
+mobile/scripts/.work/

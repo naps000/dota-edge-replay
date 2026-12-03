@@ -46,9 +46,15 @@ Two optional settings on the Vercel project: `GOOGLE_SITE_VERIFICATION` (Search 
 ## 2D and 3D replay views
 Every replay page has a 2D / 3D switch. The 3D view (three.js, downloaded only when opened) drapes the map backdrop
 over the real ground levels and shows trees, buildings, creeps, wards and the ten heroes with the same clock,
-selection, follow camera and vision setting as the 2D map. Shapes are simple stand-ins of our own and hero portraits
-are ordinary page images, so **no game models or textures are hosted on the site**; `web/public/maps/7.42/world.json`
-holds only ground levels and tree coordinates.
+selection, follow camera and vision setting as the 2D map.
+
+It has two looks. Without models it uses simple shapes of our own, with hero portraits as page images. When
+`web/public/data/models.json` exists, heroes, lane creeps, Roshan and the buildings load as small animated models
+(run, attack, cast, die; the nearest 40 creeps are animated, the rest stay shapes). **Those models are Valve's art**,
+taken from a public export of the game files. They are built by the "Build 3D models" job
+(`.github/workflows/models.yml`, `mobile/scripts/build-all.sh`), stored in Blob storage and never committed to this
+repository. Delete `models.json` to switch them off. `web/public/maps/7.42/world.json` holds only ground levels and
+tree coordinates.
 
 Vision in both views is a line of sight: blocked by higher ground and by standing trees. Replays parsed from now on
 also carry where each spell was aimed, every hero's time under smoke or invisibility, and trees being cut and
