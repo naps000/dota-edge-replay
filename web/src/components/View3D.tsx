@@ -8,11 +8,12 @@
 import { useEffect, useRef } from "react";
 import type * as T from "three";
 import { CreepKind, type MatchData } from "@/lib/types";
-import { heroAt, idxAt } from "@/lib/timeline";
+import { heroAt } from "@/lib/timeline";
+import { ACT_NAME, Act, ReplayEngine } from "@/lib/engine";
 import { isNight, type Smoke } from "@/lib/study";
 import { TEAM_COLOR, heroIcon, heroShort } from "@/lib/dota";
 import type { Backdrop } from "@/lib/maps";
-import { type World, computeVision, invisibleAt, level, newVision, revealed, seenAt, treeLog, treesDown } from "@/lib/world";
+import { type World, computeVision, newVision, revealed, seenAt, treeLog, treesDown } from "@/lib/world";
 
 const S = 1 / 100;          // world units -> scene units
 const LV = 1.28;            // one ground level (128 world units)
@@ -20,7 +21,8 @@ const TOKEN_H = 2.6;        // how high a hero's portrait floats
 const MODEL_K = (1 / 0.0254) * S * 1.5;   // model metres -> scene units, 1.5x life size so units read from above
 // the nearest lane creeps get animated models; the rest stay simple shapes. Fewer on phones, to keep it smooth.
 const CREEP_MODELS = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? 22 : 40;
-type Actor = { root: T.Object3D; mixer: T.AnimationMixer | null; actions: Record<string, T.AnimationAction>; cur: string };
+type Model = { scene: T.Object3D; animations: T.AnimationClip[]; pace: number };   // pace: how far one second of the run clip carries the unit, in model units
+type Actor = { root: T.Object3D; mixer: T.AnimationMixer | null; actions: Record<string, T.AnimationAction>; cur: string; pace: number };
 
 export interface View3DProps {
   d: MatchData; world: World; backdrop: Backdrop | null; smokes: Smoke[];
@@ -65,6 +67,7 @@ export default function View3D(p: View3DProps) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
       el.appendChild(renderer.domElement);
+      let dirty = 8;   // frames still owed after something loaded or resized
       const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080c);
       const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 700);
       // start like the game's camera: looking down at about 56 degrees on wherever the heroes are right now
@@ -81,29 +84,38 @@ export default function View3D(p: View3DProps) {
       // ---- models (optional): a manifest names the store and what it holds ----
       const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (dead) return;
-      let loadModel: (name: string) => Promise<{ scene: T.Object3D; animations: T.AnimationClip[] } | null> = async () => null;
+      let loadModel: (name: string) => Promise<Model | null> = async () => null;
       let cloneSkinned: (o: T.Object3D) => T.Object3D = (o) => o.clone();
       if (store) {
         const [{ GLTFLoader }, { MeshoptDecoder }, SkeletonUtils] = await Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js"), import("three/examples/jsm/utils/SkeletonUtils.js")]);
         if (dead) return;
         const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); cloneSkinned = (o) => SkeletonUtils.clone(o);
-        const cache = new Map<string, Promise<{ scene: T.Object3D; animations: T.AnimationClip[] } | null>>();
+        const cache = new Map<string, Promise<Model | null>>();
         loadModel = (name) => {
           if (!cache.has(name)) cache.set(name, (async () => {
             const res = await fetch(`${store.base}${name}.glbz`); if (!res.ok) return null;
             let buf = await res.arrayBuffer(); const u8 = new Uint8Array(buf);
             if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-            const g = await loader.parseAsync(buf, ""); return { scene: g.scene, animations: g.animations };
+            const g = await loader.parseAsync(buf, ""); let pace = 0;
+            // The clips move the unit along the ground themselves (a run cycle travels several metres, then snaps back).
+            // The replay already says where the unit is, so that travel is taken out and only the motion in place is kept.
+            for (const c of g.animations) if (c.name !== "die") for (const tr of c.tracks) {
+              if (!tr.name.endsWith(".position")) continue; const v = tr.values, k = v.length / 3, tm = tr.times; if (k < 2) continue;
+              const nx = v[k * 3 - 3] - v[0], ny = v[k * 3 - 2] - v[1], nz = v[k * 3 - 1] - v[2], net = Math.hypot(nx, ny, nz); if (net < 0.3) continue;
+              const span = tm[k - 1] - tm[0] || 1; for (let j = 0; j < k; j++) { const u = (tm[j] - tm[0]) / span; v[j * 3] -= nx * u; v[j * 3 + 1] -= ny * u; v[j * 3 + 2] -= nz * u; }
+              if (c.name === "run") pace = Math.max(pace, net / span);
+            }
+            return { scene: g.scene, animations: g.animations, pace };
           })().catch(() => null));
           return cache.get(name)!;
         };
       }
-      const actor = (src: { scene: T.Object3D; animations: T.AnimationClip[] }, scale: number, share = false): Actor => {
+      const actor = (src: Model, scale: number, share = false): Actor => {
         const root = share ? cloneSkinned(src.scene) : src.scene; root.scale.setScalar(scale);
         const mixer = src.animations.length ? new THREE.AnimationMixer(root) : null, actions: Record<string, T.AnimationAction> = {};
         if (mixer) for (const c of src.animations) actions[c.name] = mixer.clipAction(c);
         if (actions.die) { actions.die.setLoop(THREE.LoopOnce, 1); actions.die.clampWhenFinished = true; }
-        return { root, mixer, actions, cur: "" };
+        return { root, mixer, actions, cur: "", pace: src.pace * scale };
       };
       // Some item parts do not follow the unit's skeleton and end up far away or stretched across the map once the
       // animation plays. Whatever is not on the unit itself is hidden rather than shown wrong.
@@ -130,7 +142,7 @@ export default function View3D(p: View3DProps) {
         if (backdrop) uv.setXY(i, (x - backdrop.x0) / backdrop.w, (y - backdrop.y0) / backdrop.h);
       }
       geo.computeVertexNormals();
-      const mapTex = backdrop ? new THREE.TextureLoader().load(backdrop.src) : null;
+      const mapTex = backdrop ? new THREE.TextureLoader().load(backdrop.src, () => { dirty = 4; }) : null;
       if (mapTex) { mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = 4; }
       const terrainMat = new THREE.ShaderMaterial({
         uniforms: { map: { value: mapTex }, hasMap: { value: mapTex ? 1 : 0 }, fogTex: { value: fogTex }, fogOn: { value: 0 }, night: { value: 0 },
@@ -201,7 +213,7 @@ export default function View3D(p: View3DProps) {
         const key = `${s.kind}_${s.team === 2 ? "radiant" : "dire"}`;
         if (store?.units.includes(key)) loadModel(key).then((m) => {
           if (dead || !m) return;
-          const a = actor(m, (1 / 0.0254) * S, true); a.root.position.copy(at(s.x, s.y)); scene.add(a.root); play(a, "idle");
+          const a = actor(m, (1 / 0.0254) * S, true); a.root.position.copy(at(s.x, s.y)); scene.add(a.root); play(a, "idle"); dirty = 4;
           b.model = a.root; for (const o of b.shapes) o.visible = false;
         });
         return b;
@@ -214,8 +226,8 @@ export default function View3D(p: View3DProps) {
       const WARD_MAX = 80, wardGeo = new THREE.CylinderGeometry(0.1, 0.16, 1.1, 5); wardGeo.translate(0, 0.55, 0);
       const wards = new THREE.InstancedMesh(wardGeo, new THREE.MeshLambertMaterial({ emissive: 0x333333 }), WARD_MAX); wards.frustumCulled = false; scene.add(wards);
       // animated creep models for the creeps nearest the camera: a small pool per kind, handed out by creep id
-      const creepSrc: Record<string, { scene: T.Object3D; animations: T.AnimationClip[] }> = {}, creepPool: Record<string, Actor[]> = {}, creepOwner = new Map<number, Actor>(), creepYaw = new Map<number, number>();
-      for (const k of ["creep_radiant_melee", "creep_radiant_siege", "creep_dire_melee", "creep_dire_siege", "roshan"]) if (store?.units.includes(k)) loadModel(k).then((m) => { if (m && !dead) { creepSrc[k] = m; creepPool[k] = []; } });
+      const creepSrc: Record<string, Model> = {}, creepPool: Record<string, Actor[]> = {}, creepOwner = new Map<number, Actor>();
+      for (const k of ["creep_radiant_melee", "creep_radiant_ranged", "creep_radiant_siege", "creep_dire_melee", "creep_dire_ranged", "creep_dire_siege", "roshan"]) if (store?.units.includes(k)) loadModel(k).then((m) => { if (m && !dead) { creepSrc[k] = m; creepPool[k] = []; dirty = 4; } });
       const takeCreep = (id: number, key: string): Actor | null => {
         const have = creepOwner.get(id); if (have) return have;
         const src = creepSrc[key]; if (!src) return null;
@@ -243,7 +255,7 @@ export default function View3D(p: View3DProps) {
         const key = h.name.replace("npc_dota_hero_", "");
         if (store?.heroes.includes(key)) loadModel(key).then((m) => {
           if (dead || !m) return;
-          H.actor = actor(m, MODEL_K); grp.add(H.actor.root); play(H.actor, "idle"); for (const o of H.marks) o.visible = false; H.ring.visible = true; tag.classList.add("modeled");   // the model replaces the pointer and pole; the team ring stays
+          H.actor = actor(m, MODEL_K); grp.add(H.actor.root); play(H.actor, "idle"); for (const o of H.marks) o.visible = false; H.ring.visible = true; tag.classList.add("modeled"); dirty = 60;   // the model replaces the pointer and pole; the team ring stays
         });
         return H;
       });
@@ -252,18 +264,30 @@ export default function View3D(p: View3DProps) {
       const casts = d.events.filter((e) => e.type === "ability" && e.hero >= 0);
       const rings = Array.from({ length: 14 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
 
-      const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); };
+      const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
 
-      let visT = -1e9, visTeam = 0, treeT = -1e9, lastT = NaN, lastNow = performance.now();
-      const lane: { id: number; x: number; y: number; kind: number; big: boolean; moving: boolean; dx: number; dy: number; dying: number; d2: number }[] = [];
+      // The engine holds the state of every unit; this loop only draws it. A frame is skipped outright when nothing
+      // has changed (replay paused, camera at rest), which is most of the time on a phone someone is reading.
+      let eng = new ReplayEngine(d, props.current.smokes), engFor = props.current.d;
+      let visT = -1e9, visTeam = 0, treeT = -1e9, lastT = NaN, lastNow = performance.now(), lastReal = lastNow, lastSel: number | null = -2, lastTeam = -1, frameNo = 0;
+      const order: number[] = [], far = new Float32Array(2048), here = new THREE.Vector3(), p3 = new THREE.Vector3(), sc = new THREE.Vector3();
+      let stamp = new Int32Array(d.creeps.start.length);
+      const setAt = (v: T.Vector3, x: number, y: number, up = 0) => v.set(x * S, groundY(x, y) + up, -y * S);
+      const byDist = (a: number, b: number) => far[a] - far[b], clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
       const frame = () => {
         raf = requestAnimationFrame(frame);
-        // animations advance in real time while the replay is moving, and hold their pose while it is paused
         if (document.hidden) return;   // nothing to draw for a tab nobody is looking at
-        let sn = 0, bn = 0;
-        const now = performance.now(), tNow = props.current.getT(), dt = tNow !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = tNow;
-        const P = props.current, t = P.getT(), sel = P.getSel(), vTeam = P.getVision() === "off" ? 0 : P.getVision() === "radiant" ? 2 : 3, rect = el.getBoundingClientRect();
+        const P = props.current, t = P.getT(), sel = P.getSel(), vTeam = P.getVision() === "off" ? 0 : P.getVision() === "radiant" ? 2 : 3, now = performance.now();
+        const moved = controls.update(), real = Math.min(0.1, (now - lastReal) / 1000); lastReal = now;
+        if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor) { lastNow = now; return; }
+        if (dirty > 0) dirty--;
+        // animations advance in real time while the replay is moving, and hold their pose while it is paused
+        const dt = t !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = t; lastSel = sel; lastTeam = vTeam; frameNo++;
+        const rect = el.getBoundingClientRect(); let sn = 0, bn = 0;
+        // the creep layer arrives a moment after the heroes: take it in without rebuilding the scene
+        if (P.d !== engFor) { engFor = P.d; eng = new ReplayEngine(P.d, P.smokes); stamp = new Int32Array(P.d.creeps.start.length); }
+        eng.at(t);
         // trees
         if (log && Math.abs(t - treeT) > 0.4) {
           treeT = t; treesDown(log, world, t, down); let changed = false;
@@ -280,98 +304,86 @@ export default function View3D(p: View3DProps) {
           if (b.model) { b.model.visible = alive; for (const o of b.shapes) o.visible = !alive && o !== b.gem; b.grp.scale.y = 0.3; }   // a fallen building leaves its plain rubble
           else { b.gem.visible = alive; b.grp.scale.y = alive ? 1 : 0.3; }
         }
-        // creeps: gather the living ones and those that died in the last moments
-        const C = d.creeps; let n = 0; lane.length = 0;
-        if (C.t.length) {
-          const si = idxAt(C.t, t), u = si + 1 < C.t.length ? Math.max(0, Math.min(1, (t - C.t[si]) / (C.t[si + 1] - C.t[si] || 1))) : 0, tx = controls.target.x / S, ty = -controls.target.z / S;
-          const add = (id: number, dying: number) => {
-            const end = C.start[id] + C.len[id] - 1, at0 = Math.min(si, end), o = C.off[id] + at0 - C.start[id], kind = C.kind[id]; let x = C.x[o], y = C.y[o], dx = 0, dy = 0;
-            if (!dying && si + 1 <= end) { dx = C.x[o + 1] - x; dy = C.y[o + 1] - y; x += dx * u; y += dy * u; } else if (o > C.off[id]) { dx = x - C.x[o - 1]; dy = y - C.y[o - 1]; }
-            if (vTeam && kind !== vTeam - 2 && !seenAt(vis, x, y)) return;   // the other side's creeps in the dark
-            lane.push({ id, x, y, kind, big: !!C.big[id], moving: !dying && Math.hypot(dx, dy) > 40, dx, dy, dying, d2: (x - tx) ** 2 + (y - ty) ** 2 });
-          };
-          for (const id of C.bySample[si]) add(id, 0);
-          if (si > 0) for (const id of C.bySample[si - 1]) { const end = C.start[id] + C.len[id] - 1; if (end < si && t - C.t[end] < 1.4 && C.kind[id] < CreepKind.Roshan) add(id, Math.max(0.01, (t - C.t[end]) / 1.4)); }
+        // creeps: the ones this view may show, nearest the camera first (those get the animated models)
+        const tx = controls.target.x / S, ty = -controls.target.z / S; order.length = 0;
+        for (let i = 0; i < eng.creepCount && i < far.length; i++) {
+          const c = eng.creeps[i];
+          if (vTeam && c.kind !== vTeam - 2 && !seenAt(vis, c.x, c.y)) continue;   // the other side's creeps in the dark
+          far[i] = (c.x - tx) ** 2 + (c.y - ty) ** 2; order.push(i);
         }
-        lane.sort((a, b) => a.d2 - b.d2);
-        const usedNow = new Set<number>(); let modeled = 0;
-        for (const c of lane) {
-          if (c.moving || !creepYaw.has(c.id)) { if (c.dx || c.dy) creepYaw.set(c.id, Math.atan2(c.dx, -c.dy)); }
-          const yaw = creepYaw.get(c.id) || 0, here = at(c.x, c.y), rosh = c.kind === CreepKind.Roshan;
-          const key = rosh ? "roshan" : c.kind <= CreepKind.Dire ? `creep_${c.kind === CreepKind.Radiant ? "radiant" : "dire"}_${c.big ? "siege" : "melee"}` : "";
+        order.sort(byDist);
+        let n = 0, modeled = 0;
+        for (const i of order) {
+          const c = eng.creeps[i], yaw = c.yaw + Math.PI / 2, rosh = c.kind === CreepKind.Roshan, side = c.kind === CreepKind.Radiant ? "radiant" : "dire";
+          // the replay does not say which lane creeps are the ranged ones; one in four is drawn as ranged, as in a real wave
+          const key = rosh ? "roshan" : c.kind <= CreepKind.Dire ? `creep_${side}_${c.big ? "siege" : (c.id & 3) === 3 && creepSrc[`creep_${side}_ranged`] ? "ranged" : "melee"}` : "";
           const a = key && (rosh || modeled < CREEP_MODELS) ? takeCreep(c.id, key) : null;
+          setAt(here, c.x, c.y);
           if (a) {   // animated model: run while moving, attack while standing its ground, tip over when it dies
-            modeled++; usedNow.add(c.id); a.root.position.copy(here); a.root.rotation.set(c.dying ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= c.dying * 0.5;
-            play(a, c.dying ? "idle" : c.moving ? "run" : rosh ? "idle" : "attack"); if (a.mixer && !c.dying) a.mixer.update(dt);
+            modeled++; stamp[c.id] = frameNo; a.root.position.copy(here); a.root.rotation.set(c.dying ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= c.dying * 0.5;
+            play(a, c.act === Act.Dead || rosh ? "idle" : ACT_NAME[c.act]); if (a.mixer && !c.dying) a.mixer.update(dt);
             if (!c.dying) {
-              if (sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(here.x, here.y + 0.05, here.z), q, rosh ? new THREE.Vector3(2.4, 1, 2.4) : c.big ? new THREE.Vector3(1.1, 1, 1.1) : new THREE.Vector3(0.62, 1, 0.62)));
-              const o2 = C.off[c.id] + Math.min(idxAt(C.t, t), C.start[c.id] + C.len[c.id] - 1) - C.start[c.id], hp = Math.max(0.02, Math.min(1, C.hp[o2] / 100));
-              if (bn < CREEP_MODELS + 4) { bars.setMatrixAt(bn, m4.compose(v3.set(here.x, here.y + (rosh ? 5.2 : 2.25), here.z), camera.quaternion, new THREE.Vector3((rosh ? 2.6 : 0.95) * hp, rosh ? 1.6 : 1, 1))); bars.setColorAt(bn, barCol[Math.min(2, c.kind)]); bn++; }
+              const k = rosh ? 2.4 : c.big ? 1.1 : 0.62, hp = clamp(c.hp, 0.02, 1);
+              if (sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(here.x, here.y + 0.05, here.z), q, sc.set(k, 1, k)));
+              if (bn < CREEP_MODELS + 4) { bars.setMatrixAt(bn, m4.compose(v3.set(here.x, here.y + (rosh ? 5.2 : 2.25), here.z), camera.quaternion, sc.set((rosh ? 2.6 : 0.95) * hp, rosh ? 1.6 : 1, 1))); bars.setColorAt(bn, barCol[Math.min(2, c.kind)]); bn++; }
             }
             continue;
           }
           if (n >= CREEP_MAX) continue;
           // simple shape with its own motion: a hop while walking, a lunge while fighting, a fall when it dies
           const k = c.kind >= CreepKind.Roshan ? 3.4 : c.big ? 1.5 : 1, ph = t * 9 + c.id;
-          yQ.setFromAxisAngle(UP, yaw); tiltQ.setFromAxisAngle(SIDE, c.dying ? c.dying * 1.5 : c.moving ? 0.18 : 0.12 + Math.max(0, Math.sin(ph * 0.8)) * 0.5); yQ.multiply(tiltQ);
-          if (c.moving) here.y += Math.abs(Math.sin(ph)) * 0.14; if (c.dying) here.y -= c.dying * 0.35;
+          yQ.setFromAxisAngle(UP, yaw); tiltQ.setFromAxisAngle(SIDE, c.dying ? c.dying * 1.5 : c.act === Act.Run ? 0.18 : c.act === Act.Attack ? 0.12 + Math.max(0, Math.sin(ph * 0.8)) * 0.5 : 0); yQ.multiply(tiltQ);
+          if (c.act === Act.Run) here.y += Math.abs(Math.sin(ph)) * 0.14; if (c.dying) here.y -= c.dying * 0.35;
           creeps.setMatrixAt(n, m4.compose(here, yQ, v3.set(k, k, k))); creeps.setColorAt(n, creepCol[Math.min(4, c.kind)]); n++;
         }
-        for (const [id, a] of creepOwner) if (!usedNow.has(id)) { a.root.visible = false; creepOwner.delete(id); creepYaw.delete(id); }
+        for (const [id, a] of creepOwner) if (stamp[id] !== frameNo) { a.root.visible = false; creepOwner.delete(id); }
         creeps.count = n; creeps.instanceMatrix.needsUpdate = true; if (creeps.instanceColor) creeps.instanceColor.needsUpdate = true;
         // wards
         let wn = 0;
-        for (const w of d.wards) { if (wn >= WARD_MAX || t < w.t0 || (w.t1 != null && t >= w.t1) || (vTeam && w.team !== vTeam)) continue; wards.setMatrixAt(wn, m4.compose(at(w.x, w.y), q, one)); wards.setColorAt(wn, w.type === "obs" ? obsCol : senCol); wn++; }
+        for (const w of d.wards) { if (wn >= WARD_MAX || t < w.t0 || (w.t1 != null && t >= w.t1) || (vTeam && w.team !== vTeam)) continue; wards.setMatrixAt(wn, m4.compose(setAt(here, w.x, w.y), q, one)); wards.setColorAt(wn, w.type === "obs" ? obsCol : senCol); wn++; }
         wards.count = wn; wards.instanceMatrix.needsUpdate = true; if (wards.instanceColor) wards.instanceColor.needsUpdate = true;
         // heroes
         selRing.visible = false;
-        for (const H of heroes) {
-          const st = heroAt(d, H.h.slot, t), p3 = at(st.x, st.y);
-          const mv = Math.hypot(p3.x - H.last.x, p3.z - H.last.z); if (mv > 0.02 && mv < 8) H.yaw = Math.atan2(p3.x - H.last.x, p3.z - H.last.z);
-          H.last.copy(p3); H.grp.position.copy(p3);
-          if (H.actor) {
-            // what the hero is doing, read from the replay: dead, casting, on the move, or fighting whatever is in reach
-            const before = heroAt(d, H.h.slot, t - 0.4), speed = Math.hypot(st.x - before.x, st.y - before.y) / 0.4;
-            let ci = idxCast(casts, t - 0.7), casting = false; for (; ci < casts.length && casts[ci].t <= t; ci++) if (casts[ci].hero === H.h.slot) casting = true;
-            let foe: { x: number; y: number } | null = null, best = 650 * 650;
-            if (st.alive && speed < 70) {
-              for (const o of d.heroes) { if (o.team === H.h.team) continue; const e = heroAt(d, o.slot, t); const r = (e.x - st.x) ** 2 + (e.y - st.y) ** 2; if (e.alive && r < best) { best = r; foe = e; } }
-              for (const c of lane) { if (c.dying || c.kind === H.h.team - 2) continue; const r = (c.x - st.x) ** 2 + (c.y - st.y) ** 2; if (r < best) { best = r; foe = c; } }
-              for (const b of buildings) { if (b.s.team === H.h.team || (b.s.death_t != null && t >= b.s.death_t)) continue; const r = (b.s.x - st.x) ** 2 + (b.s.y - st.y) ** 2; if (r < best) { best = r; foe = b.s; } }
-            }
-            if (foe) H.yaw = Math.atan2(foe.x - st.x, -(foe.y - st.y));
-            play(H.actor, !st.alive ? "die" : casting ? "cast" : speed >= 70 ? "run" : foe ? "attack" : "idle");
-            if (H.actor.mixer) H.actor.mixer.update(dt);
-            if (H.checks < 3 && ++H.frames % 45 === 20) { H.checks++; H.grp.updateMatrixWorld(true); hideStrays(H.actor.root, p3.x, p3.z); }   // a few looks, in different poses
+        for (let hi = 0; hi < heroes.length; hi++) {
+          const H = heroes[hi], E = eng.heroes[hi]; setAt(p3, E.x, E.y);
+          H.grp.position.copy(p3); H.grp.rotation.y = E.yaw + Math.PI / 2;
+          const A = H.actor;
+          if (A) {
+            play(A, ACT_NAME[E.act]);
+            // the run cycle is paced to the hero's real speed, so feet do not slide over the ground
+            if (A.actions.run && A.pace > 0) A.actions.run.timeScale = E.act === Act.Run ? clamp((E.speed * S) / A.pace, 0.55, 1.8) : 1;
+            if (A.mixer) A.mixer.update(dt);
+            if (H.checks < 3 && ++H.frames % 45 === 20) { H.checks++; H.grp.updateMatrixWorld(true); hideStrays(A.root, p3.x, p3.z); }   // a few looks, in different poses
           }
-          H.grp.rotation.y = H.yaw;
-          const how = invisibleAt(d, H.h.slot, t) || (P.smokes.some((m) => m.heroes.some((x) => x.slot === H.h.slot && t >= x.from && t < x.to)) ? "smoke" : null);
-          const enemy = !!vTeam && H.h.team !== vTeam, hidden = enemy && (!seenAt(vis, st.x, st.y) || (!!how && !revealed(d, H.h.slot, t, st.x, st.y, how)));
-          if (st.alive && sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(p3.x, p3.y + 0.06, p3.z), q, one));
-          if (sel === H.h.slot) { selRing.visible = true; selRing.position.set(p3.x, p3.y + 0.08, p3.z); }
-          H.veil.visible = !!how && st.alive; H.grp.visible = true; H.grp.scale.setScalar(st.alive || H.actor ? 1 : 0.6);
-          v3.copy(p3); v3.y += (H.actor ? 3.3 : TOKEN_H) + 0.5; v3.project(camera);
-          const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1, dist = camera.position.distanceTo(p3), size = H.actor ? Math.max(30, Math.min(80, 2400 / dist)) : Math.max(22, Math.min(46, 1500 / dist));
+          const how = E.hidden, enemy = !!vTeam && E.team !== vTeam, hidden = enemy && (!seenAt(vis, E.x, E.y) || (!!how && !revealed(d, E.slot, t, E.x, E.y, how)));
+          if (E.alive && sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(p3.x, p3.y + 0.06, p3.z), q, one));
+          if (sel === E.slot) { selRing.visible = true; selRing.position.set(p3.x, p3.y + 0.08, p3.z); }
+          H.veil.visible = !!how && E.alive; H.grp.scale.setScalar(E.alive || A ? 1 : 0.6);
+          if (A) A.root.visible = !(enemy && hidden);   // an enemy the chosen side cannot see leaves only its faint marker
+          const dist = camera.position.distanceTo(p3), size = A ? clamp(2400 / dist, 30, 80) : clamp(1500 / dist, 22, 46);
+          v3.copy(p3); v3.y += (A ? 3.3 : TOKEN_H) + 0.5; v3.project(camera);
+          const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1;
           H.tag.style.display = on ? "" : "none";
           if (on) {
             H.tag.style.transform = `translate(${((v3.x + 1) / 2) * rect.width}px, ${((1 - v3.y) / 2) * rect.height}px) translate(-50%, -100%)`;
-            H.tag.style.width = `${size}px`; H.tag.style.opacity = !st.alive ? "0.3" : hidden ? "0.38" : how ? "0.75" : "1"; H.tag.style.zIndex = String(Math.round(2000 - dist * 4));
-            H.tag.classList.toggle("sel", sel === H.h.slot); H.tag.classList.toggle("hid", hidden); H.bar.style.width = `${st.maxHp > 0 && st.alive ? (100 * st.hp) / st.maxHp : 0}%`;
-            H.mana.style.width = `${st.maxMana > 0 && st.alive ? (100 * st.mana) / st.maxMana : 0}%`; if (st.level !== H.lvNow) { H.lvNow = st.level; H.lv.textContent = String(st.level || ""); }
+            H.tag.style.width = `${size}px`; H.tag.style.opacity = !E.alive ? "0.3" : hidden ? "0.38" : how ? "0.75" : "1"; H.tag.style.zIndex = String(Math.round(2000 - dist * 4));
+            H.tag.classList.toggle("sel", sel === E.slot); H.tag.classList.toggle("hid", hidden); H.bar.style.width = `${E.maxHp > 0 && E.alive ? (100 * E.hp) / E.maxHp : 0}%`;
+            H.mana.style.width = `${E.maxMana > 0 && E.alive ? (100 * E.mana) / E.maxMana : 0}%`; if (E.level !== H.lvNow) { H.lvNow = E.level; H.lv.textContent = String(E.level || ""); }
           }
         }
         // casts in the last second and a half
         let rn = 0;
         for (let i = idxCast(casts, t - 1.5); i < casts.length && casts[i].t <= t && rn < rings.length; i++) {
-          const e = casts[i], age = (t - e.t) / 1.5, c = heroAt(d, e.hero, e.t), tx = e.x || e.y ? e.x! : e.target >= 0 ? heroAt(d, e.target, e.t).x : c.x, ty = e.x || e.y ? e.y! : e.target >= 0 ? heroAt(d, e.target, e.t).y : c.y;
-          const r = rings[rn++], k = 1.2 + age * 2.2; r.visible = true; r.position.copy(at(tx, ty, 0.12)); r.scale.set(k, k, k);
+          const e = casts[i], age = (t - e.t) / 1.5, c = heroAt(d, e.hero, e.t), cx = e.x || e.y ? e.x! : e.target >= 0 ? heroAt(d, e.target, e.t).x : c.x, cy = e.x || e.y ? e.y! : e.target >= 0 ? heroAt(d, e.target, e.t).y : c.y;
+          const r = rings[rn++], k = 1.2 + age * 2.2; r.visible = true; setAt(r.position, cx, cy, 0.12); r.scale.set(k, k, k);
           (r.material as T.MeshBasicMaterial).color.set(TEAM_COLOR[d.heroes[e.hero].team] || "#fff"); (r.material as T.MeshBasicMaterial).opacity = 0.85 * (1 - age);
         }
         for (; rn < rings.length; rn++) rings[rn].visible = false;
         // camera follows the selected hero when asked
-        if (P.getFollow() && sel != null) { const st = heroAt(d, sel, t), tgt = at(st.x, st.y); const dx = tgt.x - controls.target.x, dz = tgt.z - controls.target.z; controls.target.x += dx * 0.12; controls.target.z += dz * 0.12; camera.position.x += dx * 0.12; camera.position.z += dz * 0.12; }
+        if (P.getFollow() && sel != null && eng.heroes[sel]) { const E = eng.heroes[sel]; setAt(here, E.x, E.y); const dx = here.x - controls.target.x, dz = here.z - controls.target.z; const far2 = Math.hypot(dx, dz), k = far2 > 30 ? 1 : 1 - Math.exp(-real * 10);   // stays on the hero at any frame rate, and cuts straight to it after a teleport
+          controls.target.x += dx * k; controls.target.z += dz * k; camera.position.x += dx * k; camera.position.z += dz * k; if (far2 > 0.01) dirty = 2; }
         shadows.count = sn; shadows.instanceMatrix.needsUpdate = true; bars.count = bn; bars.instanceMatrix.needsUpdate = true; if (bars.instanceColor) bars.instanceColor.needsUpdate = true;
-        controls.update(); renderer.render(scene, camera);
+        renderer.render(scene, camera);
       };
       frame();
       cleanup = () => { ro.disconnect(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); tagBox.innerHTML = ""; scene.traverse((o) => { const mesh = o as T.Mesh; if (mesh.geometry) mesh.geometry.dispose(); }); };
@@ -379,7 +391,7 @@ export default function View3D(p: View3DProps) {
     return () => { dead = true; cancelAnimationFrame(raf); cleanup(); };
     // the scene is built once per match; everything that changes is read through props.current each frame
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.d, p.world]);
+  }, [p.d.meta.match_id, p.world]);
 
   return <div className="view3d" ref={host}><div className="tags3d" ref={tags} /></div>;
 }

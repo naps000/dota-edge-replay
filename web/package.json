@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check:explain": "npx --yes tsx scripts/check-explain.ts"
+    "check:explain": "npx --yes tsx scripts/check-explain.ts",
+    "check:engine": "npx --yes tsx scripts/check-engine.ts"
   },
   "dependencies": {
     "fzstd": "^0.1.1",

@@ -72,6 +72,20 @@ cd web && npm run check:explain -- 40 --samples   # the first 40, with random ca
 
 It fails on a crash, an unfinished sentence (undefined, NaN, a repeated name), impossible numbers or an empty card.
 
+## The replay engine
+`web/src/lib/engine.ts` turns a parsed match into the state of every unit at any moment: a smooth path through each
+hero's samples (blinks and teleports stay jumps), which way it faces, what it is doing (running, casting, attacking
+only when something in reach is losing health, dead), and when it is invisible. It is worked out once when a match
+opens; asking for a moment afterwards is a few array reads, so the 3D view only draws what the engine reports and
+skips frames entirely while nothing changes. Checked across replays with:
+
+```
+cd web && npm run check:engine -- 60      # 60 replays spread over the index
+```
+
+It fails on units at impossible places, slides that are not marked as jumps, spinning while running, or a hero
+stuck in one action all game.
+
 ## Features
 **Website**
 - **Replay finder**: filter the replays by hero, the hero's role, bracket (Pro / Immortal / Divine) and game length; the search lives in the
