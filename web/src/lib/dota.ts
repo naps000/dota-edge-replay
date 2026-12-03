@@ -3,6 +3,7 @@ const CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react
 export const heroKey = (n: string) => n.replace("npc_dota_hero_", "");
 export const heroIcon = (n: string) => `${CDN}/heroes/icons/${heroKey(n)}.png`;
 export const heroPortrait = (n: string) => `${CDN}/heroes/${heroKey(n)}.png`;
+export const abilityIcon = (n: string) => `${CDN}/abilities/${n}.png`;
 export const itemIcon = (n: string) => `${CDN}/items/${n.replace(/^item_/, "")}.png`;
 
 const SHORT: Record<string, string> = {

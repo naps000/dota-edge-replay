@@ -25,7 +25,9 @@ export interface HeroNow {
   deadFor: number;                               // seconds since it died (0 while alive)
   jumped: boolean;                               // it blinked or teleported within the last half second
 }
-export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; hp: number; act: Act; dying: number }
+export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; hp: number; act: Act; dying: number; targetX: number; targetY: number }
+// A creep kill credited to a hero: the last hit (or deny) the game counted, matched to the creep that died beside it.
+export interface LastHit { t: number; slot: number; x: number; y: number; deny: boolean; gold: number }
 
 const JUMP = 1150;        // further than this between two samples a second apart is a blink or teleport, not a walk
 const RUN_SPEED = 90;     // slower than this is standing
@@ -35,13 +37,14 @@ export class ReplayEngine {
   readonly heroes: HeroNow[];
   readonly creeps: CreepNow[] = [];
   creepCount = 0;
+  readonly lastHits: LastHit[] = [];   // in time order
   private T: Float64Array; private n: number;
   private X: Float32Array[] = []; private Y: Float32Array[] = []; private alive: Uint8Array[] = [];
   private jump: Uint8Array[] = []; private act: Uint8Array[] = []; private yaw: Float32Array[] = [];
   private tx: Float32Array[] = []; private ty: Float32Array[] = [];
   private invis: { t0: number; t1: number; name: string }[][] = [];
   private died: Float64Array[] = [];
-  private creepEnd: Float64Array; private cyaw: Float32Array;
+  private creepEnd: Float64Array; private cyaw: Float32Array; private deathAt: Float64Array;
 
   constructor(private d: MatchData, smokes: Smoke[] = []) {
     const T = (this.T = Float64Array.from(d.frames.t)), n = (this.n = T.length);
@@ -105,7 +108,40 @@ export class ReplayEngine {
     }
     // when each creep's track ends (it died or left)
     this.creepEnd = new Float64Array(C.start.length); this.cyaw = new Float32Array(C.start.length).fill(NaN);
-    for (let id = 0; id < C.start.length; id++) this.creepEnd[id] = C.t[Math.min(C.t.length - 1, C.start[id] + C.len[id] - 1)] ?? 0;
+    this.deathAt = new Float64Array(C.start.length);
+    const deaths: number[] = [];   // tracks that ended before the match did, in order of their last sample
+    for (let id = 0; id < C.start.length; id++) {
+      const end = C.start[id] + C.len[id] - 1; this.creepEnd[id] = C.t[Math.min(C.t.length - 1, end)] ?? 0;
+      this.deathAt[id] = end + 1 < C.t.length ? C.t[end + 1] : Infinity;
+      if (end + 1 < C.t.length && C.kind[id] <= CreepKind.Neutral) deaths.push(id);
+    }
+    deaths.sort((a, b) => this.creepEnd[a] - this.creepEnd[b]);
+    // Last hits and denies: when a hero's count goes up, the creep that vanished beside it in that moment is the one it
+    // killed. That fixes the exact second the creep falls, and the hero is shown striking it just before.
+    const taken = new Uint8Array(C.start.length); let from = 0;
+    const credit = (slot: number, i: number, count: number, deny: boolean) => {
+      const h = d.heroes[slot], s = d.frames.heroes[slot], t = T[i] + 0.55, hx = this.X[slot][i], hy = this.Y[slot][i];
+      const gain = s.gold[i + 1] - s.gold[i];
+      for (let c = 0; c < count; c++) {
+        let best = 1100 * 1100, pick = -1;
+        for (let q = from; q < deaths.length; q++) {
+          const id = deaths[q], e = this.creepEnd[id]; if (e > T[i + 1]) break; if (e < T[i] - 2.2 || taken[id]) continue;
+          if ((C.kind[id] === h.team - 2) !== deny) continue;
+          const o = C.off[id] + C.len[id] - 1, r = (C.x[o] - hx) ** 2 + (C.y[o] - hy) ** 2; if (r < best) { best = r; pick = id; }
+        }
+        if (pick < 0) return;
+        taken[pick] = 1; const o = C.off[pick] + C.len[pick] - 1, x = C.x[o], y = C.y[o];
+        this.deathAt[pick] = Math.max(this.creepEnd[pick] + 0.2, t);
+        this.lastHits.push({ t: this.deathAt[pick], slot, x, y, deny, gold: !deny && count === 1 && gain >= 15 && gain <= 400 ? Math.round(gain) : 0 });
+        // the swing that lands it
+        if (this.alive[slot][i] && this.act[slot][i] !== Act.Cast && Math.hypot(this.X[slot][i + 1] - hx, this.Y[slot][i + 1] - hy) < 260) { this.act[slot][i] = Act.Attack; this.tx[slot][i] = x; this.ty[slot][i] = y; this.yaw[slot][i] = Math.atan2(y - hy, x - hx); }
+      }
+    };
+    if (deaths.length) for (let i = 0; i + 1 < n; i++) {
+      while (from < deaths.length && this.creepEnd[deaths[from]] < T[i] - 2.2) from++;
+      for (const h of d.heroes) { const s = d.frames.heroes[h.slot]; if (s.lh[i + 1] > s.lh[i]) credit(h.slot, i, Math.min(4, s.lh[i + 1] - s.lh[i]), false); if (s.dn[i + 1] > s.dn[i]) credit(h.slot, i, Math.min(2, s.dn[i + 1] - s.dn[i]), true); }
+    }
+    this.lastHits.sort((a, b) => a.t - b.t);
   }
 
   /** Bring every unit to time t. The `heroes` and `creeps` arrays are updated in place. */
@@ -136,15 +172,17 @@ export class ReplayEngine {
         const end = C.start[id] + C.len[id] - 1, at0 = Math.min(si, end), o = C.off[id] + at0 - C.start[id];
         let x = C.x[o], y = C.y[o], dx = 0, dy = 0;
         if (!dying && si < end) { dx = C.x[o + 1] - x; dy = C.y[o + 1] - y; x += dx * cu; y += dy * cu; } else if (at0 > C.start[id]) { dx = x - C.x[o - 1]; dy = y - C.y[o - 1]; }
-        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, kind: 0, big: false, hp: 0, act: Act.Idle, dying: 0 }); k++;
+        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, kind: 0, big: false, hp: 0, act: Act.Idle, dying: 0, targetX: 0, targetY: 0 }); k++;
         const moving = Math.hypot(dx, dy) > 40;
-        c.id = id; c.x = x; c.y = y; c.kind = C.kind[id]; c.big = !!C.big[id]; c.hp = C.hp[o] / 100; c.dying = dying;
+        c.id = id; c.x = x; c.y = y; c.kind = C.kind[id]; c.big = !!C.big[id]; c.hp = dying ? 0 : C.hp[o] / 100; c.dying = dying; c.targetX = x; c.targetY = y;
         if ((moving || Number.isNaN(this.cyaw[id])) && (dx || dy)) this.cyaw[id] = Math.atan2(dy, dx);   // a creep keeps facing the way it last walked
         c.yaw = Number.isNaN(this.cyaw[id]) ? (c.kind === CreepKind.Dire ? -Math.PI * 0.75 : Math.PI / 4) : this.cyaw[id];
         c.act = dying ? Act.Dead : moving ? Act.Run : c.kind <= CreepKind.Dire ? Act.Attack : Act.Idle;   // a lane creep that stands still is fighting
       };
-      for (const id of C.bySample[si]) put(id, 0);
-      if (si > 0) for (const id of C.bySample[si - 1]) { if (C.start[id] + C.len[id] - 1 < si && C.kind[id] < CreepKind.Roshan) { const age = t - this.creepEnd[id]; if (age >= 0 && age < DYING) put(id, Math.max(0.01, age / DYING)); } }
+      // a creep stands until the moment it was killed, then falls
+      const show = (id: number) => { const age = t - this.deathAt[id]; if (age < 0) put(id, 0); else if (age < DYING && C.kind[id] < CreepKind.Roshan) put(id, Math.max(0.01, age / DYING)); };
+      for (const id of C.bySample[si]) show(id);
+      if (si > 0) for (const id of C.bySample[si - 1]) if (C.start[id] + C.len[id] - 1 < si) show(id);
     }
     // a lane creep that is fighting turns to the nearest enemy in reach, creep or hero
     for (let a = 0; a < k; a++) {
@@ -152,7 +190,7 @@ export class ReplayEngine {
       let best = 700 * 700, bx = 0, by = 0, found = false;
       for (let b = 0; b < k; b++) { const o = this.creeps[b]; if (o.kind > CreepKind.Dire || o.kind === c.kind || o.dying) continue; const r = (o.x - c.x) ** 2 + (o.y - c.y) ** 2; if (r < best) { best = r; bx = o.x; by = o.y; found = true; } }
       for (const H of this.heroes) { if (!H.alive || H.team - 2 === c.kind) continue; const r = (H.x - c.x) ** 2 + (H.y - c.y) ** 2; if (r < best) { best = r; bx = H.x; by = H.y; found = true; } }
-      if (found) c.yaw = Math.atan2(by - c.y, bx - c.x);
+      if (found) { c.yaw = Math.atan2(by - c.y, bx - c.x); c.targetX = bx; c.targetY = by; } else c.act = Act.Idle;
     }
     this.creepCount = k;
   }

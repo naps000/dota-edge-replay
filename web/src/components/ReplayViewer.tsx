@@ -102,7 +102,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
   const [world, setWorld] = useState<World | null>(null);
   const worldRef = useRef<{ world: World; vis: VisionGrid; log: TreeLog | null; down: Uint8Array; at: number; team: number; img: HTMLCanvasElement | null } | null>(null);
   const tRef = useRef(0);
-  const speedRef = useRef(speed);
+  const speedRef = useRef(speed), speed2d = useRef(speed);   // 3D is watched at game speed; the map goes back to the speed it had
   const layersRef = useRef(layers);
   const viewRef = useRef({ zoom: 1, cx: 0, cy: 0 }); // zoom, and pan offset in world units
   const sizeRef = useRef({ s: 0, dpr: 1 });
@@ -618,8 +618,8 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
           )}
           {world && (
             <div className="dim" role="group" aria-label="View">
-              <button aria-pressed={mode === "2d"} onClick={() => setMode("2d")}>2D</button>
-              <button aria-pressed={mode === "3d"} onClick={() => setMode("3d")}>3D</button>
+              <button aria-pressed={mode === "2d"} onClick={() => { if (mode === "3d") setSpeed(speed2d.current); setMode("2d"); }}>2D</button>
+              <button aria-pressed={mode === "3d"} onClick={() => { if (mode === "2d") { speed2d.current = speed; setSpeed(1); } setMode("3d"); }}>3D</button>
             </div>
           )}
           <canvas ref={mapCv} className="map" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}

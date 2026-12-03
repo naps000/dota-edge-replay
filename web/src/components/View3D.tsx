@@ -11,7 +11,7 @@ import { CreepKind, type MatchData } from "@/lib/types";
 import { heroAt } from "@/lib/timeline";
 import { ACT_NAME, Act, ReplayEngine } from "@/lib/engine";
 import { isNight, type Smoke } from "@/lib/study";
-import { TEAM_COLOR, heroIcon, heroShort } from "@/lib/dota";
+import { TEAM_COLOR, abilityIcon, heroIcon, heroShort } from "@/lib/dota";
 import type { Backdrop } from "@/lib/maps";
 import { type World, computeVision, newVision, revealed, seenAt, treeLog, treesDown } from "@/lib/world";
 
@@ -282,6 +282,19 @@ export default function View3D(p: View3DProps) {
       const rings = Array.from({ length: 14 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
 
       const flashes = Array.from({ length: 4 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 24), new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
+      // attacks and spells in flight: one glowing ball each; a pillar of light where a spell lands
+      const SHOTS = 56, shots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }), SHOTS); shots.frustumCulled = false; scene.add(shots);
+      const burstGeo = new THREE.CylinderGeometry(0.75, 1.15, 3.4, 18, 1, true); burstGeo.translate(0, 1.7, 0);
+      const bursts = Array.from({ length: 8 }, () => { const b = new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); b.visible = false; scene.add(b); return b; });
+      // the colour of a spell, from what its name says it is made of; the caster's side when the name says nothing
+      const ELEMENT: [RegExp, number][] = [[/fire|flame|burn|lava|dragon|lina|ember|phoenix|sun|meteor|inferno|doom|scorch|laguna/, 0xff7a2e], [/frost|ice|cold|crystal|lich|winter|chill|freez|snow|tusk/, 0x7fe3ff],
+        [/lightning|zuus|storm|static|thunder|razor|arc_|bolt|shock|disruptor|electric/, 0xa9c8ff], [/poison|venom|viper|acid|plague|toxic|nether|pugna|necro|decay|rot/, 0x7dff6b],
+        [/shadow|void|dark|night|death|soul|curse|hex|spectre|bane|terror|demon|warlock|enigma|black/, 0xb07cff], [/heal|holy|purif|omni|light|chen|oracle|guardian|bless|mend|salve|dazzle|grave/, 0xffe9b0]];
+      const spellCol = new Map<string, T.Color>(), colorOf = (name: string, team: number) => { let c = spellCol.get(name + team); if (!c) { const m = ELEMENT.find(([re]) => re.test(name)); c = new THREE.Color(m ? m[1] : TEAM_COLOR[team] || "#ffffff"); spellCol.set(name + team, c); } return c; };
+      const shotCol = [new THREE.Color(0xc9ffd9), new THREE.Color(0xffd0c8), new THREE.Color(0xffffff)], from3 = new THREE.Vector3(), to3 = new THREE.Vector3();
+      // what a spectator's screen adds: the icon of the spell just cast, and the gold of a last hit
+      const castTags = Array.from({ length: 6 }, () => { const e = document.createElement("span"); e.className = "cast3d"; e.style.display = "none"; const img = document.createElement("img"); img.alt = ""; img.draggable = false; img.onerror = () => { e.style.visibility = "hidden"; }; img.onload = () => { e.style.visibility = ""; }; e.appendChild(img); tagBox.appendChild(e); return { e, img, name: "" }; });
+      const pops = Array.from({ length: 8 }, () => { const e = document.createElement("span"); e.className = "pop3d"; e.style.display = "none"; tagBox.appendChild(e); return { e, text: "" }; });
       const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
 
@@ -302,7 +315,13 @@ export default function View3D(p: View3DProps) {
         if (dirty > 0) dirty--;
         // animations advance in real time while the replay is moving, and hold their pose while it is paused
         const dt = t !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = t; lastSel = sel; lastTeam = vTeam; frameNo++;
-        const rect = el.getBoundingClientRect(); let sn = 0, bn = 0;
+        const rect = el.getBoundingClientRect(); let sn = 0, bn = 0, shn = 0;
+        // a ball on its way from one point to another; `ph` 0..1 is how far along it is
+        const shoot = (x0: number, y0: number, up0: number, x1: number, y1: number, up1: number, ph: number, size: number, c: T.Color) => {
+          if (shn >= SHOTS) return; setAt(from3, x0, y0, up0); setAt(to3, x1, y1, up1); from3.lerp(to3, ph); from3.y += Math.sin(ph * Math.PI) * 0.35;
+          shots.setMatrixAt(shn, m4.compose(from3, q, sc.set(size, size, size))); shots.setColorAt(shn, c); shn++;
+        };
+        const frac = (v: number) => v - Math.floor(v);
         // the creep layer arrives a moment after the heroes: take it in without rebuilding the scene
         if (P.d !== engFor) { engFor = P.d; eng = new ReplayEngine(P.d, P.smokes); stamp = new Int32Array(P.d.creeps.start.length); }
         eng.at(t);
@@ -321,6 +340,13 @@ export default function View3D(p: View3DProps) {
           const alive = b.s.death_t == null || t < b.s.death_t;
           if (b.model) { b.model.visible = alive; for (const o of b.shapes) o.visible = !alive && o !== b.gem; b.grp.scale.y = 0.3; }   // a fallen building leaves its plain rubble
           else { b.gem.visible = alive; b.grp.scale.y = alive ? 1 : 0.3; }
+          // a standing tower fires at the nearest enemy in its range (which one it picked is not in the replay)
+          if (alive && b.s.kind === "tower") {
+            let best = 780 * 780, bx = 0, by = 0, found = false;
+            for (let i = 0; i < eng.creepCount; i++) { const c = eng.creeps[i]; if (c.kind > CreepKind.Dire || c.kind === b.s.team - 2 || c.dying) continue; const r = (c.x - b.s.x) ** 2 + (c.y - b.s.y) ** 2; if (r < best) { best = r; bx = c.x; by = c.y; found = true; } }
+            for (const E of eng.heroes) { if (!E.alive || E.team === b.s.team) continue; const r = (E.x - b.s.x) ** 2 + (E.y - b.s.y) ** 2; if (r < best && !found) { best = r; bx = E.x; by = E.y; found = true; } }
+            if (found && (!vTeam || seenAt(vis, bx, by))) shoot(b.s.x, b.s.y, 3.9, bx, by, 0.6, frac(t * 1.05 + b.s.x * 0.001), 1.5, shotCol[b.s.team === 2 ? 0 : 1]);
+          }
         }
         // creeps: the ones this view may show, nearest the camera first (those get the animated models)
         const tx = controls.target.x / S, ty = -controls.target.z / S; order.length = 0;
@@ -338,6 +364,7 @@ export default function View3D(p: View3DProps) {
           const a = key && (rosh || modeled < CREEP_MODELS) ? takeCreep(c.id, key) : null;
           setAt(here, c.x, c.y);
           if (a) {   // animated model: run while moving, attack while standing its ground, tip over when it dies
+            if (c.act === Act.Attack && (c.big || key.endsWith("ranged")) && (c.targetX !== c.x || c.targetY !== c.y)) shoot(c.x, c.y, 0.9, c.targetX, c.targetY, 0.6, frac(t * (c.big ? 0.45 : 1) + c.id * 0.37), c.big ? 1.3 : 0.7, shotCol[c.kind === CreepKind.Radiant ? 0 : 1]);
             modeled++; stamp[c.id] = frameNo; a.root.position.copy(here); a.root.rotation.set(c.dying ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= c.dying * 0.5;
             play(a, c.act === Act.Dead || rosh ? "idle" : ACT_NAME[c.act]); if (a.mixer && !c.dying) a.mixer.update(dt);
             if (!c.dying) {
@@ -374,6 +401,8 @@ export default function View3D(p: View3DProps) {
             if (H.checks < 3 && ++H.frames % 45 === 20) { H.checks++; H.grp.updateMatrixWorld(true); hideStrays(A.root, p3.x, p3.z); }   // a few looks, in different poses
           }
           const how = E.hidden, enemy = !!vTeam && E.team !== vTeam, hidden = enemy && (!seenAt(vis, E.x, E.y) || (!!how && !revealed(d, E.slot, t, E.x, E.y, how)));
+          // a hero attacking from range sends its shot across; up close the swing is the animation itself
+          if (E.alive && E.act === Act.Attack && !hidden && Math.hypot(E.targetX - E.x, E.targetY - E.y) > 260) shoot(E.x, E.y, 1.5, E.targetX, E.targetY, 0.7, frac(t * 1.2 + E.slot * 0.31), 1.05, shotCol[E.team === 2 ? 0 : 1]);
           if (E.alive && sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(p3.x, p3.y + 0.06, p3.z), q, one));
           if (sel === E.slot && (E.alive || E.deadFor < 6)) { selRing.visible = true; selRing.position.set(p3.x, p3.y + 0.08, p3.z); }
           H.veil.visible = !!how && E.alive; H.grp.scale.setScalar(E.alive || A ? 1 : 0.6);
@@ -394,14 +423,41 @@ export default function View3D(p: View3DProps) {
           }
         }
         for (; fn2 < flashes.length; fn2++) flashes[fn2].visible = false;
-        // casts in the last second and a half
-        let rn = 0;
-        for (let i = idxCast(casts, t - 1.5); i < casts.length && casts[i].t <= t && rn < rings.length; i++) {
-          const e = casts[i], age = (t - e.t) / 1.5, c = heroAt(d, e.hero, e.t), cx = e.x || e.y ? e.x! : e.target >= 0 ? heroAt(d, e.target, e.t).x : c.x, cy = e.x || e.y ? e.y! : e.target >= 0 ? heroAt(d, e.target, e.t).y : c.y;
-          const r = rings[rn++], k = 1.2 + age * 2.2; r.visible = true; setAt(r.position, cx, cy, 0.12); r.scale.set(k, k, k);
-          (r.material as T.MeshBasicMaterial).color.set(TEAM_COLOR[d.heroes[e.hero].team] || "#fff"); (r.material as T.MeshBasicMaterial).opacity = 0.85 * (1 - age);
+        // spells cast in the last moments: the shot travelling to where it was aimed, then a ring and a pillar of light there
+        let rn = 0, un = 0, cn = 0; const FLY = 0.32, LAST = 1.5;
+        for (let i = idxCast(casts, t - LAST); i < casts.length && casts[i].t <= t; i++) {
+          const e = casts[i], age = t - e.t, C0 = eng.heroes[e.hero]; if (!C0) continue;
+          if (vTeam && C0.team !== vTeam && !seenAt(vis, C0.x, C0.y)) continue;
+          const c = heroAt(d, e.hero, e.t), cx = e.x || e.y ? e.x! : e.target >= 0 ? heroAt(d, e.target, e.t).x : c.x, cy = e.x || e.y ? e.y! : e.target >= 0 ? heroAt(d, e.target, e.t).y : c.y;
+          const aimed = Math.hypot(cx - c.x, cy - c.y) > 150, col = colorOf(e.name || "", C0.team), hit = aimed ? age - FLY : age;
+          if (aimed && age < FLY) shoot(c.x, c.y, 1.6, cx, cy, 0.5, age / FLY, 2.1, col);
+          if (hit >= 0) {
+            const u = hit / (LAST - (aimed ? FLY : 0));
+            if (rn < rings.length) { const r = rings[rn++], k = 1.1 + u * 2.6; r.visible = true; setAt(r.position, cx, cy, 0.12); r.scale.set(k, k, k); (r.material as T.MeshBasicMaterial).color.copy(col); (r.material as T.MeshBasicMaterial).opacity = 0.9 * (1 - u); }
+            if (un < bursts.length && u < 0.55) { const b = bursts[un++], v = u / 0.55; b.visible = true; setAt(b.position, cx, cy, 0); b.scale.set(0.7 + v * 0.9, 0.5 + v * 1.1, 0.7 + v * 0.9); (b.material as T.MeshBasicMaterial).color.copy(col); (b.material as T.MeshBasicMaterial).opacity = 0.55 * (1 - v); }
+          }
+          // the spell's icon over the caster, as the game shows a cast to spectators
+          if (age < 1.25 && e.name && cn < castTags.length) {
+            setAt(v3, C0.x, C0.y, heroes[e.hero].actor ? 5.6 : TOKEN_H + 2.2); v3.project(camera);
+            if (v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05) {
+              const g2 = castTags[cn++]; if (g2.name !== e.name) { g2.name = e.name; g2.img.src = abilityIcon(e.name); }
+              g2.e.style.display = ""; g2.e.style.opacity = String(age < 0.9 ? 1 : 1 - (age - 0.9) / 0.35);
+              g2.e.style.transform = `translate(${((v3.x + 1) / 2) * rect.width}px, ${((1 - v3.y) / 2) * rect.height - age * 10}px) translate(-50%, -100%) scale(${age < 0.12 ? 0.6 + age * 3.3 : 1})`;
+            }
+          }
         }
-        for (; rn < rings.length; rn++) rings[rn].visible = false;
+        for (; rn < rings.length; rn++) rings[rn].visible = false; for (; un < bursts.length; un++) bursts[un].visible = false; for (; cn < castTags.length; cn++) castTags[cn].e.style.display = "none";
+        // last hits and denies: the gold floats up from the creep as it falls
+        let pn = 0; const LH = eng.lastHits;
+        for (let i = idxCast(LH, t - 1.3); i < LH.length && LH[i].t <= t && pn < pops.length; i++) {
+          const L = LH[i], age = t - L.t; if (!L.deny && !L.gold) continue;
+          if (vTeam && eng.heroes[L.slot].team !== vTeam) continue;   // only your own side's gold is shown, as in the game
+          setAt(v3, L.x, L.y, 1.6 + age * 1.3); v3.project(camera); if (v3.z >= 1 || Math.abs(v3.x) > 1.05 || Math.abs(v3.y) > 1.05) continue;
+          const g2 = pops[pn++], text = L.deny ? "!" : `+${L.gold}`; if (g2.text !== text) { g2.text = text; g2.e.textContent = text; g2.e.classList.toggle("deny", L.deny); }
+          g2.e.style.display = ""; g2.e.style.opacity = String(age < 0.8 ? 1 : Math.max(0, 1 - (age - 0.8) / 0.5)); g2.e.style.transform = `translate(${((v3.x + 1) / 2) * rect.width}px, ${((1 - v3.y) / 2) * rect.height}px) translate(-50%, -100%)`;
+        }
+        for (; pn < pops.length; pn++) pops[pn].e.style.display = "none";
+        shots.count = shn; shots.instanceMatrix.needsUpdate = true; if (shots.instanceColor) shots.instanceColor.needsUpdate = true;
         // camera follows the selected hero when asked
         if (P.getFollow() && sel != null && eng.heroes[sel]) { const E = eng.heroes[sel]; setAt(here, E.x, E.y); const dx = here.x - controls.target.x, dz = here.z - controls.target.z; const far2 = Math.hypot(dx, dz), k = far2 > 30 ? 1 : 1 - Math.exp(-real * 10);   // stays on the hero at any frame rate, and cuts straight to it after a teleport
           controls.target.x += dx * k; controls.target.z += dz * k; camera.position.x += dx * k; camera.position.z += dz * k; if (far2 > 0.01) dirty = 2; }

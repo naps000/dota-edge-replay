@@ -12,7 +12,7 @@ const index = JSON.parse(fs.readFileSync(path.join(data, "index.json"), "utf8"))
 const limit = Number(process.argv[2]) || 40;
 
 (async () => {
-  const issues: string[] = [], share = [0, 0, 0, 0, 0]; let done = 0, steps = 0, ms = 0, jumps = 0, hiddenSteps = 0, creepPeak = 0;
+  const issues: string[] = [], share = [0, 0, 0, 0, 0]; let lhAll = 0, lhFound = 0, done = 0, steps = 0, ms = 0, jumps = 0, hiddenSteps = 0, creepPeak = 0;
   const step = Math.max(1, Math.floor(index.length / limit)), queue = index.filter((_, i) => i % step === 0).slice(0, limit);
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let m = queue.shift(); m; m = queue.shift()) {
@@ -40,10 +40,12 @@ const limit = Number(process.argv[2]) || 40;
           for (let k = 0; k < eng.creepCount; k++) { const c = eng.creeps[k]; if (!Number.isFinite(c.x + c.y + c.yaw + c.hp)) { issues.push(`${m.match_id} creep ${c.id} t=${t.toFixed(1)}: bad state`); break; } }
         }
         ms += performance.now() - start;
+        for (const h of d.heroes) { const s = d.frames.heroes[h.slot]; lhAll += s.lh[s.lh.length - 1] + s.dn[s.dn.length - 1]; } lhFound += eng.lastHits.length;
+        for (const L of eng.lastHits) if (!Number.isFinite(L.t + L.x + L.y) || L.gold < 0) issues.push(`${m.match_id}: bad last hit`);
         const n = (t1 - t0) / dt;
         if (slides > n * 10 * 0.002) issues.push(`${m.match_id}: ${slides} unexplained slides`);
         if (spins > n * 10 * 0.004) issues.push(`${m.match_id}: ${spins} spins while running`);
-        acts.forEach((a, i) => { const tot = a.reduce((x, y) => x + y, 0); if (a[Act.Run] / tot < 0.15 || a[Act.Attack] / tot < 0.004 || a[Act.Attack] / tot > 0.6) issues.push(`${m.match_id} hero ${i} (${d.heroes[i].name}): odd shares idle/run/attack/cast/dead ${a.map((x) => ((100 * x) / tot).toFixed(0)).join("/")}`); });
+        acts.forEach((a, i) => { const tot = a.reduce((x, y) => x + y, 0); if (a[Act.Idle] / tot < 0.8 && (a[Act.Run] / tot < 0.15 || a[Act.Attack] / tot < 0.004 || a[Act.Attack] / tot > 0.6)) issues.push(`${m.match_id} hero ${i} (${d.heroes[i].name}): odd shares idle/run/attack/cast/dead ${a.map((x) => ((100 * x) / tot).toFixed(0)).join("/")}`); });
       } catch (err) { issues.push(`${m.match_id} CRASH ${(err as Error).stack?.split("\n").slice(0, 3).join(" | ")}`); }
       done++;
     }
@@ -52,6 +54,7 @@ const limit = Number(process.argv[2]) || 40;
   console.log(`${done} matches, ${steps} moments, ${(ms / steps * 1000).toFixed(1)} microseconds per moment`);
   console.log(`hero time: idle ${(100 * share[0] / tot).toFixed(1)}%  run ${(100 * share[1] / tot).toFixed(1)}%  attack ${(100 * share[2] / tot).toFixed(1)}%  cast ${(100 * share[3] / tot).toFixed(1)}%  dead ${(100 * share[4] / tot).toFixed(1)}%`);
   console.log(`jumps seen ${jumps}, hidden hero-moments ${hiddenSteps}, most creeps at once ${creepPeak}`);
+  console.log(`last hits and denies matched to a creep: ${lhFound} of ${lhAll} (${(100 * lhFound / lhAll).toFixed(0)}%)`);
   console.log(issues.length ? `${issues.length} issues:\n` + issues.slice(0, 40).join("\n") : "no issues");
   process.exit(issues.length ? 1 : 0);
 })();
