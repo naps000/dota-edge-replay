@@ -614,7 +614,8 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
         <div className={`mapwrap ${mode === "3d" ? "is3d" : ""}`}>
           {mode === "3d" && world && (
             <View3D d={d} world={world} backdrop={derived.map.backdrop || null} smokes={derived.smokes} getT={() => tRef.current} getSel={() => selRef.current}
-              getFollow={() => followRef.current} getVision={() => visionRef.current} onSelect={(slot) => setSel((cur) => (cur === slot ? null : slot))} />
+              getFollow={() => followRef.current} getVision={() => visionRef.current} onSelect={(slot) => setSel((cur) => (cur === slot ? null : slot))}
+              sel={sel} playing={playing} onToggle={() => setPlaying((v) => !v)} onSeek={seek} speed={speed} onSpeed={setSpeed} speeds={SPEEDS} />
           )}
           {world && (
             <div className="dim" role="group" aria-label="View">

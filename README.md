@@ -72,6 +72,13 @@ cd web && npm run check:explain -- 40 --samples   # the first 40, with random ca
 
 It fails on a crash, an unfinished sentence (undefined, NaN, a repeated name), impossible numbers or an empty card.
 
+## Watching in 3D
+The 3D view is meant to be watched like a match: both teams, the score and the clock along the top, a kill feed and
+kill banners, the selected hero's health, mana and items, and its own play controls, so it works full screen (it
+opens that way on phones). With "Auto" on, a director (`web/src/lib/director.ts`) moves the camera to kills a few
+seconds early and otherwise stays with the busiest hero; dragging the map takes over, and picking a hero follows
+it. Sounds (`web/src/lib/sfx.ts`) are made in the browser, with no game audio, and can be muted.
+
 ## The replay engine
 `web/src/lib/engine.ts` turns a parsed match into the state of every unit at any moment: a smooth path through each
 hero's samples (blinks and teleports stay jumps), which way it faces, what it is doing (running, casting, attacking
