@@ -135,7 +135,7 @@ export default function View3D(p: View3DProps) {
       const vis = newVision(world);
       const fogTex = new THREE.DataTexture(vis.seen as unknown as BufferSource, vis.w, vis.h, THREE.RedFormat, THREE.UnsignedByteType);
       fogTex.magFilter = fogTex.minFilter = THREE.LinearFilter; fogTex.needsUpdate = true;
-      const W = g.w * g.edge, Hh = g.h * g.edge, geo = new THREE.PlaneGeometry(1, 1, 160, 164), pos = geo.attributes.position, uv = geo.attributes.uv;
+      const W = g.w * g.edge, Hh = g.h * g.edge, geo = new THREE.PlaneGeometry(1, 1, coarse ? 160 : 320, coarse ? 164 : 328), pos = geo.attributes.position, uv = geo.attributes.uv;
       for (let i = 0; i < pos.count; i++) {
         const x = g.minX + (pos.getX(i) + 0.5) * W, y = g.minY + (pos.getY(i) + 0.5) * Hh;
         pos.setXYZ(i, x * S, groundY(x, y), -y * S);
@@ -160,13 +160,30 @@ export default function View3D(p: View3DProps) {
             // the picture is soft up close: a little grain and contrast keep the ground from looking smeared
             float g2 = grain(vW.xz * 3.1) * 0.6 + grain(vW.xz * 11.0) * 0.4; c *= 0.9 + 0.2 * g2;
             float lum = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(lum), c, 1.22);
-            float slope = max(dot(normalize(vN), normalize(vec3(-0.35, 1.0, 0.3))), 0.0); c *= 0.62 + 0.5 * smoothstep(0.55, 1.0, slope);
+            vec3 nn = normalize(vN); float steep = 1.0 - smoothstep(0.62, 0.9, nn.y);
+            // cliff faces: the flat picture smears on a slope, so steep ground turns to layered rock
+            vec3 rock = mix(vec3(0.23, 0.21, 0.2), vec3(0.4, 0.37, 0.33), grain(vec2(vW.x * 1.3 + vW.z * 1.3, vW.y * 7.0))); c = mix(c, rock * (0.75 + 0.5 * g2), steep * 0.85);
+            float sunlit = max(dot(nn, normalize(vec3(-0.45, 0.8, 0.35))), 0.0); c *= 0.55 + 0.62 * sunlit;
+            c *= 0.86 + 0.14 * smoothstep(0.0, 2.6, vW.y);
             if (fogOn > 0.5) c *= mix(0.32, 1.0, texture2D(fogTex, vFog).r);
             c = mix(c, c * vec3(0.5, 0.62, 0.98), night); gl_FragColor = vec4(c * 1.08, 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment> }`,
       });
       scene.add(new THREE.Mesh(geo, terrainMat));
+      // the river: a sheet of moving water just above the lowest ground, see-through so the river bed still shows
+      const waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, night: { value: 0 } },
+        vertexShader: `varying vec3 vW; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+        fragmentShader: `uniform float time; uniform float night; varying vec3 vW;
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+          float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+          void main() { vec2 p = vW.xz * 1.7; float a = grain(p + vec2(time * 0.22, time * 0.13)), b = grain(p * 2.3 - vec2(time * 0.3, -time * 0.18));
+            float glint = smoothstep(0.62, 0.95, a * 0.6 + b * 0.5); vec3 c = mix(vec3(0.07, 0.3, 0.42), vec3(0.16, 0.5, 0.6), a) + glint * 0.16;
+            c = mix(c, c * vec3(0.5, 0.62, 0.98), night); gl_FragColor = vec4(c, 0.3 + glint * 0.12);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment> }` });
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(W * S, Hh * S), waterMat); water.rotation.x = -Math.PI / 2; water.position.set((g.minX + W / 2) * S, 0.36 * LV, -(g.minY + Hh / 2) * S); scene.add(water);
 
       // ---- trees: one instanced cone each; a cut tree shrinks to nothing until it regrows ----
       const nTrees = world.trees.length / 2, paint = (geo: T.BufferGeometry, r: number, gr: number, b: number, y: number) => { geo.translate(0, y, 0); const n = geo.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = gr; c[i * 3 + 2] = b; } geo.setAttribute("color", new THREE.BufferAttribute(c, 3)); return geo; };
@@ -264,6 +281,7 @@ export default function View3D(p: View3DProps) {
       const casts = d.events.filter((e) => e.type === "ability" && e.hero >= 0);
       const rings = Array.from({ length: 14 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
 
+      const flashes = Array.from({ length: 4 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 24), new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
       const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
 
@@ -296,7 +314,7 @@ export default function View3D(p: View3DProps) {
         }
         // vision
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
-        terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; const dark = isNight(t); terrainMat.uniforms.night.value = dark ? 0.55 : 0;
+        terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; const dark = isNight(t); terrainMat.uniforms.night.value = dark ? 0.55 : 0; waterMat.uniforms.night.value = dark ? 0.55 : 0; waterMat.uniforms.time.value = t;
         sun.intensity = dark ? 0.9 : 2.4; sun.color.set(dark ? 0x9fb4ff : 0xffe9c4); hemi.intensity = dark ? 0.95 : 1.5;
         // buildings
         for (const b of buildings) {
@@ -343,7 +361,7 @@ export default function View3D(p: View3DProps) {
         for (const w of d.wards) { if (wn >= WARD_MAX || t < w.t0 || (w.t1 != null && t >= w.t1) || (vTeam && w.team !== vTeam)) continue; wards.setMatrixAt(wn, m4.compose(setAt(here, w.x, w.y), q, one)); wards.setColorAt(wn, w.type === "obs" ? obsCol : senCol); wn++; }
         wards.count = wn; wards.instanceMatrix.needsUpdate = true; if (wards.instanceColor) wards.instanceColor.needsUpdate = true;
         // heroes
-        selRing.visible = false;
+        selRing.visible = false; let fn2 = 0;
         for (let hi = 0; hi < heroes.length; hi++) {
           const H = heroes[hi], E = eng.heroes[hi]; setAt(p3, E.x, E.y);
           H.grp.position.copy(p3); H.grp.rotation.y = E.yaw + Math.PI / 2;
@@ -357,9 +375,13 @@ export default function View3D(p: View3DProps) {
           }
           const how = E.hidden, enemy = !!vTeam && E.team !== vTeam, hidden = enemy && (!seenAt(vis, E.x, E.y) || (!!how && !revealed(d, E.slot, t, E.x, E.y, how)));
           if (E.alive && sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(p3.x, p3.y + 0.06, p3.z), q, one));
-          if (sel === E.slot) { selRing.visible = true; selRing.position.set(p3.x, p3.y + 0.08, p3.z); }
+          if (sel === E.slot && (E.alive || E.deadFor < 6)) { selRing.visible = true; selRing.position.set(p3.x, p3.y + 0.08, p3.z); }
           H.veil.visible = !!how && E.alive; H.grp.scale.setScalar(E.alive || A ? 1 : 0.6);
-          if (A) A.root.visible = !(enemy && hidden);   // an enemy the chosen side cannot see leaves only its faint marker
+          if (A) {   // an enemy the chosen side cannot see leaves only its faint marker; a body sinks into the ground and is gone, as in the game
+            const gone = E.deadFor > 6; A.root.visible = !(enemy && hidden) && !gone; A.root.position.y = E.deadFor > 3 ? -(E.deadFor - 3) * 0.55 : 0; H.ring.visible = E.alive;
+          }
+          // a blink or teleport: a quick flash where the hero lands
+          if (E.jumped && E.alive && fn2 < flashes.length) { const f = flashes[fn2++], ph = (t * 2) % 1; f.visible = true; f.position.set(p3.x, p3.y + 0.1, p3.z); f.scale.setScalar(0.8 + ph * 1.6); (f.material as T.MeshBasicMaterial).opacity = 0.8 * (1 - ph); }
           const dist = camera.position.distanceTo(p3), size = A ? clamp(2400 / dist, 30, 80) : clamp(1500 / dist, 22, 46);
           v3.copy(p3); v3.y += (A ? 3.3 : TOKEN_H) + 0.5; v3.project(camera);
           const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1;
@@ -371,6 +393,7 @@ export default function View3D(p: View3DProps) {
             H.mana.style.width = `${E.maxMana > 0 && E.alive ? (100 * E.mana) / E.maxMana : 0}%`; if (E.level !== H.lvNow) { H.lvNow = E.level; H.lv.textContent = String(E.level || ""); }
           }
         }
+        for (; fn2 < flashes.length; fn2++) flashes[fn2].visible = false;
         // casts in the last second and a half
         let rn = 0;
         for (let i = idxCast(casts, t - 1.5); i < casts.length && casts[i].t <= t && rn < rings.length; i++) {

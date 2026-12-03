@@ -22,6 +22,7 @@ export interface HeroNow {
   act: Act; targetX: number; targetY: number;   // what it attacks or casts at (its own position when nothing)
   speed: number;                                 // world units per second
   hidden: string | null;                         // the invisibility it is under, if any ("smoke_of_deceit", …)
+  deadFor: number;                               // seconds since it died (0 while alive)
   jumped: boolean;                               // it blinked or teleported within the last half second
 }
 export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; hp: number; act: Act; dying: number }
@@ -39,14 +40,17 @@ export class ReplayEngine {
   private jump: Uint8Array[] = []; private act: Uint8Array[] = []; private yaw: Float32Array[] = [];
   private tx: Float32Array[] = []; private ty: Float32Array[] = [];
   private invis: { t0: number; t1: number; name: string }[][] = [];
+  private died: Float64Array[] = [];
   private creepEnd: Float64Array; private cyaw: Float32Array;
 
   constructor(private d: MatchData, smokes: Smoke[] = []) {
     const T = (this.T = Float64Array.from(d.frames.t)), n = (this.n = T.length);
-    this.heroes = d.heroes.map((h) => ({ slot: h.slot, team: h.team, x: 0, y: 0, yaw: 0, alive: false, hp: 0, maxHp: 0, mana: 0, maxMana: 0, level: 0, act: Act.Idle, targetX: 0, targetY: 0, speed: 0, hidden: null, jumped: false }));
+    this.heroes = d.heroes.map((h) => ({ slot: h.slot, team: h.team, x: 0, y: 0, yaw: 0, alive: false, hp: 0, maxHp: 0, mana: 0, maxMana: 0, level: 0, act: Act.Idle, targetX: 0, targetY: 0, speed: 0, hidden: null, deadFor: 0, jumped: false }));
     for (const h of d.heroes) {
       const s = d.frames.heroes[h.slot];
       this.X[h.slot] = Float32Array.from(s.x); this.Y[h.slot] = Float32Array.from(s.y); this.alive[h.slot] = Uint8Array.from(s.alive);
+      const died = (this.died[h.slot] = new Float64Array(n)); let since = -1e9;
+      for (let i = 0; i < n; i++) { if (!s.alive[i] && (i === 0 || s.alive[i - 1])) since = T[i]; died[i] = since; }
       const jump = (this.jump[h.slot] = new Uint8Array(n));
       for (let i = 0; i + 1 < n; i++) { const dt = T[i + 1] - T[i] || 1; if (Math.hypot(s.x[i + 1] - s.x[i], s.y[i + 1] - s.y[i]) / dt > JUMP || s.alive[i] !== s.alive[i + 1]) jump[i] = 1; }
     }
@@ -120,6 +124,7 @@ export class ReplayEngine {
       H.jumped = (i > 0 && !!jump[i - 1] && u < 0.5 && !!this.alive[H.slot][i] && !!this.alive[H.slot][i - 1]) || (!!jump[i] && u > 0.5 && !!this.alive[H.slot][j] && H.alive);
       H.act = this.act[H.slot][i]; H.targetX = this.tx[H.slot][i]; H.targetY = this.ty[H.slot][i];
       H.yaw = turn(this.yaw[H.slot][i], this.yaw[H.slot][j], jump[i] ? 0 : u);
+      H.deadFor = H.alive ? 0 : Math.max(0, t - this.died[H.slot][i]);
       H.hidden = null;
       for (const v of this.invis[H.slot]) { if (v.t0 > t) break; if (v.t1 > t) { H.hidden = v.name; break; } }
     }
@@ -140,6 +145,14 @@ export class ReplayEngine {
       };
       for (const id of C.bySample[si]) put(id, 0);
       if (si > 0) for (const id of C.bySample[si - 1]) { if (C.start[id] + C.len[id] - 1 < si && C.kind[id] < CreepKind.Roshan) { const age = t - this.creepEnd[id]; if (age >= 0 && age < DYING) put(id, Math.max(0.01, age / DYING)); } }
+    }
+    // a lane creep that is fighting turns to the nearest enemy in reach, creep or hero
+    for (let a = 0; a < k; a++) {
+      const c = this.creeps[a]; if (c.act !== Act.Attack) continue;
+      let best = 700 * 700, bx = 0, by = 0, found = false;
+      for (let b = 0; b < k; b++) { const o = this.creeps[b]; if (o.kind > CreepKind.Dire || o.kind === c.kind || o.dying) continue; const r = (o.x - c.x) ** 2 + (o.y - c.y) ** 2; if (r < best) { best = r; bx = o.x; by = o.y; found = true; } }
+      for (const H of this.heroes) { if (!H.alive || H.team - 2 === c.kind) continue; const r = (H.x - c.x) ** 2 + (H.y - c.y) ** 2; if (r < best) { best = r; bx = H.x; by = H.y; found = true; } }
+      if (found) c.yaw = Math.atan2(by - c.y, bx - c.x);
     }
     this.creepCount = k;
   }
