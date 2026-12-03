@@ -5,12 +5,15 @@
 // so the replay can be watched full screen like a match.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MatchData } from "@/lib/types";
+import type { Backdrop } from "@/lib/maps";
+import { TEAM_COLOR } from "@/lib/dota";
 import { countUpTo, heroAt, inventoryAt, kdaTimes } from "@/lib/timeline";
 import { fmtClock, heroIcon, heroPortrait, heroShort, itemIcon } from "@/lib/dota";
 
 export interface HudProps {
   d: MatchData; getT: () => number; sel: number | null; onSelect: (slot: number) => void;
   playing: boolean; onToggle: () => void; onSeek: (t: number) => void; speed: number; onSpeed: (s: number) => void; speeds: number[];
+  backdrop: Backdrop | null; getCam: () => { x: number; y: number }; onCam: (x: number, y: number) => void;
   auto: boolean; onAuto: () => void; sound: boolean; onSound: () => void; full: boolean; onFull: () => void;
 }
 
@@ -24,9 +27,11 @@ export default function Hud3D(p: HudProps) {
   const info = useMemo(() => {
     const kills = d.events.filter((e) => e.type === "kill" && e.target >= 0 && !e.extra?.includes("reincarnated"));
     // what the banner says for each kill: first blood, a streak by the same hero, or a plain kill
+    const firstByHero = kills.findIndex((k) => k.hero >= 0);
     const notes = kills.map((k, i) => {
-      let run = 1; for (let j = i - 1; j >= 0 && k.hero >= 0 && kills[j].hero === k.hero && kills[j + 1].t - kills[j].t < 18; j--) run++;
-      return i === 0 ? "First blood" : run >= 2 ? STREAK[Math.min(5, run)] : "";
+      // a streak: this hero's kills one after another with no more than 18 seconds between them, whoever else killed meanwhile
+      let run = 1, lastT = k.t; for (let j = i - 1; j >= 0 && k.hero >= 0 && lastT - kills[j].t < 18; j--) if (kills[j].hero === k.hero) { run++; lastT = kills[j].t; }
+      return i === firstByHero ? "First blood" : run >= 2 ? STREAK[Math.min(5, run)] : "";
     });
     const big = d.events.filter((e) => e.type === "roshan_kill" || e.type === "building_kill");
     return { kills, notes, big, kda: kdaTimes(d), radKills: kills.filter((k) => d.heroes[k.target]?.team === 3).map((k) => k.t), direKills: kills.filter((k) => d.heroes[k.target]?.team === 2).map((k) => k.t) };
@@ -36,8 +41,13 @@ export default function Hud3D(p: HudProps) {
   const state = d.heroes.map((h) => heroAt(d, h.slot, t));
   const feed = info.kills.map((k, i) => ({ k, i })).filter(({ k }) => k.t <= t && t - k.t < 9).slice(-4);
   const last = feed.length ? feed[feed.length - 1] : null, banner = last && t - last.k.t < 3.2 ? last : null;
-  const bigNow = info.big.filter((e) => e.t <= t && t - e.t < 4).pop();
+  const bigLast = info.big.filter((e) => e.t <= t && t - e.t < 4.5).pop(), bigNow = bigLast && (!banner || bigLast.t > banner.k.t - 1.5) ? bigLast : null;
+  const over = d.meta.radiant_win != null && t >= t1 - 1.5;
+  const lead = state.reduce((a, s, i) => a + (d.heroes[i].team === 2 ? s.netWorth : -s.netWorth), 0);
+  // seconds until a dead hero is back, read from when the replay next shows it alive
+  const back = (slot: number) => { const T = d.frames.t, al = d.frames.heroes[slot].alive; let i = 0; while (i + 1 < T.length && T[i + 1] <= t) i++; for (let j = i; j < T.length && j < i + 140; j++) if (al[j]) return Math.max(1, Math.round(T[j] - t)); return 0; };
   const S = p.sel != null ? state[p.sel] : null, H = p.sel != null ? d.heroes[p.sel] : null;
+  const items = H ? inventoryAt(d, H.slot, t) : [];
   const name = (slot: number) => (slot >= 0 && d.heroes[slot] ? heroShort(d.heroes[slot].name) : "Creeps");
 
   const team = (id: number) => (
@@ -47,6 +57,7 @@ export default function Hud3D(p: HudProps) {
           <img src={heroPortrait(h.name)} alt={heroShort(h.name)} draggable={false} />
           <i><u style={{ width: `${s.alive && s.maxHp ? (100 * s.hp) / s.maxHp : 0}%` }} /></i>
           <b>{s.level || ""}</b>
+          {!s.alive && back(h.slot) > 0 && <em>{back(h.slot)}</em>}
         </button>); })}
     </div>);
 
@@ -54,7 +65,8 @@ export default function Hud3D(p: HudProps) {
     <div className="hud3d">
       <div className="hud-top">
         {team(2)}
-        <div className="hud-score"><b className="rad">{countUpTo(info.radKills, t)}</b><span>{fmtClock(t)}</span><b className="dire">{countUpTo(info.direKills, t)}</b></div>
+        <div className="hud-score"><b className="rad">{countUpTo(info.radKills, t)}</b><span>{fmtClock(t)}</span><b className="dire">{countUpTo(info.direKills, t)}</b>
+          {Math.abs(lead) >= 500 && <small className={lead > 0 ? "rad" : "dire"} title="Net worth lead">{lead > 0 ? "◀ " : ""}{(Math.abs(lead) / 1000).toFixed(1)}k{lead < 0 ? " ▶" : ""}</small>}</div>
         {team(3)}
       </div>
 
@@ -67,12 +79,13 @@ export default function Hud3D(p: HudProps) {
           </div>))}
       </div>
 
-      {banner && (
+      {over && <div className={`hud-banner hud-over ${d.meta.radiant_win ? "rad" : "dire"}`}><strong>{d.meta.radiant_win ? "Radiant" : "Dire"} victory</strong><span>{countUpTo(info.radKills, t)} – {countUpTo(info.direKills, t)} · {fmtClock(t1)}</span></div>}
+      {!over && banner && !bigNow && (
         <div className={`hud-banner ${d.heroes[banner.k.target].team === 3 ? "rad" : "dire"}`} key={banner.i}>
           {info.notes[banner.i] && <strong>{info.notes[banner.i]}</strong>}
           <span>{name(banner.k.hero)} killed {name(banner.k.target)}</span>
         </div>)}
-      {!banner && bigNow && (
+      {!over && bigNow && (
         <div className={`hud-banner ${bigNow.team === 2 ? "rad" : "dire"}`} key={`b${bigNow.t}`}>
           <strong>{bigNow.type === "roshan_kill" ? "Roshan has fallen" : /fort|ancient/.test(bigNow.name || "") ? "The Ancient is destroyed" : /rax|barracks/.test(bigNow.name || "") ? "Barracks destroyed" : "Tower destroyed"}</strong>
         </div>)}
@@ -82,11 +95,13 @@ export default function Hud3D(p: HudProps) {
           <img className="hud-portrait" src={heroPortrait(H.name)} alt="" draggable={false} />
           <div className="hud-stats">
             <div className="hud-name"><b>{heroShort(H.name)}</b><span>Lv {S.level}</span><span>{countUpTo(info.kda[H.slot].k, t)}/{countUpTo(info.kda[H.slot].d, t)}/{countUpTo(info.kda[H.slot].a, t)}</span><span className="gold">{(S.netWorth / 1000).toFixed(1)}k</span><span>{S.lh}/{S.dn}</span></div>
-            <div className="hud-hp"><u style={{ width: `${S.alive && S.maxHp ? (100 * S.hp) / S.maxHp : 0}%` }} /><em>{S.alive ? `${S.hp} / ${S.maxHp}` : "Dead"}</em></div>
+            <div className="hud-hp"><u style={{ width: `${S.alive && S.maxHp ? (100 * S.hp) / S.maxHp : 0}%` }} /><em>{S.alive ? `${S.hp} / ${S.maxHp}` : back(H.slot) ? `Back in ${back(H.slot)}s` : "Dead"}</em></div>
             <div className="hud-mp"><u style={{ width: `${S.alive && S.maxMana ? (100 * S.mana) / S.maxMana : 0}%` }} /><em>{S.alive ? `${S.mana} / ${S.maxMana}` : ""}</em></div>
-            <div className="hud-items">{Array.from({ length: 6 }, (_, i) => inventoryAt(d, H.slot, t)[i] || "").map((it, i) => (it ? <img key={i} src={itemIcon(it)} alt={it.replace(/^item_/, "").replace(/_/g, " ")} title={it.replace(/^item_/, "").replace(/_/g, " ")} /> : <span key={i} />))}</div>
+            <div className="hud-items">{Array.from({ length: 6 }, (_, i) => items[i] || "").map((it, i) => (it ? <img key={i} src={itemIcon(it)} alt={it.replace(/^item_/, "").replace(/_/g, " ")} title={it.replace(/^item_/, "").replace(/_/g, " ")} /> : <span key={i} />))}</div>
           </div>
         </div>)}
+
+      {p.backdrop && <MiniMap d={d} t={t} backdrop={p.backdrop} sel={p.sel} getCam={p.getCam} onCam={p.onCam} />}
 
       <div className="hud-bar">
         <button className="hud-play" onClick={p.onToggle} aria-label={p.playing ? "Pause" : "Play"}>
@@ -104,4 +119,19 @@ export default function Hud3D(p: HudProps) {
       </div>
     </div>
   );
+}
+
+// A small map in the corner: where everyone is and where the camera is looking. Tap it to send the camera there.
+function MiniMap({ d, t, backdrop: b, sel, getCam, onCam }: { d: MatchData; t: number; backdrop: Backdrop; sel: number | null; getCam: () => { x: number; y: number }; onCam: (x: number, y: number) => void }) {
+  const cv = useRef<HTMLCanvasElement>(null), img = useRef<HTMLImageElement | null>(null), [ready, setReady] = useState(false);
+  useEffect(() => { const im = new Image(); im.onload = () => { img.current = im; setReady(true); }; im.src = b.src; }, [b.src]);
+  useEffect(() => {
+    const c = cv.current, g = c?.getContext("2d"); if (!c || !g) return; const N = c.width, px = (x: number) => ((x - b.x0) / b.w) * N, py = (y: number) => (1 - (y - b.y0) / b.h) * N;
+    g.clearRect(0, 0, N, N); if (img.current) { g.globalAlpha = 0.9; g.drawImage(img.current, 0, 0, N, N); g.globalAlpha = 1; } else { g.fillStyle = "#101820"; g.fillRect(0, 0, N, N); }
+    for (const s of d.static) { if ((s.kind !== "tower" && s.kind !== "barracks" && s.kind !== "ancient") || (s.death_t != null && t >= s.death_t)) continue; g.fillStyle = TEAM_COLOR[s.team] || "#999"; const k = s.kind === "ancient" ? 7 : 4; g.fillRect(px(s.x) - k / 2, py(s.y) - k / 2, k, k); }
+    for (const h of d.heroes) { const s = heroAt(d, h.slot, t); if (!s.alive) continue; g.beginPath(); g.arc(px(s.x), py(s.y), sel === h.slot ? 6 : 4.5, 0, 6.3); g.fillStyle = TEAM_COLOR[h.team] || "#fff"; g.fill(); g.lineWidth = sel === h.slot ? 2.5 : 1; g.strokeStyle = sel === h.slot ? "#fff" : "#000"; g.stroke(); }
+    const cam = getCam(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(px(cam.x) - 17, py(cam.y) - 11, 34, 22);
+  }, [d, t, b, sel, getCam, ready]);
+  const go = (e: React.PointerEvent<HTMLCanvasElement>) => { const r = e.currentTarget.getBoundingClientRect(); onCam(b.x0 + ((e.clientX - r.left) / r.width) * b.w, b.y0 + (1 - (e.clientY - r.top) / r.height) * b.h); };
+  return <canvas ref={cv} className="hud-mini" width={240} height={240} onPointerDown={go} onPointerMove={(e) => { if (e.buttons) go(e); }} aria-label="Minimap" />;
 }

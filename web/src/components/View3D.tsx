@@ -40,6 +40,7 @@ export default function View3D(p: View3DProps) {
   // auto camera (the director, or the selected hero), sound, and full screen
   const [auto, setAuto] = useState(true), [sound, setSound] = useState(true), [full, setFull] = useState(false), autoRef = useRef(auto);
   autoRef.current = auto;
+  const camRef = useRef<{ x: number; y: number; go: [number, number] | null }>({ x: 0, y: 0, go: null });
   useEffect(() => { try { if (localStorage.getItem("dota-edge-3d-sound") === "off") setSound(false); } catch {} return () => sfxStop(); }, []);
   useEffect(() => { sfxMute(!sound); }, [sound]);
   // on a phone the replay opens filling the screen, like a game; the corner button brings the page back
@@ -85,6 +86,13 @@ export default function View3D(p: View3DProps) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
       el.appendChild(renderer.domElement);
+      // from here on something exists to take down, whenever the view is closed (even mid-load)
+      const undo: (() => void)[] = [];
+      cleanup = () => {
+        for (const f of undo) f(); tagBox.innerHTML = "";
+        scene.traverse((o) => { const mesh = o as T.Mesh; mesh.geometry?.dispose(); for (const m of ([] as T.Material[]).concat(mesh.material || [])) { for (const v of Object.values(m)) if (v && (v as T.Texture).isTexture) (v as T.Texture).dispose(); m.dispose(); } });
+        renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
+      };
       let dirty = 8;   // frames still owed after something loaded or resized
       const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080c);
       const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 700);
@@ -100,19 +108,19 @@ export default function View3D(p: View3DProps) {
       let downX = 0, downY = 0, held = false;
       renderer.domElement.addEventListener("pointerdown", (e) => { held = true; downX = e.clientX; downY = e.clientY; });
       renderer.domElement.addEventListener("pointermove", (e) => { if (held && autoRef.current && Math.hypot(e.clientX - downX, e.clientY - downY) > 10) setAuto(false); });
-      window.addEventListener("pointerup", () => { held = false; });
+      const up = () => { held = false; }; window.addEventListener("pointerup", up); undo.push(() => window.removeEventListener("pointerup", up), () => controls.dispose());
       const dir = buildDirector(d);
       const hemi = new THREE.HemisphereLight(0xdfeaff, 0x3b2f24, 1.5); scene.add(hemi);
       const sun = new THREE.DirectionalLight(0xffe9c4, 2.4); sun.position.set(-40, 70, 30); scene.add(sun);
 
       // ---- models (optional): a manifest names the store and what it holds ----
       const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (dead) return;
+      if (dead) { cleanup(); return; }
       let loadModel: (name: string) => Promise<Model | null> = async () => null;
       let cloneSkinned: (o: T.Object3D) => T.Object3D = (o) => o.clone();
       if (store) {
         const [{ GLTFLoader }, { MeshoptDecoder }, SkeletonUtils] = await Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js"), import("three/examples/jsm/utils/SkeletonUtils.js")]);
-        if (dead) return;
+        if (dead) { cleanup(); return; }
         const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); cloneSkinned = (o) => SkeletonUtils.clone(o);
         const cache = new Map<string, Promise<Model | null>>();
         loadModel = (name) => {
@@ -121,6 +129,8 @@ export default function View3D(p: View3DProps) {
             let buf = await res.arrayBuffer(); const u8 = new Uint8Array(buf);
             if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
             const g = await loader.parseAsync(buf, ""); let pace = 0;
+            // game materials expect the game's lighting; here they are made matte and lit a little by their own texture so they read at any hour
+            g.scene.traverse((o) => { for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; sm.metalness = 0; sm.roughness = 0.85; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? 0.42 : 0.08; } });
             // The clips move the unit along the ground themselves (a run cycle travels several metres, then snaps back).
             // The replay already says where the unit is, so that travel is taken out and only the motion in place is kept.
             for (const c of g.animations) if (c.name !== "die") for (const tr of c.tracks) {
@@ -262,7 +272,7 @@ export default function View3D(p: View3DProps) {
         const key = `${s.kind}_${s.team === 2 ? "radiant" : "dire"}`;
         if (store?.units.includes(key)) loadModel(key).then((m) => {
           if (dead || !m) return;
-          const a = actor(m, (1 / 0.0254) * S, true); a.root.position.copy(at(s.x, s.y)); scene.add(a.root); play(a, "idle"); dirty = 4;
+          const a = actor(m, MODEL_K * (s.kind === "tower" ? 1.15 : 0.95), true); a.root.position.copy(at(s.x, s.y)); scene.add(a.root); play(a, "idle"); dirty = 4;
           b.model = a.root; for (const o of b.shapes) o.visible = false;
         });
         return b;
@@ -281,7 +291,7 @@ export default function View3D(p: View3DProps) {
         const have = creepOwner.get(id); if (have) return have;
         const src = creepSrc[key]; if (!src) return null;
         let a = creepPool[key].find((x) => !x.root.visible);
-        if (!a) { if (creepPool[key].length >= CREEP_MODELS) return null; a = actor(src, key === "roshan" ? MODEL_K * 0.9 : MODEL_K, true); scene.add(a.root); creepPool[key].push(a); }
+        if (!a) { if (creepPool[key].length >= CREEP_MODELS) return null; a = actor(src, key === "roshan" ? MODEL_K * 0.95 : key.endsWith("siege") ? MODEL_K * 0.62 : MODEL_K * 0.7, true); a.root.rotation.order = "YXZ"; scene.add(a.root); creepPool[key].push(a); }
         a.root.visible = true; a.root.userData.id = id; creepOwner.set(id, a); return a;
       };
       const yQ = new THREE.Quaternion(), tiltQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SIDE = new THREE.Vector3(1, 0, 0);
@@ -300,7 +310,7 @@ export default function View3D(p: View3DProps) {
         const tag = document.createElement("button"); tag.className = `tag3d ${h.team === 2 ? "rad" : "dire"}`; tag.title = heroShort(h.name);
         tag.innerHTML = `<img src="${heroIcon(h.name)}" alt="${heroShort(h.name)}" draggable="false"><span class="plate"><b></b><span><i><u></u></i><em><u></u></em></span></span>`;
         tag.onclick = () => props.current.onSelect(h.slot); tagBox.appendChild(tag);
-        const H = { h, grp, veil, tag, bar: tag.querySelector("i u") as HTMLElement, mana: tag.querySelector("em u") as HTMLElement, lv: tag.querySelector("b") as HTMLElement, lvNow: -1, last: new THREE.Vector3(), yaw: 0, actor: null as Actor | null, marks: [nose, pole, base], ring, frames: 0, checks: 0 };
+        const H = { h, grp, veil, tag, bar: tag.querySelector("i u") as HTMLElement, mana: tag.querySelector("em u") as HTMLElement, lv: tag.querySelector("b") as HTMLElement, lvNow: -1, last: new THREE.Vector3(), yaw: 0, actor: null as Actor | null, marks: [nose, pole, base], ring, frames: 0, clip: "", seen: new Set<string>() };
         const key = h.name.replace("npc_dota_hero_", "");
         if (store?.heroes.includes(key)) loadModel(key).then((m) => {
           if (dead || !m) return;
@@ -332,7 +342,7 @@ export default function View3D(p: View3DProps) {
       pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage)); pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3).setUsage(THREE.DynamicDrawUsage));
       const sparks = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.62, map: softTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sparks.frustumCulled = false; scene.add(sparks);
       const rnd = (s2: number) => { const v = Math.sin(s2 * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-      const goldCol = new THREE.Color(0xffd35a), whiteCol = new THREE.Color(0xffffff), bloodCol = new THREE.Color(0xff4a3a);
+      const goldCol = new THREE.Color(0xffd35a), whiteCol = new THREE.Color(0xffffff), bloodCol = new THREE.Color(0xff4a3a), rubbleCol = new THREE.Color(0xc9b08a);
       const dmgs = Array.from({ length: 6 }, () => { const e = document.createElement("span"); e.className = "dmg3d"; e.style.display = "none"; tagBox.appendChild(e); return { e, text: "" }; });
       const killList = d.events.filter((e) => e.type === "kill" && e.target >= 0 && !e.extra?.includes("reincarnated"));
       let shake = 0; const shakeOff = new THREE.Vector3();
@@ -353,7 +363,7 @@ export default function View3D(p: View3DProps) {
         if (document.hidden) return;   // nothing to draw for a tab nobody is looking at
         const P = props.current, t = P.getT(), sel = P.getSel(), vTeam = P.getVision() === "off" ? 0 : P.getVision() === "radiant" ? 2 : 3, now = performance.now();
         const moved = controls.update(), real = Math.min(0.1, (now - lastReal) / 1000); lastReal = now;
-        if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor && autoRef.current === wasAuto) { lastNow = now; return; }
+        if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor && autoRef.current === wasAuto && !camRef.current.go) { lastNow = now; return; }
         if (dirty > 0) dirty--;
         // animations advance in real time while the replay is moving, and hold their pose while it is paused
         const dt = t !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = t; lastSel = sel; lastTeam = vTeam; frameNo++;
@@ -389,11 +399,12 @@ export default function View3D(p: View3DProps) {
         // vision
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
         terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; const dark = isNight(t); terrainMat.uniforms.night.value = dark ? 0.55 : 0; waterMat.uniforms.night.value = dark ? 0.55 : 0; waterMat.uniforms.time.value = t;
-        sun.intensity = dark ? 0.9 : 2.4; sun.color.set(dark ? 0x9fb4ff : 0xffe9c4); hemi.intensity = dark ? 0.95 : 1.5;
+        sun.intensity = dark ? 1.25 : 2.4; sun.color.set(dark ? 0x9fb4ff : 0xffe9c4); hemi.intensity = dark ? 1.3 : 1.6;
         // buildings
         for (const b of buildings) {
           const alive = b.s.death_t == null || t < b.s.death_t;
-          if (b.model) { b.model.visible = alive; for (const o of b.shapes) o.visible = !alive && o !== b.gem; b.grp.scale.y = 0.3; }   // a fallen building leaves its plain rubble
+          if (!alive) { const since = t - b.s.death_t!; if (since < 1.8) { const big = b.s.kind === "ancient" ? 2 : 1; burst(b.s.x, b.s.y, 2, b.s.death_t! * 1.7, since, 1.8, 46 * big, 9 * big, rubbleCol, 16); burst(b.s.x, b.s.y, 1, b.s.death_t! * 3.3, since, 1.1, 20, 13 * big, whiteCol, 9); if (fresh && b.s.death_t! > prev) { sfx("kill", 0.4 + 0.6 * near(b.s.x, b.s.y)); shake = Math.max(shake, 0.6 * near(b.s.x, b.s.y)); } } }
+          if (b.model) { b.model.visible = alive; for (const o of b.shapes) o.visible = !alive && o !== b.gem; b.grp.scale.y = 0.12; }   // a fallen building leaves its plain rubble
           else { b.gem.visible = alive; b.grp.scale.y = alive ? 1 : 0.3; }
           // a standing tower fires at the nearest enemy in its range (which one it picked is not in the replay)
           if (alive && b.s.kind === "tower") {
@@ -452,8 +463,12 @@ export default function View3D(p: View3DProps) {
             play(A, ACT_NAME[E.act]);
             // the run cycle is paced to the hero's real speed, so feet do not slide over the ground
             if (A.actions.run && A.pace > 0) A.actions.run.timeScale = E.act === Act.Run ? clamp((E.speed * S) / A.pace, 0.55, 1.8) : 1;
-            if (A.mixer) A.mixer.update(dt);
-            if (H.checks < 3 && ++H.frames % 45 === 20) { H.checks++; H.grp.updateMatrixWorld(true); hideStrays(A.root, p3.x, p3.z); }   // a few looks, in different poses
+            // the fall is placed by how long ago the hero died, so a paused or scrubbed replay shows the body down, not standing
+            if (E.act === Act.Dead && A.actions.die) { A.actions.die.time = Math.min(A.actions.die.getClip().duration - 0.02, E.deadFor); A.mixer?.update(0); }
+            else if (A.mixer) A.mixer.update(dt);
+            // parts that fly off the skeleton are hidden; looked for a moment into every clip the first time it plays
+            if (A.cur !== H.clip) { H.clip = A.cur; H.frames = H.seen.has(A.cur) ? -1 : 0; }
+            if (H.frames >= 0 && ++H.frames === 14) { H.seen.add(A.cur); H.frames = -1; H.grp.updateMatrixWorld(true); hideStrays(A.root, p3.x, p3.z); }
           }
           const how = E.hidden, enemy = !!vTeam && E.team !== vTeam, hidden = enemy && (!seenAt(vis, E.x, E.y) || (!!how && !revealed(d, E.slot, t, E.x, E.y, how)));
           // a hero attacking from range sends its shot across; up close the swing is the animation itself
@@ -510,7 +525,7 @@ export default function View3D(p: View3DProps) {
           if (age < 1.25 && e.name && cn < castTags.length) {
             setAt(v3, C0.x, C0.y, heroes[e.hero].actor ? 5.6 : TOKEN_H + 2.2); v3.project(camera);
             if (v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05) {
-              const g2 = castTags[cn++]; if (g2.name !== e.name) { g2.name = e.name; g2.img.src = abilityIcon(e.name); }
+              const g2 = castTags[cn++]; if (g2.name !== e.name) { g2.name = e.name; g2.e.style.visibility = "hidden"; g2.img.src = abilityIcon(e.name); }
               g2.e.style.display = ""; g2.e.style.opacity = String(age < 0.9 ? 1 : 1 - (age - 0.9) / 0.35);
               g2.e.style.transform = `translate(${((v3.x + 1) / 2) * rect.width}px, ${((1 - v3.y) / 2) * rect.height - age * 10}px) translate(-50%, -100%) scale(${age < 0.12 ? 0.6 + age * 3.3 : 1})`;
             }
@@ -545,16 +560,18 @@ export default function View3D(p: View3DProps) {
           const follow = sel != null && eng.heroes[sel] && (autoRef.current || P.getFollow()); let stiff = 10, on = false;
           if (follow) { const E = eng.heroes[sel!]; setAt(here, E.x, E.y); on = true; }
           else if (autoRef.current) { setAt(here, dir.x[frameIdx], dir.y[frameIdx]); stiff = 2.4; on = true; }
-          if (on) { const dx = here.x - controls.target.x, dz = here.z - controls.target.z; const far2 = Math.hypot(dx, dz), k = far2 > 46 ? 1 : 1 - Math.exp(-real * stiff);   // keeps up at any frame rate, and cuts straight there when it is far
+          if (on) { const dx = here.x - controls.target.x, dz = here.z - controls.target.z; const far2 = Math.hypot(dx, dz), k = far2 > (follow ? 30 : 24) ? 1 : 1 - Math.exp(-real * stiff);   // keeps up at any frame rate, and cuts straight there when it is far
             controls.target.x += dx * k; controls.target.z += dz * k; camera.position.x += dx * k; camera.position.z += dz * k; if (far2 > 0.01) dirty = 2; }
           if (autoRef.current !== wasAuto) { wasAuto = autoRef.current; dirty = 2; }
+          camRef.current.x = controls.target.x / S; camRef.current.y = -controls.target.z / S;
+          if (camRef.current.go) { const [gx, gy] = camRef.current.go; camRef.current.go = null; setAt(here, gx, gy); const dx = here.x - controls.target.x, dz = here.z - controls.target.z; controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz; dirty = 2; }
         }
         if (shake > 0.01) { shakeOff.set((rnd(now) - 0.5) * shake, (rnd(now + 1) - 0.5) * shake * 0.6, (rnd(now + 2) - 0.5) * shake); shake *= Math.exp(-real * 9); dirty = 2; } else shakeOff.set(0, 0, 0);
         shadows.count = sn; shadows.instanceMatrix.needsUpdate = true; bars.count = bn; bars.instanceMatrix.needsUpdate = true; if (bars.instanceColor) bars.instanceColor.needsUpdate = true;
         camera.position.add(shakeOff); renderer.render(scene, camera); camera.position.sub(shakeOff);
       };
       frame();
-      cleanup = () => { ro.disconnect(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); tagBox.innerHTML = ""; scene.traverse((o) => { const mesh = o as T.Mesh; if (mesh.geometry) mesh.geometry.dispose(); }); };
+      undo.push(() => ro.disconnect());
     })();
     return () => { dead = true; cancelAnimationFrame(raf); cleanup(); };
     // the scene is built once per match; everything that changes is read through props.current each frame
@@ -565,6 +582,7 @@ export default function View3D(p: View3DProps) {
     <div className="view3d" ref={host} onPointerDown={sfxStart}>
       <div className="tags3d" ref={tags} />
       <Hud3D d={p.d} getT={p.getT} sel={p.sel} onSelect={p.onSelect} playing={p.playing} onToggle={() => { sfxStart(); p.onToggle(); }} onSeek={p.onSeek} speed={p.speed} onSpeed={p.onSpeed} speeds={p.speeds}
+        backdrop={p.backdrop} getCam={() => camRef.current} onCam={(x, y) => { setAuto(false); camRef.current.go = [x, y]; }}
         auto={auto} onAuto={() => setAuto((a) => !a)} sound={sound} onSound={() => setSound((s) => { try { localStorage.setItem("dota-edge-3d-sound", s ? "off" : "on"); } catch {} return !s; })} full={full} onFull={() => setFull((f) => !f)} />
     </div>
   );

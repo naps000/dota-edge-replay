@@ -538,3 +538,19 @@ table.sortable th:nth-child(2), table.sortable td:nth-child(2) { text-align: lef
   .hud-bar { left: 6px; right: 6px; bottom: 6px; gap: 4px; padding: 4px; } .hud-bar button, .hud-bar select { padding: 0 6px; font-size: 11px; }
 }
 @media (max-width: 760px) { .hud-wide { display: none; } }
+
+/* 3D HUD: second pass after review */
+.hud-top { width: calc(100% - 12px); max-width: 640px; justify-content: center; } .hud-team { flex: 1 1 0; min-width: 0; } .hud-team.rad { justify-content: flex-end; } .hud-face { flex: 1 1 0; min-width: 0; max-width: 46px; width: auto; }
+.hud-face em { position: absolute; inset: 0 0 4px; display: grid; place-items: center; font: 700 13px/1 var(--sans); font-style: normal; color: #fff; text-shadow: 0 1px 2px #000; }
+.hud-score { position: relative; flex: none; } .hud-score small { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; padding: 2px 6px; border-radius: 3px; background: rgba(6,8,11,.85); font: 700 10px/1 var(--sans); white-space: nowrap; color: var(--rad); } .hud-score small.dire { color: var(--dire); }
+.hud-feed { top: 96px; }
+.hud-over { top: 34%; padding: 16px 60px; animation: hudIn .6s ease-out both; } .hud-over strong { font-size: 40px; }
+.hud-mini { position: absolute; right: 10px; bottom: 54px; width: 132px; height: 132px; border: 1px solid rgba(255,255,255,.22); border-radius: 6px; background: #0a0e13; box-shadow: 0 8px 24px rgba(0,0,0,.55); pointer-events: auto; cursor: crosshair; touch-action: none; }
+.hud-bar button, .hud-bar select { flex: none; min-width: 36px; }
+@media (max-width: 760px) {
+  .hud-top { width: calc(100% - 6px); } .hud-face { height: 30px; max-width: 38px; } .hud-face em { font-size: 11px; } .hud-score { height: 30px; } .hud-score small { font-size: 9px; }
+  .mapwrap.is3d .dim, .mapwrap.is3d .layers { top: 46px; } .hud-feed { top: 92px; }
+  .hud-mini { right: 6px; bottom: 50px; width: 96px; height: 96px; } .hud-bar button, .hud-bar select { min-width: 38px; height: 36px; min-height: 36px; } .hud-over strong { font-size: 26px; } .hud-over { padding: 12px 30px; }
+  .mapwrap:not(.full) .hud-mini, .mapwrap:not(.full) .hud-bar select { display: none; }
+}
+.hud-bar button { display: inline-flex; align-items: center; justify-content: center; gap: .3em; }

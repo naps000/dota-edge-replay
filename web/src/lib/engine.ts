@@ -181,8 +181,8 @@ export class ReplayEngine {
       };
       // a creep stands until the moment it was killed, then falls
       const show = (id: number) => { const age = t - this.deathAt[id]; if (age < 0) put(id, 0); else if (age < DYING && C.kind[id] < CreepKind.Roshan) put(id, Math.max(0.01, age / DYING)); };
-      for (const id of C.bySample[si]) show(id);
-      if (si > 0) for (const id of C.bySample[si - 1]) if (C.start[id] + C.len[id] - 1 < si) show(id);
+      for (const id of C.bySample[si] || []) show(id);
+      if (si > 0) for (const id of C.bySample[si - 1] || []) if (C.start[id] + C.len[id] - 1 < si) show(id);
     }
     // a lane creep that is fighting turns to the nearest enemy in reach, creep or hero
     for (let a = 0; a < k; a++) {

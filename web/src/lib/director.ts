@@ -5,6 +5,8 @@ import type { MatchData } from "./types";
 
 export interface Director { x: Float32Array; y: Float32Array; busy: Uint8Array; subject: Int8Array }   // one entry per frame sample
 
+function lower(T: number[], t: number): number { let lo = 0, hi = T.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (T[mid] <= t) lo = mid; else hi = mid - 1; } return lo; }
+
 export function buildDirector(d: MatchData): Director {
   const T = d.frames.t, n = T.length, H = d.heroes, x = new Float32Array(n), y = new Float32Array(n), busy = new Uint8Array(n), subject = new Int8Array(n).fill(-1);
   const kills = d.events.filter((e) => e.type === "kill" && e.target >= 0 && !e.extra?.includes("reincarnated"));
@@ -38,6 +40,16 @@ export function buildDirector(d: MatchData): Director {
     }
     if (cur >= 0) { const s = d.frames.heroes[cur]; x[i] = s.x[i]; y[i] = s.y[i]; subject[i] = cur; busy[i] = 1; }
     else if (i > 0) { x[i] = x[i - 1]; y[i] = y[i - 1]; }
+  }
+  // Roshan and buildings: the camera is there from a few seconds before they fall, unless a kill already has it
+  for (const e of d.events) {
+    if (e.type !== "roshan_kill" && e.type !== "building_kill") continue;
+    let ox = e.x || 0, oy = e.y || 0;
+    if (!ox && !oy) { const b = e.type === "building_kill" ? d.static.find((s) => s.name === e.name) : d.static.find((s) => s.kind === "roshan_spawner" && e.hero >= 0 && Math.hypot(s.x - d.frames.heroes[e.hero].x[lower(T, e.t)], s.y - d.frames.heroes[e.hero].y[lower(T, e.t)]) < 2500); if (b) { ox = b.x; oy = b.y; } }
+    if (!ox && !oy && e.hero >= 0) { const i = lower(T, e.t); ox = d.frames.heroes[e.hero].x[i]; oy = d.frames.heroes[e.hero].y[i]; }
+    if (!ox && !oy) continue;
+    const lead = e.type === "roshan_kill" ? 10 : /fort|ancient/.test(e.name || "") ? 14 : 6;
+    for (let i = lower(T, e.t - lead); i < n && T[i] <= e.t + 3.5; i++) if (busy[i] !== 2 || /fort|ancient/.test(e.name || "")) { x[i] = ox; y[i] = oy; busy[i] = 3; subject[i] = -1; }
   }
   return { x, y, busy, subject };
 }
