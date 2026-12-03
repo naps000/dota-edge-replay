@@ -477,3 +477,11 @@ table.sortable th:nth-child(2), table.sortable td:nth-child(2) { text-align: lef
 .tag3d.sel img { outline: 2px dashed #fff; outline-offset: 2px; } .tag3d.hid img { filter: grayscale(.7); }
 .tag3d i { width: 100%; height: 4px; background: #000; border-radius: 2px; overflow: hidden; } .tag3d u { display: block; height: 100%; background: #3fb950; }
 .layers { z-index: 4; }
+
+/* 3D nameplates, in the game's manner: level, health and mana over the model. Without a model the portrait stands in. */
+.tag3d .plate { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px; width: 100%; } .tag3d .plate b { display: none; } .tag3d .plate > span { display: grid; gap: 1px; }
+.tag3d em { display: none; height: 2px; background: #000; border-radius: 1px; overflow: hidden; } .tag3d em u { display: block; height: 100%; background: #4a9eff; }
+.tag3d.modeled { grid-template-columns: 1fr; } .tag3d.modeled img { display: none; }
+.tag3d.modeled .plate b { display: grid; place-items: center; min-width: 15px; height: 13px; padding: 0 2px; font: 700 10px/1 var(--sans); color: #fff; background: rgba(0,0,0,.8); border: 1px solid rgba(255,255,255,.35); border-radius: 3px; font-style: normal; }
+.tag3d.modeled i { height: 7px; border: 1px solid rgba(0,0,0,.85); border-radius: 2px; background: rgba(0,0,0,.7); } .tag3d.modeled em { display: block; }
+.tag3d.rad u { background: #4fd67a; } .tag3d.dire i u { background: #ff5a47; } .tag3d.modeled.sel i { box-shadow: 0 0 0 1px #fff; } .tag3d.modeled.hid { filter: grayscale(.6); }

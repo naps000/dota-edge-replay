@@ -18,7 +18,8 @@ const S = 1 / 100;          // world units -> scene units
 const LV = 1.28;            // one ground level (128 world units)
 const TOKEN_H = 2.6;        // how high a hero's portrait floats
 const MODEL_K = (1 / 0.0254) * S * 1.5;   // model metres -> scene units, 1.5x life size so units read from above
-const CREEP_MODELS = 40;    // the nearest lane creeps get animated models; the rest stay simple shapes
+// the nearest lane creeps get animated models; the rest stay simple shapes. Fewer on phones, to keep it smooth.
+const CREEP_MODELS = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? 22 : 40;
 type Actor = { root: T.Object3D; mixer: T.AnimationMixer | null; actions: Record<string, T.AnimationAction>; cur: string };
 
 export interface View3DProps {
@@ -38,6 +39,7 @@ export default function View3D(p: View3DProps) {
     (async () => {
       const THREE = await import("three");
       const { MapControls } = await import("three/examples/jsm/controls/MapControls.js");
+      const { mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
       if (dead) return;
       const { d, world, backdrop } = props.current, g = world.grid;
 
@@ -59,16 +61,22 @@ export default function View3D(p: View3DProps) {
       const at = (x: number, y: number, up = 0) => new THREE.Vector3(x * S, groundY(x, y) + up, -y * S);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+      const coarse = window.matchMedia?.("(pointer: coarse)").matches;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
       el.appendChild(renderer.domElement);
-      const scene = new THREE.Scene(); scene.background = new THREE.Color(0x06080b);
+      const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080c);
       const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 700);
-      camera.position.set(0, 150, 150);
+      // start like the game's camera: looking down at about 56 degrees on wherever the heroes are right now
+      const t0 = props.current.getT(), sel0 = props.current.getSel(); let fx = 0, fy = 0, fn = 0;
+      for (const h of d.heroes) { const st = heroAt(d, h.slot, t0); if (st.alive && (sel0 == null || sel0 === h.slot)) { fx += st.x; fy += st.y; fn++; } }
+      const focus = fn ? { x: (fx / fn) * S, z: -(fy / fn) * S } : { x: 0, z: 0 }, spread = sel0 != null ? 46 : 120;
+      camera.position.set(focus.x, spread * 0.83, focus.z + spread * 0.56);
       const controls = new MapControls(camera, renderer.domElement);
-      Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 8, maxDistance: 260, maxPolarAngle: 1.2, screenSpacePanning: false, zoomToCursor: true });
-      controls.target.set(0, 0, 0);
-      scene.add(new THREE.HemisphereLight(0xe6efff, 0x3a2e22, 1.7));
-      const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(-30, 60, 25); scene.add(sun);
+      Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 12, maxDistance: 260, maxPolarAngle: 1.08, screenSpacePanning: false, zoomToCursor: true });
+      controls.target.set(focus.x, 2, focus.z);
+      const hemi = new THREE.HemisphereLight(0xdfeaff, 0x3b2f24, 1.5); scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xffe9c4, 2.4); sun.position.set(-40, 70, 30); scene.add(sun);
 
       // ---- models (optional): a manifest names the store and what it holds ----
       const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -97,6 +105,14 @@ export default function View3D(p: View3DProps) {
         if (actions.die) { actions.die.setLoop(THREE.LoopOnce, 1); actions.die.clampWhenFinished = true; }
         return { root, mixer, actions, cur: "" };
       };
+      // Some item parts do not follow the unit's skeleton and end up far away or stretched across the map once the
+      // animation plays. Whatever is not on the unit itself is hidden rather than shown wrong.
+      const box = new THREE.Box3(), mid = new THREE.Vector3(), ext = new THREE.Vector3();
+      const hideStrays = (root: T.Object3D, cx: number, cz: number) => {
+        root.updateMatrixWorld(true);
+        root.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh || !m.visible) return; box.setFromObject(m, true); if (box.isEmpty()) return; box.getCenter(mid); box.getSize(ext);
+          if (Math.hypot(mid.x - cx, mid.z - cz) > 4.5 || Math.max(ext.x, ext.y, ext.z) > 11) m.visible = false; });
+      };
       const play = (a: Actor, name: string) => {
         const next = a.actions[name] || a.actions.idle; if (!next || a.cur === name) return;
         next.reset(); if (a.cur && a.actions[a.cur]) next.crossFadeFrom(a.actions[a.cur], name === "die" ? 0.1 : 0.2, false);
@@ -119,31 +135,49 @@ export default function View3D(p: View3DProps) {
       const terrainMat = new THREE.ShaderMaterial({
         uniforms: { map: { value: mapTex }, hasMap: { value: mapTex ? 1 : 0 }, fogTex: { value: fogTex }, fogOn: { value: 0 }, night: { value: 0 },
           org: { value: new THREE.Vector2(vis.minX, vis.minY) }, span: { value: new THREE.Vector2(vis.w * 128, vis.h * 128) } },
-        vertexShader: `varying vec2 vUv; varying vec2 vFog; varying vec3 vN; uniform vec2 org; uniform vec2 span;
-          void main() { vUv = uv; vN = normal; vec4 wp = modelMatrix * vec4(position, 1.0);
+        vertexShader: `varying vec2 vUv; varying vec2 vFog; varying vec3 vN; varying vec3 vW; uniform vec2 org; uniform vec2 span;
+          void main() { vUv = uv; vN = normal; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz;
             vFog = vec2((wp.x * 100.0 - org.x) / span.x, (-wp.z * 100.0 - org.y) / span.y); gl_Position = projectionMatrix * viewMatrix * wp; }`,
         fragmentShader: `uniform sampler2D map; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float hasMap;
-          varying vec2 vUv; varying vec2 vFog; varying vec3 vN;
+          varying vec2 vUv; varying vec2 vFog; varying vec3 vN; varying vec3 vW;
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+          float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
           void main() { vec3 c = hasMap > 0.5 ? texture2D(map, vUv).rgb : vec3(0.16, 0.22, 0.18);
             if (vUv.x < 0.0 || vUv.x > 1.0 || vUv.y < 0.0 || vUv.y > 1.0) c = vec3(0.03, 0.04, 0.05);
-            c *= 0.8 + 1.6 * max(dot(normalize(vN), normalize(vec3(-0.35, 1.0, 0.3))) - 0.85, 0.0);
+            // the picture is soft up close: a little grain and contrast keep the ground from looking smeared
+            float g2 = grain(vW.xz * 3.1) * 0.6 + grain(vW.xz * 11.0) * 0.4; c *= 0.9 + 0.2 * g2;
+            float lum = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(lum), c, 1.22);
+            float slope = max(dot(normalize(vN), normalize(vec3(-0.35, 1.0, 0.3))), 0.0); c *= 0.62 + 0.5 * smoothstep(0.55, 1.0, slope);
             if (fogOn > 0.5) c *= mix(0.32, 1.0, texture2D(fogTex, vFog).r);
-            c = mix(c, c * vec3(0.55, 0.65, 0.95), night); gl_FragColor = vec4(c, 1.0);
+            c = mix(c, c * vec3(0.5, 0.62, 0.98), night); gl_FragColor = vec4(c * 1.08, 1.0);
+            #include <tonemapping_fragment>
             #include <colorspace_fragment> }`,
       });
       scene.add(new THREE.Mesh(geo, terrainMat));
 
       // ---- trees: one instanced cone each; a cut tree shrinks to nothing until it regrows ----
-      const nTrees = world.trees.length / 2, treeGeo = new THREE.ConeGeometry(0.62, 2.3, 5); treeGeo.translate(0, 1.15, 0);
-      const trees = new THREE.InstancedMesh(treeGeo, new THREE.MeshLambertMaterial({ flatShading: true }), nTrees), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+      const nTrees = world.trees.length / 2, paint = (geo: T.BufferGeometry, r: number, gr: number, b: number, y: number) => { geo.translate(0, y, 0); const n = geo.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = gr; c[i * 3 + 2] = b; } geo.setAttribute("color", new THREE.BufferAttribute(c, 3)); return geo; };
+      // a pine: a trunk and three stacked canopies, darker at the bottom
+      const treeGeo = mergeGeometries([paint(new THREE.CylinderGeometry(0.1, 0.16, 1.1, 5), 0.3, 0.2, 0.12, 0.55), paint(new THREE.ConeGeometry(0.95, 1.7, 6), 0.1, 0.3, 0.13, 1.7),
+        paint(new THREE.ConeGeometry(0.74, 1.5, 6), 0.13, 0.38, 0.16, 2.6), paint(new THREE.ConeGeometry(0.5, 1.3, 6), 0.18, 0.46, 0.2, 3.45)])!;
+      const trees = new THREE.InstancedMesh(treeGeo, new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), nTrees), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
       const treePos: T.Vector3[] = [], treeScale: number[] = [];
       for (let i = 0; i < nTrees; i++) {
         const x = world.trees[i * 2], y = world.trees[i * 2 + 1], r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
-        treePos.push(at(x, y)); treeScale.push(0.7 + r * 0.4);
-        const dire = x + y > 0; col.setHSL(dire ? 0.03 + r * 0.03 : 0.3 + r * 0.06, dire ? 0.3 : 0.45, dire ? 0.13 + r * 0.05 : 0.2 + r * 0.07); trees.setColorAt(i, col);   // dark red-brown on the Dire side, green on the Radiant side
+        treePos.push(at(x, y)); treeScale.push(0.62 + r * 0.34);
+        const dire = x + y > 0; col.setRGB(dire ? 0.95 + r * 0.2 : 0.62 + r * 0.16, dire ? 0.5 + r * 0.08 : 0.66 + r * 0.14, dire ? 0.62 : 0.62); trees.setColorAt(i, col);   // green on the Radiant side, dusky red-brown on the Dire side
+        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.28);
         trees.setMatrixAt(i, m4.compose(treePos[i], q, new THREE.Vector3(treeScale[i], treeScale[i], treeScale[i])));
       }
-      scene.add(trees);
+      q.identity(); scene.add(trees);
+
+      // soft round shadows under heroes and animated creeps, health bars over creeps, a ring under the selected hero
+      const SHADOWS = 12 + CREEP_MODELS, shadowGeo = new THREE.CircleGeometry(0.85, 18); shadowGeo.rotateX(-Math.PI / 2);
+      const shadows = new THREE.InstancedMesh(shadowGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), SHADOWS); shadows.frustumCulled = false; scene.add(shadows);
+      const bars = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.11), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true }), CREEP_MODELS + 4); bars.frustumCulled = false; bars.renderOrder = 5; scene.add(bars);
+      const barCol = [new THREE.Color(0x4fd67a), new THREE.Color(0xff5a47), new THREE.Color(0xf0c850)];
+      const selRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.12, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
       const log = treeLog(d, world), down = new Uint8Array(nTrees), wasDown = new Uint8Array(nTrees);
 
       // ---- buildings ----
@@ -199,15 +233,17 @@ export default function View3D(p: View3DProps) {
         const nose = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.55, 3), new THREE.MeshLambertMaterial({ color: 0xffffff })); nose.rotation.x = Math.PI / 2; nose.position.set(0, 0.14, 0.92);   // points the way the hero moves
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, TOKEN_H, 5), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.7 })); pole.position.y = TOKEN_H / 2;
         const veil = new THREE.Mesh(new THREE.SphereGeometry(1.25, 14, 10), new THREE.MeshBasicMaterial({ color: 0xc58bff, transparent: true, opacity: 0.22, depthWrite: false })); veil.position.y = 1.0; veil.visible = false;
-        grp.add(base, nose, pole, veil); scene.add(grp);
+        // under a model the solid base gives way to a thin team ring, as in the game
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.98, 30), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.07; ring.visible = false;
+        grp.add(base, nose, pole, veil, ring); scene.add(grp);
         const tag = document.createElement("button"); tag.className = `tag3d ${h.team === 2 ? "rad" : "dire"}`; tag.title = heroShort(h.name);
-        tag.innerHTML = `<img src="${heroIcon(h.name)}" alt="${heroShort(h.name)}" draggable="false"><i><u></u></i>`;
+        tag.innerHTML = `<img src="${heroIcon(h.name)}" alt="${heroShort(h.name)}" draggable="false"><span class="plate"><b></b><span><i><u></u></i><em><u></u></em></span></span>`;
         tag.onclick = () => props.current.onSelect(h.slot); tagBox.appendChild(tag);
-        const H = { h, grp, veil, tag, bar: tag.querySelector("u") as HTMLElement, last: new THREE.Vector3(), yaw: 0, actor: null as Actor | null, marks: [nose, pole] };
+        const H = { h, grp, veil, tag, bar: tag.querySelector("i u") as HTMLElement, mana: tag.querySelector("em u") as HTMLElement, lv: tag.querySelector("b") as HTMLElement, lvNow: -1, last: new THREE.Vector3(), yaw: 0, actor: null as Actor | null, marks: [nose, pole, base], ring, frames: 0, checks: 0 };
         const key = h.name.replace("npc_dota_hero_", "");
         if (store?.heroes.includes(key)) loadModel(key).then((m) => {
           if (dead || !m) return;
-          H.actor = actor(m, MODEL_K); grp.add(H.actor.root); play(H.actor, "idle"); for (const o of H.marks) o.visible = false;   // the model replaces the pointer and pole; the team ring stays
+          H.actor = actor(m, MODEL_K); grp.add(H.actor.root); play(H.actor, "idle"); for (const o of H.marks) o.visible = false; H.ring.visible = true; tag.classList.add("modeled");   // the model replaces the pointer and pole; the team ring stays
         });
         return H;
       });
@@ -224,6 +260,8 @@ export default function View3D(p: View3DProps) {
       const frame = () => {
         raf = requestAnimationFrame(frame);
         // animations advance in real time while the replay is moving, and hold their pose while it is paused
+        if (document.hidden) return;   // nothing to draw for a tab nobody is looking at
+        let sn = 0, bn = 0;
         const now = performance.now(), tNow = props.current.getT(), dt = tNow !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = tNow;
         const P = props.current, t = P.getT(), sel = P.getSel(), vTeam = P.getVision() === "off" ? 0 : P.getVision() === "radiant" ? 2 : 3, rect = el.getBoundingClientRect();
         // trees
@@ -234,7 +272,8 @@ export default function View3D(p: View3DProps) {
         }
         // vision
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
-        terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; terrainMat.uniforms.night.value = isNight(t) ? 0.55 : 0;
+        terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; const dark = isNight(t); terrainMat.uniforms.night.value = dark ? 0.55 : 0;
+        sun.intensity = dark ? 0.9 : 2.4; sun.color.set(dark ? 0x9fb4ff : 0xffe9c4); hemi.intensity = dark ? 0.95 : 1.5;
         // buildings
         for (const b of buildings) {
           const alive = b.s.death_t == null || t < b.s.death_t;
@@ -264,6 +303,11 @@ export default function View3D(p: View3DProps) {
           if (a) {   // animated model: run while moving, attack while standing its ground, tip over when it dies
             modeled++; usedNow.add(c.id); a.root.position.copy(here); a.root.rotation.set(c.dying ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= c.dying * 0.5;
             play(a, c.dying ? "idle" : c.moving ? "run" : rosh ? "idle" : "attack"); if (a.mixer && !c.dying) a.mixer.update(dt);
+            if (!c.dying) {
+              if (sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(here.x, here.y + 0.05, here.z), q, rosh ? new THREE.Vector3(2.4, 1, 2.4) : c.big ? new THREE.Vector3(1.1, 1, 1.1) : new THREE.Vector3(0.62, 1, 0.62)));
+              const o2 = C.off[c.id] + Math.min(idxAt(C.t, t), C.start[c.id] + C.len[c.id] - 1) - C.start[c.id], hp = Math.max(0.02, Math.min(1, C.hp[o2] / 100));
+              if (bn < CREEP_MODELS + 4) { bars.setMatrixAt(bn, m4.compose(v3.set(here.x, here.y + (rosh ? 5.2 : 2.25), here.z), camera.quaternion, new THREE.Vector3((rosh ? 2.6 : 0.95) * hp, rosh ? 1.6 : 1, 1))); bars.setColorAt(bn, barCol[Math.min(2, c.kind)]); bn++; }
+            }
             continue;
           }
           if (n >= CREEP_MAX) continue;
@@ -280,6 +324,7 @@ export default function View3D(p: View3DProps) {
         for (const w of d.wards) { if (wn >= WARD_MAX || t < w.t0 || (w.t1 != null && t >= w.t1) || (vTeam && w.team !== vTeam)) continue; wards.setMatrixAt(wn, m4.compose(at(w.x, w.y), q, one)); wards.setColorAt(wn, w.type === "obs" ? obsCol : senCol); wn++; }
         wards.count = wn; wards.instanceMatrix.needsUpdate = true; if (wards.instanceColor) wards.instanceColor.needsUpdate = true;
         // heroes
+        selRing.visible = false;
         for (const H of heroes) {
           const st = heroAt(d, H.h.slot, t), p3 = at(st.x, st.y);
           const mv = Math.hypot(p3.x - H.last.x, p3.z - H.last.z); if (mv > 0.02 && mv < 8) H.yaw = Math.atan2(p3.x - H.last.x, p3.z - H.last.z);
@@ -297,18 +342,22 @@ export default function View3D(p: View3DProps) {
             if (foe) H.yaw = Math.atan2(foe.x - st.x, -(foe.y - st.y));
             play(H.actor, !st.alive ? "die" : casting ? "cast" : speed >= 70 ? "run" : foe ? "attack" : "idle");
             if (H.actor.mixer) H.actor.mixer.update(dt);
+            if (H.checks < 3 && ++H.frames % 45 === 20) { H.checks++; H.grp.updateMatrixWorld(true); hideStrays(H.actor.root, p3.x, p3.z); }   // a few looks, in different poses
           }
           H.grp.rotation.y = H.yaw;
           const how = invisibleAt(d, H.h.slot, t) || (P.smokes.some((m) => m.heroes.some((x) => x.slot === H.h.slot && t >= x.from && t < x.to)) ? "smoke" : null);
           const enemy = !!vTeam && H.h.team !== vTeam, hidden = enemy && (!seenAt(vis, st.x, st.y) || (!!how && !revealed(d, H.h.slot, t, st.x, st.y, how)));
+          if (st.alive && sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(p3.x, p3.y + 0.06, p3.z), q, one));
+          if (sel === H.h.slot) { selRing.visible = true; selRing.position.set(p3.x, p3.y + 0.08, p3.z); }
           H.veil.visible = !!how && st.alive; H.grp.visible = true; H.grp.scale.setScalar(st.alive || H.actor ? 1 : 0.6);
           v3.copy(p3); v3.y += (H.actor ? 3.3 : TOKEN_H) + 0.5; v3.project(camera);
-          const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1, dist = camera.position.distanceTo(p3), size = Math.max(H.actor ? 18 : 22, Math.min(H.actor ? 34 : 46, (H.actor ? 1100 : 1500) / dist));
+          const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1, dist = camera.position.distanceTo(p3), size = H.actor ? Math.max(30, Math.min(80, 2400 / dist)) : Math.max(22, Math.min(46, 1500 / dist));
           H.tag.style.display = on ? "" : "none";
           if (on) {
             H.tag.style.transform = `translate(${((v3.x + 1) / 2) * rect.width}px, ${((1 - v3.y) / 2) * rect.height}px) translate(-50%, -100%)`;
             H.tag.style.width = `${size}px`; H.tag.style.opacity = !st.alive ? "0.3" : hidden ? "0.38" : how ? "0.75" : "1"; H.tag.style.zIndex = String(Math.round(2000 - dist * 4));
             H.tag.classList.toggle("sel", sel === H.h.slot); H.tag.classList.toggle("hid", hidden); H.bar.style.width = `${st.maxHp > 0 && st.alive ? (100 * st.hp) / st.maxHp : 0}%`;
+            H.mana.style.width = `${st.maxMana > 0 && st.alive ? (100 * st.mana) / st.maxMana : 0}%`; if (st.level !== H.lvNow) { H.lvNow = st.level; H.lv.textContent = String(st.level || ""); }
           }
         }
         // casts in the last second and a half
@@ -321,6 +370,7 @@ export default function View3D(p: View3DProps) {
         for (; rn < rings.length; rn++) rings[rn].visible = false;
         // camera follows the selected hero when asked
         if (P.getFollow() && sel != null) { const st = heroAt(d, sel, t), tgt = at(st.x, st.y); const dx = tgt.x - controls.target.x, dz = tgt.z - controls.target.z; controls.target.x += dx * 0.12; controls.target.z += dz * 0.12; camera.position.x += dx * 0.12; camera.position.z += dz * 0.12; }
+        shadows.count = sn; shadows.instanceMatrix.needsUpdate = true; bars.count = bn; bars.instanceMatrix.needsUpdate = true; if (bars.instanceColor) bars.instanceColor.needsUpdate = true;
         controls.update(); renderer.render(scene, camera);
       };
       frame();
