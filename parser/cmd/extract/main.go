@@ -179,6 +179,8 @@ func main() {
 	focus := flag.String("focus-steam", "", "steam id64 of the focus player (stored only as a slot index)")
 	heroEveryF := flag.Int("hero-every", 30, "hero sample interval in ticks (30 = 1 Hz, 10 = 3 Hz)")
 	facing := flag.Bool("facing", false, "also store each hero's facing (yaw, whole degrees) per sample")
+	motionF := flag.Bool("motion", false, "add the \"motion\" block: real attacks, damage, deaths and casts with exact game time (motion.go)")
+	motionStatsF := flag.String("motion-stats", "", "with -motion, also write match rates and counts as JSON to this file")
 	flag.Parse()
 	heroEvery := uint32(*heroEveryF)
 	f, err := os.Open(*in)
@@ -278,6 +280,10 @@ func main() {
 		return unitTypeIdx[n]
 	}
 	clName := func(i uint32) string { s, _ := p.LookupStringByIndex("CombatLogNames", int32(i)); return s }
+	var mo *motion
+	if *motionF {
+		mo = newMotion(p, rawTime, unitName, entName)
+	}
 	slotOf := func(name string) int {
 		if h, ok := heroByName[name]; ok {
 			return h.Slot
@@ -487,6 +493,9 @@ func main() {
 				tr = &creepTrack{typ: typeIdx(unitName(e)), team: int(num(e, "m_iTeamNum")), start: si}
 				openTrack[k] = tr
 				tracks = append(tracks, tr)
+				if mo != nil {
+					mo.trackOf[len(tracks)-1] = mo.cur[k]
+				}
 			}
 			tr.x = append(tr.x, int32(math.Round(x/posQuant)))
 			tr.y = append(tr.y, int32(math.Round(y/posQuant)))
@@ -507,6 +516,9 @@ func main() {
 	p.OnEntity(func(e *manta.Entity, op manta.EntityOp) error {
 		cn := e.GetClassName()
 		idx := e.GetIndex()
+		if mo != nil {
+			mo.onEntity(e, op)
+		}
 		switch {
 		case cn == "CDOTAGamerulesProxy":
 			gr = e
@@ -699,6 +711,9 @@ func main() {
 		if ts > 0 && len(offsets) < 50 {
 			offsets = append(offsets, ts-rawTime())
 		}
+		if mo != nil {
+			mo.onLog(m, clName)
+		}
 		switch m.GetType() {
 		case dota.DOTA_COMBATLOG_TYPES_DOTA_COMBATLOG_DEATH:
 			victim, killer := clName(m.GetTargetName()), clName(m.GetAttackerName())
@@ -859,7 +874,8 @@ func main() {
 		}
 	}
 	cTracks := [][]interface{}{}
-	for _, tr := range tracks {
+	outTrack := map[int]int{} // internal track index -> index in the output (for the motion block)
+	for ti, tr := range tracks {
 		a, b := tr.start, tr.start+len(tr.x)-1
 		if a < lo {
 			a = lo
@@ -871,6 +887,7 @@ func main() {
 			continue
 		}
 		i0, i1 := a-tr.start, b-tr.start+1
+		outTrack[ti] = len(cTracks)
 		cTracks = append(cTracks, []interface{}{tr.typ, tr.team, a - lo, delta(tr.x[i0:i1]), delta(tr.y[i0:i1]), delta(tr.hp[i0:i1])})
 	}
 	// wards
@@ -995,6 +1012,30 @@ func main() {
 		"wards":     wardList,
 		"events":    events,
 		"inventory": invOut,
+	}
+	if mo != nil {
+		gt := func(raw float64) int32 { return int32(math.Round((raw + off - gameStart) * ticksPerSec)) }
+		gtLog := func(ts float64) int32 { return int32(math.Round((ts - gameStart) * ticksPerSec)) }
+		heroSlot := func(idx int32) int {
+			if h, ok := heroByEnt[idx]; ok {
+				return h.Slot
+			}
+			return -1
+		}
+		lhF, dnF := make([]int32, len(series)), make([]int32, len(series))
+		for i, s := range series {
+			if n := len(s.LH); n > 0 {
+				lhF[i], dnF[i] = s.LH[n-1], s.DN[n-1]
+			}
+		}
+		blk, st := mo.build(gt, gtLog, heroSlot, outTrack, int32(math.Round(endT*ticksPerSec)), lhF, dnF)
+		outObj["motion"] = blk
+		if *motionStatsF != "" {
+			if sf, err := os.Create(*motionStatsF); err == nil {
+				json.NewEncoder(sf).Encode(st)
+				sf.Close()
+			}
+		}
 	}
 	of, err := os.Create(*out)
 	if err != nil {
