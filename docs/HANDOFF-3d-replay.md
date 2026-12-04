@@ -13,6 +13,9 @@ be watched like a match: HUD, auto camera, animated models, spell and attack eff
 | Replay engine | `web/src/lib/engine.ts` | Turns the parsed match into the state of every unit at any time: smooth hero paths (blinks and teleports stay jumps), facing, action (idle, run, attack, cast, dead), the ability being cast, invisibility, last hits matched to the creep that died, creep facing and targets. Built once per match; `at(t)` allocates nothing. |
 | Director | `web/src/lib/director.ts` | Where the auto camera looks each second: kills (arrives early), Roshan, buildings, the Ancient, otherwise the busiest hero. |
 | Scene | `web/src/components/View3D.tsx` | three.js scene: terrain from the map picture on real ground heights, water, trees that fall and regrow, models, shots, sparks, cast icons, gold and damage numbers, camera. Draws only what the engine reports and skips frames when nothing changes. |
+| Hero lock | `View3D.tsx` (`lock`), button in `Hud3D.tsx` | Camera stays on one hero; dragging does not break it. Tap a portrait to switch hero. With no hero picked it takes the one the director is watching. While the hero is dead it watches the action until the respawn. Unpicking the hero, the minimap or Auto ends it. |
+| Signature spells | `web/src/lib/signature.ts`, drawn in `View3D.tsx` | About 90 well-known spells get an effect at their real radius and duration: standing domes (Chronosphere, Black Hole), shockwaves (Ravage, Echo Slam), channelled storms (Freezing Field, Epicenter), beams (Laguna Blade, Finger), Thundergod's Wrath on every enemy. Add a spell by adding one line to the table. Radii and durations were written from memory of the game, not read from game files: check any that look wrong. |
+| Atmosphere | `View3D.tsx` | Level-up flash with a chime, fireflies on the Radiant half and embers on the Dire half, day and night changing over ten seconds with the lights turning blue. |
 | HUD | `web/src/components/Hud3D.tsx` | Top bar (teams, score, clock, net worth lead, respawn timers), kill feed, banners, selected hero panel, minimap, play controls. Styles are at the end of `web/src/app/globals.css`. |
 | Sound | `web/src/lib/sfx.ts` | Effects synthesised in the browser. No game audio is used. |
 | World | `web/src/lib/world.ts`, `web/public/maps/7.42/world.json` | Ground heights, trees, line-of-sight vision. Only patch 7.42 is measured; other patches get no 3D switch. |
@@ -97,9 +100,9 @@ what a tower shoots at (nearest enemy), exact timing of anything between samples
    a real match: the parser output and the models were each checked on their own.
 3. **Neutral creeps and the Tormentor** have models (see `unit-models.json` above). Lycan's wolves and other
    summoned units are still drawn as lane creeps of their team.
-4. **Spell effects are generic.** Every spell is a shot, a ring, a pillar and sparks in a colour guessed from the
-   ability's name (`ELEMENT` in `View3D.tsx`). The cast *animation* is per ability; the *effect* is not. Signature
-   spells (Ravage, Chronosphere, Black Hole, Echo Slam…) each need a hand-built effect keyed by ability name.
+4. **Spell effects** outside the signature table are still generic (a shot, a ring, a pillar and sparks coloured by the
+   ability's name). The signature effects are built from rings, domes, pillars and sparks; none uses the game's own
+   particle art.
 5. **Largo** (the newest hero) is not in the model dataset yet; it keeps the stand-in marker until the dataset adds it.
 6. **Destroyed buildings** leave plain flat rubble. **Lane waves** clump at the default zoom. **Map edge:** pale slabs
    on the border cliffs. These came from an outside review and were not fixed.

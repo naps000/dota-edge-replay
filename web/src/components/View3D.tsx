@@ -13,7 +13,8 @@ import type * as T from "three";
 import { CreepKind, type MatchData } from "@/lib/types";
 import { heroAt, idxAt } from "@/lib/timeline";
 import { ACT_NAME, Act, ReplayEngine } from "@/lib/engine";
-import { isNight, type Smoke } from "@/lib/study";
+import { type Smoke } from "@/lib/study";
+import { SIGNATURE } from "@/lib/signature";
 import { TEAM_COLOR, abilityIcon, heroIcon, heroShort } from "@/lib/dota";
 import type { Backdrop } from "@/lib/maps";
 import { type World, computeVision, newVision, revealed, seenAt, treeLog, treesDown } from "@/lib/world";
@@ -39,7 +40,9 @@ export default function View3D(p: View3DProps) {
   props.current = p;
   // auto camera (the director, or the selected hero), sound, and full screen
   const [auto, setAuto] = useState(true), [sound, setSound] = useState(true), [full, setFull] = useState(false), autoRef = useRef(auto);
-  autoRef.current = auto;
+  // hero lock: the camera stays with one hero whatever else happens, and watches the action while that hero is dead
+  const [lock, setLock] = useState(false), lockRef = useRef(lock), lockAsked = useRef(0);
+  autoRef.current = auto; lockRef.current = lock;
   const camRef = useRef<{ x: number; y: number; go: [number, number] | null }>({ x: 0, y: 0, go: null });
   useEffect(() => { try { if (localStorage.getItem("dota-edge-3d-sound") === "off") setSound(false); } catch {} return () => sfxStop(); }, []);
   useEffect(() => { sfxMute(!sound); }, [sound]);
@@ -331,18 +334,27 @@ export default function View3D(p: View3DProps) {
 
       // ---- casts: a ring where an ability landed, fading out ----
       const casts = d.events.filter((e) => e.type === "ability" && e.hero >= 0);
-      const rings = Array.from({ length: 14 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
+      const rings = Array.from({ length: 30 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
 
       const flashes = Array.from({ length: 4 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 24), new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
       // attacks and spells in flight: one glowing ball each; a pillar of light where a spell lands
       const SHOTS = 56, shots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }), SHOTS); shots.frustumCulled = false; scene.add(shots);
       const burstGeo = new THREE.CylinderGeometry(0.75, 1.15, 3.4, 18, 1, true); burstGeo.translate(0, 1.7, 0);
-      const bursts = Array.from({ length: 8 }, () => { const b = new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); b.visible = false; scene.add(b); return b; });
+      const bursts = Array.from({ length: 22 }, () => { const b = new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); b.visible = false; scene.add(b); return b; });
       // the colour of a spell, from what its name says it is made of; the caster's side when the name says nothing
       const ELEMENT: [RegExp, number][] = [[/fire|flame|burn|lava|dragon|lina|ember|phoenix|sun|meteor|inferno|doom|scorch|laguna/, 0xff7a2e], [/frost|ice|cold|crystal|lich|winter|chill|freez|snow|tusk/, 0x7fe3ff],
         [/lightning|zuus|storm|static|thunder|razor|arc_|bolt|shock|disruptor|electric/, 0xa9c8ff], [/poison|venom|viper|acid|plague|toxic|nether|pugna|necro|decay|rot/, 0x7dff6b],
         [/shadow|void|dark|night|death|soul|curse|hex|spectre|bane|terror|demon|warlock|enigma|black/, 0xb07cff], [/heal|holy|purif|omni|light|chen|oracle|guardian|bless|mend|salve|dazzle|grave/, 0xffe9b0]];
       const spellCol = new Map<string, T.Color>(), colorOf = (name: string, team: number) => { let c = spellCol.get(name + team); if (!c) { const m = ELEMENT.find(([re]) => re.test(name)); c = new THREE.Color(m ? m[1] : TEAM_COLOR[team] || "#ffffff"); spellCol.set(name + team, c); } return c; };
+      // signature spells: standing domes, plus the level each hero was last seen at (for the level-up flash)
+      const domes = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; scene.add(m); return m; });
+      const thin = Array.from({ length: 26 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.955, 1, 64), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; });
+      const sigs = casts.filter((e) => e.name && SIGNATURE[e.name]), sigCol = new Map<number, T.Color>(), levelWas = d.heroes.map(() => 0), levelAt = d.heroes.map(() => -99), lvlCol = new THREE.Color(0xffd86a);
+      // fireflies over the Radiant half of the map, embers over the Dire half: they drift around wherever the camera is
+      const MOTES = 70, mPos = new Float32Array(MOTES * 3), mCol = new Float32Array(MOTES * 3), mGeo = new THREE.BufferGeometry();
+      mGeo.setAttribute("position", new THREE.BufferAttribute(mPos, 3)); mGeo.setAttribute("color", new THREE.BufferAttribute(mCol, 3));
+      const motes = new THREE.Points(mGeo, new THREE.PointsMaterial({ size: 0.34, map: softTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); motes.frustumCulled = false; scene.add(motes);
+      const dayHemi = new THREE.Color(0xdfeaff), nightHemi = new THREE.Color(0x6f86c8), daySun = new THREE.Color(0xffe9c4), nightSun = new THREE.Color(0x8fa8ff);
       const shotCol = [new THREE.Color(0xc9ffd9), new THREE.Color(0xffd0c8), new THREE.Color(0xffffff)], from3 = new THREE.Vector3(), to3 = new THREE.Vector3();
       // what a spectator's screen adds: the icon of the spell just cast, and the gold of a last hit
       const castTags = Array.from({ length: 6 }, () => { const e = document.createElement("span"); e.className = "cast3d"; e.style.display = "none"; const img = document.createElement("img"); img.alt = ""; img.draggable = false; img.onerror = () => { e.style.visibility = "hidden"; }; img.onload = () => { e.style.visibility = ""; }; e.appendChild(img); tagBox.appendChild(e); return { e, img, name: "" }; });
@@ -362,7 +374,7 @@ export default function View3D(p: View3DProps) {
       // The engine holds the state of every unit; this loop only draws it. A frame is skipped outright when nothing
       // has changed (replay paused, camera at rest), which is most of the time on a phone someone is reading.
       let eng = new ReplayEngine(d, props.current.smokes), engFor = props.current.d;
-      let prevT = props.current.getT(), lastP = 0, wasAuto = true;
+      let prevT = props.current.getT(), lastP = 0, wasAuto = 1;
       let visT = -1e9, visTeam = 0, treeT = -1e9, lastT = NaN, lastNow = performance.now(), lastReal = lastNow, lastSel: number | null = -2, lastTeam = -1, frameNo = 0;
       const order: number[] = [], far = new Float32Array(2048), here = new THREE.Vector3(), p3 = new THREE.Vector3(), sc = new THREE.Vector3();
       let stamp = new Int32Array(d.creeps.start.length);
@@ -373,7 +385,7 @@ export default function View3D(p: View3DProps) {
         if (document.hidden) return;   // nothing to draw for a tab nobody is looking at
         const P = props.current, t = P.getT(), sel = P.getSel(), vTeam = P.getVision() === "off" ? 0 : P.getVision() === "radiant" ? 2 : 3, now = performance.now();
         const moved = controls.update(), real = Math.min(0.1, (now - lastReal) / 1000); lastReal = now;
-        if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor && autoRef.current === wasAuto && !camRef.current.go) { lastNow = now; return; }
+        if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor && (autoRef.current ? 1 : 0) + (lockRef.current ? 2 : 0) === wasAuto && !camRef.current.go) { lastNow = now; return; }
         if (dirty > 0) dirty--;
         // animations advance in real time while the replay is moving, and hold their pose while it is paused
         const dt = t !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = t; lastSel = sel; lastTeam = vTeam; frameNo++;
@@ -408,8 +420,11 @@ export default function View3D(p: View3DProps) {
         }
         // vision
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
-        terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; const dark = isNight(t); terrainMat.uniforms.night.value = dark ? 0.55 : 0; waterMat.uniforms.night.value = dark ? 0.55 : 0; waterMat.uniforms.time.value = t;
-        sun.intensity = dark ? 1.25 : 2.4; sun.color.set(dark ? 0x9fb4ff : 0xffe9c4); hemi.intensity = dark ? 1.3 : 1.6;
+        terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; // day and night swap every five minutes; the light changes over ten seconds around each swap
+        const cyc = t < 0 ? 0 : t % 600, nightAmt = t < 0 ? 0 : Math.min(1, Math.max(0, (cyc - 295) / 10)) * Math.min(1, Math.max(0, (605 - cyc) / 10)) + (cyc < 5 && t > 300 ? 1 - (cyc + 5) / 10 : 0);
+        terrainMat.uniforms.night.value = 0.55 * nightAmt; waterMat.uniforms.night.value = 0.55 * nightAmt;
+        hemi.color.copy(dayHemi).lerp(nightHemi, nightAmt); hemi.intensity = 1.5 - 0.45 * nightAmt; sun.color.copy(daySun).lerp(nightSun, nightAmt); sun.intensity = 2.4 - 1.1 * nightAmt; waterMat.uniforms.time.value = t;
+
         // buildings
         for (const b of buildings) {
           const alive = b.s.death_t == null || t < b.s.death_t;
@@ -543,6 +558,51 @@ export default function View3D(p: View3DProps) {
             }
           }
         }
+        // signature spells at their real size and length
+        let tn = 0; const ringAt = (x: number, y: number, k: number, c: T.Color, op: number) => { if (tn >= thin.length || op <= 0.01) return; const r = thin[tn++]; r.visible = true; setAt(r.position, x, y, 0.14); r.scale.set(k, k, k); (r.material as T.MeshBasicMaterial).color.copy(c); (r.material as T.MeshBasicMaterial).opacity = op; };
+        const pillarAt = (x: number, y: number, w: number, h: number, c: T.Color, op: number) => { if (un >= bursts.length || op <= 0.01) return; const b = bursts[un++]; b.visible = true; setAt(b.position, x, y, 0); b.scale.set(w, h, w); (b.material as T.MeshBasicMaterial).color.copy(c); (b.material as T.MeshBasicMaterial).opacity = op; };
+        let dn3 = 0;
+        for (let i = idxCast(sigs, t - 6.5); i < sigs.length && sigs[i].t <= t; i++) {
+          const e = sigs[i], [shape, rad, life, hex, shk] = SIGNATURE[e.name!], age = t - e.t, C0 = eng.heroes[e.hero]; if (age >= life || !C0) continue;
+          if (vTeam && C0.team !== vTeam && !seenAt(vis, C0.x, C0.y)) continue;
+          const c = heroAt(d, e.hero, e.t), cx = e.x || e.y ? e.x! : e.target >= 0 ? heroAt(d, e.target, e.t).x : c.x, cy = e.x || e.y ? e.y! : e.target >= 0 ? heroAt(d, e.target, e.t).y : c.y;
+          let col = sigCol.get(hex); if (!col) sigCol.set(hex, (col = new THREE.Color(hex)));
+          const u = age / life, R = rad * S, seed = e.t * 2.3 + e.hero, fade = Math.min(1, age / 0.18) * Math.min(1, (life - age) / 0.45);
+          if (fresh && e.t > prev) { sfx("ult", 0.3 + 0.7 * near(cx, cy)); shake = Math.max(shake, shk * 0.8 * near(cx, cy)); }
+          if (shape === "dome") {
+            if (dn3 < domes.length) { const m = domes[dn3++]; m.visible = true; setAt(m.position, cx, cy, 0); const g = Math.min(1, age / 0.22); m.scale.set(R * g, R * g * 0.8, R * g); m.rotation.y = t * 0.5; (m.material as T.MeshBasicMaterial).color.copy(col); (m.material as T.MeshBasicMaterial).opacity = (0.2 + 0.05 * Math.sin(t * 5)) * fade; }
+            ringAt(cx, cy, R, col, 0.9 * fade); ringAt(cx, cy, R * (0.25 + 0.75 * frac(t * 0.7)), col, 0.35 * fade * (1 - frac(t * 0.7)));
+            burst(cx, cy, 0.4, seed, age, 0.6, 26, R * 1.6, col, 7);
+          } else if (shape === "quake") {
+            const w = Math.min(1, u / 0.6); ringAt(cx, cy, 0.4 + R * w, col, 0.95 * (1 - u)); ringAt(cx, cy, 0.4 + R * Math.max(0, w - 0.18), col, 0.6 * (1 - u)); ringAt(cx, cy, 0.4 + R * Math.max(0, w - 0.36), col, 0.35 * (1 - u));
+            burst(cx, cy, 0.5, seed, age, life, 54, (R / life) * 1.5, col, 13); pillarAt(cx, cy, 1 + R * 0.12, 1.2 * (1 - u), col, 0.5 * (1 - u) * (1 - u));
+          } else if (shape === "nova") {
+            for (let k = 0; k < 3; k++) { const p = frac(age / 1.1 + k / 3); ringAt(cx, cy, 0.4 + R * p, col, 0.7 * (1 - p) * fade); }
+            const beat = Math.floor(age / 0.28);   // something lands inside the area every beat
+            for (let k = 0; k < 3; k++) { const a = rnd(seed + beat * 3.7 + k) * 6.283, r0 = Math.sqrt(rnd(seed + beat * 1.3 + k * 7)) * rad * 0.9, bx = cx + Math.cos(a) * r0, by = cy + Math.sin(a) * r0, ba = age - beat * 0.28; burst(bx, by, 0.4, seed + beat + k, ba, 0.5, 9, 5, col, 8); pillarAt(bx, by, 0.5, 1.5, col, 0.5 * (1 - ba / 0.28)); }
+          } else {
+            const hitAt = (x: number, y: number, sd: number) => { pillarAt(x, y, 0.55 + R * 0.3 * (1 - u), 3.2, col, 0.85 * (1 - u)); pillarAt(x, y, 0.25, 4.2, col, 1 - u); ringAt(x, y, 0.6 + R * 1.3 * u, col, 0.9 * (1 - u)); burst(x, y, 0.8, sd, age, Math.min(life, 0.9), 30, 8, col, 12); };
+            if (shape === "all") { for (const H of eng.heroes) if (H.team !== C0.team && (H.alive || H.deadFor < life)) hitAt(H.x, H.y, seed + H.slot); } else hitAt(cx, cy, seed);
+          }
+        }
+        for (; dn3 < domes.length; dn3++) domes[dn3].visible = false;
+        // level-ups: a golden column and rising sparks, as in the game
+        for (const H of eng.heroes) {
+          if (H.level > levelWas[H.slot] && levelWas[H.slot] > 0 && fresh && H.alive) { levelAt[H.slot] = t; if (!vTeam || H.team === vTeam || seenAt(vis, H.x, H.y)) sfx("level", 0.6 * near(H.x, H.y)); }
+          levelWas[H.slot] = H.level; const la = t - levelAt[H.slot];
+          if (la >= 0 && la < 1.1 && H.alive && !(vTeam && H.team !== vTeam && !seenAt(vis, H.x, H.y))) { const v = la / 1.1; pillarAt(H.x, H.y, 0.55, 1.1 + v * 0.9, lvlCol, 0.75 * (1 - v)); ringAt(H.x, H.y, 0.7 + v * 1.6, lvlCol, 0.8 * (1 - v)); burst(H.x, H.y, 0.3, levelAt[H.slot] + H.slot, la, 1.1, 16, 2.2, lvlCol, 9); }
+        }
+        // fireflies and embers around the camera
+        { const cxm = controls.target.x, czm = controls.target.z, SPAN = 46;
+          for (let k = 0; k < MOTES; k++) {
+            const bx = rnd(k * 1.37) * SPAN, bz = rnd(k * 2.91 + 5) * SPAN, wob = t * (0.25 + rnd(k) * 0.3) + k;
+            const x = cxm + ((((bx - cxm) % SPAN) + SPAN) % SPAN) - SPAN / 2 + Math.sin(wob) * 0.9, z = czm + ((((bz - czm) % SPAN) + SPAN) % SPAN) - SPAN / 2 + Math.cos(wob * 0.8) * 0.9;
+            const wx = x / S, wy = -z / S, dire = wx + wy > 0, rise = dire ? frac(t * 0.12 + rnd(k * 3.3)) : 0.5 + 0.5 * Math.sin(wob * 0.6), tw = 0.35 + 0.65 * Math.abs(Math.sin(wob * 1.7)), dim = (dire ? 1 - rise : 1) * tw * (0.45 + 0.55 * nightAmt);
+            mPos[k * 3] = x; mPos[k * 3 + 1] = groundY(wx, wy) + 0.5 + rise * (dire ? 3.2 : 1.4); mPos[k * 3 + 2] = z;
+            mCol[k * 3] = (dire ? 1 : 0.7) * dim; mCol[k * 3 + 1] = (dire ? 0.38 : 1) * dim; mCol[k * 3 + 2] = (dire ? 0.12 : 0.45) * dim;
+          }
+          mGeo.attributes.position.needsUpdate = true; mGeo.attributes.color.needsUpdate = true; }
+        for (; tn < thin.length; tn++) thin[tn].visible = false;
         for (; rn < rings.length; rn++) rings[rn].visible = false; for (; un < bursts.length; un++) bursts[un].visible = false; for (; cn < castTags.length; cn++) castTags[cn].e.style.display = "none";
         // last hits and denies: the gold floats up from the creep as it falls
         let pn = 0; const LH = eng.lastHits;
@@ -569,12 +629,17 @@ export default function View3D(p: View3DProps) {
         pGeo.setDrawRange(0, pn2); pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
         // camera: on the selected hero, or wherever the director says the action is; free once the map is dragged
         {
-          const follow = sel != null && eng.heroes[sel] && (autoRef.current || P.getFollow()); let stiff = 10, on = false;
-          if (follow) { const E = eng.heroes[sel!]; setAt(here, E.x, E.y); on = true; }
+          // lock with nobody picked takes the hero the director is watching; unpicking the hero ends the lock
+          if (lockRef.current && sel == null) { if (!lockAsked.current) { const s = dir.subject[frameIdx]; if (s >= 0) { lockAsked.current = now; P.onSelect(s); } } else if (now - lockAsked.current > 600) setLock(false); dirty = 2; }
+          else if (lockRef.current) lockAsked.current = lockAsked.current || 1; else lockAsked.current = 0;
+          const locked = lockRef.current && sel != null && !!eng.heroes[sel];
+          const follow = sel != null && eng.heroes[sel] && (locked || autoRef.current || P.getFollow()); let stiff = 10, on = false;
+          if (locked && !eng.heroes[sel!].alive && eng.heroes[sel!].deadFor > 3) { setAt(here, dir.x[frameIdx], dir.y[frameIdx]); stiff = 2.4; on = true; }   // dead: watch the game until the respawn
+          else if (follow) { const E = eng.heroes[sel!]; setAt(here, E.x, E.y); on = true; }
           else if (autoRef.current) { setAt(here, dir.x[frameIdx], dir.y[frameIdx]); stiff = 2.4; on = true; }
           if (on) { const dx = here.x - controls.target.x, dz = here.z - controls.target.z; const far2 = Math.hypot(dx, dz), k = far2 > (follow ? 30 : 24) ? 1 : 1 - Math.exp(-real * stiff);   // keeps up at any frame rate, and cuts straight there when it is far
             controls.target.x += dx * k; controls.target.z += dz * k; camera.position.x += dx * k; camera.position.z += dz * k; if (far2 > 0.01) dirty = 2; }
-          if (autoRef.current !== wasAuto) { wasAuto = autoRef.current; dirty = 2; }
+          { const mode = (autoRef.current ? 1 : 0) + (lockRef.current ? 2 : 0); if (mode !== wasAuto) { wasAuto = mode; dirty = 2; } }
           camRef.current.x = controls.target.x / S; camRef.current.y = -controls.target.z / S;
           if (camRef.current.go) { const [gx, gy] = camRef.current.go; camRef.current.go = null; setAt(here, gx, gy); const dx = here.x - controls.target.x, dz = here.z - controls.target.z; controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz; dirty = 2; }
         }
@@ -594,8 +659,8 @@ export default function View3D(p: View3DProps) {
     <div className="view3d" ref={host} onPointerDown={sfxStart}>
       <div className="tags3d" ref={tags} />
       <Hud3D d={p.d} getT={p.getT} sel={p.sel} onSelect={p.onSelect} playing={p.playing} onToggle={() => { sfxStart(); p.onToggle(); }} onSeek={p.onSeek} speed={p.speed} onSpeed={p.onSpeed} speeds={p.speeds}
-        backdrop={p.backdrop} getCam={() => camRef.current} onCam={(x, y) => { setAuto(false); camRef.current.go = [x, y]; }}
-        auto={auto} onAuto={() => setAuto((a) => !a)} sound={sound} onSound={() => setSound((s) => { try { localStorage.setItem("dota-edge-3d-sound", s ? "off" : "on"); } catch {} return !s; })} full={full} onFull={() => setFull((f) => !f)} />
+        backdrop={p.backdrop} getCam={() => camRef.current} onCam={(x, y) => { setAuto(false); setLock(false); camRef.current.go = [x, y]; }}
+        auto={auto} onAuto={() => { setAuto((a) => !a); setLock(false); }} lock={lock} onLock={() => setLock((l) => !l)} sound={sound} onSound={() => setSound((s) => { try { localStorage.setItem("dota-edge-3d-sound", s ? "off" : "on"); } catch {} return !s; })} full={full} onFull={() => setFull((f) => !f)} />
     </div>
   );
 }

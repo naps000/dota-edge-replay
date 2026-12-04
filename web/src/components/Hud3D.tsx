@@ -14,7 +14,7 @@ export interface HudProps {
   d: MatchData; getT: () => number; sel: number | null; onSelect: (slot: number) => void;
   playing: boolean; onToggle: () => void; onSeek: (t: number) => void; speed: number; onSpeed: (s: number) => void; speeds: number[];
   backdrop: Backdrop | null; getCam: () => { x: number; y: number }; onCam: (x: number, y: number) => void;
-  auto: boolean; onAuto: () => void; sound: boolean; onSound: () => void; full: boolean; onFull: () => void;
+  auto: boolean; onAuto: () => void; lock: boolean; onLock: () => void; sound: boolean; onSound: () => void; full: boolean; onFull: () => void;
 }
 
 const STREAK = ["", "", "Double kill", "Triple kill", "Ultra kill", "Rampage"];
@@ -110,6 +110,9 @@ export default function Hud3D(p: HudProps) {
         <input type="range" min={t0} max={t1} step={1} value={t} onChange={(e) => p.onSeek(Number(e.target.value))} aria-label="Position in the match" />
         <select value={p.speed} onChange={(e) => p.onSpeed(Number(e.target.value))} aria-label="Playback speed">{p.speeds.map((s) => <option key={s} value={s}>{s}×</option>)}</select>
         <button aria-pressed={p.auto} onClick={p.onAuto} title="Auto camera: follows the action for you. Drag the map to take over.">Auto<span className="hud-wide"> cam</span></button>
+        <button aria-pressed={p.lock} onClick={p.onLock} title="Hero lock: the camera stays on one hero. Tap a portrait to change hero; with none picked it takes the hero in the action.">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.600" fill="none" /><rect x="3" y="7" width="10" height="7" rx="1.500" fill="currentColor" /></svg><span className="hud-wide"> Lock</span>
+        </button>
         <button aria-pressed={p.sound} onClick={p.onSound} aria-label={p.sound ? "Sound on" : "Sound off"} title="Sound">
           <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />{p.sound ? <path d="M11 5.5c1 .8 1 4.200 0 5M12.800 3.500c2.200 2 2.200 7 0 9" stroke="currentColor" strokeWidth="1.300" fill="none" /> : <path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" strokeWidth="1.400" />}</svg>
         </button>
