@@ -7,8 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       match_ids:
-        description: Match IDs, separated by spaces or commas (at most 5)
+        description: Match IDs, separated by spaces or commas (at most 5, or 20 when the tier is pro)
         required: true
+      tier:
+        description: personal for someone's own game (kept out of the benchmarks), pro for tournament games
+        type: choice
+        options: [personal, pro]
+        default: personal
       requester:
         description: Set by the site only. An anonymous tag for the visitor who asked, used for the one-request-a-day limit
         required: false
@@ -20,18 +25,20 @@ permissions:
 jobs:
   parse:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 150
     env:
       REPLAY_CACHE: ${{ runner.temp }}/replays
       DOTA_EDGE_DATA: ${{ runner.temp }}/data
       BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
       MATCH_IDS: ${{ inputs.match_ids }}
+      TIER: ${{ inputs.tier || 'personal' }}
     steps:
       - name: Check the match IDs
         run: |
           ids=$(printf '%s' "$MATCH_IDS" | tr ',' ' ' | xargs)
           for id in $ids; do [[ "$id" =~ ^[0-9]{6,12}$ ]] || { echo "not a match ID: $id"; exit 1; }; done
-          [ "$(echo $ids | wc -w)" -ge 1 ] && [ "$(echo $ids | wc -w)" -le 5 ] || { echo "give 1 to 5 match IDs"; exit 1; }
+          [ "$(echo $ids | wc -w)" -ge 1 ] && [ "$(echo $ids | wc -w)" -le "$([ "$TIER" = pro ] && echo 20 || echo 5)" ] || { echo "give 1 to 5 match IDs (up to 20 for pro games)"; exit 1; }
+          [ "$TIER" = personal ] || [ "$TIER" = pro ] || { echo "tier must be personal or pro"; exit 1; }
           echo "IDS=$ids" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
@@ -45,7 +52,7 @@ jobs:
           node-version: 22
       - run: pip install numpy zstandard && npm install --no-save @vercel/blob
       - run: |
-          python3 pipeline/build_matches.py $IDS --tier personal
+          python3 pipeline/build_matches.py $IDS --tier "$TIER" --jobs 3
           python3 pipeline/dataset/convert_timelines.py
           node pipeline/dataset/upload_blob.mjs "$DOTA_EDGE_DATA/derived/detl" timelines/v2/ "$DOTA_EDGE_DATA/derived/blob_urls.json"
           python3 pipeline/dataset/publish_index.py --base "${{ vars.BLOB_BASE_URL }}" --merge-existing
