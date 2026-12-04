@@ -105,12 +105,12 @@ export default function View3D(p: View3DProps) {
       };
       let dirty = 8;   // frames still owed after something loaded or resized
       const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080c);
-      const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 700);
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 700);
       // start like the game's camera: looking down at about 56 degrees on wherever the heroes are right now
       const t0 = props.current.getT(), sel0 = props.current.getSel(); let fx = 0, fy = 0, fn = 0;
       for (const h of d.heroes) { const st = heroAt(d, h.slot, t0); if (st.alive && (sel0 == null || sel0 === h.slot)) { fx += st.x; fy += st.y; fn++; } }
       // about the game's own framing: a screen shows roughly 3500 x 2000 of the map, so heroes read as heroes, not ants
-      const focus = fn ? { x: (fx / fn) * S, z: -(fy / fn) * S } : { x: 0, z: 0 }, spread = coarse ? 34 : 30;
+      const focus = fn ? { x: (fx / fn) * S, z: -(fy / fn) * S } : { x: 0, z: 0 }, spread = coarse ? 38 : 42;   // close enough to read heroes, far enough to see the fight around them
       camera.position.set(focus.x, spread * 0.85, focus.z + spread * 0.53);
       const controls = new MapControls(camera, renderer.domElement);
       Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 9, maxDistance: 260, maxPolarAngle: 1.0, screenSpacePanning: false, zoomToCursor: true });
@@ -238,7 +238,7 @@ export default function View3D(p: View3DProps) {
             vec2 wp = vec2(vW.x * 100.0, -vW.z * 100.0);
             c *= mix(1.0, texture2D(shTex, (wp - shOrg) / shSpan).r, 0.85);
             if (fogOn > 0.5) c *= mix(0.32, 1.0, texture2D(fogTex, (wp - org) / span).r);
-            c = mix(c, c * vec3(0.86, 0.92, 1.04), night);
+            c = mix(c, c * vec3(0.8, 0.92, 1.14), night);
             diffuseColor.rgb = c;`);
       };
       const terrain = new THREE.Mesh(geo, terrainMat); terrain.receiveShadow = true; scene.add(terrain);
@@ -272,8 +272,8 @@ export default function View3D(p: View3DProps) {
       const trunk = (r0: number, r1: number, h: number, hex: string) => { const t2 = new THREE.CylinderGeometry(r0, r1, h, 6).toNonIndexed(); t2.translate(0, h / 2, 0); cA.set(hex); const n = t2.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const k = 0.6 + 0.4 * (t2.attributes.position.getY(i) / h); c[i * 3] = cA.r * k; c[i * 3 + 1] = cA.g * k; c[i * 3 + 2] = cA.b * k; } t2.setAttribute("color", new THREE.BufferAttribute(c, 3)); return t2; };
       const radGeo = mergeGeometries([trunk(0.11, 0.2, 1.6, "#4a3424"), clump(1.0, 0, 1.95, 0, "#0c240e", "#2f5a1c", 1), clump(0.74, 0.5, 2.45, 0.25, "#10290f", "#3d6b22", 2),
         clump(0.7, -0.45, 2.55, -0.3, "#10290f", "#3d6b22", 3), clump(0.66, 0.1, 2.5, -0.6, "#0e260e", "#36631f", 4), clump(0.56, 0.05, 3.15, 0.05, "#16331a", "#557f2a", 5)]) as T.BufferGeometry;
-      const direGeo = mergeGeometries([trunk(0.1, 0.22, 2.0, "#2e2420"), clump(0.8, 0.25, 2.1, 0.1, "#1a0c09", "#5e2a1a", 6), clump(0.64, -0.5, 2.55, -0.15, "#1f0e0a", "#6e331e", 7),
-        clump(0.58, 0.45, 2.75, -0.4, "#1f0e0a", "#7a3e22", 8), clump(0.48, -0.05, 3.25, 0.3, "#26120c", "#8a4c28", 9)]) as T.BufferGeometry;
+      const direGeo = mergeGeometries([trunk(0.1, 0.22, 2.0, "#2e2420"), clump(0.8, 0.25, 2.1, 0.1, "#150b0a", "#40201a", 6), clump(0.64, -0.5, 2.55, -0.15, "#180c0a", "#4a241c", 7),
+        clump(0.58, 0.45, 2.75, -0.4, "#180c0a", "#522a1e", 8), clump(0.48, -0.05, 3.25, 0.3, "#1e100c", "#5e3222", 9)]) as T.BufferGeometry;
       const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true }), wind = { value: 0 };
       treeMat.onBeforeCompile = (sh) => { sh.uniforms.wind = wind; sh.vertexShader = "uniform float wind;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float sway = sin(wind * 1.4 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.7) * 0.03 * position.y * position.y; transformed.x += sway; transformed.z += sway * 0.6;"); };
       // which side a tree belongs to: first a guess from the map's diagonal, then read off the map picture itself (Radiant ground is green, Dire ground is red and grey)
@@ -467,12 +467,12 @@ export default function View3D(p: View3DProps) {
       let composer: InstanceType<typeof EffectComposer> | null = null, bloom: InstanceType<typeof UnrealBloomPass> | null = null;
       const makePost = () => {
         composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
-        bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.5, 0.82); composer.addPass(bloom); composer.addPass(new OutputPass());
+        bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.45, 0.9); composer.addPass(bloom); composer.addPass(new OutputPass());
         composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } },
           vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
           fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 k = c.rgb;
             k = mix(vec3(dot(k, vec3(0.299, 0.587, 0.114))), k, 1.08); k = (k - 0.5) * 1.05 + 0.5;
-            vec2 d = (vUv - 0.5) * vec2(1.0, 0.8); k *= mix(0.6, 1.0, smoothstep(0.78, 0.22, length(d))); gl_FragColor = vec4(k, c.a); }` }));
+            vec2 d = (vUv - 0.5) * vec2(1.0, 0.8); k *= mix(0.82, 1.0, smoothstep(0.78, 0.22, length(d))); gl_FragColor = vec4(k, c.a); }` }));
         undo.push(() => composer?.dispose());
       };
       if (hq) makePost();
@@ -542,7 +542,7 @@ export default function View3D(p: View3DProps) {
         terrainU.fogOn.value = vTeam ? 1 : 0; // day and night swap every five minutes; the light changes over ten seconds around each swap
         const cyc = t < 0 ? 0 : t % 600, nightAmt = t < 0 ? 0 : Math.min(1, Math.max(0, (cyc - 295) / 10)) * Math.min(1, Math.max(0, (605 - cyc) / 10)) + (cyc < 5 && t > 300 ? 1 - (cyc + 5) / 10 : 0);
         terrainU.night.value = nightAmt; waterMat.uniforms.night.value = 0.8 * nightAmt;
-        hemi.color.copy(dayHemi).lerp(nightHemi, nightAmt); hemi.intensity = 1.25 - 0.2 * nightAmt; sun.color.copy(daySun).lerp(nightSun, nightAmt); sun.intensity = 3.0 - 1.0 * nightAmt;
+        hemi.color.copy(dayHemi).lerp(nightHemi, nightAmt); hemi.intensity = 1.25 + 0.1 * nightAmt; sun.color.copy(daySun).lerp(nightSun, nightAmt); sun.intensity = 3.0 - 0.6 * nightAmt;
         rimU.value.copy(dayRim).lerp(nightRim, nightAmt); rimK.value = 0.75 + 0.25 * nightAmt; waterMat.uniforms.time.value = t;
 
         // buildings
@@ -686,7 +686,7 @@ export default function View3D(p: View3DProps) {
           }
         }
         // signature spells at their real size and length
-        let tn = 0; const ringAt = (x: number, y: number, k: number, c: T.Color, op: number) => { if (tn >= thin.length || op <= 0.01) return; const r = thin[tn++]; r.visible = true; setAt(r.position, x, y, 0.14); r.scale.set(k, k, k); (r.material as T.MeshBasicMaterial).color.copy(c); (r.material as T.MeshBasicMaterial).opacity = op; };
+        let tn = 0; const ringAt = (x: number, y: number, k: number, c: T.Color, op: number) => { if (tn >= thin.length || op <= 0.01) return; const r = thin[tn++]; r.visible = true; setAt(r.position, x, y, 0.14); r.scale.set(k, k, k); (r.material as T.MeshBasicMaterial).color.copy(c); (r.material as T.MeshBasicMaterial).opacity = op * Math.min(1, 0.25 + 1.6 / Math.max(1, k)); };   // a large ring is added light over a lot of ground: keep it from whiting the screen out
         const pillarAt = (x: number, y: number, w: number, h: number, c: T.Color, op: number) => { if (un >= bursts.length || op <= 0.01) return; const b = bursts[un++]; b.visible = true; setAt(b.position, x, y, 0); b.scale.set(w, h, w); (b.material as T.MeshBasicMaterial).color.copy(c); (b.material as T.MeshBasicMaterial).opacity = op; };
         let dn3 = 0;
         for (let i = idxCast(sigs, t - 6.5); i < sigs.length && sigs[i].t <= t; i++) {
