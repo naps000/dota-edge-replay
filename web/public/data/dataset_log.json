@@ -1,31 +1,36 @@
 {
  "now": {
-  "replays": 932,
+  "replays": 1032,
   "replays_by_tier": {
-   "pro": 90,
-   "high_mmr": 837,
+   "pro": 100,
+   "high_mmr": 927,
    "personal": 5
   },
-  "stats_matches": 1887,
-  "stats_detailed": 1848,
+  "stats_matches": 1987,
+  "stats_detailed": 1948,
   "stats_by_tier": {
-   "pro": 139,
+   "pro": 149,
    "personal": 5,
-   "high_mmr": 1743
+   "high_mmr": 1833
   },
   "stats_by_patch": {
    "7.42": 61,
-   "7.42a": 1826
+   "7.42a": 1926
   },
   "date_from": 1795185007,
-  "date_to": 1796331083,
+  "date_to": 1796406974,
   "hero_profiles": 127,
-  "hero_role_profiles": 357,
-  "builds": 352,
-  "counter_heroes": 39,
+  "hero_role_profiles": 362,
+  "builds": 355,
+  "counter_heroes": 41,
   "draft_matches": 379846
  },
  "history": [
+  {
+   "date": "2026-12-04",
+   "commit": "f79c6c9",
+   "summary": "Add DreamLeague Season 30 Round 2 replays: +14 (total 932)"
+  },
   {
    "date": "2026-12-04",
    "commit": "7fb0013",
@@ -93,8 +98,88 @@
   },
   {
    "date": "2026-12-02",
+   "commit": "a2fa6c8",
+   "summary": "Learn gank and ultimate-use tendencies per hero and position"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "9ddfcb6",
+   "summary": "Hotkey settings, data-timed tips, Data page, dataset at 1,020 matches"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "660bd90",
+   "summary": "Overlay draft mode: fed picks and bans, ban and pick suggestions for ranked All Pick"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "acad1ef",
+   "summary": "Overlay: item build panel, learned counter items, utility reminders"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "ae2d5ac",
+   "summary": "Overlay understands roles: per-position hero notes, enemy role badges, own role buttons"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "fc0630e",
+   "summary": "Merge main: Blob timelines and 7.42a dataset; hero notes for all 127 heroes"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "8cd3205",
+   "summary": "Learn per-hero play patterns from high-level games and speak them in the companion"
+  },
+  {
+   "date": "2026-12-02",
    "commit": "3b605a9",
    "summary": "Add compact stats lines for all 394 published Blob timelines"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "34d2ce6",
+   "summary": "Dataset merge: DETL v2 timelines on Vercel Blob, 7.42a pro/Immortal/Divine dataset and benchmarks"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "5ac32d3",
+   "summary": "Companion: Tormentor timer, situational tips, last-hit benchmarks, 7.42 Roshan timing"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "9e4c206",
+   "summary": "Label matches with letter patches (7.42a)"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "23a30f7",
+   "summary": "Add stats lines from the pro and top-bracket batch"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "2080bdd",
+   "summary": "Fix minute-mark count check for games ending just before a minute boundary"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "7836739",
+   "summary": "Redesign the site: new shell, home page, match cards and viewer styling"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "dc24080",
+   "summary": "Add stats dataset: one compact line per match, with a stats-only ingest mode"
+  },
+  {
+   "date": "2026-12-01",
+   "commit": "c73f420",
+   "summary": "Schema 3 data format, pro/high-MMR ingest, lighter viewer"
+  },
+  {
+   "date": "2026-12-02",
+   "commit": "4a9e003",
+   "summary": "DOTA EDGE Replay Studio: Manta extractor, batch pipeline, Next.js 2D viewer (Phase 2)"
   }
  ]
 }
