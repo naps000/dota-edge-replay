@@ -14,6 +14,9 @@ UNITS.update({
     "barracks_radiant": "models/props_structures/radiant_melee_barracks001", "barracks_dire": "models/props_structures/dire_barracks_melee001",
     "ancient_radiant": "models/props_structures/radiant_ancient001", "ancient_dire": "models/props_structures/dire_ancient_base001",
 })
+# the game's own trees: leafy ones for the Radiant half of the map, bare red ones for the Dire half
+UNITS.update({"tree_radiant_1": "models/props_tree/tree_oak_01", "tree_radiant_2": "models/props_tree/tree_oak_02", "tree_radiant_3": "models/props_tree/tree_pine_02",
+              "tree_dire_1": "models/props_tree/dire_tree004", "tree_dire_2": "models/props_tree/dire_tree007", "tree_dire_3": "models/props_tree/dire_tree008"})
 # neutral creeps and the Tormentor: the game's own unit -> model table, shared with the viewer
 UNITS.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "public", "data", "unit-models.json")))["models"])
 out = sys.argv[1]

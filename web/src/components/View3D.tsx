@@ -289,23 +289,26 @@ export default function View3D(p: View3DProps) {
       // which side a tree belongs to: first a guess from the map's diagonal, then read off the map picture itself (Radiant ground is green, Dire ground is red and grey)
       const direTree = new Uint8Array(nTrees); for (let i = 0; i < nTrees; i++) direTree[i] = world.trees[i * 2] + world.trees[i * 2 + 1] > 0 ? 1 : 0;
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
-      const treePos: T.Vector3[] = [], treeScale: number[] = [], treeQ: T.Quaternion[] = [], treeMesh: T.InstancedMesh[] = [], treeIdx: number[] = [], treeCol: T.Color[] = [];
+      const treePos: T.Vector3[] = [], treeScale: number[] = [], treeQ: T.Quaternion[] = [], treeIdx: number[] = [], treeCol: T.Color[] = [];
       for (let i = 0; i < nTrees; i++) {
         const x = world.trees[i * 2], y = world.trees[i * 2 + 1], r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1;
         treePos.push(at(x, y)); treeScale.push(0.66 + r * 0.3); treeCol.push(new THREE.Color(0.82 + r2 * 0.3, 0.86 + r * 0.22, 0.8 + r2 * 0.2).multiplyScalar(2.1));   // x2.1 makes up for the leaf pattern, which is mid-grey on average   // a little variety from tree to tree
         treeQ.push(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.28));
       }
-      let treesR: T.InstancedMesh = new THREE.InstancedMesh(radGeo, treeMat, 1), treesD: T.InstancedMesh = treesR;
+      // a kind of tree is one or more meshes drawn together; each side of the map has a few kinds and every tree picks one
+      type TreeKind = { parts: { geo: T.BufferGeometry; mat: T.Material }[]; k: number; tint: boolean };
+      const treeKinds: [TreeKind[], TreeKind[]] = [[{ parts: [{ geo: radGeo, mat: treeMat }], k: 1, tint: true }], [{ parts: [{ geo: direGeo, mat: treeMat }], k: 1, tint: true }]];
+      let treeMeshes: T.InstancedMesh[] = []; const treeOf: T.InstancedMesh[][] = [], treeK: number[] = [];
       const buildTrees = () => {
-        scene.remove(treesR, treesD); treesR.dispose(); treesD.dispose();
-        let nDire = 0; for (let i = 0; i < nTrees; i++) nDire += direTree[i];
-        treesR = new THREE.InstancedMesh(radGeo, treeMat, Math.max(1, nTrees - nDire)); treesD = new THREE.InstancedMesh(direGeo, treeMat, Math.max(1, nDire));
-        let nr = 0, nd = 0;
-        for (let i = 0; i < nTrees; i++) {
-          const mesh = direTree[i] ? treesD : treesR, j = direTree[i] ? nd++ : nr++, k = wasDown[i] ? 0.001 : treeScale[i];
-          treeMesh[i] = mesh; treeIdx[i] = j; mesh.setColorAt(j, treeCol[i]); mesh.setMatrixAt(j, m4.compose(treePos[i], treeQ[i], v3t.set(k, k, k)));
-        }
-        scene.add(treesR, treesD); dirty = 4;
+        for (const m of treeMeshes) { scene.remove(m); m.dispose(); } treeMeshes = [];
+        for (let side = 0; side < 2; side++) treeKinds[side].forEach((kind, ki) => {
+          const mine: number[] = []; for (let i = 0; i < nTrees; i++) if (direTree[i] === side && i % treeKinds[side].length === ki) mine.push(i);
+          const meshes = kind.parts.map((pt) => { const m = new THREE.InstancedMesh(pt.geo, pt.mat, Math.max(1, mine.length)); m.count = mine.length; m.frustumCulled = false; m.castShadow = hq && !kind.tint; return m; });
+          mine.forEach((i, j) => { treeOf[i] = meshes; treeIdx[i] = j; treeK[i] = treeScale[i] * kind.k; const k = wasDown[i] ? 0.001 : treeK[i];
+            for (const m of meshes) { if (kind.tint) m.setColorAt(j, treeCol[i]); m.setMatrixAt(j, m4.compose(treePos[i], treeQ[i], v3t.set(k, k, k))); } });
+          for (const m of meshes) { scene.add(m); treeMeshes.push(m); }
+        });
+        dirty = 4;
       };
       const v3t = new THREE.Vector3(), wasDown = new Uint8Array(nTrees);
       buildTrees();
@@ -332,6 +335,22 @@ export default function View3D(p: View3DProps) {
       };
       paintShade(null);
       if (mapImage) onMapImage(mapImage);
+      // the game's own trees, when they have been published: they replace the drawn ones as soon as they arrive
+      { const names = [["tree_radiant_1", "tree_radiant_2", "tree_radiant_3"], ["tree_dire_1", "tree_dire_2", "tree_dire_3"]].map((l) => l.filter((n) => store?.units.includes(n)));
+        if (names[0].length && names[1].length) Promise.all(names.map((l) => Promise.all(l.map((n) => loadModel(n))))).then((got) => {
+          if (dead) return; const TREE_K = (1 / 0.0254) * S * 0.54;   // the tree files are about three times the size the map uses them at
+          const kinds = got.map((l) => l.filter((m): m is Model => !!m).map((m): TreeKind => {
+            m.scene.updateMatrixWorld(true); const parts: TreeKind["parts"] = [];
+            m.scene.traverse((o) => { const me = o as T.Mesh; if (!me.isMesh) return;
+              const src = me.geometry, geo2 = new THREE.BufferGeometry(), n = src.attributes.position.count, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), tmp = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(me.matrixWorld);
+              for (let i = 0; i < n; i++) { tmp.fromBufferAttribute(src.attributes.position, i).applyMatrix4(me.matrixWorld); pos.set([tmp.x, tmp.y, tmp.z], i * 3); if (src.attributes.normal) { tmp.fromBufferAttribute(src.attributes.normal, i).applyMatrix3(nm).normalize(); nor.set([tmp.x, tmp.y, tmp.z], i * 3); } }
+              geo2.setAttribute("position", new THREE.BufferAttribute(pos, 3)); if (src.attributes.normal) geo2.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); else geo2.computeVertexNormals();
+              if (src.attributes.uv) geo2.setAttribute("uv", src.attributes.uv); geo2.setIndex(src.index);
+              const mat = (me.material as T.MeshStandardMaterial).clone(); mat.side = THREE.DoubleSide; mat.alphaTest = 0.45; mat.transparent = false; mat.emissiveIntensity = 0.3;
+              parts.push({ geo: geo2, mat }); });
+            return { parts, k: TREE_K, tint: false }; }));
+          if (kinds[0].length && kinds[1].length) { treeKinds[0] = kinds[0]; treeKinds[1] = kinds[1]; buildTrees(); }
+        }); }
 
       // soft round shadows under heroes and animated creeps, health bars over creeps, a ring under the selected hero
       const dot = document.createElement("canvas"); dot.width = dot.height = 64;
@@ -544,8 +563,8 @@ export default function View3D(p: View3DProps) {
         // trees
         if (log && Math.abs(t - treeT) > 0.4) {
           treeT = t; treesDown(log, world, t, down); let changed = false;
-          for (let i = 0; i < nTrees; i++) if (down[i] !== wasDown[i]) { wasDown[i] = down[i]; const k = down[i] ? 0.001 : treeScale[i]; treeMesh[i].setMatrixAt(treeIdx[i], m4.compose(treePos[i], treeQ[i], v3.set(k, k, k))); changed = true; }
-          if (changed) { treesR.instanceMatrix.needsUpdate = true; treesD.instanceMatrix.needsUpdate = true; paintShade(down); }
+          for (let i = 0; i < nTrees; i++) if (down[i] !== wasDown[i]) { wasDown[i] = down[i]; const k = down[i] ? 0.001 : treeK[i]; for (const m of treeOf[i]) m.setMatrixAt(treeIdx[i], m4.compose(treePos[i], treeQ[i], v3.set(k, k, k))); changed = true; }
+          if (changed) { for (const m of treeMeshes) m.instanceMatrix.needsUpdate = true; paintShade(down); }
         }
         // vision
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
