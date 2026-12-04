@@ -208,7 +208,7 @@ export default function View3D(p: View3DProps) {
       geo.computeVertexNormals();
       let onMapImage: ((img: HTMLImageElement) => void) | null = null, mapImage: HTMLImageElement | null = null;
       const mapTex = backdrop ? new THREE.TextureLoader().load(backdrop.src, (tx) => { dirty = 4; mapImage = tx.image as HTMLImageElement; onMapImage?.(mapImage); }) : null;
-      if (mapTex) { mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = 4; }
+      if (mapTex) { mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
       // tree shade: a soft dark patch thrown by every standing tree, away from the sun; painted once and redrawn when trees fall or regrow
       const SHN = coarse ? 1024 : 2048, shCan = document.createElement("canvas"); shCan.width = shCan.height = SHN;
       const shCtx = shCan.getContext("2d")!, blobC = document.createElement("canvas"); blobC.width = blobC.height = 64;
@@ -228,6 +228,8 @@ export default function View3D(p: View3DProps) {
             return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
           ` + sh.fragmentShader.replace("#include <map_fragment>", `
             vec3 c = hasMap > 0.5 ? texture2D(gmap, vUv2).rgb : vec3(0.16, 0.22, 0.18);
+            // the camera sits closer than the picture was made for: sharpen it against its own blur so edges of paths, stones and cliffs stay crisp
+            if (hasMap > 0.5) { vec2 px = vec2(1.6 / 3072.0); vec3 blur = (texture2D(gmap, vUv2 + vec2(px.x, 0.0)).rgb + texture2D(gmap, vUv2 - vec2(px.x, 0.0)).rgb + texture2D(gmap, vUv2 + vec2(0.0, px.y)).rgb + texture2D(gmap, vUv2 - vec2(0.0, px.y)).rgb) * 0.25; c = clamp(c + (c - blur) * 1.1, 0.0, 1.0); }
             if (vUv2.x < 0.0 || vUv2.x > 1.0 || vUv2.y < 0.0 || vUv2.y > 1.0) c = vec3(0.03, 0.04, 0.05);
             // the picture is soft up close: grain at two sizes and a little extra colour keep it from looking smeared
             float g2 = grain(vW.xz * 3.1) * 0.6 + grain(vW.xz * 11.0) * 0.4; c *= 0.88 + 0.24 * g2;
@@ -274,7 +276,15 @@ export default function View3D(p: View3DProps) {
         clump(0.7, -0.45, 2.55, -0.3, "#10290f", "#3d6b22", 3), clump(0.66, 0.1, 2.5, -0.6, "#0e260e", "#36631f", 4), clump(0.56, 0.05, 3.15, 0.05, "#16331a", "#557f2a", 5)]) as T.BufferGeometry;
       const direGeo = mergeGeometries([trunk(0.1, 0.22, 2.0, "#2e2420"), clump(0.8, 0.25, 2.1, 0.1, "#150b0a", "#40201a", 6), clump(0.64, -0.5, 2.55, -0.15, "#180c0a", "#4a241c", 7),
         clump(0.58, 0.45, 2.75, -0.4, "#180c0a", "#522a1e", 8), clump(0.48, -0.05, 3.25, 0.3, "#1e100c", "#5e3222", 9)]) as T.BufferGeometry;
-      const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true }), wind = { value: 0 };
+      // leaves: a painted pattern of light and dark dabs (drawn here, no game art) so a crown reads as foliage, not as a smooth ball
+      const leafCan = document.createElement("canvas"); leafCan.width = leafCan.height = 256;
+      { const c2 = leafCan.getContext("2d")!, rr = (n: number) => { const v = Math.sin(n * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
+        c2.fillStyle = "#5a5a5a"; c2.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 1500; i++) { const x = rr(i) * 256, y = rr(i + 0.37) * 256, w = 5 + rr(i + 0.71) * 9, tone = i < 500 ? 40 + rr(i + 0.11) * 60 : 120 + rr(i + 0.53) * 135, a = rr(i + 0.9) * 3.14;
+          c2.fillStyle = `rgb(${tone | 0},${tone | 0},${tone | 0})`;
+          for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { c2.beginPath(); c2.ellipse(x + ox, y + oy, w, w * 0.45, a, 0, 6.283); c2.fill(); } } }
+      const leafTex = new THREE.CanvasTexture(leafCan); leafTex.wrapS = leafTex.wrapT = THREE.RepeatWrapping; leafTex.repeat.set(3, 2); leafTex.colorSpace = THREE.SRGBColorSpace; leafTex.anisotropy = 4;
+      const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: leafTex }), wind = { value: 0 };
       treeMat.onBeforeCompile = (sh) => { sh.uniforms.wind = wind; sh.vertexShader = "uniform float wind;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float sway = sin(wind * 1.4 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.7) * 0.03 * position.y * position.y; transformed.x += sway; transformed.z += sway * 0.6;"); };
       // which side a tree belongs to: first a guess from the map's diagonal, then read off the map picture itself (Radiant ground is green, Dire ground is red and grey)
       const direTree = new Uint8Array(nTrees); for (let i = 0; i < nTrees; i++) direTree[i] = world.trees[i * 2] + world.trees[i * 2 + 1] > 0 ? 1 : 0;
@@ -282,7 +292,7 @@ export default function View3D(p: View3DProps) {
       const treePos: T.Vector3[] = [], treeScale: number[] = [], treeQ: T.Quaternion[] = [], treeMesh: T.InstancedMesh[] = [], treeIdx: number[] = [], treeCol: T.Color[] = [];
       for (let i = 0; i < nTrees; i++) {
         const x = world.trees[i * 2], y = world.trees[i * 2 + 1], r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1;
-        treePos.push(at(x, y)); treeScale.push(0.66 + r * 0.3); treeCol.push(new THREE.Color(0.82 + r2 * 0.3, 0.86 + r * 0.22, 0.8 + r2 * 0.2));   // a little variety from tree to tree
+        treePos.push(at(x, y)); treeScale.push(0.66 + r * 0.3); treeCol.push(new THREE.Color(0.82 + r2 * 0.3, 0.86 + r * 0.22, 0.8 + r2 * 0.2).multiplyScalar(2.1));   // x2.1 makes up for the leaf pattern, which is mid-grey on average   // a little variety from tree to tree
         treeQ.push(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.28));
       }
       let treesR: T.InstancedMesh = new THREE.InstancedMesh(radGeo, treeMat, 1), treesD: T.InstancedMesh = treesR;
