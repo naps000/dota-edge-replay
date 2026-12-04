@@ -786,7 +786,8 @@ export default function View3D(p: View3DProps) {
         // camera: on the selected hero, or wherever the director says the action is; free once the map is dragged
         {
           // lock with nobody picked takes the hero the director is watching; unpicking the hero ends the lock
-          if (lockRef.current && sel == null) { if (!lockAsked.current) { const s = dir.subject[frameIdx]; if (s >= 0) { lockAsked.current = now; P.onSelect(s); } } else if (now - lockAsked.current > 600) setLock(false); dirty = 2; }
+          if (lockRef.current && sel == null) { if (!lockAsked.current) { let s = dir.subject[frameIdx]; if (s < 0) { let best = 1e9; for (const H of eng.heroes) { const dd = Math.hypot(H.x * S - controls.target.x, -H.y * S - controls.target.z) + (H.alive ? 0 : 1e4); if (dd < best) { best = dd; s = H.slot; } } }   // the director is on a building or Roshan: take the living hero nearest the camera
+            if (s >= 0) { lockAsked.current = now; P.onSelect(s); } } else if (now - lockAsked.current > 600) setLock(false); dirty = 2; }
           else if (lockRef.current) lockAsked.current = lockAsked.current || 1; else lockAsked.current = 0;
           const locked = lockRef.current && sel != null && !!eng.heroes[sel];
           const follow = sel != null && eng.heroes[sel] && (locked || autoRef.current || P.getFollow()); let stiff = 10, on = false;
