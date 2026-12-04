@@ -298,6 +298,10 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
         let x = C.x[o], y = C.y[o];
         if (si + 1 < C.start[id] + C.len[id]) { x += (C.x[o + 1] - x) * u; y += (C.y[o + 1] - y) * u; }
         const [px, py] = P(x, y);
+        if (kind === CreepKind.Courier) {   // a courier: a small diamond in its team's colour
+          const k = R * 0.42; g.fillStyle = TEAM_COLOR[C.team[id]] || "#999"; g.strokeStyle = "#000"; g.lineWidth = 1.5;
+          g.beginPath(); g.moveTo(px, py - k); g.lineTo(px + k, py); g.lineTo(px, py + k); g.lineTo(px - k, py); g.closePath(); g.fill(); g.stroke(); continue;
+        }
         if (kind >= CreepKind.Roshan) {
           const rosh = kind === CreepKind.Roshan, big = R * 0.8;
           g.fillStyle = rosh ? "#ff7b72" : "#d2a8ff"; g.strokeStyle = "#000"; g.lineWidth = 2;

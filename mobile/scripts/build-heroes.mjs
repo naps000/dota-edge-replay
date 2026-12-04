@@ -27,8 +27,11 @@ const WANT = [
   ['attack', ['ACT_DOTA_ATTACK']],
   ['cast', ['ACT_DOTA_CAST_ABILITY_1', 'ACT_DOTA_CAST_ABILITY_2', 'ACT_DOTA_CAST_ABILITY_3']],
   ['die', ['ACT_DOTA_DIE']],
+  // one cast per ability slot where the model has it (these come after 'cast': a clip shared with it is stored once,
+  // under the numbered name, and the viewer falls back from 'cast' to the first numbered one)
+  ...[1, 2, 3, 4, 5, 6].map((n) => ['cast' + n, ['ACT_DOTA_CAST_ABILITY_' + n]]),
 ];
-function pickClips(seqs, animNames) {
+function pickClips(seqs, animNames, hero) {
   const have = new Set(animNames);
   const out = {};
   for (const [clip, acts] of WANT) {
@@ -44,6 +47,16 @@ function pickClips(seqs, animNames) {
       if (score < bestScore) { best = name; bestScore = score; }
     }
     if (best) out[best] = clip;
+  }
+  // A few heroes name their spell animations their own way (ACT_DOTA_UNDYING_DECAY, ACT_DOTA_OVERRIDE_ABILITY_1,
+  // "@abil1_rocket_barrage" with no activity at all). When none of the standard cast activities matched, take the
+  // plainest of those so the hero still has a cast.
+  if (!Object.values(out).some((c) => c.startsWith('cast'))) {
+    const H = (hero || '').toUpperCase();
+    const cand = Object.entries(seqs).filter(([name, s]) => have.has(name) && !out[name] && !/statue|loadout|taunt|injured|arcana|persona/i.test(name)
+      && ((s.activities && (/OVERRIDE_ABILITY/.test(s.activities[0]) || (H && s.activities[0].includes('_' + H + '_')))) || /abil\d|_cast/i.test(name)))
+      .sort((x, y) => (x[1].activities?.length ?? 1) - (y[1].activities?.length ?? 1) || x[0].length - y[0].length);
+    if (cand.length) out[cand[0][0]] = 'cast';
   }
   return out;
 }
@@ -135,7 +148,7 @@ for (const [hero, list] of Object.entries(parts)) {
 
   // animations
   const seqs = JSON.parse(fs.readFileSync(path.join(SRC, hero, list[0] + '.sequences.json'), 'utf8'));
-  const chosen = pickClips(seqs, root.listAnimations().map(a => a.getName()));
+  const chosen = pickClips(seqs, root.listAnimations().map(a => a.getName()), hero);
   for (const a of root.listAnimations()) {
     if (chosen[a.getName()]) a.setName(chosen[a.getName()]); else { a.listChannels().forEach(c => c.dispose()); a.listSamplers().forEach(x => x.dispose()); a.dispose(); }
   }
@@ -176,4 +189,5 @@ for (const [hero, list] of Object.entries(parts)) {
   report[hero] = { bytes: size, tris_before: before, tris: tris(base), clips: Object.values(chosen), parts: list.length };
   console.log(hero, JSON.stringify(report[hero]));
 }
-fs.writeFileSync(path.join(OUT, 'report.' + (only.join('_') || 'all') + '.json'), JSON.stringify(report, null, 1));
+// named after the first model and how many there were: a name made of every hero is longer than a file name may be
+fs.writeFileSync(path.join(OUT, 'report.' + (only.length ? only[0] + '-' + only.length : 'all') + '.json'), JSON.stringify(report, null, 1));

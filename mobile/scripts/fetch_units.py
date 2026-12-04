@@ -8,6 +8,7 @@ LANE = "models/creeps/lane_creeps/creep_2021_%s/creep_2021_%s_%s"
 UNITS = {f"creep_{side}_{kind}": LANE % (side, side, kind) for side in ("radiant", "dire") for kind in ("melee", "ranged", "siege")}
 UNITS.update({
     "roshan": "models/creeps/roshan/roshan",
+    "courier_radiant": "models/props_gameplay/donkey", "courier_dire": "models/props_gameplay/donkey_dire",
     "tower_radiant": "models/props_structures/radiant_tower002", "tower_dire": "models/props_structures/dire_tower002",
     "barracks_radiant": "models/props_structures/radiant_melee_barracks001", "barracks_dire": "models/props_structures/dire_barracks_melee001",
     "ancient_radiant": "models/props_structures/radiant_ancient001", "ancient_dire": "models/props_structures/dire_ancient_base001",

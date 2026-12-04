@@ -555,7 +555,8 @@ func main() {
 			if mx, ok := e.Get("m_vecBoundsMax").([]float32); ok && len(mx) >= 2 {
 				bounds["camera_max"] = []float64{float64(mx[0]), float64(mx[1])}
 			}
-		case cn == "CDOTA_BaseNPC_Creep_Lane" || cn == "CDOTA_BaseNPC_Creep_Neutral" || cn == "CDOTA_BaseNPC_Creep_Siege":
+		case cn == "CDOTA_BaseNPC_Creep_Lane" || cn == "CDOTA_BaseNPC_Creep_Neutral" || cn == "CDOTA_BaseNPC_Creep_Siege" || cn == "CDOTA_Unit_Courier":
+			// couriers ride along with the creeps (unit name npc_dota_courier, with their team), so viewers can show them
 			if op.Flag(manta.EntityOpDeleted) {
 				delete(creeps, idx)
 				delete(openTrack, idx)

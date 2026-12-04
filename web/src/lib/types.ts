@@ -63,7 +63,7 @@ export interface MatchMeta {
   teams?: [string, string];
 }
 
-export const enum CreepKind { Radiant, Dire, Neutral, Roshan, Tormentor }
+export const enum CreepKind { Radiant, Dire, Neutral, Roshan, Tormentor, Courier }
 
 // Every creep is a track of contiguous 2 s samples. Track i owns samples [off[i], off[i] + len[i]) of x/y/hp
 // and is alive from sample index start[i].
@@ -71,6 +71,8 @@ export interface Creeps {
   t: number[];
   kind: Uint8Array;  // CreepKind per track
   big: Uint8Array;   // 1 = siege creep
+  ranged: Uint8Array; // 1 = ranged lane creep
+  team: Uint8Array;  // 2 Radiant, 3 Dire, anything else neutral
   start: Int32Array;
   len: Int32Array;
   off: Int32Array;

@@ -116,6 +116,9 @@ export default function View3D(p: View3DProps) {
       // ---- models (optional): a manifest names the store and what it holds ----
       const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (dead) { cleanup(); return; }
+      // which of a hero's ability slots each ability sits in, so the matching cast animation can play
+      const castSlot: Record<string, number> = store ? await fetch("/data/cast-slots.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {};
+      if (dead) { cleanup(); return; }
       let loadModel: (name: string) => Promise<Model | null> = async () => null;
       let cloneSkinned: (o: T.Object3D) => T.Object3D = (o) => o.clone();
       if (store) {
@@ -148,6 +151,7 @@ export default function View3D(p: View3DProps) {
         const root = share ? cloneSkinned(src.scene) : src.scene; root.scale.setScalar(scale);
         const mixer = src.animations.length ? new THREE.AnimationMixer(root) : null, actions: Record<string, T.AnimationAction> = {};
         if (mixer) for (const c of src.animations) actions[c.name] = mixer.clipAction(c);
+        if (!actions.cast) { const any = [1, 2, 3, 4, 5, 6].map((n) => actions[`cast${n}`]).find(Boolean); if (any) actions.cast = any; }
         if (actions.die) { actions.die.setLoop(THREE.LoopOnce, 1); actions.die.clampWhenFinished = true; }
         return { root, mixer, actions, cur: "", pace: src.pace * scale };
       };
@@ -286,12 +290,12 @@ export default function View3D(p: View3DProps) {
       const wards = new THREE.InstancedMesh(wardGeo, new THREE.MeshLambertMaterial({ emissive: 0x333333 }), WARD_MAX); wards.frustumCulled = false; scene.add(wards);
       // animated creep models for the creeps nearest the camera: a small pool per kind, handed out by creep id
       const creepSrc: Record<string, Model> = {}, creepPool: Record<string, Actor[]> = {}, creepOwner = new Map<number, Actor>();
-      for (const k of ["creep_radiant_melee", "creep_radiant_ranged", "creep_radiant_siege", "creep_dire_melee", "creep_dire_ranged", "creep_dire_siege", "roshan"]) if (store?.units.includes(k)) loadModel(k).then((m) => { if (m && !dead) { creepSrc[k] = m; creepPool[k] = []; dirty = 4; } });
+      for (const k of ["creep_radiant_melee", "creep_radiant_ranged", "creep_radiant_siege", "creep_dire_melee", "creep_dire_ranged", "creep_dire_siege", "roshan", "courier_radiant", "courier_dire"]) if (store?.units.includes(k)) loadModel(k).then((m) => { if (m && !dead) { creepSrc[k] = m; creepPool[k] = []; dirty = 4; } });
       const takeCreep = (id: number, key: string): Actor | null => {
         const have = creepOwner.get(id); if (have) return have;
         const src = creepSrc[key]; if (!src) return null;
         let a = creepPool[key].find((x) => !x.root.visible);
-        if (!a) { if (creepPool[key].length >= CREEP_MODELS) return null; a = actor(src, key === "roshan" ? MODEL_K * 0.95 : key.endsWith("siege") ? MODEL_K * 0.62 : MODEL_K * 0.7, true); a.root.rotation.order = "YXZ"; scene.add(a.root); creepPool[key].push(a); }
+        if (!a) { if (creepPool[key].length >= CREEP_MODELS) return null; a = actor(src, key === "roshan" ? MODEL_K * 0.95 : key.endsWith("siege") ? MODEL_K * 0.62 : key.startsWith("courier") ? MODEL_K * 0.6 : MODEL_K * 0.7, true); a.root.rotation.order = "YXZ"; scene.add(a.root); creepPool[key].push(a); }
         a.root.visible = true; a.root.userData.id = id; creepOwner.set(id, a); return a;
       };
       const yQ = new THREE.Quaternion(), tiltQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), SIDE = new THREE.Vector3(1, 0, 0);
@@ -418,21 +422,20 @@ export default function View3D(p: View3DProps) {
         const tx = controls.target.x / S, ty = -controls.target.z / S; order.length = 0;
         for (let i = 0; i < eng.creepCount && i < far.length; i++) {
           const c = eng.creeps[i];
-          if (vTeam && c.kind !== vTeam - 2 && !seenAt(vis, c.x, c.y)) continue;   // the other side's creeps in the dark
+          if (vTeam && c.kind !== vTeam - 2 && c.team !== vTeam && !seenAt(vis, c.x, c.y)) continue;   // the other side's creeps in the dark
           far[i] = (c.x - tx) ** 2 + (c.y - ty) ** 2; order.push(i);
         }
         order.sort(byDist);
         let n = 0, modeled = 0;
         for (const i of order) {
-          const c = eng.creeps[i], yaw = c.yaw + Math.PI / 2, rosh = c.kind === CreepKind.Roshan, side = c.kind === CreepKind.Radiant ? "radiant" : "dire";
-          // the replay does not say which lane creeps are the ranged ones; one in four is drawn as ranged, as in a real wave
-          const key = rosh ? "roshan" : c.kind <= CreepKind.Dire ? `creep_${side}_${c.big ? "siege" : (c.id & 3) === 3 && creepSrc[`creep_${side}_ranged`] ? "ranged" : "melee"}` : "";
-          const a = key && (rosh || modeled < CREEP_MODELS) ? takeCreep(c.id, key) : null;
+          const c = eng.creeps[i], yaw = c.yaw + Math.PI / 2, rosh = c.kind === CreepKind.Roshan, courier = c.kind === CreepKind.Courier, side = (courier ? c.team === 2 : c.kind === CreepKind.Radiant) ? "radiant" : "dire";
+          const key = rosh ? "roshan" : courier ? `courier_${side}` : c.kind <= CreepKind.Dire ? `creep_${side}_${c.big ? "siege" : c.ranged && creepSrc[`creep_${side}_ranged`] ? "ranged" : "melee"}` : "";
+          const a = key && (rosh || courier || modeled < CREEP_MODELS) ? takeCreep(c.id, key) : null;
           setAt(here, c.x, c.y);
           if (a) {   // animated model: run while moving, attack while standing its ground, tip over when it dies
             if (c.act === Act.Attack && (c.big || key.endsWith("ranged")) && (c.targetX !== c.x || c.targetY !== c.y)) shoot(c.x, c.y, 0.9, c.targetX, c.targetY, 0.6, frac(t * (c.big ? 0.45 : 1) + c.id * 0.37), c.big ? 1.3 : 0.7, shotCol[c.kind === CreepKind.Radiant ? 0 : 1]);
             modeled++; stamp[c.id] = frameNo; a.root.position.copy(here); a.root.rotation.set(c.dying ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= c.dying * 0.5;
-            play(a, c.act === Act.Dead || rosh ? "idle" : ACT_NAME[c.act]); if (a.mixer && !c.dying) a.mixer.update(dt);
+            play(a, c.act === Act.Dead ? "idle" : ACT_NAME[c.act]); if (a.mixer && !c.dying) a.mixer.update(dt);
             if (!c.dying) {
               const k = rosh ? 2.4 : c.big ? 1.1 : 0.62, hp = clamp(c.hp, 0.02, 1);
               if (sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(here.x, here.y + 0.05, here.z), q, sc.set(k, 1, k)));
@@ -442,10 +445,10 @@ export default function View3D(p: View3DProps) {
           }
           if (n >= CREEP_MAX) continue;
           // simple shape with its own motion: a hop while walking, a lunge while fighting, a fall when it dies
-          const k = c.kind >= CreepKind.Roshan ? 3.4 : c.big ? 1.5 : 1, ph = t * 9 + c.id;
+          const k = courier ? 0.8 : c.kind >= CreepKind.Roshan ? 3.4 : c.big ? 1.5 : 1, ph = t * 9 + c.id;
           yQ.setFromAxisAngle(UP, yaw); tiltQ.setFromAxisAngle(SIDE, c.dying ? c.dying * 1.5 : c.act === Act.Run ? 0.18 : c.act === Act.Attack ? 0.12 + Math.max(0, Math.sin(ph * 0.8)) * 0.5 : 0); yQ.multiply(tiltQ);
           if (c.act === Act.Run) here.y += Math.abs(Math.sin(ph)) * 0.14; if (c.dying) here.y -= c.dying * 0.35;
-          creeps.setMatrixAt(n, m4.compose(here, yQ, v3.set(k, k, k))); creeps.setColorAt(n, creepCol[Math.min(4, c.kind)]); n++;
+          creeps.setMatrixAt(n, m4.compose(here, yQ, v3.set(k, k, k))); creeps.setColorAt(n, courier ? creepCol[c.team === 2 ? 0 : 1] : creepCol[Math.min(4, c.kind)]); n++;
         }
         for (const [id, a] of creepOwner) if (stamp[id] !== frameNo) { a.root.visible = false; creepOwner.delete(id); }
         creeps.count = n; creeps.instanceMatrix.needsUpdate = true; if (creeps.instanceColor) creeps.instanceColor.needsUpdate = true;
@@ -460,7 +463,9 @@ export default function View3D(p: View3DProps) {
           H.grp.position.copy(p3); H.grp.rotation.y = E.yaw + Math.PI / 2;
           const A = H.actor;
           if (A) {
-            play(A, ACT_NAME[E.act]);
+            // each ability has its own cast animation where the model carries one
+            const slotN = E.act === Act.Cast ? castSlot[E.cast] : 0;
+            play(A, slotN && A.actions[`cast${slotN}`] ? `cast${slotN}` : ACT_NAME[E.act]);
             // the run cycle is paced to the hero's real speed, so feet do not slide over the ground
             if (A.actions.run && A.pace > 0) A.actions.run.timeScale = E.act === Act.Run ? clamp((E.speed * S) / A.pace, 0.55, 1.8) : 1;
             // the fall is placed by how long ago the hero died, so a paused or scrubbed replay shows the body down, not standing

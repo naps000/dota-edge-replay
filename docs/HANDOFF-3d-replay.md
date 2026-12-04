@@ -1,0 +1,112 @@
+# Handoff: the 3D replay view
+
+For the agent taking over the 3D replay view on DOTA EDGE (d2edge.com). Everything described here is on `main`.
+Read this first, then `web/src/components/View3D.tsx`.
+
+## What it is
+
+The replay page (`/match/<id>`) has a 2D map and a 3D view (the `2D | 3D` switch on the map). The 3D view is meant to
+be watched like a match: HUD, auto camera, animated models, spell and attack effects, sound, full screen on phones.
+
+| Piece | File | What it does |
+|---|---|---|
+| Replay engine | `web/src/lib/engine.ts` | Turns the parsed match into the state of every unit at any time: smooth hero paths (blinks and teleports stay jumps), facing, action (idle, run, attack, cast, dead), the ability being cast, invisibility, last hits matched to the creep that died, creep facing and targets. Built once per match; `at(t)` allocates nothing. |
+| Director | `web/src/lib/director.ts` | Where the auto camera looks each second: kills (arrives early), Roshan, buildings, the Ancient, otherwise the busiest hero. |
+| Scene | `web/src/components/View3D.tsx` | three.js scene: terrain from the map picture on real ground heights, water, trees that fall and regrow, models, shots, sparks, cast icons, gold and damage numbers, camera. Draws only what the engine reports and skips frames when nothing changes. |
+| HUD | `web/src/components/Hud3D.tsx` | Top bar (teams, score, clock, net worth lead, respawn timers), kill feed, banners, selected hero panel, minimap, play controls. Styles are at the end of `web/src/app/globals.css`. |
+| Sound | `web/src/lib/sfx.ts` | Effects synthesised in the browser. No game audio is used. |
+| World | `web/src/lib/world.ts`, `web/public/maps/7.42/world.json` | Ground heights, trees, line-of-sight vision. Only patch 7.42 is measured; other patches get no 3D switch. |
+
+## Models
+
+The models are Valve's art, taken from a public export of the game files (`Sqls1/dota2-models` on Hugging Face). They
+are **never committed to git**. They are built on demand and stored in Vercel Blob; the site reads
+`web/public/data/models.json` (`{base, heroes[], units[]}`) to know what exists. Without that file the view shows
+plain stand-in shapes, which is what the live site shows until the job below has run.
+
+- Build scripts: `mobile/scripts/build-all.sh` (entry point), `fetch_models.py` (heroes), `fetch_units.py` (creeps,
+  couriers, Roshan, buildings), `build-heroes.mjs` (shrinks, merges item parts, picks animation clips).
+- Each model is a gzipped glTF (`<name>.glbz`), facing +Z, with clips named `idle`, `run`, `attack`, `die`, `cast`, and
+  `cast1`..`cast6` (one per ability slot, where the model has that animation).
+- `web/public/data/cast-slots.json` maps an ability name to its slot (1..6), generated from the public
+  `odota/dotaconstants` `hero_abilities.json`. Regenerate it when a patch adds or moves abilities:
+  for each hero, `slot = index in abilities + 1`, skipping `generic_hidden`, first six only.
+- Publishing: GitHub → Actions → **Build 3D models** → Run workflow on `main`, heroes box empty for all. It uploads to
+  Blob (`models/v1/`) with the repo's `BLOB_READ_WRITE_TOKEN` secret, commits the manifest to `main`, and that commit
+  deploys the site. A run with hero names adds to what is already published.
+
+### What a full build produces (checked locally, not yet published)
+
+A full run of `build-all.sh` was done end to end in a scratch directory: 126 of 127 heroes and 15 units (6 lane
+creeps, 2 couriers, Roshan, 2 towers, 2 barracks, 2 Ancients), about 17.5 MB gzipped in total.
+
+- Clips per hero: `idle` 126, `run` / `attack` / `die` 125, `cast1` 103, `cast2` 86, `cast3` 73, `cast4` 97,
+  `cast5` 51, `cast6` 23. Where a slot has no clip the viewer falls back to `cast`, then to the first numbered one.
+- **Largo** is not in the dataset. **Phoenix** has only `idle` in the dataset, so it glides without moving its wings.
+- Gyrocopter, Razor and Undying name their spell animations their own way; `pickClips` in `build-heroes.mjs` has a
+  fallback for that, so they have one `cast` each.
+- Two bugs that would have failed the GitHub job were fixed here: the report file was named after every hero (too
+  long for a file name), and Ancient Apparition was filed under buildings because its name starts with "ancient".
+
+
+### Testing models locally (never commit these)
+
+```
+WORK=/tmp/w mobile/scripts/build-all.sh web/public/models-dev treant lycan     # or no names for everything
+cd web && python3 -c "import json;m=json.load(open('public/models-dev/manifest.json'));json.dump({'base':'/models-dev/','heroes':m['heroes'],'units':m['units']},open('public/data/models.json','w'))"
+npm run build && npx next start -p 8765      # then open /match/<id> and switch to 3D
+rm public/data/models.json                   # REQUIRED before committing: this file must only come from the workflow
+```
+
+`web/public/models-dev/` is git-ignored. Headless Chromium needs
+`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist` to render WebGL.
+
+## Checks
+
+```
+cd web && npx tsc --noEmit -p .
+cd web && npm run check:engine -- 60       # engine over 60 replays: bad positions, slides, spins, stuck actions, last-hit match rate
+cd web && npm run check:explain            # the "Why?" cards (unrelated to 3D, but shares the data)
+cd parser && go vet ./... && go test ./...
+```
+
+## What the data gives, and what is inferred
+
+Recorded in the replay and shown exactly: hero positions once a second, health, mana, level, items, kills, ability
+casts with where they were aimed (newer parses), invisibility and smoke intervals, trees cut and regrown, wards,
+building deaths, creep positions every 2 seconds with unit names, last-hit and deny counts.
+
+Inferred, so treat as approximate: which creep a last hit killed (nearest creep that vanished beside the hero in that
+second; about 86% are matched), attack swings (a hero is shown attacking when something in reach is losing health),
+what a tower shoots at (nearest enemy), exact timing of anything between samples.
+
+## Open work, in the order that would help most
+
+1. **Run the models job** (above) if `web/public/data/models.json` is not on `main` yet, then look at a few matches on
+   the live site, on a real phone too. Nothing has been checked on a real device, and the sound has never been heard:
+   the test browser has no audio.
+2. **Couriers.** The parser now records couriers (`CDOTA_Unit_Courier`, unit name `npc_dota_courier`, with team) in
+   the creep layer, the 2D map draws them as small diamonds and the 3D view has courier models. Replays ingested
+   before this change have no couriers: they appear as matches are re-parsed or newly ingested. If you want them
+   everywhere, re-run the ingest for the existing index. Flying couriers use the ground model.
+3. **Neutral creeps and the Tormentor have no models.** They are drawn as simple shapes. The creep layer carries
+   each unit's name (`npc_dota_neutral_*`), but `load.ts` only keeps a kind. To add models: keep the unit name (or a
+   small type index) on `Creeps`, add the models to `fetch_units.py` (they are under `models/creeps/neutral_creeps/`
+   in the dataset), and pick the model in `View3D.tsx` where `key` is chosen.
+4. **Spell effects are generic.** Every spell is a shot, a ring, a pillar and sparks in a colour guessed from the
+   ability's name (`ELEMENT` in `View3D.tsx`). The cast *animation* is per ability; the *effect* is not. Signature
+   spells (Ravage, Chronosphere, Black Hole, Echo Slam…) each need a hand-built effect keyed by ability name.
+5. **Largo** (the newest hero) is not in the model dataset yet; it keeps the stand-in marker until the dataset adds it.
+6. **Destroyed buildings** leave plain flat rubble. **Lane waves** clump at the default zoom. **Map edge:** pale slabs
+   on the border cliffs. These came from an outside review and were not fixed.
+7. **Tree cuts:** about a quarter of cut trees are not matched to a tree on the map (the id mapping `id − 180` covers
+   ids 180..2573 only).
+8. **Other patches:** `world.json` exists only for 7.42. A new map needs new ground heights and tree positions.
+
+## Rules that must keep holding
+
+- No Valve models, textures or audio in git. Models go to Blob through the workflow only.
+- No Steam ids, account ids or player names in published data.
+- `web/public/data/models.json` on `main` is written only by the workflow.
+- The daily ingest and the stats pages belong to the data pipeline (`pipeline/`, `docs/DATASET.md`,
+  `docs/HANDOFF-opendota.md`); this view only reads what they publish.

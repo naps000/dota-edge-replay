@@ -23,6 +23,7 @@ function undelta(a: number[]): Int32Array {
 function creepKind(name: string, team: number): CreepKind {
   if (name === "npc_dota_roshan") return CreepKind.Roshan;
   if (name === "npc_dota_miniboss") return CreepKind.Tormentor;
+  if (name.includes("courier")) return CreepKind.Courier;
   if (team === 2) return CreepKind.Radiant;
   if (team === 3) return CreepKind.Dire;
   return CreepKind.Neutral;
@@ -35,7 +36,7 @@ function decodeCreeps(c: any): Creeps {
   let total = 0;
   for (const tr of tracks) total += tr[3].length;
   const out: Creeps = {
-    t: c.t, kind: new Uint8Array(n), big: new Uint8Array(n), start: new Int32Array(n), len: new Int32Array(n), off: new Int32Array(n),
+    t: c.t, kind: new Uint8Array(n), big: new Uint8Array(n), ranged: new Uint8Array(n), team: new Uint8Array(n), start: new Int32Array(n), len: new Int32Array(n), off: new Int32Array(n),
     x: new Int16Array(total), y: new Int16Array(total), hp: new Uint8Array(total), bySample: [],
   };
   const counts = new Int32Array(c.t.length);
@@ -43,7 +44,7 @@ function decodeCreeps(c: any): Creeps {
   tracks.forEach((tr, i) => {
     const name: string = c.unit_types[tr[0]] || "";
     out.kind[i] = creepKind(name, tr[1]);
-    out.big[i] = name.includes("siege") ? 1 : 0;
+    out.big[i] = name.includes("siege") ? 1 : 0; out.ranged[i] = name.includes("ranged") ? 1 : 0; out.team[i] = tr[1];
     out.start[i] = tr[2]; out.len[i] = tr[3].length; out.off[i] = off;
     let x = 0, y = 0, hp = 0;
     for (let k = 0; k < tr[3].length; k++) {

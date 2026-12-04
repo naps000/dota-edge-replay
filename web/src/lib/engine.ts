@@ -22,10 +22,11 @@ export interface HeroNow {
   act: Act; targetX: number; targetY: number;   // what it attacks or casts at (its own position when nothing)
   speed: number;                                 // world units per second
   hidden: string | null;                         // the invisibility it is under, if any ("smoke_of_deceit", …)
+  cast: string;                                  // the ability being cast right now ("" when none)
   deadFor: number;                               // seconds since it died (0 while alive)
   jumped: boolean;                               // it blinked or teleported within the last half second
 }
-export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; hp: number; act: Act; dying: number; targetX: number; targetY: number }
+export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; ranged: boolean; team: number; hp: number; act: Act; dying: number; targetX: number; targetY: number }
 // A creep kill credited to a hero: the last hit (or deny) the game counted, matched to the creep that died beside it.
 export interface LastHit { t: number; slot: number; x: number; y: number; deny: boolean; gold: number }
 
@@ -43,12 +44,12 @@ export class ReplayEngine {
   private jump: Uint8Array[] = []; private act: Uint8Array[] = []; private yaw: Float32Array[] = [];
   private tx: Float32Array[] = []; private ty: Float32Array[] = [];
   private invis: { t0: number; t1: number; name: string }[][] = [];
-  private died: Float64Array[] = [];
+  private died: Float64Array[] = []; private castName: string[][] = [];
   private creepEnd: Float64Array; private cyaw: Float32Array; private deathAt: Float64Array;
 
   constructor(private d: MatchData, smokes: Smoke[] = []) {
     const T = (this.T = Float64Array.from(d.frames.t)), n = (this.n = T.length);
-    this.heroes = d.heroes.map((h) => ({ slot: h.slot, team: h.team, x: 0, y: 0, yaw: 0, alive: false, hp: 0, maxHp: 0, mana: 0, maxMana: 0, level: 0, act: Act.Idle, targetX: 0, targetY: 0, speed: 0, hidden: null, deadFor: 0, jumped: false }));
+    this.heroes = d.heroes.map((h) => ({ slot: h.slot, team: h.team, x: 0, y: 0, yaw: 0, alive: false, hp: 0, maxHp: 0, mana: 0, maxMana: 0, level: 0, act: Act.Idle, targetX: 0, targetY: 0, speed: 0, hidden: null, cast: "", deadFor: 0, jumped: false }));
     for (const h of d.heroes) {
       const s = d.frames.heroes[h.slot];
       this.X[h.slot] = Float32Array.from(s.x); this.Y[h.slot] = Float32Array.from(s.y); this.alive[h.slot] = Uint8Array.from(s.alive);
@@ -65,12 +66,13 @@ export class ReplayEngine {
 
     // casts per hero, to mark the second they happen in
     const casts: number[][] = d.heroes.map(() => []);
-    const castAt: { x: number; y: number }[][] = d.heroes.map(() => []);
-    for (const e of d.events) if (e.type === "ability" && e.hero >= 0 && casts[e.hero]) { casts[e.hero].push(e.t); castAt[e.hero].push({ x: e.x || 0, y: e.y || 0 }); }
+    const castAt: { x: number; y: number; name: string }[][] = d.heroes.map(() => []);
+    for (const e of d.events) if (e.type === "ability" && e.hero >= 0 && casts[e.hero]) { casts[e.hero].push(e.t); castAt[e.hero].push({ x: e.x || 0, y: e.y || 0, name: e.name || "" }); }
 
     // what every hero is doing in each one-second step, and what it faces
     const C = d.creeps, towers = d.static.filter((s) => s.kind === "tower" || s.kind === "barracks" || s.kind === "ancient");
     for (const h of d.heroes) {
+      this.castName[h.slot] = [];
       const slot = h.slot, X = this.X[slot], Y = this.Y[slot], act = (this.act[slot] = new Uint8Array(n)), yaw = (this.yaw[slot] = new Float32Array(n)), tx = (this.tx[slot] = new Float32Array(n)), ty = (this.ty[slot] = new Float32Array(n));
       let facing = h.team === 2 ? Math.PI / 4 : -Math.PI * 0.75, ci = 0;   // each side starts facing the other
       for (let i = 0; i < n; i++) {
@@ -79,7 +81,7 @@ export class ReplayEngine {
         const speed = this.jump[slot][i] ? 0 : Math.hypot(X[j] - x, Y[j] - y) / dt;
         while (ci < casts[slot].length && casts[slot][ci] < T[i] - 0.25) ci++;
         if (ci < casts[slot].length && casts[slot][ci] < T[i] + 0.75) {
-          act[i] = Act.Cast; const c = castAt[slot][ci];
+          act[i] = Act.Cast; const c = castAt[slot][ci]; this.castName[slot][i] = c.name;
           if (c.x || c.y) { tx[i] = c.x; ty[i] = c.y; if (Math.hypot(c.x - x, c.y - y) > 60) facing = Math.atan2(c.y - y, c.x - x); }
         } else if (speed >= RUN_SPEED) { act[i] = Act.Run; facing = Math.atan2(Y[j] - y, X[j] - x); }
         else {
@@ -158,6 +160,7 @@ export class ReplayEngine {
         H.speed = Math.hypot(X[j] - X[i], Y[j] - Y[i]) / span;
       }
       H.jumped = (i > 0 && !!jump[i - 1] && u < 0.5 && !!this.alive[H.slot][i] && !!this.alive[H.slot][i - 1]) || (!!jump[i] && u > 0.5 && !!this.alive[H.slot][j] && H.alive);
+      H.cast = this.castName[H.slot][i] || "";
       H.act = this.act[H.slot][i]; H.targetX = this.tx[H.slot][i]; H.targetY = this.ty[H.slot][i];
       H.yaw = turn(this.yaw[H.slot][i], this.yaw[H.slot][j], jump[i] ? 0 : u);
       H.deadFor = H.alive ? 0 : Math.max(0, t - this.died[H.slot][i]);
@@ -172,12 +175,14 @@ export class ReplayEngine {
         const end = C.start[id] + C.len[id] - 1, at0 = Math.min(si, end), o = C.off[id] + at0 - C.start[id];
         let x = C.x[o], y = C.y[o], dx = 0, dy = 0;
         if (!dying && si < end) { dx = C.x[o + 1] - x; dy = C.y[o + 1] - y; x += dx * cu; y += dy * cu; } else if (at0 > C.start[id]) { dx = x - C.x[o - 1]; dy = y - C.y[o - 1]; }
-        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, kind: 0, big: false, hp: 0, act: Act.Idle, dying: 0, targetX: 0, targetY: 0 }); k++;
+        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, kind: 0, big: false, ranged: false, team: 0, hp: 0, act: Act.Idle, dying: 0, targetX: 0, targetY: 0 }); k++;
         const moving = Math.hypot(dx, dy) > 40;
-        c.id = id; c.x = x; c.y = y; c.kind = C.kind[id]; c.big = !!C.big[id]; c.hp = dying ? 0 : C.hp[o] / 100; c.dying = dying; c.targetX = x; c.targetY = y;
+        c.id = id; c.x = x; c.y = y; c.kind = C.kind[id]; c.big = !!C.big[id]; c.ranged = !!C.ranged[id]; c.team = C.team[id]; c.hp = dying ? 0 : C.hp[o] / 100; c.dying = dying; c.targetX = x; c.targetY = y;
         if ((moving || Number.isNaN(this.cyaw[id])) && (dx || dy)) this.cyaw[id] = Math.atan2(dy, dx);   // a creep keeps facing the way it last walked
         c.yaw = Number.isNaN(this.cyaw[id]) ? (c.kind === CreepKind.Dire ? -Math.PI * 0.75 : Math.PI / 4) : this.cyaw[id];
-        c.act = dying ? Act.Dead : moving ? Act.Run : c.kind <= CreepKind.Dire ? Act.Attack : Act.Idle;   // a lane creep that stands still is fighting
+        // a lane creep that stands still is fighting; Roshan and neutrals fight while they are losing health
+        const hurt = !dying && si < end && C.hp[o + 1] < C.hp[o];
+        c.act = dying ? Act.Dead : moving ? Act.Run : c.kind <= CreepKind.Dire ? Act.Attack : hurt && c.kind !== CreepKind.Courier ? Act.Attack : Act.Idle;
       };
       // a creep stands until the moment it was killed, then falls
       const show = (id: number) => { const age = t - this.deathAt[id]; if (age < 0) put(id, 0); else if (age < DYING && C.kind[id] < CreepKind.Roshan) put(id, Math.max(0.01, age / DYING)); };
@@ -187,6 +192,12 @@ export class ReplayEngine {
     // a lane creep that is fighting turns to the nearest enemy in reach, creep or hero
     for (let a = 0; a < k; a++) {
       const c = this.creeps[a]; if (c.act !== Act.Attack) continue;
+      if (c.kind > CreepKind.Dire) {   // Roshan or a neutral: it turns on the nearest hero
+        let best = 900 * 900, bx = 0, by = 0, found = false;
+        for (const H of this.heroes) { if (!H.alive) continue; const r = (H.x - c.x) ** 2 + (H.y - c.y) ** 2; if (r < best) { best = r; bx = H.x; by = H.y; found = true; } }
+        if (found) { c.yaw = Math.atan2(by - c.y, bx - c.x); c.targetX = bx; c.targetY = by; }
+        continue;
+      }
       let best = 700 * 700, bx = 0, by = 0, found = false;
       for (let b = 0; b < k; b++) { const o = this.creeps[b]; if (o.kind > CreepKind.Dire || o.kind === c.kind || o.dying) continue; const r = (o.x - c.x) ** 2 + (o.y - c.y) ** 2; if (r < best) { best = r; bx = o.x; by = o.y; found = true; } }
       for (const H of this.heroes) { if (!H.alive || H.team - 2 === c.kind) continue; const r = (H.x - c.x) ** 2 + (H.y - c.y) ** 2; if (r < best) { best = r; bx = H.x; by = H.y; found = true; } }
