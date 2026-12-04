@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T20:46:55+00:00",
+ "generated": "2026-12-04T14:55:23+00:00",
  "rows": [
   {
    "bracket": "divine",
@@ -49,32 +49,32 @@
   {
    "bracket": "pro",
    "patch_scope": "7.42+7.42a",
-   "matches": 153,
-   "parsed": 153,
-   "duration_med_s": 2494,
-   "first_tormentor_med_s": 1507.5,
-   "tormentor_n": 112,
-   "first_roshan_med_s": 1536,
-   "roshan_n": 145,
-   "team_win_rate_mid_lost": 0.488,
-   "n_mid_lost": 43,
+   "matches": 167,
+   "parsed": 167,
+   "duration_med_s": 2496,
+   "first_tormentor_med_s": 1541,
+   "tormentor_n": 121,
+   "first_roshan_med_s": 1548,
+   "roshan_n": 159,
+   "team_win_rate_mid_lost": 0.457,
+   "n_mid_lost": 46,
    "date_from": "2026-11-18T16:00:56+00:00",
-   "date_to": "2026-12-03T18:07:51+00:00"
+   "date_to": "2026-12-03T20:51:23+00:00"
   },
   {
    "bracket": "pro",
    "patch_scope": "7.42a",
-   "matches": 76,
-   "parsed": 76,
-   "duration_med_s": 2437.5,
-   "first_tormentor_med_s": 1760,
-   "tormentor_n": 49,
-   "first_roshan_med_s": 1540,
-   "roshan_n": 71,
-   "team_win_rate_mid_lost": 0.476,
-   "n_mid_lost": 21,
+   "matches": 90,
+   "parsed": 90,
+   "duration_med_s": 2457.0,
+   "first_tormentor_med_s": 1834.5,
+   "tormentor_n": 58,
+   "first_roshan_med_s": 1555,
+   "roshan_n": 85,
+   "team_win_rate_mid_lost": 0.417,
+   "n_mid_lost": 24,
    "date_from": "2026-11-24T12:09:37+00:00",
-   "date_to": "2026-12-03T18:07:51+00:00"
+   "date_to": "2026-12-03T20:51:23+00:00"
   },
   {
    "bracket": "pro_t1t2",
@@ -94,17 +94,17 @@
   {
    "bracket": "pro_t1t2",
    "patch_scope": "7.42a",
-   "matches": 63,
-   "parsed": 63,
+   "matches": 71,
+   "parsed": 71,
    "duration_med_s": 2440,
-   "first_tormentor_med_s": 1696.5,
-   "tormentor_n": 44,
-   "first_roshan_med_s": 1499,
-   "roshan_n": 61,
-   "team_win_rate_mid_lost": 0.471,
-   "n_mid_lost": 17,
+   "first_tormentor_med_s": 1751,
+   "tormentor_n": 49,
+   "first_roshan_med_s": 1536,
+   "roshan_n": 69,
+   "team_win_rate_mid_lost": 0.421,
+   "n_mid_lost": 19,
    "date_from": "2026-11-24T13:56:00+00:00",
-   "date_to": "2026-12-03T18:07:51+00:00"
+   "date_to": "2026-12-03T18:48:19+00:00"
   }
  ]
 }
