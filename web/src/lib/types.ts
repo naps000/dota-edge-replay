@@ -73,6 +73,8 @@ export interface Creeps {
   big: Uint8Array;   // 1 = siege creep
   ranged: Uint8Array; // 1 = ranged lane creep
   team: Uint8Array;  // 2 Radiant, 3 Dire, anything else neutral
+  utype: Uint16Array; // index into names
+  names: string[];   // unit names (npc_dota_neutral_kobold, ...)
   start: Int32Array;
   len: Int32Array;
   off: Int32Array;

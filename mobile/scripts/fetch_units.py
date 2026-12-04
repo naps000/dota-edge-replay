@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the lane creeps, Roshan and the buildings from the same public dataset as fetch_models.py and add them to
+"""Download the lane creeps, neutral creeps, couriers, Roshan, the Tormentor and the buildings from the same public dataset as fetch_models.py and add them to
 parts.json, so build-heroes.mjs can shrink them like a hero (one model each, no item parts).
 usage: fetch_units.py out_dir [name ...]   (no names = all)"""
 import json, os, subprocess, sys
@@ -8,11 +8,14 @@ LANE = "models/creeps/lane_creeps/creep_2021_%s/creep_2021_%s_%s"
 UNITS = {f"creep_{side}_{kind}": LANE % (side, side, kind) for side in ("radiant", "dire") for kind in ("melee", "ranged", "siege")}
 UNITS.update({
     "roshan": "models/creeps/roshan/roshan",
-    "courier_radiant": "models/props_gameplay/donkey", "courier_dire": "models/props_gameplay/donkey_dire",
+    # couriers fly for nearly the whole match, so the winged model is the one used
+    "courier_radiant": "models/props_gameplay/donkey_wings", "courier_dire": "models/props_gameplay/donkey_dire_wings",
     "tower_radiant": "models/props_structures/radiant_tower002", "tower_dire": "models/props_structures/dire_tower002",
     "barracks_radiant": "models/props_structures/radiant_melee_barracks001", "barracks_dire": "models/props_structures/dire_barracks_melee001",
     "ancient_radiant": "models/props_structures/radiant_ancient001", "ancient_dire": "models/props_structures/dire_ancient_base001",
 })
+# neutral creeps and the Tormentor: the game's own unit -> model table, shared with the viewer
+UNITS.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "public", "data", "unit-models.json")))["models"])
 out = sys.argv[1]
 parts_path = os.path.join(out, "parts.json")
 parts = json.load(open(parts_path)) if os.path.exists(parts_path) else {}

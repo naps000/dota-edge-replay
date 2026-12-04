@@ -28,6 +28,10 @@ plain stand-in shapes, which is what the live site shows until the job below has
   couriers, Roshan, buildings), `build-heroes.mjs` (shrinks, merges item parts, picks animation clips).
 - Each model is a gzipped glTF (`<name>.glbz`), facing +Z, with clips named `idle`, `run`, `attack`, `die`, `cast`, and
   `cast1`..`cast6` (one per ability slot, where the model has that animation).
+- `web/public/data/unit-models.json` is the game's own unit table (`npc_units.txt`) cut down to neutral creeps and
+  the Tormentor: `units` maps a unit name to `[model key, ModelScale]`, `models` maps a model key to its path in the
+  dataset. `fetch_units.py` builds from `models`; the viewer picks a model from `units` by the creep's unit name and
+  fetches it the first time one comes near the camera. Regenerate it when a patch adds or changes neutral creeps.
 - `web/public/data/cast-slots.json` maps an ability name to its slot (1..6), generated from the public
   `odota/dotaconstants` `hero_abilities.json`. Regenerate it when a patch adds or moves abilities:
   for each hero, `slot = index in abilities + 1`, skipping `generic_hidden`, first six only.
@@ -37,8 +41,8 @@ plain stand-in shapes, which is what the live site shows until the job below has
 
 ### What a full build produces (checked locally, not yet published)
 
-A full run of `build-all.sh` was done end to end in a scratch directory: 126 of 127 heroes and 15 units (6 lane
-creeps, 2 couriers, Roshan, 2 towers, 2 barracks, 2 Ancients), about 17.5 MB gzipped in total.
+Built end to end in a scratch directory: 126 of 127 heroes and 67 units (6 lane creeps, 51 neutral creep models,
+2 flying couriers, Roshan, the Tormentor, 2 towers, 2 barracks, 2 Ancients), about 20 MB gzipped in total.
 
 - Clips per hero: `idle` 126, `run` / `attack` / `die` 125, `cast1` 103, `cast2` 86, `cast3` 73, `cast4` 97,
   `cast5` 51, `cast6` 23. Where a slot has no clip the viewer falls back to `cast`, then to the first numbered one.
@@ -88,11 +92,11 @@ what a tower shoots at (nearest enemy), exact timing of anything between samples
 2. **Couriers.** The parser now records couriers (`CDOTA_Unit_Courier`, unit name `npc_dota_courier`, with team) in
    the creep layer, the 2D map draws them as small diamonds and the 3D view has courier models. Replays ingested
    before this change have no couriers: they appear as matches are re-parsed or newly ingested. If you want them
-   everywhere, re-run the ingest for the existing index. Flying couriers use the ground model.
-3. **Neutral creeps and the Tormentor have no models.** They are drawn as simple shapes. The creep layer carries
-   each unit's name (`npc_dota_neutral_*`), but `load.ts` only keeps a kind. To add models: keep the unit name (or a
-   small type index) on `Creeps`, add the models to `fetch_units.py` (they are under `models/creeps/neutral_creeps/`
-   in the dataset), and pick the model in `View3D.tsx` where `key` is chosen.
+   everywhere, re-run the ingest for the existing index. Couriers always use the winged model (the replay data does
+   not say when a courier starts flying, and they fly for nearly the whole match). Not yet seen in the 3D view on
+   a real match: the parser output and the models were each checked on their own.
+3. **Neutral creeps and the Tormentor** have models (see `unit-models.json` above). Lycan's wolves and other
+   summoned units are still drawn as lane creeps of their team.
 4. **Spell effects are generic.** Every spell is a shot, a ring, a pillar and sparks in a colour guessed from the
    ability's name (`ELEMENT` in `View3D.tsx`). The cast *animation* is per ability; the *effect* is not. Signature
    spells (Ravage, Chronosphere, Black Hole, Echo Slam…) each need a hand-built effect keyed by ability name.

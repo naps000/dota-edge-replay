@@ -26,7 +26,7 @@ export interface HeroNow {
   deadFor: number;                               // seconds since it died (0 while alive)
   jumped: boolean;                               // it blinked or teleported within the last half second
 }
-export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; ranged: boolean; team: number; hp: number; act: Act; dying: number; targetX: number; targetY: number }
+export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; ranged: boolean; team: number; utype: number; hp: number; act: Act; dying: number; targetX: number; targetY: number }
 // A creep kill credited to a hero: the last hit (or deny) the game counted, matched to the creep that died beside it.
 export interface LastHit { t: number; slot: number; x: number; y: number; deny: boolean; gold: number }
 
@@ -38,6 +38,7 @@ export class ReplayEngine {
   readonly heroes: HeroNow[];
   readonly creeps: CreepNow[] = [];
   creepCount = 0;
+  creepNames: string[] = [];   // unit name per CreepNow.utype
   readonly lastHits: LastHit[] = [];   // in time order
   private T: Float64Array; private n: number;
   private X: Float32Array[] = []; private Y: Float32Array[] = []; private alive: Uint8Array[] = [];
@@ -70,6 +71,7 @@ export class ReplayEngine {
     for (const e of d.events) if (e.type === "ability" && e.hero >= 0 && casts[e.hero]) { casts[e.hero].push(e.t); castAt[e.hero].push({ x: e.x || 0, y: e.y || 0, name: e.name || "" }); }
 
     // what every hero is doing in each one-second step, and what it faces
+    this.creepNames = d.creeps.names || [];
     const C = d.creeps, towers = d.static.filter((s) => s.kind === "tower" || s.kind === "barracks" || s.kind === "ancient");
     for (const h of d.heroes) {
       this.castName[h.slot] = [];
@@ -175,9 +177,9 @@ export class ReplayEngine {
         const end = C.start[id] + C.len[id] - 1, at0 = Math.min(si, end), o = C.off[id] + at0 - C.start[id];
         let x = C.x[o], y = C.y[o], dx = 0, dy = 0;
         if (!dying && si < end) { dx = C.x[o + 1] - x; dy = C.y[o + 1] - y; x += dx * cu; y += dy * cu; } else if (at0 > C.start[id]) { dx = x - C.x[o - 1]; dy = y - C.y[o - 1]; }
-        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, kind: 0, big: false, ranged: false, team: 0, hp: 0, act: Act.Idle, dying: 0, targetX: 0, targetY: 0 }); k++;
+        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, kind: 0, big: false, ranged: false, team: 0, utype: 0, hp: 0, act: Act.Idle, dying: 0, targetX: 0, targetY: 0 }); k++;
         const moving = Math.hypot(dx, dy) > 40;
-        c.id = id; c.x = x; c.y = y; c.kind = C.kind[id]; c.big = !!C.big[id]; c.ranged = !!C.ranged[id]; c.team = C.team[id]; c.hp = dying ? 0 : C.hp[o] / 100; c.dying = dying; c.targetX = x; c.targetY = y;
+        c.id = id; c.x = x; c.y = y; c.kind = C.kind[id]; c.big = !!C.big[id]; c.ranged = !!C.ranged[id]; c.team = C.team[id]; c.utype = C.utype[id]; c.hp = dying ? 0 : C.hp[o] / 100; c.dying = dying; c.targetX = x; c.targetY = y;
         if ((moving || Number.isNaN(this.cyaw[id])) && (dx || dy)) this.cyaw[id] = Math.atan2(dy, dx);   // a creep keeps facing the way it last walked
         c.yaw = Number.isNaN(this.cyaw[id]) ? (c.kind === CreepKind.Dire ? -Math.PI * 0.75 : Math.PI / 4) : this.cyaw[id];
         // a lane creep that stands still is fighting; Roshan and neutrals fight while they are losing health
