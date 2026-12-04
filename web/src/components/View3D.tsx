@@ -39,7 +39,9 @@ export default function View3D(p: View3DProps) {
   props.current = p;
   // auto camera (the director, or the selected hero), sound, and full screen
   const [auto, setAuto] = useState(true), [sound, setSound] = useState(true), [full, setFull] = useState(false), autoRef = useRef(auto);
-  autoRef.current = auto;
+  // hero lock: the camera stays with one hero whatever else happens, and watches the action while that hero is dead
+  const [lock, setLock] = useState(false), lockRef = useRef(lock), lockAsked = useRef(0);
+  autoRef.current = auto; lockRef.current = lock;
   const camRef = useRef<{ x: number; y: number; go: [number, number] | null }>({ x: 0, y: 0, go: null });
   useEffect(() => { try { if (localStorage.getItem("dota-edge-3d-sound") === "off") setSound(false); } catch {} return () => sfxStop(); }, []);
   useEffect(() => { sfxMute(!sound); }, [sound]);
@@ -362,7 +364,7 @@ export default function View3D(p: View3DProps) {
       // The engine holds the state of every unit; this loop only draws it. A frame is skipped outright when nothing
       // has changed (replay paused, camera at rest), which is most of the time on a phone someone is reading.
       let eng = new ReplayEngine(d, props.current.smokes), engFor = props.current.d;
-      let prevT = props.current.getT(), lastP = 0, wasAuto = true;
+      let prevT = props.current.getT(), lastP = 0, wasAuto = 1;
       let visT = -1e9, visTeam = 0, treeT = -1e9, lastT = NaN, lastNow = performance.now(), lastReal = lastNow, lastSel: number | null = -2, lastTeam = -1, frameNo = 0;
       const order: number[] = [], far = new Float32Array(2048), here = new THREE.Vector3(), p3 = new THREE.Vector3(), sc = new THREE.Vector3();
       let stamp = new Int32Array(d.creeps.start.length);
@@ -373,7 +375,7 @@ export default function View3D(p: View3DProps) {
         if (document.hidden) return;   // nothing to draw for a tab nobody is looking at
         const P = props.current, t = P.getT(), sel = P.getSel(), vTeam = P.getVision() === "off" ? 0 : P.getVision() === "radiant" ? 2 : 3, now = performance.now();
         const moved = controls.update(), real = Math.min(0.1, (now - lastReal) / 1000); lastReal = now;
-        if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor && autoRef.current === wasAuto && !camRef.current.go) { lastNow = now; return; }
+        if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor && (autoRef.current ? 1 : 0) + (lockRef.current ? 2 : 0) === wasAuto && !camRef.current.go) { lastNow = now; return; }
         if (dirty > 0) dirty--;
         // animations advance in real time while the replay is moving, and hold their pose while it is paused
         const dt = t !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = t; lastSel = sel; lastTeam = vTeam; frameNo++;
@@ -569,12 +571,17 @@ export default function View3D(p: View3DProps) {
         pGeo.setDrawRange(0, pn2); pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
         // camera: on the selected hero, or wherever the director says the action is; free once the map is dragged
         {
-          const follow = sel != null && eng.heroes[sel] && (autoRef.current || P.getFollow()); let stiff = 10, on = false;
-          if (follow) { const E = eng.heroes[sel!]; setAt(here, E.x, E.y); on = true; }
+          // lock with nobody picked takes the hero the director is watching; unpicking the hero ends the lock
+          if (lockRef.current && sel == null) { if (!lockAsked.current) { const s = dir.subject[frameIdx]; if (s >= 0) { lockAsked.current = now; P.onSelect(s); } } else if (now - lockAsked.current > 600) setLock(false); dirty = 2; }
+          else if (lockRef.current) lockAsked.current = lockAsked.current || 1; else lockAsked.current = 0;
+          const locked = lockRef.current && sel != null && !!eng.heroes[sel];
+          const follow = sel != null && eng.heroes[sel] && (locked || autoRef.current || P.getFollow()); let stiff = 10, on = false;
+          if (locked && !eng.heroes[sel!].alive && eng.heroes[sel!].deadFor > 3) { setAt(here, dir.x[frameIdx], dir.y[frameIdx]); stiff = 2.4; on = true; }   // dead: watch the game until the respawn
+          else if (follow) { const E = eng.heroes[sel!]; setAt(here, E.x, E.y); on = true; }
           else if (autoRef.current) { setAt(here, dir.x[frameIdx], dir.y[frameIdx]); stiff = 2.4; on = true; }
           if (on) { const dx = here.x - controls.target.x, dz = here.z - controls.target.z; const far2 = Math.hypot(dx, dz), k = far2 > (follow ? 30 : 24) ? 1 : 1 - Math.exp(-real * stiff);   // keeps up at any frame rate, and cuts straight there when it is far
             controls.target.x += dx * k; controls.target.z += dz * k; camera.position.x += dx * k; camera.position.z += dz * k; if (far2 > 0.01) dirty = 2; }
-          if (autoRef.current !== wasAuto) { wasAuto = autoRef.current; dirty = 2; }
+          { const mode = (autoRef.current ? 1 : 0) + (lockRef.current ? 2 : 0); if (mode !== wasAuto) { wasAuto = mode; dirty = 2; } }
           camRef.current.x = controls.target.x / S; camRef.current.y = -controls.target.z / S;
           if (camRef.current.go) { const [gx, gy] = camRef.current.go; camRef.current.go = null; setAt(here, gx, gy); const dx = here.x - controls.target.x, dz = here.z - controls.target.z; controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz; dirty = 2; }
         }
@@ -594,8 +601,8 @@ export default function View3D(p: View3DProps) {
     <div className="view3d" ref={host} onPointerDown={sfxStart}>
       <div className="tags3d" ref={tags} />
       <Hud3D d={p.d} getT={p.getT} sel={p.sel} onSelect={p.onSelect} playing={p.playing} onToggle={() => { sfxStart(); p.onToggle(); }} onSeek={p.onSeek} speed={p.speed} onSpeed={p.onSpeed} speeds={p.speeds}
-        backdrop={p.backdrop} getCam={() => camRef.current} onCam={(x, y) => { setAuto(false); camRef.current.go = [x, y]; }}
-        auto={auto} onAuto={() => setAuto((a) => !a)} sound={sound} onSound={() => setSound((s) => { try { localStorage.setItem("dota-edge-3d-sound", s ? "off" : "on"); } catch {} return !s; })} full={full} onFull={() => setFull((f) => !f)} />
+        backdrop={p.backdrop} getCam={() => camRef.current} onCam={(x, y) => { setAuto(false); setLock(false); camRef.current.go = [x, y]; }}
+        auto={auto} onAuto={() => { setAuto((a) => !a); setLock(false); }} lock={lock} onLock={() => setLock((l) => !l)} sound={sound} onSound={() => setSound((s) => { try { localStorage.setItem("dota-edge-3d-sound", s ? "off" : "on"); } catch {} return !s; })} full={full} onFull={() => setFull((f) => !f)} />
     </div>
   );
 }
