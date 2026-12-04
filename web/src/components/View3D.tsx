@@ -64,6 +64,8 @@ export default function View3D(p: View3DProps) {
       const THREE = await import("three");
       const { MapControls } = await import("three/examples/jsm/controls/MapControls.js");
       const { mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
+      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }] = await Promise.all([import("three/examples/jsm/postprocessing/EffectComposer.js"),
+        import("three/examples/jsm/postprocessing/RenderPass.js"), import("three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("three/examples/jsm/postprocessing/OutputPass.js"), import("three/examples/jsm/postprocessing/ShaderPass.js")]);
       if (dead) return;
       const { d, world, backdrop } = props.current, g = world.grid;
 
@@ -87,7 +89,12 @@ export default function View3D(p: View3DProps) {
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       const coarse = window.matchMedia?.("(pointer: coarse)").matches;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+      // quality: real shadows and glow on desktops; phones keep the soft round shadows and no glow.
+      // ?gfx=high or ?gfx=low forces one; otherwise a desktop that cannot hold about 35 fps steps down by itself.
+      const gfxQ = new URLSearchParams(window.location.search).get("gfx"), forced = gfxQ === "high" || gfxQ === "low";
+      let hq = gfxQ === "high" || (!forced && !coarse);
+      renderer.shadowMap.enabled = hq; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       el.appendChild(renderer.domElement);
       // from here on something exists to take down, whenever the view is closed (even mid-load)
       const undo: (() => void)[] = [];
@@ -98,14 +105,15 @@ export default function View3D(p: View3DProps) {
       };
       let dirty = 8;   // frames still owed after something loaded or resized
       const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080c);
-      const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 700);
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 700);
       // start like the game's camera: looking down at about 56 degrees on wherever the heroes are right now
       const t0 = props.current.getT(), sel0 = props.current.getSel(); let fx = 0, fy = 0, fn = 0;
       for (const h of d.heroes) { const st = heroAt(d, h.slot, t0); if (st.alive && (sel0 == null || sel0 === h.slot)) { fx += st.x; fy += st.y; fn++; } }
-      const focus = fn ? { x: (fx / fn) * S, z: -(fy / fn) * S } : { x: 0, z: 0 }, spread = 50;
-      camera.position.set(focus.x, spread * 0.83, focus.z + spread * 0.56);
+      // about the game's own framing: a screen shows roughly 3500 x 2000 of the map, so heroes read as heroes, not ants
+      const focus = fn ? { x: (fx / fn) * S, z: -(fy / fn) * S } : { x: 0, z: 0 }, spread = coarse ? 34 : 30;
+      camera.position.set(focus.x, spread * 0.85, focus.z + spread * 0.53);
       const controls = new MapControls(camera, renderer.domElement);
-      Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 12, maxDistance: 260, maxPolarAngle: 1.08, screenSpacePanning: false, zoomToCursor: true });
+      Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 9, maxDistance: 260, maxPolarAngle: 1.0, screenSpacePanning: false, zoomToCursor: true });
       controls.target.set(focus.x, 2, focus.z);
       // dragging the map takes the camera over from the director
       let downX = 0, downY = 0, held = false;
@@ -113,8 +121,19 @@ export default function View3D(p: View3DProps) {
       renderer.domElement.addEventListener("pointermove", (e) => { if (held && autoRef.current && Math.hypot(e.clientX - downX, e.clientY - downY) > 10) setAuto(false); });
       const up = () => { held = false; }; window.addEventListener("pointerup", up); undo.push(() => window.removeEventListener("pointerup", up), () => controls.dispose());
       const dir = buildDirector(d);
-      const hemi = new THREE.HemisphereLight(0xdfeaff, 0x3b2f24, 1.5); scene.add(hemi);
-      const sun = new THREE.DirectionalLight(0xffe9c4, 2.4); sun.position.set(-40, 70, 30); scene.add(sun);
+      const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x4a3a28, 1.25); scene.add(hemi);
+      const SUN_DIR = new THREE.Vector3(-40, 70, 30).normalize();
+      const sun = new THREE.DirectionalLight(0xfff0d6, 3.0); sun.position.copy(SUN_DIR).multiplyScalar(80); scene.add(sun, sun.target);
+      sun.castShadow = hq; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
+      Object.assign(sun.shadow.camera, { near: 10, far: 170 });
+      // the rim: heroes in the game carry a bright edge that lifts them off the ground; one shared colour for all models
+      const rimU = { value: new THREE.Color(0xffe2b8) }, rimK = { value: 0.75 };
+      const addRim = (m: T.MeshStandardMaterial) => {
+        m.onBeforeCompile = (sh) => { sh.uniforms.rimCol = rimU; sh.uniforms.rimK = rimK;
+          sh.fragmentShader = "uniform vec3 rimCol; uniform float rimK;\n" + sh.fragmentShader.replace("#include <opaque_fragment>",
+            "float rimF = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 2.6); outgoingLight += rimCol * rimF * rimK * (0.35 + 0.65 * diffuseColor.rgb);\n#include <opaque_fragment>"); };
+        m.customProgramCacheKey = () => "rim";
+      };
 
       // ---- models (optional): a manifest names the store and what it holds ----
       const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -138,7 +157,8 @@ export default function View3D(p: View3DProps) {
             if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
             const g = await loader.parseAsync(buf, ""); let pace = 0;
             // game materials expect the game's lighting; here they are made matte and lit a little by their own texture so they read at any hour
-            g.scene.traverse((o) => { for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; sm.metalness = 0; sm.roughness = 0.85; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? 0.42 : 0.08; } });
+            g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) o.castShadow = true;
+              for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; sm.metalness = 0; sm.roughness = 0.72; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? 0.14 : 0.04; addRim(sm); } });
             // The clips move the unit along the ground themselves (a run cycle travels several metres, then snaps back).
             // The replay already says where the unit is, so that travel is taken out and only the motion in place is kept.
             for (const c of g.animations) if (c.name !== "die") for (const tr of c.tracks) {
@@ -158,6 +178,7 @@ export default function View3D(p: View3DProps) {
         if (mixer) for (const c of src.animations) actions[c.name] = mixer.clipAction(c);
         if (!actions.cast) { const any = [1, 2, 3, 4, 5, 6].map((n) => actions[`cast${n}`]).find(Boolean); if (any) actions.cast = any; }
         if (actions.die) { actions.die.setLoop(THREE.LoopOnce, 1); actions.die.clampWhenFinished = true; }
+        for (const [k, a] of Object.entries(actions)) if (k.startsWith("cast")) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
         return { root, mixer, actions, cur: "", pace: src.pace * scale };
       };
       // Some item parts do not follow the unit's skeleton and end up far away or stretched across the map once the
@@ -185,35 +206,42 @@ export default function View3D(p: View3DProps) {
         if (backdrop) uv.setXY(i, (x - backdrop.x0) / backdrop.w, (y - backdrop.y0) / backdrop.h);
       }
       geo.computeVertexNormals();
-      const mapTex = backdrop ? new THREE.TextureLoader().load(backdrop.src, () => { dirty = 4; }) : null;
+      let onMapImage: ((img: HTMLImageElement) => void) | null = null, mapImage: HTMLImageElement | null = null;
+      const mapTex = backdrop ? new THREE.TextureLoader().load(backdrop.src, (tx) => { dirty = 4; mapImage = tx.image as HTMLImageElement; onMapImage?.(mapImage); }) : null;
       if (mapTex) { mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = 4; }
-      const terrainMat = new THREE.ShaderMaterial({
-        uniforms: { map: { value: mapTex }, hasMap: { value: mapTex ? 1 : 0 }, fogTex: { value: fogTex }, fogOn: { value: 0 }, night: { value: 0 },
-          org: { value: new THREE.Vector2(vis.minX, vis.minY) }, span: { value: new THREE.Vector2(vis.w * 128, vis.h * 128) } },
-        vertexShader: `varying vec2 vUv; varying vec2 vFog; varying vec3 vN; varying vec3 vW; uniform vec2 org; uniform vec2 span;
-          void main() { vUv = uv; vN = normal; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz;
-            vFog = vec2((wp.x * 100.0 - org.x) / span.x, (-wp.z * 100.0 - org.y) / span.y); gl_Position = projectionMatrix * viewMatrix * wp; }`,
-        fragmentShader: `uniform sampler2D map; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float hasMap;
-          varying vec2 vUv; varying vec2 vFog; varying vec3 vN; varying vec3 vW;
+      // tree shade: a soft dark patch thrown by every standing tree, away from the sun; painted once and redrawn when trees fall or regrow
+      const SHN = coarse ? 1024 : 2048, shCan = document.createElement("canvas"); shCan.width = shCan.height = SHN;
+      const shCtx = shCan.getContext("2d")!, blobC = document.createElement("canvas"); blobC.width = blobC.height = 64;
+      { const c2 = blobC.getContext("2d")!, gr = c2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.62)"); gr.addColorStop(0.55, "rgba(0,0,0,0.38)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); }
+      const shTex = new THREE.CanvasTexture(shCan); shTex.colorSpace = THREE.NoColorSpace; shTex.generateMipmaps = false; shTex.minFilter = THREE.LinearFilter;
+      // the ground is lit like everything else, so it takes the sun, the night and the shadows of units and buildings
+      const terrainU = { gmap: { value: mapTex }, hasMap: { value: mapTex ? 1 : 0 }, fogTex: { value: fogTex }, fogOn: { value: 0 }, night: { value: 0 }, shTex: { value: shTex },
+        org: { value: new THREE.Vector2(vis.minX, vis.minY) }, span: { value: new THREE.Vector2(vis.w * 128, vis.h * 128) }, shOrg: { value: new THREE.Vector2(g.minX, g.minY) }, shSpan: { value: new THREE.Vector2(W, Hh) } };
+      const terrainMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      terrainMat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, terrainU);
+        sh.vertexShader = "varying vec2 vUv2; varying vec3 vW; varying vec3 vNw;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n vUv2 = uv; vNw = normal; vW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = `uniform sampler2D gmap; uniform sampler2D fogTex; uniform sampler2D shTex; uniform float fogOn; uniform float night; uniform float hasMap;
+          uniform vec2 org; uniform vec2 span; uniform vec2 shOrg; uniform vec2 shSpan; varying vec2 vUv2; varying vec3 vW; varying vec3 vNw;
           float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
           float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
             return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
-          void main() { vec3 c = hasMap > 0.5 ? texture2D(map, vUv).rgb : vec3(0.16, 0.22, 0.18);
-            if (vUv.x < 0.0 || vUv.x > 1.0 || vUv.y < 0.0 || vUv.y > 1.0) c = vec3(0.03, 0.04, 0.05);
-            // the picture is soft up close: a little grain and contrast keep the ground from looking smeared
-            float g2 = grain(vW.xz * 3.1) * 0.6 + grain(vW.xz * 11.0) * 0.4; c *= 0.9 + 0.2 * g2;
-            float lum = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(lum), c, 1.22);
-            vec3 nn = normalize(vN); float steep = 1.0 - smoothstep(0.62, 0.9, nn.y);
-            // cliff faces: the flat picture smears on a slope, so steep ground turns to layered rock
+          ` + sh.fragmentShader.replace("#include <map_fragment>", `
+            vec3 c = hasMap > 0.5 ? texture2D(gmap, vUv2).rgb : vec3(0.16, 0.22, 0.18);
+            if (vUv2.x < 0.0 || vUv2.x > 1.0 || vUv2.y < 0.0 || vUv2.y > 1.0) c = vec3(0.03, 0.04, 0.05);
+            // the picture is soft up close: grain at two sizes and a little extra colour keep it from looking smeared
+            float g2 = grain(vW.xz * 3.1) * 0.6 + grain(vW.xz * 11.0) * 0.4; c *= 0.88 + 0.24 * g2;
+            float lum = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(lum), c, 1.18);
+            float steep = 1.0 - smoothstep(0.62, 0.9, normalize(vNw).y);
             vec3 rock = mix(vec3(0.23, 0.21, 0.2), vec3(0.4, 0.37, 0.33), grain(vec2(vW.x * 1.3 + vW.z * 1.3, vW.y * 7.0))); c = mix(c, rock * (0.75 + 0.5 * g2), steep * 0.85);
-            float sunlit = max(dot(nn, normalize(vec3(-0.45, 0.8, 0.35))), 0.0); c *= 0.55 + 0.62 * sunlit;
-            c *= 0.86 + 0.14 * smoothstep(0.0, 2.6, vW.y);
-            if (fogOn > 0.5) c *= mix(0.32, 1.0, texture2D(fogTex, vFog).r);
-            c = mix(c, c * vec3(0.5, 0.62, 0.98), night); gl_FragColor = vec4(c * 1.08, 1.0);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment> }`,
-      });
-      scene.add(new THREE.Mesh(geo, terrainMat));
+            c *= 0.84 + 0.16 * smoothstep(0.0, 2.6, vW.y);
+            vec2 wp = vec2(vW.x * 100.0, -vW.z * 100.0);
+            c *= mix(1.0, texture2D(shTex, (wp - shOrg) / shSpan).r, 0.85);
+            if (fogOn > 0.5) c *= mix(0.32, 1.0, texture2D(fogTex, (wp - org) / span).r);
+            c = mix(c, c * vec3(0.86, 0.92, 1.04), night);
+            diffuseColor.rgb = c;`);
+      };
+      const terrain = new THREE.Mesh(geo, terrainMat); terrain.receiveShadow = true; scene.add(terrain);
       // the river: a sheet of moving water just above the lowest ground, see-through so the river bed still shows
       const waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, night: { value: 0 } },
         vertexShader: `varying vec3 vW; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
@@ -222,43 +250,100 @@ export default function View3D(p: View3DProps) {
           float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
             return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
           void main() { vec2 p = vW.xz * 1.7; float a = grain(p + vec2(time * 0.22, time * 0.13)), b = grain(p * 2.3 - vec2(time * 0.3, -time * 0.18));
-            float glint = smoothstep(0.62, 0.95, a * 0.6 + b * 0.5); vec3 c = mix(vec3(0.07, 0.3, 0.42), vec3(0.16, 0.5, 0.6), a) + glint * 0.16;
-            c = mix(c, c * vec3(0.5, 0.62, 0.98), night); gl_FragColor = vec4(c, 0.3 + glint * 0.12);
+            float glint = smoothstep(0.62, 0.95, a * 0.6 + b * 0.5); vec3 c = mix(vec3(0.04, 0.19, 0.27), vec3(0.1, 0.33, 0.4), a) + glint * 0.16;
+            c = mix(c, c * vec3(0.5, 0.62, 0.98), night); gl_FragColor = vec4(c, 0.24 + glint * 0.1);
             #include <tonemapping_fragment>
             #include <colorspace_fragment> }` });
       const water = new THREE.Mesh(new THREE.PlaneGeometry(W * S, Hh * S), waterMat); water.rotation.x = -Math.PI / 2; water.position.set((g.minX + W / 2) * S, 0.36 * LV, -(g.minY + Hh / 2) * S); scene.add(water);
 
-      // ---- trees: one instanced cone each; a cut tree shrinks to nothing until it regrows ----
-      const nTrees = world.trees.length / 2, paint = (geo: T.BufferGeometry, r: number, gr: number, b: number, y: number) => { geo.translate(0, y, 0); const n = geo.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = gr; c[i * 3 + 2] = b; } geo.setAttribute("color", new THREE.BufferAttribute(c, 3)); return geo; };
-      // a pine: a trunk and three stacked canopies, darker at the bottom
-      const blob = (r: number, x: number, y: number, z: number, cr: number, cg: number, cb: number) => { const b = new THREE.IcosahedronGeometry(r, 1); b.scale(1, 0.82, 1); b.translate(x, 0, z); return paint(b, cr, cg, cb, y); };
-      // a tree: a trunk under a few rounded clumps of leaves, lighter towards the top where the sun reaches
-      const treeGeo = mergeGeometries([paint(new THREE.CylinderGeometry(0.12, 0.2, 1.5, 5), 0.27, 0.18, 0.11, 0.75), blob(0.95, 0, 1.75, 0, 0.09, 0.27, 0.12), blob(0.72, 0.42, 2.35, 0.2, 0.13, 0.36, 0.15),
-        blob(0.66, -0.38, 2.5, -0.25, 0.14, 0.4, 0.16), blob(0.55, 0.05, 3.05, 0.05, 0.2, 0.5, 0.2)].map((g2) => g2.toNonIndexed())) as T.BufferGeometry;
-      treeGeo.computeVertexNormals();
-      const treeMat = new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), wind = { value: 0 };
-      treeMat.onBeforeCompile = (sh) => { sh.uniforms.wind = wind; sh.vertexShader = "uniform float wind;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float sway = sin(wind * 1.4 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.7) * 0.035 * position.y * position.y; transformed.x += sway; transformed.z += sway * 0.6;"); };
-      const trees = new THREE.InstancedMesh(treeGeo, treeMat, nTrees), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
-      const treePos: T.Vector3[] = [], treeScale: number[] = [];
+      // ---- trees: full round broadleaf crowns on the Radiant side, red-brown autumn ones on the Dire side; a cut tree shrinks to nothing until it regrows ----
+      const nTrees = world.trees.length / 2, cA = new THREE.Color(), cB = new THREE.Color();
+      // a clump of leaves: a lumpy ball with normals pointing out from its middle, as game foliage is lit, darker underneath and sunlit on top
+      const clump = (r: number, x: number, y: number, z: number, lo: string, hi: string, seed: number) => {
+        const geo2 = new THREE.IcosahedronGeometry(r, 1), p = geo2.attributes.position, n = p.count, nor = new Float32Array(n * 3), c = new Float32Array(n * 3); cA.set(lo); cB.set(hi);
+        for (let i = 0; i < n; i++) {
+          let vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i); const bump = 1 + 0.18 * Math.sin(vx * 6.1 + seed) * Math.sin(vz * 5.3 + seed * 2.1) * Math.sin(vy * 4.7 + seed);
+          vx *= bump; vy *= bump * 0.86; vz *= bump; p.setXYZ(i, vx + x, vy + y, vz + z);
+          const l = Math.hypot(vx, vy + 0.3 * r, vz) || 1; nor[i * 3] = vx / l; nor[i * 3 + 1] = (vy + 0.3 * r) / l; nor[i * 3 + 2] = vz / l;
+          const u = Math.min(1, Math.max(0, vy / r * 0.5 + 0.5)), k = u * u * (3 - 2 * u), cc = cA.clone().lerp(cB, k); c[i * 3] = cc.r; c[i * 3 + 1] = cc.g; c[i * 3 + 2] = cc.b;
+        }
+        geo2.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); geo2.setAttribute("color", new THREE.BufferAttribute(c, 3)); return geo2;
+      };
+      const trunk = (r0: number, r1: number, h: number, hex: string) => { const t2 = new THREE.CylinderGeometry(r0, r1, h, 6).toNonIndexed(); t2.translate(0, h / 2, 0); cA.set(hex); const n = t2.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const k = 0.6 + 0.4 * (t2.attributes.position.getY(i) / h); c[i * 3] = cA.r * k; c[i * 3 + 1] = cA.g * k; c[i * 3 + 2] = cA.b * k; } t2.setAttribute("color", new THREE.BufferAttribute(c, 3)); return t2; };
+      const radGeo = mergeGeometries([trunk(0.11, 0.2, 1.6, "#4a3424"), clump(1.0, 0, 1.95, 0, "#0c240e", "#2f5a1c", 1), clump(0.74, 0.5, 2.45, 0.25, "#10290f", "#3d6b22", 2),
+        clump(0.7, -0.45, 2.55, -0.3, "#10290f", "#3d6b22", 3), clump(0.66, 0.1, 2.5, -0.6, "#0e260e", "#36631f", 4), clump(0.56, 0.05, 3.15, 0.05, "#16331a", "#557f2a", 5)]) as T.BufferGeometry;
+      const direGeo = mergeGeometries([trunk(0.1, 0.22, 2.0, "#2e2420"), clump(0.8, 0.25, 2.1, 0.1, "#1a0c09", "#5e2a1a", 6), clump(0.64, -0.5, 2.55, -0.15, "#1f0e0a", "#6e331e", 7),
+        clump(0.58, 0.45, 2.75, -0.4, "#1f0e0a", "#7a3e22", 8), clump(0.48, -0.05, 3.25, 0.3, "#26120c", "#8a4c28", 9)]) as T.BufferGeometry;
+      const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true }), wind = { value: 0 };
+      treeMat.onBeforeCompile = (sh) => { sh.uniforms.wind = wind; sh.vertexShader = "uniform float wind;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float sway = sin(wind * 1.4 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.7) * 0.03 * position.y * position.y; transformed.x += sway; transformed.z += sway * 0.6;"); };
+      // which side a tree belongs to: first a guess from the map's diagonal, then read off the map picture itself (Radiant ground is green, Dire ground is red and grey)
+      const direTree = new Uint8Array(nTrees); for (let i = 0; i < nTrees; i++) direTree[i] = world.trees[i * 2] + world.trees[i * 2 + 1] > 0 ? 1 : 0;
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+      const treePos: T.Vector3[] = [], treeScale: number[] = [], treeQ: T.Quaternion[] = [], treeMesh: T.InstancedMesh[] = [], treeIdx: number[] = [], treeCol: T.Color[] = [];
       for (let i = 0; i < nTrees; i++) {
-        const x = world.trees[i * 2], y = world.trees[i * 2 + 1], r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
-        treePos.push(at(x, y)); treeScale.push(0.62 + r * 0.34);
-        const dire = x + y > 0; col.setRGB(dire ? 0.95 + r * 0.2 : 0.62 + r * 0.16, dire ? 0.5 + r * 0.08 : 0.66 + r * 0.14, dire ? 0.62 : 0.62); trees.setColorAt(i, col);   // green on the Radiant side, dusky red-brown on the Dire side
-        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.28);
-        trees.setMatrixAt(i, m4.compose(treePos[i], q, new THREE.Vector3(treeScale[i], treeScale[i], treeScale[i])));
+        const x = world.trees[i * 2], y = world.trees[i * 2 + 1], r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1;
+        treePos.push(at(x, y)); treeScale.push(0.66 + r * 0.3); treeCol.push(new THREE.Color(0.82 + r2 * 0.3, 0.86 + r * 0.22, 0.8 + r2 * 0.2));   // a little variety from tree to tree
+        treeQ.push(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.28));
       }
-      q.identity(); scene.add(trees);
+      let treesR: T.InstancedMesh = new THREE.InstancedMesh(radGeo, treeMat, 1), treesD: T.InstancedMesh = treesR;
+      const buildTrees = () => {
+        scene.remove(treesR, treesD); treesR.dispose(); treesD.dispose();
+        let nDire = 0; for (let i = 0; i < nTrees; i++) nDire += direTree[i];
+        treesR = new THREE.InstancedMesh(radGeo, treeMat, Math.max(1, nTrees - nDire)); treesD = new THREE.InstancedMesh(direGeo, treeMat, Math.max(1, nDire));
+        let nr = 0, nd = 0;
+        for (let i = 0; i < nTrees; i++) {
+          const mesh = direTree[i] ? treesD : treesR, j = direTree[i] ? nd++ : nr++, k = wasDown[i] ? 0.001 : treeScale[i];
+          treeMesh[i] = mesh; treeIdx[i] = j; mesh.setColorAt(j, treeCol[i]); mesh.setMatrixAt(j, m4.compose(treePos[i], treeQ[i], v3t.set(k, k, k)));
+        }
+        scene.add(treesR, treesD); dirty = 4;
+      };
+      const v3t = new THREE.Vector3(), wasDown = new Uint8Array(nTrees);
+      buildTrees();
+      onMapImage = (img) => {
+        if (!backdrop) return;
+        const N = 1024, cv = document.createElement("canvas"); cv.width = cv.height = N; const cx2 = cv.getContext("2d", { willReadFrequently: true }); if (!cx2) return;
+        cx2.drawImage(img, 0, 0, N, N); const px = cx2.getImageData(0, 0, N, N).data; let changed = 0;
+        for (let i = 0; i < nTrees; i++) {
+          const u = (world.trees[i * 2] - backdrop.x0) / backdrop.w, v = (world.trees[i * 2 + 1] - backdrop.y0) / backdrop.h; if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+          let rs = 0, gs = 0; const X = Math.round(u * (N - 1)), Y = Math.round((1 - v) * (N - 1));
+          for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) { const xx = Math.min(N - 1, Math.max(0, X + dx)), yy = Math.min(N - 1, Math.max(0, Y + dy)), o = (yy * N + xx) * 4; rs += px[o]; gs += px[o + 1]; }
+          let bs = 0; for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) { const xx = Math.min(N - 1, Math.max(0, X + dx)), yy = Math.min(N - 1, Math.max(0, Y + dy)); bs += px[(yy * N + xx) * 4 + 2]; }
+          // clearly green is Radiant, clearly red is Dire; grey or blue ground keeps the guess from the diagonal
+          const d2 = gs > rs * 1.04 && gs > bs * 1.1 ? 0 : rs > gs * 1.04 ? 1 : direTree[i]; if (d2 !== direTree[i]) { direTree[i] = d2; changed++; }
+        }
+        if (changed) { buildTrees(); paintShade(null); }
+      };
+      const paintShade = (down: Uint8Array | null) => {
+        shCtx.fillStyle = "#fff"; shCtx.fillRect(0, 0, SHN, SHN);
+        for (let i = 0; i < nTrees; i++) { if (down && down[i]) continue;
+          const k = treeScale[i], x = world.trees[i * 2] + 95 * k, y = world.trees[i * 2 + 1] + 70 * k, px = ((x - g.minX) / W) * SHN, py = (1 - (y - g.minY) / Hh) * SHN, rp = ((165 * k) / W) * SHN;
+          shCtx.drawImage(blobC, px - rp, py - rp, rp * 2, rp * 2); }
+        shTex.needsUpdate = true;
+      };
+      paintShade(null);
+      if (mapImage) onMapImage(mapImage);
 
       // soft round shadows under heroes and animated creeps, health bars over creeps, a ring under the selected hero
       const dot = document.createElement("canvas"); dot.width = dot.height = 64;
       { const c2 = dot.getContext("2d")!, gr = c2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); }
       const softTex = new THREE.CanvasTexture(dot);
+      // effect textures, drawn here (no game art): a glowing ring with a faint fill, and a beam that fades upwards in streaks
+      const ringCan = document.createElement("canvas"); ringCan.width = ringCan.height = 256;
+      { const c2 = ringCan.getContext("2d")!, gr = c2.createRadialGradient(128, 128, 0, 128, 128, 128);
+        gr.addColorStop(0, "rgba(255,255,255,0.015)"); gr.addColorStop(0.62, "rgba(255,255,255,0.035)"); gr.addColorStop(0.84, "rgba(255,255,255,0.3)"); gr.addColorStop(0.95, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        c2.fillStyle = gr; c2.fillRect(0, 0, 256, 256); }
+      const ringTex = new THREE.CanvasTexture(ringCan);
+      const beamCan = document.createElement("canvas"); beamCan.width = 64; beamCan.height = 256;
+      { const c2 = beamCan.getContext("2d")!;
+        for (let x = 0; x < 64; x++) { const k = 0.45 + 0.55 * Math.abs(Math.sin(x * 0.61) * Math.cos(x * 0.23)); const gr = c2.createLinearGradient(0, 256, 0, 0); gr.addColorStop(0, `rgba(255,255,255,${k})`); gr.addColorStop(0.35, `rgba(255,255,255,${k * 0.55})`); gr.addColorStop(1, "rgba(255,255,255,0)"); c2.fillStyle = gr; c2.fillRect(x, 0, 1, 256); } }
+      const beamTex = new THREE.CanvasTexture(beamCan);
+      const glowMat = (map: T.Texture, color?: number) => new THREE.MeshBasicMaterial({ map, color: color ?? 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
       const SHADOWS = 12 + CREEP_MODELS, shadowGeo = new THREE.CircleGeometry(1.25, 18); shadowGeo.rotateX(-Math.PI / 2);
       const shadows = new THREE.InstancedMesh(shadowGeo, new THREE.MeshBasicMaterial({ color: 0x000000, map: softTex, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), SHADOWS); shadows.frustumCulled = false; scene.add(shadows);
       const bars = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.11), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true }), CREEP_MODELS + 4); bars.frustumCulled = false; bars.renderOrder = 5; scene.add(bars);
       const barCol = [new THREE.Color(0x4fd67a), new THREE.Color(0xff5a47), new THREE.Color(0xf0c850)];
       const selRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.12, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
-      const log = treeLog(d, world), down = new Uint8Array(nTrees), wasDown = new Uint8Array(nTrees);
+      const log = treeLog(d, world), down = new Uint8Array(nTrees);
 
       // ---- buildings ----
       const teamCol = (t: number) => new THREE.Color(TEAM_COLOR[t] || "#999999"), stone = new THREE.MeshLambertMaterial({ color: 0x6f7780, flatShading: true });
@@ -323,7 +408,7 @@ export default function View3D(p: View3DProps) {
         const tag = document.createElement("button"); tag.className = `tag3d ${h.team === 2 ? "rad" : "dire"}`; tag.title = heroShort(h.name);
         tag.innerHTML = `<img src="${heroIcon(h.name)}" alt="${heroShort(h.name)}" draggable="false"><span class="plate"><b></b><span><i><u></u></i><em><u></u></em></span></span>`;
         tag.onclick = () => props.current.onSelect(h.slot); tagBox.appendChild(tag);
-        const H = { h, grp, veil, tag, bar: tag.querySelector("i u") as HTMLElement, mana: tag.querySelector("em u") as HTMLElement, lv: tag.querySelector("b") as HTMLElement, lvNow: -1, last: new THREE.Vector3(), yaw: 0, actor: null as Actor | null, marks: [nose, pole, base], ring, frames: 0, clip: "", seen: new Set<string>() };
+        const H = { h, grp, veil, tag, bar: tag.querySelector("i u") as HTMLElement, mana: tag.querySelector("em u") as HTMLElement, lv: tag.querySelector("b") as HTMLElement, lvNow: -1, last: new THREE.Vector3(), yaw: 0, actor: null as Actor | null, marks: [nose, pole, base], ring, frames: 0, clip: "", seen: new Set<string>(), castDone: -1 };
         const key = h.name.replace("npc_dota_hero_", "");
         if (store?.heroes.includes(key)) loadModel(key).then((m) => {
           if (dead || !m) return;
@@ -334,27 +419,38 @@ export default function View3D(p: View3DProps) {
 
       // ---- casts: a ring where an ability landed, fading out ----
       const casts = d.events.filter((e) => e.type === "ability" && e.hero >= 0);
-      const rings = Array.from({ length: 30 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
+      const discGeo = new THREE.CircleGeometry(1, 64);
+      const rings = Array.from({ length: 30 }, () => { const r = new THREE.Mesh(discGeo, glowMat(ringTex)); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
 
-      const flashes = Array.from({ length: 4 }, () => { const r = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 24), new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
+      const flashes = Array.from({ length: 4 }, () => { const r = new THREE.Mesh(discGeo, glowMat(ringTex, 0xbfe9ff)); r.rotation.x = -Math.PI / 2; r.visible = false; scene.add(r); return r; });
       // attacks and spells in flight: one glowing ball each; a pillar of light where a spell lands
       const SHOTS = 56, shots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }), SHOTS); shots.frustumCulled = false; scene.add(shots);
       const burstGeo = new THREE.CylinderGeometry(0.75, 1.15, 3.4, 18, 1, true); burstGeo.translate(0, 1.7, 0);
-      const bursts = Array.from({ length: 22 }, () => { const b = new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); b.visible = false; scene.add(b); return b; });
+      const bursts = Array.from({ length: 22 }, () => { const b = new THREE.Mesh(burstGeo, glowMat(beamTex)); b.visible = false; scene.add(b); return b; });
       // the colour of a spell, from what its name says it is made of; the caster's side when the name says nothing
       const ELEMENT: [RegExp, number][] = [[/fire|flame|burn|lava|dragon|lina|ember|phoenix|sun|meteor|inferno|doom|scorch|laguna/, 0xff7a2e], [/frost|ice|cold|crystal|lich|winter|chill|freez|snow|tusk/, 0x7fe3ff],
         [/lightning|zuus|storm|static|thunder|razor|arc_|bolt|shock|disruptor|electric/, 0xa9c8ff], [/poison|venom|viper|acid|plague|toxic|nether|pugna|necro|decay|rot/, 0x7dff6b],
         [/shadow|void|dark|night|death|soul|curse|hex|spectre|bane|terror|demon|warlock|enigma|black/, 0xb07cff], [/heal|holy|purif|omni|light|chen|oracle|guardian|bless|mend|salve|dazzle|grave/, 0xffe9b0]];
       const spellCol = new Map<string, T.Color>(), colorOf = (name: string, team: number) => { let c = spellCol.get(name + team); if (!c) { const m = ELEMENT.find(([re]) => re.test(name)); c = new THREE.Color(m ? m[1] : TEAM_COLOR[team] || "#ffffff"); spellCol.set(name + team, c); } return c; };
       // signature spells: standing domes, plus the level each hero was last seen at (for the level-up flash)
-      const domes = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; scene.add(m); return m; });
-      const thin = Array.from({ length: 26 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.955, 1, 64), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; });
+      // a dome is a shell of light: nearly clear in the middle, bright at its edge and where it meets the ground, with bands running round it
+      const domeMat = () => new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        uniforms: { col: { value: new THREE.Color() }, op: { value: 0 }, time: { value: 0 } },
+        vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main() { vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; vP = position; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `uniform vec3 col; uniform float op; uniform float time; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+          void main() { float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float rim = pow(f, 2.4);
+            float band = 0.5 + 0.5 * sin(vP.y * 22.0 - time * 5.0 + atan(vP.z, vP.x) * 4.0); float foot = 1.0 - smoothstep(0.0, 0.14, vP.y);
+            float a = (0.015 + rim * 0.42 + band * band * 0.04 + foot * 0.3) * op; gl_FragColor = vec4(col * a * 1.3, a);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment> }` });
+      const domes = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), domeMat()); m.visible = false; scene.add(m); return m; });
+      const thin = Array.from({ length: 26 }, () => { const m = new THREE.Mesh(discGeo, glowMat(ringTex)); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; });
       const sigs = casts.filter((e) => e.name && SIGNATURE[e.name]), sigCol = new Map<number, T.Color>(), levelWas = d.heroes.map(() => 0), levelAt = d.heroes.map(() => -99), lvlCol = new THREE.Color(0xffd86a);
       // fireflies over the Radiant half of the map, embers over the Dire half: they drift around wherever the camera is
       const MOTES = 70, mPos = new Float32Array(MOTES * 3), mCol = new Float32Array(MOTES * 3), mGeo = new THREE.BufferGeometry();
       mGeo.setAttribute("position", new THREE.BufferAttribute(mPos, 3)); mGeo.setAttribute("color", new THREE.BufferAttribute(mCol, 3));
       const motes = new THREE.Points(mGeo, new THREE.PointsMaterial({ size: 0.34, map: softTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); motes.frustumCulled = false; scene.add(motes);
-      const dayHemi = new THREE.Color(0xdfeaff), nightHemi = new THREE.Color(0x6f86c8), daySun = new THREE.Color(0xffe9c4), nightSun = new THREE.Color(0x8fa8ff);
+      const dayHemi = new THREE.Color(0xcfe0ff), nightHemi = new THREE.Color(0xa2acc8), daySun = new THREE.Color(0xfff0d6), nightSun = new THREE.Color(0xb4c0e0), dayRim = new THREE.Color(0xffe2b8), nightRim = new THREE.Color(0x9fc0ff);
       const shotCol = [new THREE.Color(0xc9ffd9), new THREE.Color(0xffd0c8), new THREE.Color(0xffffff)], from3 = new THREE.Vector3(), to3 = new THREE.Vector3();
       // what a spectator's screen adds: the icon of the spell just cast, and the gold of a last hit
       const castTags = Array.from({ length: 6 }, () => { const e = document.createElement("span"); e.className = "cast3d"; e.style.display = "none"; const img = document.createElement("img"); img.alt = ""; img.draggable = false; img.onerror = () => { e.style.visibility = "hidden"; }; img.onload = () => { e.style.visibility = ""; }; e.appendChild(img); tagBox.appendChild(e); return { e, img, name: "" }; });
@@ -368,8 +464,30 @@ export default function View3D(p: View3DProps) {
       const dmgs = Array.from({ length: 6 }, () => { const e = document.createElement("span"); e.className = "dmg3d"; e.style.display = "none"; tagBox.appendChild(e); return { e, text: "" }; });
       const killList = d.events.filter((e) => e.type === "kill" && e.target >= 0 && !e.extra?.includes("reincarnated"));
       let shake = 0; const shakeOff = new THREE.Vector3();
-      const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
+      let composer: InstanceType<typeof EffectComposer> | null = null, bloom: InstanceType<typeof UnrealBloomPass> | null = null;
+      const makePost = () => {
+        composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+        bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.5, 0.82); composer.addPass(bloom); composer.addPass(new OutputPass());
+        composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } },
+          vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 k = c.rgb;
+            k = mix(vec3(dot(k, vec3(0.299, 0.587, 0.114))), k, 1.08); k = (k - 0.5) * 1.05 + 0.5;
+            vec2 d = (vUv - 0.5) * vec2(1.0, 0.8); k *= mix(0.6, 1.0, smoothstep(0.78, 0.22, length(d))); gl_FragColor = vec4(k, c.a); }` }));
+        undo.push(() => composer?.dispose());
+      };
+      if (hq) makePost();
+      // blob shadows stay as contact shade under units; lighter when the sun casts real ones
+      (shadows.material as T.MeshBasicMaterial).opacity = hq ? 0.38 : 0.62;
+      const stepDown = () => {
+        if (composer) { composer.dispose(); composer = null; bloom = null; }
+        else if (hq) { hq = false; sun.castShadow = false; renderer.shadowMap.enabled = false; (shadows.material as T.MeshBasicMaterial).opacity = 0.62; }
+        dirty = 3;
+      };
+      let slowSum = 0, slowN = 0, lastDrawn = 0;
+      const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); composer?.setSize(r.width, r.height); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
+      // ?debug3d exposes the scene to the console for checking animations by hand
+      if (new URLSearchParams(window.location.search).has("debug3d")) (window as unknown as Record<string, unknown>).__v3d = { scene, camera, heroes, controls, renderer, get eng() { return eng; }, seek: (t: number) => props.current.onSeek(t), get frames() { return frameNo; } };
 
       // The engine holds the state of every unit; this loop only draws it. A frame is skipped outright when nothing
       // has changed (replay paused, camera at rest), which is most of the time on a phone someone is reading.
@@ -388,7 +506,8 @@ export default function View3D(p: View3DProps) {
         if (t === lastT && sel === lastSel && vTeam === lastTeam && !moved && dirty <= 0 && P.d === engFor && (autoRef.current ? 1 : 0) + (lockRef.current ? 2 : 0) === wasAuto && !camRef.current.go) { lastNow = now; return; }
         if (dirty > 0) dirty--;
         // animations advance in real time while the replay is moving, and hold their pose while it is paused
-        const dt = t !== lastT ? Math.min(0.05, (now - lastNow) / 1000) : 0; lastNow = now; lastT = t; lastSel = sel; lastTeam = vTeam; frameNo++;
+        // animation time is replay time, so at 2x or 4x the legs keep up with the ground instead of skating over it
+        const dt = t > lastT ? Math.min(0.25, t - lastT) : 0; lastNow = now; lastT = t; lastSel = sel; lastTeam = vTeam; frameNo++;
         const rect = el.getBoundingClientRect(); let sn = 0, bn = 0, shn = 0;
         // a ball on its way from one point to another; `ph` 0..1 is how far along it is
         const shoot = (x0: number, y0: number, up0: number, x1: number, y1: number, up1: number, ph: number, size: number, c: T.Color) => {
@@ -415,15 +534,16 @@ export default function View3D(p: View3DProps) {
         // trees
         if (log && Math.abs(t - treeT) > 0.4) {
           treeT = t; treesDown(log, world, t, down); let changed = false;
-          for (let i = 0; i < nTrees; i++) if (down[i] !== wasDown[i]) { wasDown[i] = down[i]; const k = down[i] ? 0.001 : treeScale[i]; trees.setMatrixAt(i, m4.compose(treePos[i], q, v3.set(k, k, k))); changed = true; }
-          if (changed) trees.instanceMatrix.needsUpdate = true;
+          for (let i = 0; i < nTrees; i++) if (down[i] !== wasDown[i]) { wasDown[i] = down[i]; const k = down[i] ? 0.001 : treeScale[i]; treeMesh[i].setMatrixAt(treeIdx[i], m4.compose(treePos[i], treeQ[i], v3.set(k, k, k))); changed = true; }
+          if (changed) { treesR.instanceMatrix.needsUpdate = true; treesD.instanceMatrix.needsUpdate = true; paintShade(down); }
         }
         // vision
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
-        terrainMat.uniforms.fogOn.value = vTeam ? 1 : 0; // day and night swap every five minutes; the light changes over ten seconds around each swap
+        terrainU.fogOn.value = vTeam ? 1 : 0; // day and night swap every five minutes; the light changes over ten seconds around each swap
         const cyc = t < 0 ? 0 : t % 600, nightAmt = t < 0 ? 0 : Math.min(1, Math.max(0, (cyc - 295) / 10)) * Math.min(1, Math.max(0, (605 - cyc) / 10)) + (cyc < 5 && t > 300 ? 1 - (cyc + 5) / 10 : 0);
-        terrainMat.uniforms.night.value = 0.55 * nightAmt; waterMat.uniforms.night.value = 0.55 * nightAmt;
-        hemi.color.copy(dayHemi).lerp(nightHemi, nightAmt); hemi.intensity = 1.5 - 0.45 * nightAmt; sun.color.copy(daySun).lerp(nightSun, nightAmt); sun.intensity = 2.4 - 1.1 * nightAmt; waterMat.uniforms.time.value = t;
+        terrainU.night.value = nightAmt; waterMat.uniforms.night.value = 0.8 * nightAmt;
+        hemi.color.copy(dayHemi).lerp(nightHemi, nightAmt); hemi.intensity = 1.25 - 0.2 * nightAmt; sun.color.copy(daySun).lerp(nightSun, nightAmt); sun.intensity = 3.0 - 1.0 * nightAmt;
+        rimU.value.copy(dayRim).lerp(nightRim, nightAmt); rimK.value = 0.75 + 0.25 * nightAmt; waterMat.uniforms.time.value = t;
 
         // buildings
         for (const b of buildings) {
@@ -456,8 +576,13 @@ export default function View3D(p: View3DProps) {
           setAt(here, c.x, c.y);
           if (a) {   // animated model: run while moving, attack while standing its ground, tip over when it dies
             if (c.act === Act.Attack && (c.big || key.endsWith("ranged")) && (c.targetX !== c.x || c.targetY !== c.y)) shoot(c.x, c.y, 0.9, c.targetX, c.targetY, 0.6, frac(t * (c.big ? 0.45 : 1) + c.id * 0.37), c.big ? 1.3 : 0.7, shotCol[c.kind === CreepKind.Radiant ? 0 : 1]);
-            modeled++; stamp[c.id] = frameNo; a.root.position.copy(here); a.root.rotation.set(c.dying ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= c.dying * 0.5;
-            play(a, c.act === Act.Dead ? "idle" : ACT_NAME[c.act]); if (a.mixer && !c.dying) a.mixer.update(dt);
+            modeled++; stamp[c.id] = frameNo; a.root.position.copy(here);
+            const dieClip = c.dying ? a.actions.die : undefined;
+            // with a death animation the creep crumples on its own and only sinks at the end; without one it tips over
+            a.root.rotation.set(c.dying && !dieClip ? -c.dying * 1.4 : 0, yaw, 0); if (c.dying) a.root.position.y -= (dieClip ? Math.max(0, c.dying - 0.6) * 1.2 : c.dying * 0.5);
+            play(a, c.act === Act.Dead ? (dieClip ? "die" : "idle") : ACT_NAME[c.act]);
+            if (dieClip) { dieClip.time = Math.min(dieClip.getClip().duration - 0.02, c.dying * 1.4); a.mixer?.update(0); }
+            else if (a.mixer && !c.dying) { if (a.actions.run && a.pace > 0) a.actions.run.timeScale = c.act === Act.Run ? clamp((c.speed * S) / a.pace, 0.3, 2) : 1; a.mixer.update(dt); }
             if (!c.dying) {
               const k = rosh ? 2.4 : c.big ? 1.1 : 0.62, hp = clamp(c.hp, 0.02, 1);
               if (sn < SHADOWS) shadows.setMatrixAt(sn++, m4.compose(v3.set(here.x, here.y + 0.05, here.z), q, sc.set(k, 1, k)));
@@ -486,10 +611,12 @@ export default function View3D(p: View3DProps) {
           const A = H.actor;
           if (A) {
             // each ability has its own cast animation where the model carries one
-            const slotN = E.act === Act.Cast ? castSlot[E.cast] : 0;
-            play(A, slotN && A.actions[`cast${slotN}`] ? `cast${slotN}` : ACT_NAME[E.act]);
+            const slotN = E.act === Act.Cast ? castSlot[E.cast] : 0, drift = E.act === Act.Idle && E.speed > 40;
+            let want = drift ? "run" : slotN && A.actions[`cast${slotN}`] ? `cast${slotN}` : ACT_NAME[E.act];
+            if (want.startsWith("cast")) { const ca = A.actions[want] || A.actions.idle; if (A.cur === want && ca && !ca.isRunning()) H.castDone = frameIdx; if (H.castDone === frameIdx) want = "idle"; }
+            play(A, want);
             // the run cycle is paced to the hero's real speed, so feet do not slide over the ground
-            if (A.actions.run && A.pace > 0) A.actions.run.timeScale = E.act === Act.Run ? clamp((E.speed * S) / A.pace, 0.55, 1.8) : 1;
+            if (A.actions.run && A.pace > 0) A.actions.run.timeScale = E.act === Act.Run || drift ? clamp((E.speed * S) / A.pace, 0.25, 2) : 1;
             // the fall is placed by how long ago the hero died, so a paused or scrubbed replay shows the body down, not standing
             if (E.act === Act.Dead && A.actions.die) { A.actions.die.time = Math.min(A.actions.die.getClip().duration - 0.02, E.deadFor); A.mixer?.update(0); }
             else if (A.mixer) A.mixer.update(dt);
@@ -570,7 +697,7 @@ export default function View3D(p: View3DProps) {
           const u = age / life, R = rad * S, seed = e.t * 2.3 + e.hero, fade = Math.min(1, age / 0.18) * Math.min(1, (life - age) / 0.45);
           if (fresh && e.t > prev) { sfx("ult", 0.3 + 0.7 * near(cx, cy)); shake = Math.max(shake, shk * 0.8 * near(cx, cy)); }
           if (shape === "dome") {
-            if (dn3 < domes.length) { const m = domes[dn3++]; m.visible = true; setAt(m.position, cx, cy, 0); const g = Math.min(1, age / 0.22); m.scale.set(R * g, R * g * 0.8, R * g); m.rotation.y = t * 0.5; (m.material as T.MeshBasicMaterial).color.copy(col); (m.material as T.MeshBasicMaterial).opacity = (0.2 + 0.05 * Math.sin(t * 5)) * fade; }
+            if (dn3 < domes.length) { const m = domes[dn3++]; m.visible = true; setAt(m.position, cx, cy, 0); const g = Math.min(1, age / 0.22); m.scale.set(R * g, R * g * 0.8, R * g); m.rotation.y = t * 0.5; const mu = (m.material as T.ShaderMaterial).uniforms; mu.col.value.copy(col); mu.op.value = (0.85 + 0.15 * Math.sin(t * 5)) * fade; mu.time.value = t; }
             ringAt(cx, cy, R, col, 0.9 * fade); ringAt(cx, cy, R * (0.25 + 0.75 * frac(t * 0.7)), col, 0.35 * fade * (1 - frac(t * 0.7)));
             burst(cx, cy, 0.4, seed, age, 0.6, 26, R * 1.6, col, 7);
           } else if (shape === "quake") {
@@ -645,7 +772,13 @@ export default function View3D(p: View3DProps) {
         }
         if (shake > 0.01) { shakeOff.set((rnd(now) - 0.5) * shake, (rnd(now + 1) - 0.5) * shake * 0.6, (rnd(now + 2) - 0.5) * shake); shake *= Math.exp(-real * 9); dirty = 2; } else shakeOff.set(0, 0, 0);
         shadows.count = sn; shadows.instanceMatrix.needsUpdate = true; bars.count = bn; bars.instanceMatrix.needsUpdate = true; if (bars.instanceColor) bars.instanceColor.needsUpdate = true;
-        camera.position.add(shakeOff); renderer.render(scene, camera); camera.position.sub(shakeOff);
+        // the sun and its shadow box follow the camera; the box grows as the camera pulls back
+        if (sun.castShadow) { sun.target.position.copy(controls.target); sun.position.copy(controls.target).addScaledVector(SUN_DIR, 80);
+          const half = clamp(camera.position.distanceTo(controls.target) * 0.8, 14, 60), scam = sun.shadow.camera;
+          if (scam.right !== half) { scam.left = -half; scam.right = half; scam.top = half; scam.bottom = -half; scam.updateProjectionMatrix(); } }
+        camera.position.add(shakeOff); if (composer) composer.render(); else renderer.render(scene, camera); camera.position.sub(shakeOff);
+        // frames drawn back to back that take over ~30 ms: give up the glow first, then the real shadows
+        if (!forced && (composer || hq)) { if (now - lastDrawn < 100) { slowSum += now - lastDrawn; slowN++; if (slowN >= 90) { if (slowSum / slowN > 30) stepDown(); slowSum = 0; slowN = 0; } } lastDrawn = now; }
       };
       frame();
       undo.push(() => ro.disconnect());

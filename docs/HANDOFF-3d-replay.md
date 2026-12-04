@@ -15,6 +15,7 @@ be watched like a match: HUD, auto camera, animated models, spell and attack eff
 | Scene | `web/src/components/View3D.tsx` | three.js scene: terrain from the map picture on real ground heights, water, trees that fall and regrow, models, shots, sparks, cast icons, gold and damage numbers, camera. Draws only what the engine reports and skips frames when nothing changes. |
 | Hero lock | `View3D.tsx` (`lock`), button in `Hud3D.tsx` | Camera stays on one hero; dragging does not break it. Tap a portrait to switch hero. With no hero picked it takes the one the director is watching. While the hero is dead it watches the action until the respawn. Unpicking the hero, the minimap or Auto ends it. |
 | Signature spells | `web/src/lib/signature.ts`, drawn in `View3D.tsx` | About 90 well-known spells get an effect at their real radius and duration: standing domes (Chronosphere, Black Hole), shockwaves (Ravage, Echo Slam), channelled storms (Freezing Field, Epicenter), beams (Laguna Blade, Finger), Thundergod's Wrath on every enemy. Add a spell by adding one line to the table. Radii and durations were written from memory of the game, not read from game files: check any that look wrong. |
+| Look and feel | `View3D.tsx` | Closer camera (about 3500 x 2000 of the map on screen), lit ground with tree shade baked into a canvas, sun shadows that follow the camera, a rim light on models, round broadleaf trees (Radiant) and red-brown autumn trees (Dire, side read from the map picture), glowing ring/beam/dome textures, bloom and a vignette. Desktops get shadows and bloom; phones do not; a desktop under ~35 fps drops bloom, then shadows. `?gfx=high` / `?gfx=low` force a tier, `?debug3d` puts the scene on `window.__v3d`. Animation time is replay time, so 2x/4x replays keep legs in step. |
 | Atmosphere | `View3D.tsx` | Level-up flash with a chime, fireflies on the Radiant half and embers on the Dire half, day and night changing over ten seconds with the lights turning blue. |
 | HUD | `web/src/components/Hud3D.tsx` | Top bar (teams, score, clock, net worth lead, respawn timers), kill feed, banners, selected hero panel, minimap, play controls. Styles are at the end of `web/src/app/globals.css`. |
 | Sound | `web/src/lib/sfx.ts` | Effects synthesised in the browser. No game audio is used. |
@@ -49,7 +50,7 @@ Built end to end in a scratch directory: 126 of 127 heroes and 67 units (6 lane 
 
 - Clips per hero: `idle` 126, `run` / `attack` / `die` 125, `cast1` 103, `cast2` 86, `cast3` 73, `cast4` 97,
   `cast5` 51, `cast6` 23. Where a slot has no clip the viewer falls back to `cast`, then to the first numbered one.
-- **Largo** is not in the dataset. **Phoenix** has only `idle` in the dataset, so it glides without moving its wings.
+- **Largo** is filed as `bard` (`bard_frog_base`); mapped in `fetch_models.py`. **Phoenix** has only `idle` in the dataset, so it glides without moving its wings.
 - Gyrocopter, Razor and Undying name their spell animations their own way; `pickClips` in `build-heroes.mjs` has a
   fallback for that, so they have one `cast` each.
 - Two bugs that would have failed the GitHub job were fixed here: the report file was named after every hero (too
@@ -103,7 +104,7 @@ what a tower shoots at (nearest enemy), exact timing of anything between samples
 4. **Spell effects** outside the signature table are still generic (a shot, a ring, a pillar and sparks coloured by the
    ability's name). The signature effects are built from rings, domes, pillars and sparks; none uses the game's own
    particle art.
-5. **Largo** (the newest hero) is not in the model dataset yet; it keeps the stand-in marker until the dataset adds it.
+5. **Largo** is in the dataset as `models/heroes/bard/bard_frog_base` (plus lute and clothes as separate parts); `fetch_models.py` now maps it. Run the models job with `largo` once this is on `main` to publish it.
 6. **Destroyed buildings** leave plain flat rubble. **Lane waves** clump at the default zoom. **Map edge:** pale slabs
    on the border cliffs. These came from an outside review and were not fixed.
 7. **Tree cuts:** about a quarter of cut trees are not matched to a tree on the map (the id mapping `id − 180` covers

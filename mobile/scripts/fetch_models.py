@@ -9,7 +9,11 @@ ALIAS = {"riki": "rikimaru", "witch_doctor": "witchdoctor", "gyrocopter": "gyro"
          "nevermore": "shadow_fiend", "skeleton_king": "wraith_king", "zuus": "zeus", "doom_bringer": "doom",
          "vengefulspirit": "vengeful", "drow_ranger": "drow", "templar_assassin": "lanaya", "night_stalker": "nightstalker",
          "nyx_assassin": "nerubian_assassin", "tusk": "tuskarr", "bloodseeker": "blood_seeker", "treant": "treant_protector",
-         "winter_wyvern": "winterwyvern", "tiny": "tiny_01", "naga_siren": "siren"}
+         "winter_wyvern": "winterwyvern", "tiny": "tiny_01", "naga_siren": "siren", "largo": "bard"}
+# base models whose file name follows none of the usual patterns (Largo is filed as "bard" with a "bard_frog_" prefix)
+BASE = {"largo": "bard_frog_base"}
+# default item parts bigger than the usual size cap that the hero would look naked without
+EXTRA = {"largo": ["bard_frog_lowerbody", "bard_frog_sandal", "bard_frog_upperbody", "bard_frog_weapon"]}
 SKIP = re.compile(r"arcana|persona|_fx|fx_|deathsim|ward|_lod|lod_|_old|_alt|statue|debris|pedestal|refit|effigy|immortal|loadout|_ice|summon|illusion|spirit_bear|/mesh/")
 files = json.load(urllib.request.urlopen(f"{HF}/files.json", timeout=60))["files"]
 out = sys.argv[1]
@@ -19,11 +23,12 @@ for short in sys.argv[2:]:
     folder = ALIAS.get(short, short)
     pre = f"models/heroes/{folder}/"
     glbs = {p[len(pre):-4]: s for p, s in files if p.startswith(pre) and p.endswith(".glb") and "/" not in p[len(pre):]}
-    base = next((b for b in (folder, short, folder + "_base", short + "_base", folder + "_v2") if b in glbs), None)
+    base = next((b for b in (BASE.get(short, ""), folder, short, folder + "_base", short + "_base", folder + "_v2") if b in glbs), None)
     if not base:
         print(f"{short}: no model folder found (tried {folder}); viewer will use a placeholder"); continue
     # default item parts are small separate meshes; skip big ones (summons, alternate bodies, previews)
     keep = [base] + sorted(n for n, s in glbs.items() if n != base and s < 900_000 and not SKIP.search(n) and "previs" not in n)
+    keep += [n for n in EXTRA.get(short, []) if n in glbs and n not in keep]
     os.makedirs(os.path.join(out, short), exist_ok=True)
     for n in keep:
         f = os.path.join(out, short, n + ".glb")

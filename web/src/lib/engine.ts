@@ -26,7 +26,7 @@ export interface HeroNow {
   deadFor: number;                               // seconds since it died (0 while alive)
   jumped: boolean;                               // it blinked or teleported within the last half second
 }
-export interface CreepNow { id: number; x: number; y: number; yaw: number; kind: number; big: boolean; ranged: boolean; team: number; utype: number; hp: number; act: Act; dying: number; targetX: number; targetY: number }
+export interface CreepNow { id: number; x: number; y: number; yaw: number; speed: number; kind: number; big: boolean; ranged: boolean; team: number; utype: number; hp: number; act: Act; dying: number; targetX: number; targetY: number }
 // A creep kill credited to a hero: the last hit (or deny) the game counted, matched to the creep that died beside it.
 export interface LastHit { t: number; slot: number; x: number; y: number; deny: boolean; gold: number }
 
@@ -177,8 +177,9 @@ export class ReplayEngine {
         const end = C.start[id] + C.len[id] - 1, at0 = Math.min(si, end), o = C.off[id] + at0 - C.start[id];
         let x = C.x[o], y = C.y[o], dx = 0, dy = 0;
         if (!dying && si < end) { dx = C.x[o + 1] - x; dy = C.y[o + 1] - y; x += dx * cu; y += dy * cu; } else if (at0 > C.start[id]) { dx = x - C.x[o - 1]; dy = y - C.y[o - 1]; }
-        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, kind: 0, big: false, ranged: false, team: 0, utype: 0, hp: 0, act: Act.Idle, dying: 0, targetX: 0, targetY: 0 }); k++;
-        const moving = Math.hypot(dx, dy) > 40;
+        const c = this.creeps[k] || (this.creeps[k] = { id: 0, x: 0, y: 0, yaw: 0, speed: 0, kind: 0, big: false, ranged: false, team: 0, utype: 0, hp: 0, act: Act.Idle, dying: 0, targetX: 0, targetY: 0 }); k++;
+        const moving = Math.hypot(dx, dy) > 40, span = si + 1 < C.t.length ? C.t[si + 1] - C.t[si] || 1 : 1;
+        c.speed = moving && !dying ? Math.hypot(dx, dy) / span : 0;   // world units per second, to pace the walk
         c.id = id; c.x = x; c.y = y; c.kind = C.kind[id]; c.big = !!C.big[id]; c.ranged = !!C.ranged[id]; c.team = C.team[id]; c.utype = C.utype[id]; c.hp = dying ? 0 : C.hp[o] / 100; c.dying = dying; c.targetX = x; c.targetY = y;
         if ((moving || Number.isNaN(this.cyaw[id])) && (dx || dy)) this.cyaw[id] = Math.atan2(dy, dx);   // a creep keeps facing the way it last walked
         c.yaw = Number.isNaN(this.cyaw[id]) ? (c.kind === CreepKind.Dire ? -Math.PI * 0.75 : Math.PI / 4) : this.cyaw[id];
