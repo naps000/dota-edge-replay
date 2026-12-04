@@ -1,0 +1,192 @@
+FOUND_NEUTRAL 6:56.833 tick=19834 player_slot_id=4 hero=npc_dota_hero_witch_doctor item_id=840 item="pogo_stick" enhancement_id=1577 tier=0 tier_item_count=0 enhancement="enhancement_quickened" enh_level=1 trinket_level=1
+SLOT 6:56.833 tick=19834 hero=npc_dota_hero_witch_doctor slot=neutral swapped "item_grisgris" -> "item_pogo_stick"  old item now in slot 3
+== fields of item entity item_pogo_stick (CDOTA_Item_PogoStick):
+  CBodyComponent.m_hierarchyAttachName = 0
+  CBodyComponent.m_name = 0
+  m_MoveCollide = 0
+  m_MoveType = 0
+  m_bActivated = true
+  m_bAlertable = false
+  m_bAltCastState = false
+  m_bAnimatedEveryTick = true
+  m_bAutoCastState = false
+  m_bCanBeConsumed = false
+  m_bCanBeUsedOutOfInventory = false
+  m_bCastOnPickup = false
+  m_bCombinable = true
+  m_bCombineLocked = false
+  m_bCreepHeroPickup = false
+  m_bDisassemblable = false
+  m_bDisplayOwnership = false
+  m_bDroppable = false
+  m_bForceUnsellable = false
+  m_bFrozenCooldown = false
+  m_bGloballyCombinable = false
+  m_bGrantedByFacet = false
+  m_bGravityDisabled = false
+  m_bHidden = false
+  m_bInAbilityPhase = false
+  m_bInIndefiniteCooldown = false
+  m_bInitiallySellable = false
+  m_bIsNeutralActiveDrop = true
+  m_bIsNeutralPassiveDrop = false
+  m_bIsUpgradeable = false
+  m_bItemEnabled = false
+  m_bKillable = false
+  m_bMarkForSell = false
+  m_bNeverDisassemble = false
+  m_bOnlyPlayerHeroPickup = false
+  m_bPermanent = true
+  m_bPurchasable = false
+  m_bPurchasedWhileDead = false
+  m_bRecipe = false
+  m_bRecipeConsumesCharges = false
+  m_bRefCountsModifiers = false
+  m_bReflection = false
+  m_bReplicated = false
+  m_bRequiresCharges = false
+  m_bSellable = false
+  m_bShowDroppedItemTooltip = true
+  m_bShowOnMinimap = false
+  m_bStackable = false
+  m_bStealable = true
+  m_bStolen = false
+  m_bToggleState = false
+  m_bTransferred = false
+  m_bUpgradeRecommended = false
+  m_bUpgradedWithTome = false
+  m_fAbilityChargeRestoreTimeRemaining = -1e+06
+  m_fCooldown = 0
+  m_fEffects = 16
+  m_flAbilityMuteDuration = 0
+  m_flAnimTime = <nil>
+  m_flAssembledTime = 692.4667
+  m_flCastStartTime = 0
+  m_flChannelStartTime = 0
+  m_flCooldownLength = 0
+  m_flElasticity = 1
+  m_flEnableTime = 0
+  m_flGravityScale = 1
+  m_flMinimapIconSize = 0
+  m_flNavIgnoreUntilTime = 0
+  m_flOverrideCastPoint = -1
+  m_flPurchaseTime = 692.4667
+  m_flReclaimTime = 0
+  m_flTotalExtendedChannelTime = 0
+  m_hEffectEntity = 16777215
+  m_hHiddenAbilityForDisplay = 16777215
+  m_iCurrentCharges = 0
+  m_iDirtyButtons = 1
+  m_iInitialCharges = 0
+  m_iLevel = 1
+  m_iManaCost = 0
+  m_iPlayerOwnerID = 8
+  m_iSecondaryCharges = 0
+  m_iSharability = 2
+  m_iStackableMax = 0
+  m_iTeamNum = 2
+  m_iValuelessCharges = 0
+  m_nAbilityBarType = 0
+  m_nAbilityCurrentCharges = 0
+  m_nBloodType = 1
+  m_nHeroFacetKey = 0
+  m_nImbuedAbility = 1
+  m_nLevelsBetweenUpgradesOverride = -1
+  m_nMaxLevelOverride = 1
+  m_nNeutralDropTeam = 2
+  m_nPlatformType = 0
+  m_nPurchasedPrice = 0
+  m_nRequiredLevelOverride = 6
+  m_nSubclassID = <nil>
+  m_nUpgradeGoal = 0
+  m_nUpgradeProgress = 0
+  m_pEntity.m_nameStringTableIndex = 567
+  m_pReflectionSourceAbility = 16777215
+  m_takedamage = 0
+  m_ubInterpolationFrame = 0
+SLOT 6:56.833 tick=19834 hero=npc_dota_hero_witch_doctor slot=enchantment gained "" -> "item_enhancement_quickened"  
+FOUND_NEUTRAL 7:55.567 tick=21596 player_slot_id=6 hero=npc_dota_hero_venomancer item_id=1638 item="dormant_curio" enhancement_id=1584 tier=0 tier_item_count=0 enhancement="enhancement_alert" enh_level=1 trinket_level=1
+SLOT 7:55.567 tick=21596 hero=npc_dota_hero_venomancer slot=neutral gained "" -> "item_dormant_curio"  
+SLOT 7:55.567 tick=21596 hero=npc_dota_hero_venomancer slot=enchantment gained "" -> "item_enhancement_alert"  
+FOUND_NEUTRAL 9:26.967 tick=24338 player_slot_id=0 hero=npc_dota_hero_crystal_maiden item_id=565 item="chipped_vest" enhancement_id=1865 tier=0 tier_item_count=0 enhancement="enhancement_vital" enh_level=1 trinket_level=1
+SLOT 9:26.967 tick=24338 hero=npc_dota_hero_crystal_maiden slot=neutral gained "" -> "item_chipped_vest"  
+SLOT 9:26.967 tick=24338 hero=npc_dota_hero_crystal_maiden slot=enchantment gained "" -> "item_enhancement_vital"  
+FOUND_NEUTRAL 9:40.633 tick=24748 player_slot_id=1 hero=npc_dota_hero_dragon_knight item_id=565 item="chipped_vest" enhancement_id=1586 tier=0 tier_item_count=0 enhancement="enhancement_tough" enh_level=1 trinket_level=1
+SLOT 9:40.633 tick=24748 hero=npc_dota_hero_dragon_knight slot=neutral gained "" -> "item_chipped_vest"  
+SLOT 9:40.633 tick=24748 hero=npc_dota_hero_dragon_knight slot=enchantment gained "" -> "item_enhancement_tough"  
+FOUND_NEUTRAL 9:54.767 tick=25172 player_slot_id=5 hero=npc_dota_hero_gyrocopter item_id=577 item="possessed_mask" enhancement_id=1577 tier=0 tier_item_count=0 enhancement="enhancement_quickened" enh_level=1 trinket_level=1
+SLOT 9:54.767 tick=25172 hero=npc_dota_hero_gyrocopter slot=neutral gained "" -> "item_possessed_mask"  
+SLOT 9:54.767 tick=25172 hero=npc_dota_hero_gyrocopter slot=enchantment gained "" -> "item_enhancement_quickened"  
+FOUND_NEUTRAL 10:01.767 tick=25382 player_slot_id=3 hero=npc_dota_hero_riki item_id=1861 item="stonefeather_satchel" enhancement_id=1577 tier=0 tier_item_count=0 enhancement="enhancement_quickened" enh_level=1 trinket_level=1
+SLOT 10:01.767 tick=25382 hero=npc_dota_hero_riki slot=neutral gained "" -> "item_stonefeather_satchel"  
+SLOT 10:01.767 tick=25382 hero=npc_dota_hero_riki slot=enchantment gained "" -> "item_enhancement_quickened"  
+FOUND_NEUTRAL 10:27.300 tick=26148 player_slot_id=9 hero=npc_dota_hero_sand_king item_id=565 item="chipped_vest" enhancement_id=1583 tier=0 tier_item_count=0 enhancement="enhancement_mystical" enh_level=1 trinket_level=1
+SLOT 10:27.300 tick=26148 hero=npc_dota_hero_sand_king slot=neutral gained "" -> "item_chipped_vest"  
+SLOT 10:27.300 tick=26148 hero=npc_dota_hero_sand_king slot=enchantment gained "" -> "item_enhancement_mystical"  
+FOUND_NEUTRAL 10:36.033 tick=26410 player_slot_id=2 hero=npc_dota_hero_enigma item_id=840 item="pogo_stick" enhancement_id=1584 tier=0 tier_item_count=0 enhancement="enhancement_alert" enh_level=1 trinket_level=1
+SLOT 10:36.033 tick=26410 hero=npc_dota_hero_enigma slot=neutral gained "" -> "item_pogo_stick"  
+SLOT 10:36.033 tick=26410 hero=npc_dota_hero_enigma slot=enchantment gained "" -> "item_enhancement_alert"  
+FOUND_NEUTRAL 10:37.033 tick=26440 player_slot_id=7 hero=npc_dota_hero_invoker item_id=1638 item="dormant_curio" enhancement_id=1583 tier=0 tier_item_count=0 enhancement="enhancement_mystical" enh_level=1 trinket_level=1
+SLOT 10:37.033 tick=26440 hero=npc_dota_hero_invoker slot=neutral gained "" -> "item_dormant_curio"  
+SLOT 10:37.033 tick=26440 hero=npc_dota_hero_invoker slot=enchantment gained "" -> "item_enhancement_mystical"  
+FOUND_NEUTRAL 11:04.500 tick=27264 player_slot_id=8 hero=npc_dota_hero_lion item_id=840 item="pogo_stick" enhancement_id=1577 tier=0 tier_item_count=0 enhancement="enhancement_quickened" enh_level=1 trinket_level=1
+SLOT 11:04.500 tick=27264 hero=npc_dota_hero_lion slot=neutral gained "" -> "item_pogo_stick"  
+SLOT 11:04.500 tick=27264 hero=npc_dota_hero_lion slot=enchantment gained "" -> "item_enhancement_quickened"  
+FOUND_NEUTRAL 16:22.967 tick=36818 player_slot_id=5 hero=npc_dota_hero_gyrocopter item_id=1599 item="mana_draught" enhancement_id=1874 tier=1 tier_item_count=0 enhancement="enhancement_nimble" enh_level=1 trinket_level=1
+SLOT 16:22.967 tick=36818 hero=npc_dota_hero_gyrocopter slot=neutral swapped "" -> "item_mana_draught"  old item now: not in this hero's slots
+SLOT 16:22.967 tick=36818 hero=npc_dota_hero_gyrocopter slot=enchantment swapped "" -> "item_enhancement_nimble"  old item now: not in this hero's slots
+FOUND_NEUTRAL 16:31.833 tick=37084 player_slot_id=0 hero=npc_dota_hero_crystal_maiden item_id=1873 item="partisans_brand" enhancement_id=1586 tier=1 tier_item_count=0 enhancement="enhancement_tough" enh_level=2 trinket_level=1
+SLOT 16:31.833 tick=37084 hero=npc_dota_hero_crystal_maiden slot=neutral swapped "" -> "item_partisans_brand"  old item now: not in this hero's slots
+SLOT 16:31.833 tick=37084 hero=npc_dota_hero_crystal_maiden slot=enchantment swapped "" -> "item_enhancement_tough"  old item now: not in this hero's slots
+FOUND_NEUTRAL 16:57.500 tick=37854 player_slot_id=6 hero=npc_dota_hero_venomancer item_id=1638 item="dormant_curio" enhancement_id=1584 tier=1 tier_item_count=0 enhancement="enhancement_alert" enh_level=2 trinket_level=1
+SLOT 16:57.500 tick=37854 hero=npc_dota_hero_venomancer slot=enchantment swapped "" -> "item_enhancement_alert"  old item now: not in this hero's slots
+FOUND_NEUTRAL 16:58.700 tick=37890 player_slot_id=9 hero=npc_dota_hero_sand_king item_id=950 item="defiant_shell" enhancement_id=1583 tier=1 tier_item_count=0 enhancement="enhancement_mystical" enh_level=2 trinket_level=1
+SLOT 16:58.700 tick=37890 hero=npc_dota_hero_sand_king slot=neutral swapped "" -> "item_defiant_shell"  old item now: not in this hero's slots
+SLOT 16:58.700 tick=37890 hero=npc_dota_hero_sand_king slot=enchantment swapped "" -> "item_enhancement_mystical"  old item now: not in this hero's slots
+FOUND_NEUTRAL 17:40.767 tick=39152 player_slot_id=7 hero=npc_dota_hero_invoker item_id=1638 item="dormant_curio" enhancement_id=1583 tier=1 tier_item_count=0 enhancement="enhancement_mystical" enh_level=2 trinket_level=1
+SLOT 17:40.767 tick=39152 hero=npc_dota_hero_invoker slot=enchantment swapped "" -> "item_enhancement_mystical"  old item now: not in this hero's slots
+FOUND_NEUTRAL 17:46.100 tick=39312 player_slot_id=2 hero=npc_dota_hero_enigma item_id=1916 item="brick" enhancement_id=1584 tier=1 tier_item_count=0 enhancement="enhancement_alert" enh_level=2 trinket_level=1
+SLOT 17:46.100 tick=39312 hero=npc_dota_hero_enigma slot=neutral swapped "" -> "item_brick"  old item now: not in this hero's slots
+SLOT 17:46.100 tick=39312 hero=npc_dota_hero_enigma slot=enchantment swapped "" -> "item_enhancement_alert"  old item now: not in this hero's slots
+FOUND_NEUTRAL 17:52.100 tick=39492 player_slot_id=8 hero=npc_dota_hero_lion item_id=840 item="pogo_stick" enhancement_id=1577 tier=1 tier_item_count=0 enhancement="enhancement_quickened" enh_level=2 trinket_level=1
+SLOT 17:52.100 tick=39492 hero=npc_dota_hero_lion slot=enchantment swapped "" -> "item_enhancement_quickened"  old item now: not in this hero's slots
+FOUND_NEUTRAL 18:31.367 tick=40670 player_slot_id=3 hero=npc_dota_hero_riki item_id=334 item="imp_claw" enhancement_id=1584 tier=1 tier_item_count=0 enhancement="enhancement_alert" enh_level=2 trinket_level=1
+SLOT 18:31.367 tick=40670 hero=npc_dota_hero_riki slot=neutral swapped "" -> "item_imp_claw"  old item now: not in this hero's slots
+SLOT 18:31.367 tick=40670 hero=npc_dota_hero_riki slot=enchantment swapped "" -> "item_enhancement_alert"  old item now: not in this hero's slots
+FOUND_NEUTRAL 18:34.500 tick=40764 player_slot_id=1 hero=npc_dota_hero_dragon_knight item_id=950 item="defiant_shell" enhancement_id=1586 tier=1 tier_item_count=0 enhancement="enhancement_tough" enh_level=2 trinket_level=1
+SLOT 18:34.500 tick=40764 hero=npc_dota_hero_dragon_knight slot=neutral swapped "" -> "item_defiant_shell"  old item now: not in this hero's slots
+SLOT 18:34.500 tick=40764 hero=npc_dota_hero_dragon_knight slot=enchantment swapped "" -> "item_enhancement_tough"  old item now: not in this hero's slots
+FOUND_NEUTRAL 18:43.167 tick=41024 player_slot_id=4 hero=npc_dota_hero_witch_doctor item_id=840 item="pogo_stick" enhancement_id=1577 tier=1 tier_item_count=0 enhancement="enhancement_quickened" enh_level=2 trinket_level=1
+SLOT 18:43.167 tick=41024 hero=npc_dota_hero_witch_doctor slot=enchantment swapped "" -> "item_enhancement_quickened"  old item now: not in this hero's slots
+FOUND_NEUTRAL 31:07.900 tick=66756 player_slot_id=1 hero=npc_dota_hero_dragon_knight item_id=1882 item="vile_phial" enhancement_id=1586 tier=2 tier_item_count=0 enhancement="enhancement_tough" enh_level=3 trinket_level=1
+SLOT 31:07.900 tick=66756 hero=npc_dota_hero_dragon_knight slot=neutral swapped "" -> "item_vile_phial"  old item now: not in this hero's slots
+SLOT 31:07.900 tick=66756 hero=npc_dota_hero_dragon_knight slot=enchantment swapped "" -> "item_enhancement_tough"  old item now: not in this hero's slots
+FOUND_NEUTRAL 31:09.500 tick=66804 player_slot_id=3 hero=npc_dota_hero_riki item_id=911 item="revenants_brooch" enhancement_id=1584 tier=2 tier_item_count=0 enhancement="enhancement_alert" enh_level=3 trinket_level=1
+SLOT 31:09.500 tick=66804 hero=npc_dota_hero_riki slot=neutral swapped "" -> "item_revenants_brooch"  old item now: not in this hero's slots
+SLOT 31:09.500 tick=66804 hero=npc_dota_hero_riki slot=enchantment swapped "" -> "item_enhancement_alert"  old item now: not in this hero's slots
+FOUND_NEUTRAL 32:48.367 tick=69770 player_slot_id=5 hero=npc_dota_hero_gyrocopter item_id=911 item="revenants_brooch" enhancement_id=1584 tier=2 tier_item_count=0 enhancement="enhancement_alert" enh_level=3 trinket_level=1
+SLOT 32:48.367 tick=69770 hero=npc_dota_hero_gyrocopter slot=neutral swapped "" -> "item_revenants_brooch"  old item now: not in this hero's slots
+SLOT 32:48.367 tick=69770 hero=npc_dota_hero_gyrocopter slot=enchantment swapped "" -> "item_enhancement_alert"  old item now: not in this hero's slots
+FOUND_NEUTRAL 33:05.033 tick=70270 player_slot_id=0 hero=npc_dota_hero_crystal_maiden item_id=676 item="ceremonial_robe" enhancement_id=1595 tier=2 tier_item_count=0 enhancement="enhancement_keen_eyed" enh_level=2 trinket_level=1
+SLOT 33:05.033 tick=70270 hero=npc_dota_hero_crystal_maiden slot=neutral swapped "" -> "item_ceremonial_robe"  old item now: not in this hero's slots
+SLOT 33:05.033 tick=70270 hero=npc_dota_hero_crystal_maiden slot=enchantment swapped "" -> "item_enhancement_keen_eyed"  old item now: not in this hero's slots
+FOUND_NEUTRAL 33:38.633 tick=71278 player_slot_id=2 hero=npc_dota_hero_enigma item_id=1863 item="harmonizer" enhancement_id=1577 tier=2 tier_item_count=0 enhancement="enhancement_quickened" enh_level=3 trinket_level=1
+SLOT 33:38.633 tick=71278 hero=npc_dota_hero_enigma slot=neutral swapped "" -> "item_harmonizer"  old item now: not in this hero's slots
+SLOT 33:38.633 tick=71278 hero=npc_dota_hero_enigma slot=enchantment swapped "" -> "item_enhancement_quickened"  old item now: not in this hero's slots
+FOUND_NEUTRAL 34:09.967 tick=72218 player_slot_id=4 hero=npc_dota_hero_witch_doctor item_id=840 item="pogo_stick" enhancement_id=1583 tier=2 tier_item_count=0 enhancement="enhancement_mystical" enh_level=3 trinket_level=1
+SLOT 34:09.967 tick=72218 hero=npc_dota_hero_witch_doctor slot=enchantment swapped "" -> "item_enhancement_mystical"  old item now: not in this hero's slots
+FOUND_NEUTRAL 34:20.633 tick=72538 player_slot_id=8 hero=npc_dota_hero_lion item_id=840 item="pogo_stick" enhancement_id=1595 tier=2 tier_item_count=0 enhancement="enhancement_keen_eyed" enh_level=2 trinket_level=1
+SLOT 34:20.633 tick=72538 hero=npc_dota_hero_lion slot=enchantment swapped "" -> "item_enhancement_keen_eyed"  old item now: not in this hero's slots
+FOUND_NEUTRAL 34:26.167 tick=72704 player_slot_id=9 hero=npc_dota_hero_sand_king item_id=911 item="revenants_brooch" enhancement_id=1583 tier=2 tier_item_count=0 enhancement="enhancement_mystical" enh_level=3 trinket_level=1
+SLOT 34:26.167 tick=72704 hero=npc_dota_hero_sand_king slot=neutral swapped "" -> "item_revenants_brooch"  old item now: not in this hero's slots
+SLOT 34:26.167 tick=72704 hero=npc_dota_hero_sand_king slot=enchantment swapped "" -> "item_enhancement_mystical"  old item now: not in this hero's slots
+FOUND_NEUTRAL 34:40.900 tick=73146 player_slot_id=6 hero=npc_dota_hero_venomancer item_id=1862 item="enchanters_bauble" enhancement_id=1593 tier=2 tier_item_count=0 enhancement="enhancement_greedy" enh_level=1 trinket_level=2
+SLOT 34:40.900 tick=73146 hero=npc_dota_hero_venomancer slot=neutral swapped "" -> "item_enchanters_bauble"  old item now: not in this hero's slots
+SLOT 34:40.900 tick=73146 hero=npc_dota_hero_venomancer slot=enchantment swapped "" -> "item_enhancement_greedy"  old item now: not in this hero's slots
+FOUND_NEUTRAL 35:12.833 tick=74104 player_slot_id=7 hero=npc_dota_hero_invoker item_id=1862 item="enchanters_bauble" enhancement_id=1583 tier=2 tier_item_count=0 enhancement="enhancement_mystical" enh_level=3 trinket_level=2
+SLOT 35:12.833 tick=74104 hero=npc_dota_hero_invoker slot=neutral swapped "" -> "item_enchanters_bauble"  old item now: not in this hero's slots
+SLOT 35:12.833 tick=74104 hero=npc_dota_hero_invoker slot=enchantment swapped "" -> "item_enhancement_mystical"  old item now: not in this hero's slots
+FOUND_NEUTRAL 51:17.933 tick=104450 player_slot_id=5 hero=npc_dota_hero_gyrocopter item_id=678 item="giants_ring" enhancement_id=1596 tier=3 tier_item_count=0 enhancement="enhancement_evolved" enh_level=1 trinket_level=1
+SLOT 51:17.933 tick=104450 hero=npc_dota_hero_gyrocopter slot=neutral swapped "" -> "item_giants_ring"  old item now: not in this hero's slots
+SLOT 51:17.933 tick=104450 hero=npc_dota_hero_gyrocopter slot=enchantment swapped "" -> "item_enhancement_evolved"  old item now: not in this hero's slots
+== slot changes: map[enchantment gained:10 enchantment swapped:21 neutral gained:9 neutral swapped:16]

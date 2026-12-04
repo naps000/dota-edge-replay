@@ -181,6 +181,9 @@ func main() {
 	facing := flag.Bool("facing", false, "also store each hero's facing (yaw, whole degrees) per sample")
 	motionF := flag.Bool("motion", false, "add the \"motion\" block: real attacks, damage, deaths and casts with exact game time (motion.go)")
 	motionStatsF := flag.String("motion-stats", "", "with -motion, also write match rates and counts as JSON to this file")
+	motionNearF := flag.Float64("motion-near", 0, "with -motion: drop attacks between two non-hero units with no hero within this many units (0 keeps all)")
+	motionTuneF := flag.String("motion-tune", "", "with -motion (development): heroGrid,creepGrid,heroTol,creepTol,yawTol,creepYawTol,creepQ")
+	motionFullDmgF := flag.Bool("motion-full-damage", false, "with -motion: keep plain attack hits as full damage rows (step-2 layout)")
 	flag.Parse()
 	heroEvery := uint32(*heroEveryF)
 	f, err := os.Open(*in)
@@ -283,6 +286,10 @@ func main() {
 	var mo *motion
 	if *motionF {
 		mo = newMotion(p, rawTime, unitName, entName)
+		mo.nearR, mo.fullDamage = *motionNearF, *motionFullDmgF
+		if *motionTuneF != "" {
+			setTune(*motionTuneF)
+		}
 	}
 	slotOf := func(name string) int {
 		if h, ok := heroByName[name]; ok {

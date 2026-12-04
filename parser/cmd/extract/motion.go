@@ -60,6 +60,14 @@ type life struct {
 	dmgTimes []float64 // every distinct m_flLastDamageTime: the exact server time this unit took damage
 	hp       float64
 	hpDrops  []float64 // raw clock of every snapshot where health went down (15 per second at best)
+	yaw      float64
+	alive    bool
+	pk       int      // path kind: 0 not sampled, 1 hero, 2 creep / neutral / courier / boss
+	samp     []sample // grid samples (10 Hz heroes, 5 Hz others)
+	ref      []sample // every networked change (15 Hz), for the reconstruction-error check; heroes + 1/8 of the rest
+	pid      int32
+	slotH    [2]uint64 // last neutral / enchantment slot handles
+	slotSeen bool
 }
 
 type cand struct {
@@ -144,12 +152,23 @@ type motion struct {
 	trackOf  map[int]*life // creep track index -> life
 	abOwner  map[int32]*life
 	bloodPos map[uint32][]cand
+
+	lastTick           uint32
+	lastRaw            float64
+	heroNext, creepNxt uint32
+	itemName           map[uint64]string
+	neutral            []*mNeutral
+	found              []*mFound
+	nearR              float64 // drop non-hero vs non-hero attacks with no hero within this range (0 = keep all)
+	pl                 []*life // sampled units still alive
+	fullDamage         bool    // emit linked damage rows in full (the step-2 layout) instead of the short hits table
 }
 
 func newMotion(p *manta.Parser, rawTime func() float64, unit, ent func(e *manta.Entity) string) *motion {
 	m := &motion{p: p, rawTime: rawTime, unit: unit, ent: ent, cur: map[int32]*life{}, byName: map[string][]*life{},
-		animEnd: map[*life][]uint32{}, blood: map[uint32][]*life{}, bloodPos: map[uint32][]cand{}, orders: map[int32][]*mOrder{}, inPhase: map[int32]bool{}, trackOf: map[int]*life{}, abOwner: map[int32]*life{}}
+		animEnd: map[*life][]uint32{}, blood: map[uint32][]*life{}, bloodPos: map[uint32][]cand{}, orders: map[int32][]*mOrder{}, inPhase: map[int32]bool{}, trackOf: map[int]*life{}, abOwner: map[int32]*life{}, itemName: map[uint64]string{}}
 	m.register()
+	m.registerNeutral()
 	return m
 }
 
@@ -180,6 +199,7 @@ func (m *motion) byHandle(h uint32) *life {
 
 // onEntity keeps one life per unit entity: name, team, position, when it died.
 func (m *motion) onEntity(e *manta.Entity, op manta.EntityOp) {
+	m.clock()
 	cn := e.GetClassName()
 	idx := e.GetIndex()
 	if strings.HasPrefix(cn, "CDOTA_Ability_") || strings.HasPrefix(cn, "CDOTA_Item") || strings.HasPrefix(cn, "CDOTABaseAbility") {
@@ -241,6 +261,11 @@ func (m *motion) onEntity(e *manta.Entity, op manta.EntityOp) {
 		l.hp = hp
 	}
 	alive := num(e, "m_lifeState") == 0
+	l.alive = alive && !op.Flag(manta.EntityOpDeleted)
+	if a, ok := e.Get("CBodyComponent.m_angRotation").([]float32); ok && len(a) > 1 {
+		l.yaw = float64(a[1])
+	}
+	m.onPathUnit(e, l)
 	if strings.HasPrefix(cn, "CDOTA_Unit_Hero_") {
 		// heroes respawn on the same entity: their deaths come from the combat log, the life never ends
 	} else if l.died == 0 && (!alive || op.Flag(manta.EntityOpDeleted)) {
@@ -268,7 +293,8 @@ func (m *motion) ownerOf(abIdx int32, item bool) *life {
 			key, n = "m_hItems.%04d", 19
 		}
 		for i := 0; i < n; i++ {
-			h, ok := e.Get(fmt.Sprintf(key, i)).(uint32)
+			hv := num(e, fmt.Sprintf(key, i))
+			h, ok := uint32(handleOf(e, fmt.Sprintf(key, i))), !math.IsNaN(hv)
 			if !ok {
 				if i > 0 && !item {
 					break
@@ -428,16 +454,18 @@ func (m *motion) onLog(msg *dota.CMsgDOTACombatLogEntry, clName func(uint32) str
 // ---------- resolution and output ----------
 
 type motionStats struct {
-	Attacks, AttacksAnim, AttacksGesture, AttacksProjOnly                    int
-	AttacksLanded, AttacksLandedNoLog, AttacksCancelled, AttacksNoHit        int
-	AutoHits, AutoHitsLinked                                                 int
-	Damage, DamageDstExact, DamageDstNearest                                 int
-	Deaths, CreepDeaths, LastHits, Denies, LHTied                            int
-	TieMethods, LHTieMethods                                                 map[string]int
-	MultiKiller, MultiKillerResolved                                         int
-	PhaseStarts, PhaseNoOwner                                                int
-	Casts, CastsWithPhase, CastsInstant, CastsCancelled, CastsSlot, CastsAim int
-	LHScoreboard, DNScoreboard                                               int
+	Attacks, AttacksAnim, AttacksGesture, AttacksProjOnly                        int
+	AttacksLanded, AttacksLandedNoLog, AttacksCancelled, AttacksNoHit            int
+	AutoHits, AutoHitsLinked                                                     int
+	Damage, DamageDstExact, DamageDstNearest                                     int
+	Deaths, CreepDeaths, LastHits, Denies, LHTied                                int
+	TieMethods, LHTieMethods                                                     map[string]int
+	MultiKiller, MultiKillerResolved                                             int
+	PhaseStarts, PhaseNoOwner                                                    int
+	Casts, CastsWithPhase, CastsInstant, CastsCancelled, CastsSlot, CastsAim     int
+	LHScoreboard, DNScoreboard                                                   int
+	AttacksFar, DamageHits, NeutralEvents, NeutralFound, FoundMsgs, FoundMatched int
+	Paths                                                                        map[string]float64
 }
 
 func near2(c []cand, x, y float64, skip map[*life]bool) *life {
@@ -751,10 +779,40 @@ func (m *motion) build(gt func(raw float64) int32, gtLog func(ts float64) int32,
 	}
 	sort.SliceStable(atks, func(i, j int) bool { return atks[i].start < atks[j].start })
 	atkIdx := map[*attack]int{}
-	A := map[string][]int32{"t": {}, "unit": {}, "target": {}, "hit": {}, "land": {}, "ranged": {}, "speed": {}, "flags": {}}
+	A := map[string][]int32{"t": {}, "unit": {}, "target": {}, "hit": {}, "land": {}, "speed": {}, "flags": {}}
+	heroLives := []*life{}
+	for _, l := range m.lives {
+		if l.pk == 1 {
+			heroLives = append(heroLives, l)
+		}
+	}
+	far := func(a *attack) bool {
+		if m.nearR <= 0 || a.l == nil || a.tgt == nil {
+			return false
+		}
+		for _, u := range []*life{a.l, a.tgt} {
+			if k := kindOf(u, heroSlot); k == kHero || k == kIllusion {
+				return false
+			}
+		}
+		x, y, ok := posAt(a.l, a.start, 12)
+		if !ok {
+			return false
+		}
+		for _, h := range heroLives {
+			if hx, hy, ok := posAt(h, a.start, 12); ok && math.Hypot(hx-x, hy-y) <= m.nearR {
+				return false
+			}
+		}
+		return true
+	}
 	for _, a := range atks {
 		t0 := gt(a.startRaw)
 		if !inGame(t0) {
+			continue
+		}
+		if far(a) {
+			st.AttacksFar++
 			continue
 		}
 		atkIdx[a] = len(A["t"])
@@ -801,9 +859,64 @@ func (m *motion) build(gt func(raw float64) int32, gtLog func(ts float64) int32,
 		A["target"] = append(A["target"], ref(a.tgt))
 		A["hit"] = append(A["hit"], hit)
 		A["land"] = append(A["land"], land)
-		A["ranged"] = append(A["ranged"], rg)
 		A["speed"] = append(A["speed"], a.speed)
-		A["flags"] = append(A["flags"], a.flags)
+		A["flags"] = append(A["flags"], a.flags|rg*4)
+	}
+	// rows ordered by attacker, then time: one attacker's rows (same target, steady cadence) compress far better
+	// together. The damage links are remapped.
+	perm := make([]int, len(A["t"]))
+	for i := range perm {
+		perm[i] = i
+	}
+	sort.SliceStable(perm, func(i, j int) bool {
+		a, b := perm[i], perm[j]
+		if A["unit"][a] != A["unit"][b] {
+			return A["unit"][a] < A["unit"][b]
+		}
+		return A["t"][a] < A["t"][b]
+	})
+	newIdx := make([]int, len(perm))
+	for n, o := range perm {
+		newIdx[o] = n
+	}
+	for k, c := range A {
+		o := make([]int32, len(c))
+		for n, i := range perm {
+			o[n] = c[i]
+		}
+		A[k] = o
+	}
+	for _, r := range m.logs {
+		if r.attack >= 0 {
+			r.attack = newIdx[r.attack]
+		}
+	}
+	// the usual projectile speed of each attacker goes on the unit table; the row keeps 0 when it is the usual one
+	spCount := map[int32]map[int32]int{}
+	for i, u := range A["unit"] {
+		if spCount[u] == nil {
+			spCount[u] = map[int32]int{}
+		}
+		spCount[u][A["speed"][i]]++
+	}
+	defSpeed := map[int32]int32{}
+	for u, c := range spCount {
+		best, bn := int32(0), -1
+		for v, n := range c {
+			if n > bn || (n == bn && v < best) {
+				best, bn = v, n
+			}
+		}
+		defSpeed[u] = best
+	}
+	for i, u := range A["unit"] {
+		if A["speed"][i] == defSpeed[u] {
+			A["speed"][i] = 0
+		}
+	}
+	A["value"], A["hp"] = make([]int32, len(A["t"])), make([]int32, len(A["t"]))
+	for i := range A["value"] {
+		A["value"][i], A["hp"][i] = -1, -1
 	}
 
 	// ---- damage ----
@@ -859,6 +972,13 @@ func (m *motion) build(gt func(raw float64) int32, gtLog func(ts float64) int32,
 			if r.attack >= 0 {
 				st.AutoHitsLinked++
 			}
+		}
+		if !m.fullDamage && r.attack >= 0 && r.inf == "" && exact == 1 && src == r.src && dst == r.dst &&
+			A["t"][r.attack]+A["land"][r.attack] == t && A["unit"][r.attack] == ref(src) && A["target"][r.attack] == ref(dst) {
+			// a plain attack hit: time, attacker and target are already on the attack row
+			A["value"][r.attack], A["hp"][r.attack] = r.value, r.hp
+			st.DamageHits++
+			continue
 		}
 		D["t"] = append(D["t"], t)
 		D["src"] = append(D["src"], ref(src))
@@ -1172,8 +1292,108 @@ func (m *motion) build(gt func(raw float64) int32, gtLog func(ts float64) int32,
 		C["flags"] = append(C["flags"], flags)
 	}
 
+	// ---- paths: positions and facing ----
+	runs, pst := m.buildPaths()
+	st.Paths = pst
+	P := map[string][]int32{"unit": {}, "t0": {}, "n": {}, "yn": {}, "q": {}, "dt": {}, "x": {}, "y": {}, "yt": {}, "yaw": {}}
+	for _, r := range runs {
+		var ks []pkey
+		for _, k := range r.keys {
+			if t := gt(k.raw); inGame(t) {
+				ks = append(ks, k)
+			}
+		}
+		var ys []ykey
+		for _, k := range r.ykey {
+			if t := gt(k.raw); inGame(t) {
+				ys = append(ys, k)
+			}
+		}
+		if len(ks) == 0 || len(ys) == 0 {
+			continue
+		}
+		q := heroQ
+		if r.l.pk == 2 {
+			q = creepQ
+		}
+		t0 := gt(ks[0].raw)
+		if g := gt(ys[0].raw); g < t0 {
+			t0 = g
+		}
+		P["unit"] = append(P["unit"], ref(r.l))
+		P["t0"] = append(P["t0"], t0)
+		P["n"] = append(P["n"], int32(len(ks)))
+		P["yn"] = append(P["yn"], int32(len(ys)))
+		P["q"] = append(P["q"], int32(q))
+		pt, px, py := t0, int32(0), int32(0)
+		for i, k := range ks {
+			t, x, y := gt(k.raw), int32(math.Round(k.x/q)), int32(math.Round(k.y/q))
+			P["dt"] = append(P["dt"], t-pt)
+			P["x"] = append(P["x"], x-px)
+			P["y"] = append(P["y"], y-py)
+			pt, px, py = t, x, y
+			_ = i
+		}
+		pt, pyw := t0, int32(0)
+		for i, k := range ys {
+			t := gt(k.raw)
+			P["yt"] = append(P["yt"], t-pt)
+			d := k.yb
+			if i > 0 {
+				d = ((k.yb-pyw)%256+256+128)%256 - 128
+			}
+			P["yaw"] = append(P["yaw"], d)
+			pt, pyw = t, k.yb
+		}
+	}
+	st.Paths["keys_out"] = float64(len(P["dt"]))
+	st.Paths["yaw_keys_out"] = float64(len(P["yt"]))
+
+	// ---- neutral / enchantment slot changes ----
+	N := map[string][]int32{"t": {}, "unit": {}, "slot": {}, "change": {}, "item": {}, "old": {}, "old_to": {}, "found": {}, "tier": {}, "enh_level": {}, "trinket_level": {}}
+	st.FoundMsgs = len(m.found)
+	usedF := map[*mFound]bool{}
+	for _, ev := range m.neutral {
+		t := gt(ev.raw)
+		if !inGame(t) || heroSlot(ev.l.idx) < 0 {
+			continue
+		}
+		ch := int32(2)
+		if ev.old == "" && ev.oldTo == -2 {
+			ch = 1
+		} else if ev.new == "" {
+			ch = 3
+		}
+		var f *mFound
+		for _, c := range m.found {
+			if absDiff(c.tick, ev.tick) <= 2 && (c.pid == ev.l.pid || c.pid*2 == ev.l.pid) && ev.new != "" {
+				f = c
+				break
+			}
+		}
+		fl, tier, el, tl := int32(0), int32(-1), int32(-1), int32(-1)
+		if f != nil {
+			fl, tier, el, tl = 1, f.tier, f.enhLevel, f.trinketLevel
+			usedF[f] = true
+			st.NeutralFound++
+		}
+		st.NeutralEvents++
+		N["t"] = append(N["t"], t)
+		N["unit"] = append(N["unit"], ref(ev.l))
+		N["slot"] = append(N["slot"], int32(ev.slot))
+		N["change"] = append(N["change"], ch)
+		N["item"] = append(N["item"], nm(strings.TrimPrefix(ev.new, "item_")))
+		N["old"] = append(N["old"], nm(strings.TrimPrefix(ev.old, "item_")))
+		N["old_to"] = append(N["old_to"], int32(ev.oldTo))
+		N["found"] = append(N["found"], fl)
+		N["tier"] = append(N["tier"], tier)
+		N["enh_level"] = append(N["enh_level"], el)
+		N["trinket_level"] = append(N["trinket_level"], tl)
+	}
+	st.FoundMatched = len(usedF)
+
 	// ---- unit table ----
-	U := map[string][]int32{"kind": {}, "name": {}, "team": {}, "slot": {}, "track": {}, "ent": {}, "born": {}, "died": {}}
+	U := map[string][]int32{"kind": {}, "name": {}, "team": {}, "slot": {}, "track": {}, "ent": {}, "born": {}, "died": {}, "speed": {}}
 	for _, l := range units {
 		U["kind"] = append(U["kind"], int32(kindOf(l, heroSlot)))
 		U["name"] = append(U["name"], nm(l.name))
@@ -1190,20 +1410,26 @@ func (m *motion) build(gt func(raw float64) int32, gtLog func(ts float64) int32,
 			d = gt(l.diedRaw)
 		}
 		U["died"] = append(U["died"], d)
+		U["speed"] = append(U["speed"], defSpeed[int32(l.id)])
 	}
 	for _, k := range []string{"t"} {
-		A[k], D[k], X[k], C[k] = delta(A[k]), delta(D[k]), delta(X[k]), delta(C[k])
+		A[k], D[k], X[k], C[k], N[k] = delta(A[k]), delta(D[k]), delta(X[k]), delta(C[k]), delta(N[k])
 	}
+	A["unit"], A["target"] = delta(A["unit"]), delta(A["target"])
+	P["t0"] = delta(P["t0"])
 	out := map[string]interface{}{
-		"v":       1,
+		"v":       2,
 		"note":    "times in game ticks (30 per second, 0 = horn); every \"t\" column is delta-encoded; unit columns index units",
 		"kinds":   []string{"hero", "illusion", "lane_creep", "siege_creep", "neutral", "summon", "building", "courier", "roshan_tormentor", "ward", "other"},
 		"names":   names,
 		"units":   U,
-		"attacks": map[string]interface{}{"cols": A, "note": "hit = ticks from start to the hit (melee) or launch (ranged), -1 unknown; land = ticks from start to the damage, -1 none; flags 1 cancelled, 2 projectile without an attack animation, 8 gesture attack, 16 landing from the target's own damage time (no combat-log row, e.g. creep vs creep)"},
+		"attacks": map[string]interface{}{"cols": A, "note": "rows ordered by unit, then start; t, unit and target are delta-encoded down the table; hit = ticks from start to the hit (melee) or launch (ranged), -1 unknown; land = ticks from start to the damage, -1 none; speed = projectile speed, 0 = the unit's usual one (units.speed); value / hp = damage dealt and target health after, from the combat log, when the hit was a plain logged attack (-1 otherwise; other damage is in the damage table); flags 1 cancelled, 2 projectile without an attack animation, 4 ranged, 8 gesture attack, 16 landing from the target's own damage time (no combat-log row, e.g. creep vs creep)"},
 		"damage":  map[string]interface{}{"cols": D, "note": "what = ability/item name, -1 a plain attack; attack = attacks row, -1 none; exact 0 = target picked by nearest of several same-name units"},
 		"deaths":  map[string]interface{}{"cols": X, "note": "kind 1 last hit, 2 deny, 0 other; credit = hero slot credited (a summon's or illusion's kill goes to its hero); tie: " + strings.Join(ties, ",") + " (0..6)"},
-		"casts":   map[string]interface{}{"cols": C, "note": "cast = ticks from start to the cast point, -1 cancelled; slot 1..6 from the cast animation, -1 unknown; flags 1 item, 2 instant (no cast phase), 4 aimed at the ground"},
+		"paths": map[string]interface{}{"cols": P, "note": "one run per alive stretch of a unit (a blink / teleport starts a new run); t0 delta-encoded across runs; per run n position keys: dt (ticks from the previous key, first from t0), x and y in units of q (first absolute, then deltas); yn facing keys: yt like dt, yaw in 256 steps per turn (first absolute, then the signed change, -128..127); interpolate linearly, facing the short way round",
+			"tolerance": map[string]float64{"hero_units": heroTol, "creep_units": creepTol, "yaw_deg": yawTol, "creep_yaw_deg": cYawTol, "creep_quantum": creepQ, "hero_grid_ticks": float64(heroGrid), "creep_grid_ticks": float64(creepGrid)}},
+		"neutral_items": map[string]interface{}{"cols": N, "note": "exact tick a hero's neutral (slot 0) or enchantment (slot 1) slot changed; change 1 gained, 2 swapped, 3 lost; old_to = inventory slot the old item moved to, -1 left the hero (consumed / dropped / stashed), -2 none; found 1 = the game's found-neutral-item message came the same tick (tier 0-4, enh_level, trinket_level), -1 when not"},
+		"casts":         map[string]interface{}{"cols": C, "note": "cast = ticks from start to the cast point, -1 cancelled; slot 1..6 from the cast animation, -1 unknown; flags 1 item, 2 instant (no cast phase), 4 aimed at the ground"},
 	}
 	return out, st
 }
