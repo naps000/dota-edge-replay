@@ -339,12 +339,12 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
         if (e.ok) onReady(e.tex); else e.wait.push(onReady);
       };
       const bdOrgU = { value: new THREE.Vector2(backdrop?.x0 ?? 0, backdrop?.y0 ?? 0) }, bdSpanU = { value: new THREE.Vector2(backdrop?.w ?? 1, backdrop?.h ?? 1) };
-      const propU = { hMin: { value: null as T.Texture | null }, hasLow: { value: 0 }, propK: { value: 2.4 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 }, propM: { value: 6.0 } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
+      const propU = { hMin: { value: null as T.Texture | null }, hasLow: { value: 0 }, propK: { value: 2.4 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 }, propM: { value: 6.0 }, pitK: { value: 0.25 }, pits: { value: new THREE.Vector4(2750, -2350, -2900, 2300) } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
       // shared by the props and the buildings: K scales the colour, G adds contrast to the texture (1 = none)
       const groundShade = (own: { propK: { value: number }; propG: { value: number } }) => (sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
         Object.assign(sh.uniforms, propU, own, { gmap: terrainU.gmap, hasMap: terrainU.hasMap, bdOrg: bdOrgU, bdSpan: bdSpanU, fogTex: terrainU.fogTex, fogOn: terrainU.fogOn, night: terrainU.night, org: terrainU.org, span: terrainU.span, hOrg: hOrgU, hSpan: hSpanU });
         sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vPw;\nvoid main() {").replace("#include <project_vertex>", "#include <project_vertex>\n  vPw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-        sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform sampler2D hMin; uniform float hasLow; uniform sampler2D gmap; uniform float hasMap; uniform vec2 bdOrg; uniform vec2 bdSpan; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float propK; uniform float propG; uniform float propL; uniform float propC; uniform float propM; uniform vec2 org; uniform vec2 span; uniform vec2 hOrg; uniform vec2 hSpan; varying vec3 vPw;\nvoid main() {")
+        sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform sampler2D hMin; uniform float hasLow; uniform sampler2D gmap; uniform float hasMap; uniform vec2 bdOrg; uniform vec2 bdSpan; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float propK; uniform float propG; uniform float propL; uniform float propC; uniform float propM; uniform float pitK; uniform vec4 pits; uniform vec2 org; uniform vec2 span; uniform vec2 hOrg; uniform vec2 hSpan; varying vec3 vPw;\nvoid main() {")
           .replace("#include <map_fragment>", `#include <map_fragment>
             #ifdef USE_MAP
               diffuseColor.rgb *= pow(max(sampledDiffuseColor.rgb, vec3(1e-4)), vec3(propG - 1.0));   // the pale rock textures with more contrast, so cracks and edges read
@@ -354,6 +354,8 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
             diffuseColor.rgb *= propK * (hasLow > 0.5 ? mix(0.4, 1.0, smoothstep(0.0, 1.4, vPw.y - low)) : 1.0);
             // the ground picture is the game's own render with its baked light: a prop in a dark place (the Dire, deep jungle, the river) is darkened to match
             if (hasMap > 0.5) { vec3 reg = textureLod(gmap, (pw - bdOrg) / bdSpan, propM).rgb; diffuseColor.rgb *= clamp(pow(dot(reg, vec3(0.6, 0.4, 0.0)) / propL, 0.75), 0.35, 1.3); }   // red and green only: the picture paints the river bright cyan
+            { vec3 dc = diffuseColor.rgb; float grey = 1.0 - smoothstep(0.15, 0.4, (max(dc.r, max(dc.g, dc.b)) - min(dc.r, min(dc.g, dc.b))) / max(dc.r, max(dc.g, max(dc.b, 1e-3))));
+              diffuseColor.rgb *= mix(1.0, mix(pitK, 1.0, smoothstep(450.0, 800.0, min(distance(pw, pits.xy), distance(pw, pits.zw)))), grey); }   // the Roshan pits: pale stone that the map picture lights up; held down to the game's grey
             diffuseColor.rgb /= 1.0 + diffuseColor.rgb * propC;   // pale stone (the Roshan pit, the Radiant walls) rolls off instead of glaring white
             if (fogOn > 0.5) diffuseColor.rgb *= mix(0.32, 1.0, texture2D(fogTex, (pw - org) / span).r);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.92, 1.14), night);`);
