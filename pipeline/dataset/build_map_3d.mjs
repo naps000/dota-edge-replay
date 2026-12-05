@@ -50,6 +50,11 @@ const mats = new Map();    // name -> {tex image, alpha, cutoff, ds, col, big}
 const v = [0, 0, 0], tmp = [0, 0, 0];
 const xf = (m, x, y, z) => { v[0] = m[0] * x + m[4] * y + m[8] * z + m[12]; v[1] = m[1] * x + m[5] * y + m[9] * z + m[13]; v[2] = m[2] * x + m[6] * y + m[10] * z + m[14]; return v; };
 const nf = (m, x, y, z) => { tmp[0] = m[0] * x + m[4] * y + m[8] * z; tmp[1] = m[1] * x + m[5] * y + m[9] * z; tmp[2] = m[2] * x + m[6] * y + m[10] * z; const l = Math.hypot(...tmp) || 1; tmp[0] /= l; tmp[1] /= l; tmp[2] /= l; return tmp; };
+// leaf clumps that belong to a cuttable tree: the viewer draws those trees itself (and takes them away when they are cut), so they are left out
+const TREES = JSON.parse(fs.readFileSync(new URL("../../web/public/maps/7.42/world.json", import.meta.url), "utf8")).trees, treeAt = new Map();
+for (let i = 0; i < TREES.length; i += 2) { const k = `${Math.floor(TREES[i] / 128)},${Math.floor(TREES[i + 1] / 128)}`; if (!treeAt.has(k)) treeAt.set(k, []); treeAt.get(k).push(TREES[i], TREES[i + 1]); }
+const nearTree = (x, y) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = treeAt.get(`${Math.floor(x / 128) + a},${Math.floor(y / 128) + b}`); if (l) for (let i = 0; i < l.length; i += 2) if (Math.hypot(l[i] - x, l[i + 1] - y) < 100) return true; } return false; };
+let leavesCut = 0;
 const WALK = /ramp_(ext|int)|temple_stairs00/, walk = new Float32Array(G.w * G.h).fill(-1e9);
 function raster(ax, ay, az, bx, by, bz, cx, cy, cz) { rasterTo(hf, ax, ay, az, bx, by, bz, cx, cy, cz); }
 function rasterTo(hf, ax, ay, az, bx, by, bz, cx, cy, cz) {   // game units; keeps the highest surface in each cell
@@ -100,6 +105,7 @@ for (const node of root.listNodes()) {
     }
     // a mirrored instance turns its triangles inside out
     const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]);
+    if (/tree_oak_leaves|tree_gnarly/.test(name) && nearTree(sx / nv, sy / nv)) { leavesCut++; continue; }
     const tc = Math.floor((sx / nv - G.minX) / 2048), tr = Math.floor((sy / nv - G.minY) / 2048), key = `${tc}_${tr}`;
     if (!tiles.has(key)) tiles.set(key, new Map());
     const T = tiles.get(key); if (!T.has(mn)) T.set(mn, { pos: [], nor: [], uv: [], idx: [], nv: 0 });
@@ -120,7 +126,7 @@ for (const node of root.listNodes()) {
     nProps++;
   }
 }
-console.log("terrain primitives", nTerr, "prop primitives", nProps, "materials", mats.size, "tiles", tiles.size);
+console.log("leaf clumps left to the viewer's trees", leavesCut); console.log("terrain primitives", nTerr, "prop primitives", nProps, "materials", mats.size, "tiles", tiles.size);
 // ---- heights: fill the cells no terrain triangle covered from their neighbours ----
 if (process.env.DEBUG) fs.writeFileSync(path.join(out, "cover.bin"), Buffer.from(Uint8Array.from(hf, (h) => (h > -1e8 ? 1 : 0))));
 for (let pass = 0; pass < 64; pass++) {
