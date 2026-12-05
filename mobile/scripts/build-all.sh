@@ -18,7 +18,7 @@ units_creep=$(python3 -c "import json;print(' '.join(k for k in json.load(open('
 units_tree=$(python3 -c "import json;print(' '.join(k for k in json.load(open('$work/parts.json')) if k.startswith('tree_')))")
 units_big=$(python3 -c "import json;print(' '.join(k for k in json.load(open('$work/parts.json')) if k in ('roshan','tormentor') or (k.split('_')[0] in ('tower','barracks','ancient') and k.split('_')[-1] in ('radiant','dire'))))")
 have=$(python3 -c "import json;p=json.load(open('$work/parts.json'));print(' '.join(h for h in '$heroes'.split() if h in p))")
-# HQ=1 builds the desktop set (models/v2): more triangles, bigger textures, normal maps kept
+# HQ=1 builds the desktop set (models/v2): more triangles, bigger textures, normal maps kept; MASKS=1 as well adds the game's shading masks (models/v3)
 if [ "${HQ:-}" = 1 ]; then th=8000 xh=512 tc=2500 xc=256 tt=800 xt=256 tb=5000 xb=512; else th=3000 xh=256 tc=900 xc=128 tt=500 xt=256 tb=2200 xb=256; fi
 [ -z "$have" ] || TRIS=$th TEX=$xh node build-heroes.mjs "$work" "$out" $have > "$out/.heroes.log" 2>&1 || { tail -5 "$out/.heroes.log"; exit 1; }
 [ -z "$units_creep" ] || TRIS=$tc TEX=$xc node build-heroes.mjs "$work" "$out" $units_creep > "$out/.creeps.log" 2>&1 || { tail -5 "$out/.creeps.log"; exit 1; }

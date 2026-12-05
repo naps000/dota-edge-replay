@@ -10,11 +10,11 @@ on:
         description: Hero short names separated by spaces (empty = every hero)
         required: false
       tier:
-        description: "v1 = the light set every device loads (manifest on main); v2 = the sharper desktop set (normal maps, ~8k triangles, 512px), published to models/v2/ and listed in web/public/data/models-v2.json on the branch it is run from"
+        description: "v1 = the light set every device loads (manifest on main); v2 = the sharper desktop set (normal maps, ~8k triangles, 512px), published to models/v2/ and listed in web/public/data/models-v2.json on the branch it is run from; v3 = v2 plus the game's shading masks and ramps for the Dota-style shader (models/v3/, models-v3.json)"
         required: false
         default: v1
         type: choice
-        options: [v1, v2]
+        options: [v1, v2, v3]
 concurrency:
   group: data-writes
   cancel-in-progress: false
@@ -40,10 +40,10 @@ jobs:
           node-version: 22
       - run: npm ci
         working-directory: mobile/scripts
-      - run: HQ=$([ "$TIER" = v2 ] && echo 1 || echo 0) WORK="$RUNNER_TEMP/work" mobile/scripts/build-all.sh "$RUNNER_TEMP/models" $HEROES
+      - run: HQ=$([ "$TIER" != v1 ] && echo 1 || echo 0) MASKS=$([ "$TIER" = v3 ] && echo 1 || echo 0) WORK="$RUNNER_TEMP/work" mobile/scripts/build-all.sh "$RUNNER_TEMP/models" $HEROES
       - run: |
           npm install --no-save @vercel/blob
-          manifest=web/public/data/models.json; [ "$TIER" = v2 ] && manifest=web/public/data/models-v2.json
+          manifest=web/public/data/models.json; [ "$TIER" != v1 ] && manifest="web/public/data/models-$TIER.json"
           node pipeline/dataset/upload_models.mjs "$RUNNER_TEMP/models" "models/$TIER/" "$RUNNER_TEMP/models.json"
           python3 - "$RUNNER_TEMP/models.json" "$manifest" <<'PY'
           import json, os, sys
@@ -57,7 +57,7 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "$TIER" = v2 ]; then f=web/public/data/models-v2.json; b="$GITHUB_REF_NAME"; else f=web/public/data/models.json; b=main; fi
-          [ "$TIER" = v1 ] || [ "$b" != main ] || { echo "the v2 set is tried on a branch first"; exit 1; }
+          if [ "$TIER" != v1 ]; then f="web/public/data/models-$TIER.json"; b="$GITHUB_REF_NAME"; else f=web/public/data/models.json; b=main; fi
+          [ "$TIER" = v1 ] || [ "$b" != main ] || { echo "the $TIER set is tried on a branch first"; exit 1; }
           git add "$f"
           git diff --cached --quiet || { git commit -m "3D models manifest ($TIER)" && git pull --rebase -q origin "$b" && git push origin "HEAD:$b"; }

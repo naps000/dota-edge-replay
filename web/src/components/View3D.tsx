@@ -136,11 +136,70 @@ export default function View3D(p: View3DProps) {
         m.customProgramCacheKey = () => "rim";
       };
 
+      // Dota-style hero shading, for models built with the game's masks (models/v3; see build-heroes.mjs MASKS=1): soft light bent through
+      // the material's own diffuse-warp ramp, a tight highlight where the specular mask says, a rim where the rim mask says, and
+      // self-illumination from its mask instead of the colour map. The two packed mask textures arrive in the occlusion and metal/rough
+      // slots and are taken out of them here, so three.js never reads them as occlusion or metalness.
+      type DotaX = { exp: number; spec: number; rim: number; specCol: number[]; rimCol: number[]; sel: number; tint?: number; warp?: number[][]; fres?: number[]; masks?: number };
+      const rampTex = new Map<string, T.DataTexture>();
+      const ramp = (rows: number[][], srgb: boolean) => { const k = (srgb ? "s" : "l") + rows.map((r) => r.join(",")).join("/"); let t = rampTex.get(k);
+        if (!t) { const w = rows[0].length / 3, h = rows.length, px = new Uint8Array(w * h * 4);
+          rows.forEach((r, y) => { for (let x = 0; x < w; x++) { px.set([r[x * 3], r[x * 3 + 1], r[x * 3 + 2], 255], (y * w + x) * 4); } });
+          t = new THREE.DataTexture(px, w, h, THREE.RGBAFormat); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; rampTex.set(k, t); }
+        return t; };
+      const dotaShade = (m: T.MeshStandardMaterial, x: DotaX) => {
+        const mA = m.aoMap, mB = m.metalnessMap; if (!x?.masks || !mA || !mB || !m.map) return false;
+        m.aoMap = null; m.metalnessMap = null; m.roughnessMap = null; m.metalness = 0; m.roughness = 1;
+        for (const t of [mA, mB]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; }
+        const hasWarp = !!x.warp && x.warp.length === 2, hasFres = !!x.fres;
+        const u = { dA: { value: mA }, dB: { value: mB }, dWarp: { value: hasWarp ? ramp(x.warp!, true) : null }, dFres: { value: hasFres ? ramp([x.fres!], false) : null },
+          dExpBase: { value: x.exp }, dSpec: { value: x.spec }, dRim: { value: x.rim }, dSpecCol: { value: new THREE.Color().fromArray(x.specCol) }, dRimCol: { value: new THREE.Color().fromArray(x.rimCol) },
+          dSel: { value: x.sel }, dTint: { value: x.tint ?? 0.5 }, rimCol: rimU, rimK };
+        m.userData.dotaU = u;   // for ?debug3d tuning
+        m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, u);
+          const defs = (hasWarp ? "#define D_WARP\n" : "") + (hasFres ? "#define D_FRES\n" : "");
+          sh.fragmentShader = defs + `uniform sampler2D dA, dB, dWarp, dFres; uniform float dExpBase, dSpec, dRim, dSel, dTint, rimK; uniform vec3 dSpecCol, dRimCol, rimCol;\n` + sh.fragmentShader
+            .replace("#include <lights_physical_pars_fragment>", `#include <lights_physical_pars_fragment>
+float dSpecI, dRimI, dSelf, dMetal, dExpo, dWarpRow, dFresS; vec3 dBase;
+void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight) {
+  float ndl = dot(geometryNormal, directLight.direction), hl = clamp(ndl * 0.5 + 0.5, 0.0, 1.0);
+#ifdef D_WARP
+  vec3 warp = texture2D(dWarp, vec2(hl, dWarpRow)).rgb;
+#else
+  vec3 warp = vec3(smoothstep(0.3, 0.9, hl));
+#endif
+  reflectedLight.directDiffuse += directLight.color * warp * BRDF_Lambert(material.diffuseColor) * (1.0 - 0.6 * dMetal);
+  vec3 rr = reflect(-directLight.direction, geometryNormal);
+  float sp = pow(max(dot(rr, geometryViewDir), 0.0), dExpo) * smoothstep(-0.05, 0.2, ndl);
+  vec3 sc = mix(mix(dSpecCol, dBase, dTint), dBase, dMetal);
+  reflectedLight.directSpecular += directLight.color * sp * dSpecI * min(dSpec, 4.0) * dFresS * sc * (0.18 + 0.5 * dMetal);
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Dota`)
+            .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+{ vec3 ma = texture2D(dA, vMapUv).rgb, mb = texture2D(dB, vMapUv).rgb;
+  dSpecI = ma.r; dRimI = ma.g; dSelf = ma.b; dMetal = mb.r; dExpo = 1.0 + dExpBase * mb.g * 2.0; dWarpRow = (dSel > 0.5 && mb.b > 0.5) ? 0.75 : 0.25; dBase = diffuseColor.rgb;
+  float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+#ifdef D_FRES
+  vec3 fw = texture2D(dFres, vec2(nv, 0.5)).rgb; dFresS = 0.3 + 0.7 * fw.b; dRimI *= fw.g;
+#else
+  dFresS = 0.3 + 0.7 * pow(1.0 - nv, 2.0); dRimI *= pow(1.0 - nv, 2.5);
+#endif
+}`)
+            .replace("#include <opaque_fragment>", `{ vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+  outgoingLight += rimCol * dRimCol * dRimI * min(dRim, 2.0) * rimK * 0.6 * (0.55 + 0.45 * clamp(dot(normal, upV), 0.0, 1.0));
+  outgoingLight = mix(outgoingLight, diffuseColor.rgb * 1.15, dSelf); }
+#include <opaque_fragment>`); };
+        m.customProgramCacheKey = () => "dota" + (hasWarp ? "w" : "") + (hasFres ? "f" : "");
+        return true;
+      };
+
       // ---- models (optional): a manifest names the store and what it holds ----
       const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      // desktops (and ?gfx=high) load the sharper set from /data/models-v2.json where it has the model; phones and ?gfx=low keep the light one
-      const sharp: { base: string; heroes: string[]; units: string[] } | null = store && hq ? await fetch("/data/models-v2.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
-      const sharpHas = new Set(sharp ? [...sharp.heroes, ...sharp.units] : []);
+      // desktops (and ?gfx=high) load the sharper sets where they have the model: v3 (with the game's shading masks), then v2;
+      // phones and ?gfx=low keep the light v1 set and its plain material
+      type Store = { base: string; heroes: string[]; units: string[] };
+      const sharps: Store[] = store && hq ? (await Promise.all(["/data/models-v3.json", "/data/models-v2.json"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)))).filter(Boolean) : [];
       if (dead) { cleanup(); return; }
       // which of a hero's ability slots each ability sits in, so the matching cast animation can play
       // the game's own table of which model and size each neutral unit uses
@@ -156,14 +215,17 @@ export default function View3D(p: View3DProps) {
         const cache = new Map<string, Promise<Model | null>>();
         loadModel = (name) => {
           if (!cache.has(name)) cache.set(name, (async () => {
-            let res = sharpHas.has(name) ? await fetch(`${sharp!.base}${name}.glbz`).catch(() => null) : null;
+            let res: Response | null = null;
+            for (const st of sharps) if (!res?.ok && (st.heroes.includes(name) || st.units.includes(name))) res = await fetch(`${st.base}${name}.glbz`).catch(() => null);
             if (!res?.ok) res = await fetch(`${store.base}${name}.glbz`); if (!res.ok) return null;
             let buf = await res.arrayBuffer(); const u8 = new Uint8Array(buf);
             if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
             const g = await loader.parseAsync(buf, ""); let pace = 0;
             // game materials expect the game's lighting; here they are made matte and lit a little by their own texture so they read at any hour
             g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) o.castShadow = true;
-              for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; if (sm.map) sm.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); sm.metalness = 0; sm.roughness = 0.72; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? (sm.normalMap ? 0.08 : 0.14) : 0.04; addRim(sm); } });
+              for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; if (sm.map) sm.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); sm.emissive.set(0xffffff); sm.emissiveMap = sm.map;
+                if (hq && dotaShade(sm, sm.userData?.dota as DotaX)) { sm.emissiveIntensity = 0.05; continue; }
+                sm.aoMap = null; sm.metalnessMap = null; sm.roughnessMap = null; sm.metalness = 0; sm.roughness = 0.72; sm.emissiveIntensity = sm.map ? (sm.normalMap ? 0.08 : 0.14) : 0.04; addRim(sm); } });
             // The clips move the unit along the ground themselves (a run cycle travels several metres, then snaps back).
             // The replay already says where the unit is, so that travel is taken out and only the motion in place is kept.
             for (const c of g.animations) if (c.name !== "die") for (const tr of c.tracks) {
