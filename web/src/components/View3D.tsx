@@ -138,6 +138,9 @@ export default function View3D(p: View3DProps) {
 
       // ---- models (optional): a manifest names the store and what it holds ----
       const store: { base: string; heroes: string[]; units: string[] } | null = await fetch("/data/models.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      // desktops (and ?gfx=high) load the sharper set from /data/models-v2.json where it has the model; phones and ?gfx=low keep the light one
+      const sharp: { base: string; heroes: string[]; units: string[] } | null = store && hq ? await fetch("/data/models-v2.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+      const sharpHas = new Set(sharp ? [...sharp.heroes, ...sharp.units] : []);
       if (dead) { cleanup(); return; }
       // which of a hero's ability slots each ability sits in, so the matching cast animation can play
       // the game's own table of which model and size each neutral unit uses
@@ -153,13 +156,14 @@ export default function View3D(p: View3DProps) {
         const cache = new Map<string, Promise<Model | null>>();
         loadModel = (name) => {
           if (!cache.has(name)) cache.set(name, (async () => {
-            const res = await fetch(`${store.base}${name}.glbz`); if (!res.ok) return null;
+            let res = sharpHas.has(name) ? await fetch(`${sharp!.base}${name}.glbz`).catch(() => null) : null;
+            if (!res?.ok) res = await fetch(`${store.base}${name}.glbz`); if (!res.ok) return null;
             let buf = await res.arrayBuffer(); const u8 = new Uint8Array(buf);
             if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
             const g = await loader.parseAsync(buf, ""); let pace = 0;
             // game materials expect the game's lighting; here they are made matte and lit a little by their own texture so they read at any hour
             g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) o.castShadow = true;
-              for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; if (sm.map) sm.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); sm.metalness = 0; sm.roughness = 0.72; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? 0.14 : 0.04; addRim(sm); } });
+              for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; if (sm.map) sm.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); sm.metalness = 0; sm.roughness = 0.72; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? (sm.normalMap ? 0.08 : 0.14) : 0.04; addRim(sm); } });
             // The clips move the unit along the ground themselves (a run cycle travels several metres, then snaps back).
             // The replay already says where the unit is, so that travel is taken out and only the motion in place is kept.
             for (const c of g.animations) if (c.name !== "die") for (const tr of c.tracks) {

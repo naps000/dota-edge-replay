@@ -16,6 +16,8 @@ const SRC = process.argv[2], OUT = process.argv[3];
 const TRI_TARGET = +(process.env.TRIS || 3000);
 const TEX = +(process.env.TEX || 256);
 const FPS = +(process.env.FPS || 15);
+// HQ=1 is the desktop build (models/v2): it keeps the normal map and the tangents it needs, and the colour and normal maps stay sharper
+const HQ = process.env.HQ === '1';
 const parts = JSON.parse(fs.readFileSync(path.join(SRC, 'parts.json'), 'utf8'));
 const only = process.argv.slice(4);
 fs.mkdirSync(OUT, { recursive: true });
@@ -157,11 +159,12 @@ for (const [hero, list] of Object.entries(parts)) {
     m.setWeights([]);
     for (const prim of m.listPrimitives()) {
       prim.listTargets().forEach(t => { prim.removeTarget(t); t.dispose(); });
-      ['TANGENT', 'TEXCOORD_1', 'COLOR_0'].forEach(a => prim.getAttribute(a) && prim.setAttribute(a, null));
+      (HQ ? ['TEXCOORD_1', 'COLOR_0'] : ['TANGENT', 'TEXCOORD_1', 'COLOR_0']).forEach(a => prim.getAttribute(a) && prim.setAttribute(a, null));
     }
   }
   for (const mat of root.listMaterials()) {
-    mat.setNormalTexture(null).setEmissiveTexture(null).setOcclusionTexture(null).setMetallicRoughnessTexture(null)
+    if (!HQ) mat.setNormalTexture(null);
+    mat.setEmissiveTexture(null).setOcclusionTexture(null).setMetallicRoughnessTexture(null)
       .setEmissiveFactor([0, 0, 0]).setMetallicFactor(0).setRoughnessFactor(1);
     for (const ext of mat.listExtensions()) mat.setExtension(ext.extensionName, null);
   }
@@ -174,9 +177,15 @@ for (const [hero, list] of Object.entries(parts)) {
   // tiny parts can survive simplify; do a second, harder pass if still over
   if (tris(base) > TRI_TARGET * 1.2) await base.transform(simplify({ simplifier: MeshoptSimplifier, ratio: TRI_TARGET / tris(base), error: 0.05 }));
   thinKeys(base);
+  // the game's normal maps carry an empty alpha channel; WebP throws away the colour under fully transparent pixels, so drop it first
+  if (HQ) for (const t of new Set(root.listMaterials().map((m) => m.getNormalTexture()).filter(Boolean))) {
+    t.setImage(new Uint8Array(await sharp(Buffer.from(t.getImage())).removeAlpha().png().toBuffer())).setMimeType('image/png');
+  }
   await base.transform(
     resample({ tolerance: 2e-3 }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 72 }),
+    ...(HQ ? [textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 90, slots: /^normalTexture$/ }),
+      textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 80, slots: /^(?!normalTexture$)/ })]
+      : [textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 72 })]),
     prune(), dedup(), unpartition(),
     reorder({ encoder: MeshoptEncoder }),
     quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeWeight: 8 }),
