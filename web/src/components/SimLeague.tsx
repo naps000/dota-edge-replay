@@ -8,19 +8,21 @@ import SimDraft from "@/components/SimDraft";
 type Tend = { games: number; win: number; min: number; first_pick_win: number | null; radiant_win: number | null; dire_win: number | null; early_win: number | null; late_win: number | null;
   comebacks: number; throws: number; first_rosh: number | null; picks: [string, number][]; bans: [string, number][] };
 type Team = { id: number; name: string; tag: string; region: string; style: string; logo: [number, string, string, number]; roster: number[]; rosters: number[][]; slot: number | null;
-  split: [number, number] | null; active: boolean; rank: number | null; ti: string | null; place: string | null; tend: Tend; coach: number[]; founded: number; earn: number };
+  split: [number, number] | null; active: boolean; rank: number | null; ti: string | null; place: string | null; tend: Tend; coach: number[]; founded: number; earn: number; earn_season?: number; past?: Past[] };
 type Player = { id: number; name: string; pos: number; age: number; region: string; skill: number; agg: number; games: number; win: number; k: number; d: number; a: number; kda: number;
   sig: string; pool: number; top: [string, number, number][]; best: [string, number, number] | null; teams: number[];
-  status: "team" | "free" | "retired" | "banned"; team: number | null; earn: number; career: [string, string][]; ban: { years: number; team: number; games: number[] } | null };
+  status: "team" | "free" | "retired" | "banned"; team: number | null; earn: number; earn_season?: number; career: [string, string][]; ban: { years: number; team: number; games: number[]; season?: number; active?: boolean } | null };
 type Coach = { id: number; name: string; real: string; age: number; region: string; past: string; teams: number[]; note: string };
-type Report = [string, string, string, { t: number[]; p: number[]; g: number[] }];
+type Report = [string, string, string, { t: number[]; p: number[]; g: number[] }, string?];
+type Past = { season: number; rank: number | null; place: string | null; record: [number, number] | null; coach: number };
+type Hist = { season: number; champion: number; runner_up: number; score: [number, number]; mvp: number; fmvp: number; coach: string; pool: number; first: number; names: Record<string, string>; pnames: Record<string, string> };
 type Series = { stage: number; round: string; a: number; b: number; score: [number, number]; bo: number; games: number[] };
 type Stat = { games: number; dur_med: number; dur_p10: number; dur_p90: number; kills: number; radiant_win: number; lead20: number; first_rosh: number | null };
 type League = { seed: number; patch: string; heroes: string[]; names: Record<string, string>; teams: Team[]; players: Player[]; moves: [string, number | null, number | null, number | null, string][];
   news: [string, string][]; series: Series[]; groups: [number, number][][]; champion: number; runner_up: number; prize: Record<string, number>; pool: number; awards: [string, number, string][];
   records: { upsets: [number, number][]; comebacks: [number, number][]; longest: number[]; fastest: number[]; bloodiest: number[] };
   styles: Record<string, { blurb: string; win: number; min: number; kills: number }>; hero_meta: [string, number, number, number, number][]; calibration: { sim: Stat; real_pro: Stat; real_all: Stat }; inames: string[];
-  reports: Report[]; coaches: Coach[]; bans: { player: number; team: number; years: number; games: number[] }[] };
+  reports: Report[]; coaches: Coach[]; season?: number; history?: Hist[]; offseason?: [string, number | null, number | null, number | null, string][]; bans: { player: number; team: number; years: number; games: number[]; season?: number }[] };
 // [radiant, dire, winner (0 radiant), seconds, radiant kills, dire kills, radiant heroes, dire heroes, bans, lead every 5 min (hundreds), [rosh r, rosh d, first rosh], towers, barracks, radiant picked first, stage, round, events?]
 type Game = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?, [number, number, number, number][]?, [number, number, number[]][]?];
 
@@ -34,6 +36,12 @@ const REGION: Record<string, string> = { WEU: "Western Europe", EEU: "Eastern Eu
 const Scroll = ({ children }: { children: React.ReactNode }) => <div className="simtbl" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}><style>{".simtbl td.num,.simtbl th.num{white-space:nowrap}"}</style>{children}</div>;
 const RegionTag = ({ r }: { r: string }) => <span title={REGION[r]} style={{ fontSize: 10, letterSpacing: ".06em", padding: "1px 5px", border: "1px solid var(--line)", borderRadius: 4, color: "var(--mut)", marginLeft: 6, whiteSpace: "nowrap" }}>{r}</span>;
 const STATUS = { team: "Active", free: "Free agent", retired: "Retired", banned: "Banned" } as const;
+const CAT: Record<string, string> = { Champions: "#f5b83d", "The International": "#38bdf8", Transfer: "#5b9dff", Coaching: "#a78bfa", Retirement: "#94a3b8", Rookie: "#34d399", Upset: "#fb923c", Meta: "#2dd4bf", League: "#eab308", Scandal: "#f04f4f", Results: "#8b9bb4" };
+const NEWSCSS = ".nf-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:6px 0}.nf-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;background:none;color:var(--mut);cursor:pointer;white-space:nowrap;text-transform:none;letter-spacing:normal}.nf-chip[aria-pressed=true]{color:var(--fg,#fff);border-color:var(--acc);background:rgba(56,189,248,.08)}"
+  + ".nf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.nf-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;cursor:default;border-left-width:3px!important;min-width:0}"
+  + ".nf-cat{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}.nf-head{font-weight:800;font-size:16px;line-height:1.25}.nf-body{font-size:14px;line-height:1.45;color:var(--mut)}.nf-refs{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;margin-top:auto;padding-top:4px}"
+  + ".nf-stage{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.nf-stage:after{content:'';flex:1;border-top:1px solid var(--line)}"
+  + ".nf-feat{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px 18px;cursor:default;margin-bottom:10px;border-left-width:4px!important}.nf-feat .nf-head{font-size:22px}.nf-feat .nf-body{font-size:15px}@media(max-width:600px){.nf-feat{grid-template-columns:1fr}.nf-feat .nf-head{font-size:19px}.nf-grid{grid-template-columns:1fr}}";
 const usd = (v: number) => `$${Math.round(v).toLocaleString("en")}`;
 const WIKI = ".infobox{float:right;width:280px;margin:0 0 12px 18px;cursor:default}.infobox table{width:100%;font-size:13px}.infobox td{padding:3px 4px;vertical-align:top}.infobox td:first-child{color:var(--mut);white-space:nowrap}@media(max-width:700px){.infobox{float:none;width:auto;margin:0 0 12px}}.ban{border-color:#c0392b!important;background:rgba(192,57,43,.08)}";
 const ord = (p: string) => (p.includes("–") ? p : p + (p === "1" ? "st" : p === "2" ? "nd" : p === "3" ? "rd" : "th"));
@@ -91,13 +99,21 @@ function Lead({ g }: { g: number[] }) {
 
 export default function SimLeague() {
   const [L, setL] = useState<League | null>(null), [G, setG] = useState<Game[] | null>(null);
+  const [seasons, setSeasons] = useState<number[]>([]), [sn, setSn] = useState<number | null>(null);
+  const [nStage, setNStage] = useState("All"), [nCat, setNCat] = useState("All");
   const [tab, setTab] = useState<(typeof TABS)[number]>("Season"), [region, setRegion] = useState("All");
   const [who, setWho] = useState<keyof typeof STATUS | "top" | "coaches">("top");
   const [team, setTeam] = useState<number | null>(null), [player, setPlayer] = useState<number | null>(null), [game, setGame] = useState<number | null>(null);
-  useEffect(() => { fetch("/data/sim/league.json").then((r) => r.json()).then(setL); }, []);
-  useEffect(() => { if (!G && (team != null || tab === "Season" || tab === "The International")) fetch("/data/sim/games.json").then((r) => r.json()).then(setG); }, [team, tab, G]);
+  useEffect(() => { fetch("/data/sim/index.json").then((r) => r.json()).then((ix: { seasons: number[] }) => {
+    const q = Number(new URLSearchParams(window.location.search).get("s")); setSeasons(ix.seasons); setSn(ix.seasons.includes(q) ? q : ix.seasons[ix.seasons.length - 1]); }); }, []);
+  useEffect(() => { if (sn == null) return; setL(null); setG(null); setGame(null); setTeam(null); setPlayer(null); setNStage("All"); setNCat("All");
+    fetch(`/data/sim/s${sn}/league.json`).then((r) => r.json()).then(setL); }, [sn]);
+  useEffect(() => { if (sn != null && L && !G && (team != null || tab === "Season" || tab === "News" || tab === "The International")) fetch(`/data/sim/s${sn}/games.json`).then((r) => r.json()).then(setG); }, [team, tab, G, L, sn]);
+  const pickSeason = (n: number) => { setSn(n); const u = new URL(window.location.href); u.searchParams.set("s", String(n)); window.history.replaceState(null, "", u); };
   const standings = useMemo(() => (L ? L.teams.filter((t) => t.active).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)) : []), [L]);
-  if (!L) return <p className="mut">Loading the season…</p>;
+  const Seasons = () => seasons.length > 1 ? <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", margin: "14px 0 0" }}><span className="mut small">Season</span>
+    {seasons.map((n) => <button key={n} onClick={() => pickSeason(n)} className="card" aria-pressed={sn === n} style={{ padding: "4px 12px", cursor: "pointer", font: "inherit", color: sn === n ? "var(--acc)" : "inherit", borderColor: sn === n ? "var(--acc)" : undefined }}>Season {n}</button>)}</div> : null;
+  if (!L || sn == null) return <><Seasons /><p className="mut">Loading the season…</p></>;
   const T = (i: number) => L.teams[i], P = (i: number) => L.players[i], H = (i: number) => L.heroes[i], nm = (h: string) => L.names[h] ?? h;
   const openTeam = (i: number) => { setTeam(i); setTab("Teams"); };
   const openPlayer = (i: number) => { setPlayer(i); setTab("Players"); };
@@ -105,15 +121,18 @@ export default function SimLeague() {
   const PN = ({ i }: { i: number }) => <button style={{ ...btn, fontWeight: 700, textDecoration: P(i).status === "banned" ? "line-through" : undefined }} onClick={() => openPlayer(i)}>{P(i).name}</button>;
   const CN = (i: number) => L.coaches[i];
   const isTI = (i: number) => G != null && G[i][14] >= 3;
-  const News = ({ l }: { l: Report[] }) => <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>{l.map(([when, head, body, ref], i) => (
-    <li key={i} style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
-      <div className="mut small" style={{ textTransform: "uppercase", letterSpacing: ".08em" }}>{when}</div>
-      <div style={{ fontWeight: 700, fontSize: 16, margin: "2px 0" }}>{head}</div>
-      <div>{body}</div>
-      {(ref.t.length + ref.p.length + ref.g.length > 0) && <div className="small" style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: "4px 12px", alignItems: "center" }}>
-        {ref.t.map((t) => <TN key={"t" + t} i={t} size={16} />)}{ref.p.map((p) => <PN key={"p" + p} i={p} />)}
-        {ref.g.map((gi, n) => <span key={"g" + gi} style={{ whiteSpace: "nowrap" }}><GL i={gi}>Game {n + 1}</GL>{isTI(gi) && <a href={`/model-training/watch/?g=${gi}&view=3d`} title="Watch in 3D" style={{ marginLeft: 4 }}>▶</a>}</span>)}</div>}
-    </li>))}</ol>;
+  const NewsCard = ({ r, feat }: { r: Report; feat?: boolean }) => { const [when, head, body, ref, cat = "Results"] = r, col = CAT[cat] ?? "var(--acc)";
+    return <article className={`card ${feat ? "nf-feat" : "nf-card"}`} style={{ borderLeftColor: col }}>
+      {feat && ref.t[0] != null && <div style={{ display: "flex", gap: 6 }}>{ref.t.slice(0, 2).map((t) => <Logo key={t} t={T(t)} size={64} />)}</div>}
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}><span className="nf-cat" style={{ color: col }}>{cat}</span><span className="mut small">· {when}</span></div>
+        <div className="nf-head">{head}</div>
+        <div className="nf-body">{body}</div>
+        {(ref.t.length + ref.p.length + ref.g.length > 0) && <div className="nf-refs">
+          {ref.t.map((t) => <TN key={"t" + t} i={t} size={16} />)}{ref.p.map((p) => <PN key={"p" + p} i={p} />)}
+          {ref.g.map((gi, n) => <span key={"g" + gi} style={{ whiteSpace: "nowrap" }}><GL i={gi}>Game {n + 1}</GL>{isTI(gi) && <a href={`/model-training/watch/?s=${sn}&g=${gi}&view=3d`} title="Watch in 3D" style={{ marginLeft: 4 }}>▶</a>}</span>)}</div>}
+      </div></article>; };
+  const News = ({ l }: { l: Report[] }) => <div className="nf-grid"><style>{NEWSCSS}</style>{l.map((r, i) => <NewsCard key={i} r={r} />)}</div>;
   const Hi = ({ h, s = 24 }: { h: string; s?: number }) => <img src={heroIcon(h)} alt={nm(h)} title={nm(h)} width={s} height={s} loading="lazy" style={{ verticalAlign: "middle" }} />;
   const Heroes = ({ l }: { l: number[] }) => <span style={{ display: "inline-flex", gap: 2, flexWrap: "wrap" }}>{l.map((h) => <Hi key={h} h={H(h)} />)}</span>;
   const GL = ({ i, children }: { i: number; children: React.ReactNode }) => <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setGame(i)}>{children}</button>;
@@ -126,7 +145,7 @@ export default function SimLeague() {
           <div key={i} className="card" style={{ padding: "6px 10px", marginBottom: 6, cursor: "default" }}>
             {[0, 1].map((k) => { const won = s.score[k] > s.score[1 - k];
               return <div key={k} style={{ display: "flex", alignItems: "center", opacity: won ? 1 : 0.6, fontWeight: won ? 700 : 400 }}><TN i={k ? s.b : s.a} size={18} /><span style={{ flex: 1 }} /><b>{s.score[k]}</b></div>; })}
-            {G && <div className="small" style={{ marginTop: 4 }}>{s.games.map((gi, n) => <span key={gi} style={{ marginRight: 10, whiteSpace: "nowrap" }}><GL i={gi}>G{n + 1} {clock(G[gi][3])}</GL>{stage >= 3 && <a href={`/model-training/watch/?g=${gi}&view=3d`} title="Watch in 3D" style={{ marginLeft: 4 }}>▶</a>}</span>)}</div>}
+            {G && <div className="small" style={{ marginTop: 4 }}>{s.games.map((gi, n) => <span key={gi} style={{ marginRight: 10, whiteSpace: "nowrap" }}><GL i={gi}>G{n + 1} {clock(G[gi][3])}</GL>{stage >= 3 && <a href={`/model-training/watch/?s=${sn}&g=${gi}&view=3d`} title="Watch in 3D" style={{ marginLeft: 4 }}>▶</a>}</span>)}</div>}
           </div>))}</div>)}
     </div>
   );
@@ -134,9 +153,10 @@ export default function SimLeague() {
 
   return (
     <>
-      <div className="card" style={{ display: "flex", gap: 16, alignItems: "center", margin: "18px 0", cursor: "default", flexWrap: "wrap" }}>
+      <Seasons />
+      <div className="card" style={{ display: "flex", gap: 16, alignItems: "center", margin: "12px 0 18px", cursor: "default", flexWrap: "wrap" }}>
         <Logo t={champ} size={56} />
-        <div style={{ flex: 1, minWidth: 220 }}><div className="mut small">TI champion · seed {L.seed} · patch {L.patch} · ${L.pool.toLocaleString("en")} prize pool</div>
+        <div style={{ flex: 1, minWidth: 220 }}><div className="mut small">Season {sn} TI champion · seed {L.seed} · patch {L.patch} · ${L.pool.toLocaleString("en")} prize pool</div>
           <div style={{ fontSize: 24, fontWeight: 800 }}>{champ.name}</div>
           <div className="mut">{champ.style} · {REGION[champ.region]} · {champ.ti === "Invited" ? `season #${champ.rank}` : "came through the last chance qualifier"} · beat {T(L.runner_up).name} {Math.max(...gf.score)}–{Math.min(...gf.score)} in the Grand Final</div>
           <div className="small" style={{ marginTop: 4 }}>{champ.roster.map((p) => <span key={p} style={{ marginRight: 10, whiteSpace: "nowrap", display: "inline-block" }}><PN i={p} /> <span className="mut">{POS[P(p).pos - 1]}</span></span>)}</div></div>
@@ -174,13 +194,19 @@ export default function SimLeague() {
             : <p className="mut small" style={{ margin: "8px 0 0" }}>Player lines and item timings are kept for qualifier and TI games.</p>}
           <details open><summary className="small" style={{ cursor: "pointer", marginTop: 8 }}>Draft: picks and bans in order</summary>
             <SimDraft seq={g[8]} radiantFirst={!!g[13]} radiant={T(g[0])} dire={T(g[1])} heroes={L.heroes} names={L.names} /></details>
-          {g[14] >= 3 && <p style={{ margin: "10px 0 0" }}><a href={`/model-training/watch/?g=${game}&view=3d`} className="card" style={{ display: "inline-block", padding: "6px 14px", color: "var(--acc)" }}>▶ Watch this game in 3D</a> <a href={`/model-training/watch/?g=${game}`} className="small" style={{ marginLeft: 8 }}>or on the 2D map</a></p>}
+          {g[14] >= 3 && <p style={{ margin: "10px 0 0" }}><a href={`/model-training/watch/?s=${sn}&g=${game}&view=3d`} className="card" style={{ display: "inline-block", padding: "6px 14px", color: "var(--acc)" }}>▶ Watch this game in 3D</a> <a href={`/model-training/watch/?s=${sn}&g=${game}`} className="small" style={{ marginLeft: 8 }}>or on the 2D map</a></p>}
           {g[16] && <ul className="small" style={{ columns: 2, margin: "8px 0 0" }}>{g[16].map(([m, what, w], i) => <li key={i}><b>{m}:00</b> <span className={w ? "dire" : "rad"}>{T(w ? g[1] : g[0]).tag}</span> {what}</li>)}</ul>}
         </div>)}
 
       {tab === "Season" && (<>
         <h2>The season</h2>
         <ol style={{ listStyle: "none", padding: 0 }}>{L.news.map(([when, what], i) => <li key={i} style={{ display: "flex", gap: 12, padding: "6px 0", borderBottom: "1px solid var(--line)" }}><span className="mut small" style={{ width: 130, flex: "none" }}>{when}</span><span>{what}</span></li>)}</ol>
+        {L.history && L.history.length > 1 && <><h2>Hall of champions</h2>
+          <Scroll><table><thead><tr><th>Season</th><th>Champion</th><th>Grand Final</th><th>Finals MVP</th><th>Season MVP</th><th>Coach</th><th className="num">Prize pool</th></tr></thead><tbody>
+            {L.history.map((h) => <tr key={h.season} style={h.season === sn ? { fontWeight: 700 } : undefined}><td>{h.season === sn ? <>Season {h.season}</> : <button style={{ ...btn, color: "var(--acc)" }} onClick={() => pickSeason(h.season)}>Season {h.season}</button>}</td>
+              <td>{L.teams[h.champion] ? <TN i={h.champion} size={18} /> : h.names[h.champion]}</td><td className="num">{h.score[0]}–{h.score[1]} vs {h.names[h.runner_up]}</td>
+              <td>{L.players[h.fmvp] ? <PN i={h.fmvp} /> : h.pnames[h.fmvp]}</td><td>{L.players[h.mvp] ? <PN i={h.mvp} /> : h.pnames[h.mvp]}</td><td className="mut">{h.coach}</td><td className="num">{usd(h.pool)}</td></tr>)}
+          </tbody></table></Scroll></>}
         <h2>Regions</h2>
         <Scroll><table><thead><tr><th>Region</th><th className="num">Teams</th><th>Best team</th><th className="num">At TI</th><th>Best TI finish</th></tr></thead><tbody>
           {Object.entries(REGION).map(([r, full]) => { const ts = standings.filter((t) => t.region === r), ti = L.teams.filter((t) => t.region === r && t.place), best = ti.sort((a, b) => parseInt(a.place!) - parseInt(b.place!))[0];
@@ -198,11 +224,21 @@ export default function SimLeague() {
         </tbody></table></Scroll> : <p className="mut">Loading games…</p>}
       </>)}
 
-      {tab === "News" && (<>
-        <h2>Season reports</h2>
-        <p className="mut small">What the scene was talking about, in order. Every report comes from something that happened in the simulated games and transfer window.</p>
-        <News l={L.reports} />
-      </>)}
+      {tab === "News" && (() => {
+        const stages = [...new Set(L.reports.map((r) => r[0]))], cats = [...new Set(L.reports.map((r) => r[4] ?? "Results"))];
+        const feat = L.reports.filter((r) => r[4] === "Champions" || (r[4] === "Scandal" && r[1].includes("banned")));
+        const list = L.reports.filter((r) => (nStage === "All" || r[0] === nStage) && (nCat === "All" || (r[4] ?? "Results") === nCat) && !(nStage === "All" && nCat === "All" && feat.includes(r)));
+        return (<>
+          <style>{NEWSCSS}</style>
+          <h2>Season {sn} news</h2>
+          <p className="mut small" style={{ margin: "0 0 8px" }}>{L.reports.length} reports. Every one comes from something that happened in the simulated games, transfers and offseason.</p>
+          {nStage === "All" && nCat === "All" && feat.map((r, i) => <NewsCard key={i} r={r} feat />)}
+          <div className="nf-chips" role="group" aria-label="When">{["All", ...stages].map((x) => <button key={x} className="nf-chip" aria-pressed={nStage === x} onClick={() => setNStage(x)}>{x}{x !== "All" ? ` · ${L.reports.filter((r) => r[0] === x).length}` : ""}</button>)}</div>
+          <div className="nf-chips" role="group" aria-label="Topic">{["All", ...cats].map((x) => <button key={x} className="nf-chip" aria-pressed={nCat === x} onClick={() => setNCat(x)} style={x !== "All" ? { borderColor: nCat === x ? CAT[x] : undefined } : undefined}>
+            {x !== "All" && <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 9, background: CAT[x], marginRight: 6 }} />}{x}</button>)}</div>
+          {(nStage === "All" ? stages : [nStage]).map((st) => { const l = list.filter((r) => r[0] === st); return l.length ? <section key={st}><div className="nf-stage">{st}</div><News l={l} /></section> : null; })}
+          {!list.length && <p className="mut">No reports match.</p>}
+        </>); })()}
 
       {tab === "The International" && (<>
         <h2>Final placements</h2>
@@ -251,14 +287,18 @@ export default function SimLeague() {
                 {t.coach.length > 1 && <tr><td>Former coaches</td><td>{t.coach.slice(0, -1).map((c) => CN(c).name).join(", ")}</td></tr>}
                 <tr><td>Season</td><td>{t.active ? `#${t.rank}, ${t.split![0] + t.split![1]}–${198 - t.split![0] - t.split![1]}` : "–"}</td></tr>
                 <tr><td>The International</td><td>{t.place ? `${ord(t.place)} place` : t.ti === "LCQ" ? "Out in the last chance qualifier" : "Did not qualify"}</td></tr>
-                <tr><td>Earnings</td><td>{usd(t.earn)}</td></tr>
+                <tr><td>Earnings</td><td>{usd(t.earn)}{sn > 1 && t.earn_season ? <span className="mut"> ({usd(t.earn_season)} this season)</span> : ""}</td></tr>
               </tbody></table>
             </div>
             <p><b>{t.name}</b> ({t.tag}) {t.active ? "is" : "was"} a Dota 2 team from {REGION[t.region]}, founded in {t.founded}. They play a {t.style.toLowerCase()} game: {L.styles[t.style].blurb.replace(/\.$/, "").toLowerCase()}.
               {t.active ? ` They finished the season ${ord(String(t.rank))} with a ${t.split![0] + t.split![1]}–${198 - t.split![0] - t.split![1]} record` : " The organisation sold its league slot at the transfer window"}{t.place ? ` and placed ${ord(t.place)} at The International` : t.ti === "LCQ" ? ", but went out in the last chance qualifier" : ""}.
               {t.coach.length ? ` ${t.coach.length > 1 ? "Their coach since the transfer window" : "Their coach"} is ${CN(t.coach[t.coach.length - 1]).name} (${CN(t.coach[t.coach.length - 1]).real}), a ${CN(t.coach[t.coach.length - 1]).past}.` : ""}</p>
-            {L.bans.some((b) => b.team === t.id) && <div className="card ban" style={{ cursor: "default", margin: "10px 0" }}><b>Integrity case.</b> {L.bans.filter((b) => b.team === t.id).map((b, i) => <span key={i}>{i ? " " : ""}<PN i={b.player} /> was banned for {b.years} years for match fixing.</span>)} The organisation released the players.</div>}
-            <h2>History</h2>
+            {L.bans.some((b) => b.team === t.id) && <div className="card ban" style={{ cursor: "default", margin: "10px 0" }}><b>Integrity case.</b> {L.bans.filter((b) => b.team === t.id).map((b, i) => <span key={i}>{i ? " " : ""}<PN i={b.player} /> was banned for {b.years} years for match fixing{b.season && b.season !== sn ? ` in Season ${b.season}` : ""}.</span>)} The organisation released the players.</div>}
+            {(t.past?.length ?? 0) > 0 && <><h2>Seasons</h2><Scroll><table><thead><tr><th>Season</th><th className="num">League</th><th className="num">Record</th><th>The International</th><th>Coach</th></tr></thead><tbody>
+              {[...t.past!, ...(t.active ? [{ season: sn, rank: t.rank, place: t.place, record: t.split ? [t.split[0] + t.split[1], 198 - t.split[0] - t.split[1]] as [number, number] : null, coach: t.coach[t.coach.length - 1] }] : [])].map((x) => <tr key={x.season}><td>Season {x.season}</td><td className="num">{x.rank ? `#${x.rank}` : "–"}</td>
+                <td className="num">{x.record ? `${x.record[0]}–${x.record[1]}` : "–"}</td><td>{x.place ? `${ord(x.place)} place` : <span className="mut">–</span>}</td><td className="mut">{CN(x.coach)?.name}</td></tr>)}
+            </tbody></table></Scroll></>}
+            <h2>{sn > 1 ? `Season ${sn} headlines` : "History"}</h2>
             {L.reports.some((r) => r[3].t.includes(t.id)) ? <News l={L.reports.filter((r) => r[3].t.includes(t.id))} /> : <p className="mut">A quiet season: no headlines.</p>}
             <div style={{ clear: "both" }} />
             <h2>Roster</h2>
@@ -296,18 +336,18 @@ export default function SimLeague() {
             <div className="card infobox">
               {p.team != null && <div style={{ textAlign: "center", margin: "4px 0 8px" }}><Logo t={T(p.team)} size={64} /></div>}
               <table><tbody>
-                <tr><td>Status</td><td className={p.status === "banned" ? "dire" : undefined}><b>{STATUS[p.status]}</b>{p.ban ? ` (${p.ban.years} years)` : ""}</td></tr>
+                <tr><td>Status</td><td className={p.status === "banned" ? "dire" : undefined}><b>{STATUS[p.status]}</b>{p.ban ? ` (${p.ban.years} years{p.ban.active === false ? ", served" : ""})` : ""}</td></tr>
                 <tr><td>Team</td><td>{p.team != null ? <TN i={p.team} size={16} /> : "–"}</td></tr>
                 <tr><td>Role</td><td>{POS[p.pos - 1]}</td></tr><tr><td>Age</td><td>{p.age}</td></tr><tr><td>Region</td><td>{REGION[p.region]}</td></tr>
                 <tr><td>Signature hero</td><td><Hi h={p.sig} s={18} /> {nm(p.sig)}</td></tr>
-                <tr><td>Earnings</td><td>{usd(p.earn)}</td></tr>
+                <tr><td>Earnings</td><td>{usd(p.earn)}{sn > 1 && p.earn_season ? <span className="mut"> ({usd(p.earn_season)} this season)</span> : ""}</td></tr>
                 <tr><td>Teams</td><td>{p.teams.length ? p.teams.map((t, i) => <div key={i}><TN i={t} size={16} /></div>) : "–"}</td></tr>
               </tbody></table>
             </div>
             <p><b>{p.name}</b> {p.status === "retired" ? "is a retired" : p.status === "banned" ? "is a banned" : "is a"} {p.age}-year-old {POS[p.pos - 1].toLowerCase()} player from {REGION[p.region]}{p.status === "team" && p.team != null ? `, playing for ${T(p.team).name}` : p.status === "free" ? ", currently a free agent" : ""}.
               {" "}{p.agg > 0.66 ? "An aggressive player who takes fights and dies for them." : p.agg < 0.33 ? "A safe player who is rarely caught out." : ""} Best known for {nm(p.sig)}.</p>
-            {p.ban && <div className="card ban" style={{ cursor: "default", margin: "10px 0" }}><b>Banned for match fixing.</b> {p.name} was banned for {p.ban.years} years after an integrity review of Split 2 games {T(p.ban.team).name} lost as clear favourites.
-              <div className="small" style={{ marginTop: 4 }}>Flagged games: {p.ban.games.map((gi, n) => <span key={gi} style={{ marginRight: 8 }}><GL i={gi}>{n + 1}</GL></span>)}</div></div>}
+            {p.ban && <div className={`card${p.ban.active === false ? "" : " ban"}`} style={{ cursor: "default", margin: "10px 0" }}><b>{p.ban.active === false ? "Served a match-fixing ban." : "Banned for match fixing."}</b> {p.name} was banned for {p.ban.years} years{p.ban.season && p.ban.season !== sn ? ` after Season ${p.ban.season}` : ""} following an integrity review of Split 2 games {T(p.ban.team).name} lost as clear favourites.{p.ban.active === false ? " The ban has run out." : ""}
+              {p.ban.games.length > 0 && <div className="small" style={{ marginTop: 4 }}>Flagged games: {p.ban.games.map((gi, n) => <span key={gi} style={{ marginRight: 8 }}><GL i={gi}>{n + 1}</GL></span>)}</div>}</div>}
             <h2>Career</h2>
             <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>{p.career.map(([when, what], i) => <li key={i} style={{ display: "flex", gap: 12, padding: "4px 0", borderBottom: "1px solid var(--line)" }}><span className="mut small" style={{ width: 120, flex: "none" }}>{when}</span><span>{what}</span></li>)}</ol>
             {L.reports.some((r) => r[3].p.includes(p.id)) && <><h2>In the news</h2><News l={L.reports.filter((r) => r[3].p.includes(p.id))} /></>}
@@ -337,6 +377,11 @@ export default function SimLeague() {
           </tbody></table></Scroll><p className="mut small">{who === "top" ? "The 150 strongest players with 60 or more games." : who === "free" ? "Players without a team at the end of the season, strongest first." : who === "retired" ? "Players who retired at the transfer window." : "Players banned after the season's integrity review."} Click a name for their wiki page.</p></>)}</>))}
 
       {tab === "Transfers" && (<>
+        {L.offseason && L.offseason.length > 0 && <details style={{ margin: "0 0 14px" }}><summary style={{ cursor: "pointer" }}><b>Offseason, after Season {sn - 1}</b> <span className="mut small">{L.offseason.length} moves: retirements, relegation, the rookie class and the post-TI shuffle</span></summary>
+          <Scroll><table className="small"><thead><tr><th>Move</th><th>Player</th><th>From</th><th>To</th><th>Note</th></tr></thead><tbody>
+            {L.offseason.filter(([kind]) => kind !== "release" || true).map(([kind, p, from, to, note], i) => <tr key={i}><td>{kind}</td><td>{p != null ? <PN i={p} /> : ""}</td><td>{from != null ? <TN i={from} size={16} /> : <span className="mut">{kind === "debut" ? "Rookie" : "Free agent"}</span>}</td>
+              <td>{to != null ? <TN i={to} size={16} /> : <span className="mut">{kind === "retire" ? "Retired" : "Free agent"}</span>}</td><td className="mut">{note}</td></tr>)}
+          </tbody></table></Scroll></details>}
         <h2>Transfer window, between Split 1 and Split 2</h2>
         <Scroll><table className="small"><thead><tr><th>Move</th><th>Player</th><th>From</th><th>To</th><th>Note</th></tr></thead><tbody>
           {L.moves.map(([kind, p, from, to, note], i) => <tr key={i}><td>{kind}</td><td>{p != null ? <PN i={p} /> : ""}</td><td>{from != null ? <TN i={from} size={16} /> : <span className="mut">{kind === "debut" ? "Academy" : "Free agent"}</span>}</td>

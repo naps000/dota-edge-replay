@@ -22,3 +22,4 @@ __pycache__/
 # locally built 3D models for testing (the real ones live in Blob storage, never in git)
 web/public/models-dev/
 mobile/scripts/.work/
+pipeline/.sim/
