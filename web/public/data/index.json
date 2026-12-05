@@ -1,6 +1,1984 @@
 {
  "matches": [
   {
+   "match_id": "9119213177",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796406974,
+   "duration": 3029,
+   "radiant_win": true,
+   "radiant_score": 38,
+   "dire_score": 25,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "LGD Gaming",
+    "Yellow Submarine"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119213177.core.detl",
+   "core_bytes": 206940,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119213177.creeps.detl",
+   "creeps_bytes": 191332
+  },
+  {
+   "match_id": "9119213817",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796406901,
+   "duration": 2227,
+   "radiant_win": false,
+   "radiant_score": 12,
+   "dire_score": 30,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Resilience",
+    "Inner Circle x Insanity"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119213817.core.detl",
+   "core_bytes": 150730,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119213817.creeps.detl",
+   "creeps_bytes": 141181
+  },
+  {
+   "match_id": "9119213444",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796406900,
+   "duration": 1811,
+   "radiant_win": true,
+   "radiant_score": 33,
+   "dire_score": 5,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_lone_druid",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shredder",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_grimstroke",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Tidebound",
+    "Froglings"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119213444.core.detl",
+   "core_bytes": 119174,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119213444.creeps.detl",
+   "creeps_bytes": 106848
+  },
+  {
+   "match_id": "9119085364",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796403961,
+   "duration": 2584,
+   "radiant_win": false,
+   "radiant_score": 29,
+   "dire_score": 28,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_night_stalker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "OG",
+    "Team Liquid"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119085364.core.detl",
+   "core_bytes": 166551,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9119085364.creeps.detl",
+   "creeps_bytes": 160699
+  },
+  {
+   "match_id": "9118906191",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796399946,
+   "duration": 2174,
+   "radiant_win": true,
+   "radiant_score": 25,
+   "dire_score": 11,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_chen",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "OG",
+    "Team Liquid"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118906191.core.detl",
+   "core_bytes": 143166,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118906191.creeps.detl",
+   "creeps_bytes": 138067
+  },
+  {
+   "match_id": "9118884117",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796399580,
+   "duration": 2031,
+   "radiant_win": false,
+   "radiant_score": 21,
+   "dire_score": 38,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_beastmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_axe",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "GamerLegion",
+    "PlayTime"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118884117.core.detl",
+   "core_bytes": 129898,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118884117.creeps.detl",
+   "creeps_bytes": 119264
+  },
+  {
+   "match_id": "9118862186",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796398981,
+   "duration": 1873,
+   "radiant_win": true,
+   "radiant_score": 46,
+   "dire_score": 9,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "1win",
+    "CyberHero"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118862186.core.detl",
+   "core_bytes": 120778,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118862186.creeps.detl",
+   "creeps_bytes": 112850
+  },
+  {
+   "match_id": "9118837190",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796398740,
+   "duration": 1764,
+   "radiant_win": false,
+   "radiant_score": 10,
+   "dire_score": 29,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_beastmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Nemesis",
+    "LEGION"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118837190.core.detl",
+   "core_bytes": 118497,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118837190.creeps.detl",
+   "creeps_bytes": 107573
+  },
+  {
+   "match_id": "9118686009",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796395140,
+   "duration": 2506,
+   "radiant_win": false,
+   "radiant_score": 23,
+   "dire_score": 39,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "GamerLegion",
+    "PlayTime"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118686009.core.detl",
+   "core_bytes": 153713,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118686009.creeps.detl",
+   "creeps_bytes": 149559
+  },
+  {
+   "match_id": "9118648188",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796394348,
+   "duration": 2573,
+   "radiant_win": true,
+   "radiant_score": 35,
+   "dire_score": 21,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lone_druid",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "1win",
+    "CyberHero"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118648188.core.detl",
+   "core_bytes": 157469,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9118648188.creeps.detl",
+   "creeps_bytes": 161561
+  },
+  {
+   "match_id": "9117197032",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796331083,
+   "duration": 3529,
+   "radiant_win": false,
+   "radiant_score": 31,
+   "dire_score": 36,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spectre",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Resilience",
+    "CyberHero"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117197032.core.detl",
+   "core_bytes": 217183,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117197032.creeps.detl",
+   "creeps_bytes": 228064
+  },
+  {
+   "match_id": "9117167485",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796330421,
+   "duration": 2870,
+   "radiant_win": false,
+   "radiant_score": 28,
+   "dire_score": 33,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_death_prophet",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_chaos_knight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_nyx_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Tidebound",
+    "LEGION"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117167485.core.detl",
+   "core_bytes": 172867,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117167485.creeps.detl",
+   "creeps_bytes": 181472
+  },
+  {
+   "match_id": "9117123856",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796329021,
+   "duration": 3663,
+   "radiant_win": true,
+   "radiant_score": 40,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_rattletrap",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_grimstroke",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Yellow Submarine",
+    "Froglings"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117123856.core.detl",
+   "core_bytes": 228099,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117123856.creeps.detl",
+   "creeps_bytes": 244751
+  },
+  {
+   "match_id": "9117066074",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796327280,
+   "duration": 2304,
+   "radiant_win": false,
+   "radiant_score": 27,
+   "dire_score": 47,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "PlayTime",
+    "Team Yandex"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117066074.core.detl",
+   "core_bytes": 148470,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117066074.creeps.detl",
+   "creeps_bytes": 132322
+  },
+  {
+   "match_id": "9117060198",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796326808,
+   "duration": 1562,
+   "radiant_win": true,
+   "radiant_score": 43,
+   "dire_score": 18,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117060198.core.detl",
+   "core_bytes": 98462,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117060198.creeps.detl",
+   "creeps_bytes": 84408
+  },
+  {
+   "match_id": "9117047141",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796326740,
+   "duration": 1882,
+   "radiant_win": true,
+   "radiant_score": 43,
+   "dire_score": 16,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_lone_druid",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_grimstroke",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Tidebound",
+    "LEGION"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117047141.core.detl",
+   "core_bytes": 117582,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117047141.creeps.detl",
+   "creeps_bytes": 106757
+  },
+  {
+   "match_id": "9117042768",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796326292,
+   "duration": 1232,
+   "radiant_win": false,
+   "radiant_score": 11,
+   "dire_score": 39,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_vengefulspirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_troll_warlord",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117042768.core.detl",
+   "core_bytes": 72295,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117042768.creeps.detl",
+   "creeps_bytes": 63248
+  },
+  {
+   "match_id": "9117039828",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796326209,
+   "duration": 2390,
+   "radiant_win": false,
+   "radiant_score": 42,
+   "dire_score": 53,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_centaur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bane",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117039828.core.detl",
+   "core_bytes": 134865,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117039828.creeps.detl",
+   "creeps_bytes": 133309
+  },
+  {
+   "match_id": "9117009536",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796326201,
+   "duration": 2799,
+   "radiant_win": true,
+   "radiant_score": 30,
+   "dire_score": 23,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_beastmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Resilience",
+    "CyberHero"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117009536.core.detl",
+   "core_bytes": 176005,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117009536.creeps.detl",
+   "creeps_bytes": 167262
+  },
+  {
+   "match_id": "9117037027",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796326141,
+   "duration": 2488,
+   "radiant_win": true,
+   "radiant_score": 55,
+   "dire_score": 51,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_visage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_viper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shredder",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earth_spirit",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117037027.core.detl",
+   "core_bytes": 153848,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117037027.creeps.detl",
+   "creeps_bytes": 143918
+  },
+  {
+   "match_id": "9117026755",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796325848,
+   "duration": 2676,
+   "radiant_win": true,
+   "radiant_score": 53,
+   "dire_score": 38,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lina",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117026755.core.detl",
+   "core_bytes": 150765,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117026755.creeps.detl",
+   "creeps_bytes": 160808
+  },
+  {
+   "match_id": "9117025028",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796325800,
+   "duration": 1661,
+   "radiant_win": false,
+   "radiant_score": 18,
+   "dire_score": 49,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_centaur",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earth_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117025028.core.detl",
+   "core_bytes": 96731,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117025028.creeps.detl",
+   "creeps_bytes": 91127
+  },
+  {
+   "match_id": "9117020314",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796325650,
+   "duration": 2349,
+   "radiant_win": false,
+   "radiant_score": 29,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_drow_ranger",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117020314.core.detl",
+   "core_bytes": 141069,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117020314.creeps.detl",
+   "creeps_bytes": 138574
+  },
+  {
+   "match_id": "9117013014",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796325467,
+   "duration": 2893,
+   "radiant_win": false,
+   "radiant_score": 33,
+   "dire_score": 65,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_troll_warlord",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lone_druid",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117013014.core.detl",
+   "core_bytes": 171438,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117013014.creeps.detl",
+   "creeps_bytes": 174547
+  },
+  {
+   "match_id": "9117009851",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796325401,
+   "duration": 1870,
+   "radiant_win": false,
+   "radiant_score": 24,
+   "dire_score": 45,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_night_stalker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bloodseeker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_disruptor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117009851.core.detl",
+   "core_bytes": 109589,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9117009851.creeps.detl",
+   "creeps_bytes": 102528
+  },
+  {
+   "match_id": "9116996231",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796324997,
+   "duration": 2633,
+   "radiant_win": false,
+   "radiant_score": 52,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_rattletrap",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_troll_warlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116996231.core.detl",
+   "core_bytes": 155689,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116996231.creeps.detl",
+   "creeps_bytes": 152506
+  },
+  {
+   "match_id": "9116994209",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796324914,
+   "duration": 2925,
+   "radiant_win": false,
+   "radiant_score": 43,
+   "dire_score": 54,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ursa",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phantom_lancer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earth_spirit",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116994209.core.detl",
+   "core_bytes": 166530,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116994209.creeps.detl",
+   "creeps_bytes": 176135
+  },
+  {
+   "match_id": "9116959398",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796323959,
+   "duration": 1738,
+   "radiant_win": true,
+   "radiant_score": 19,
+   "dire_score": 14,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_alchemist",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_slardar",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116959398.core.detl",
+   "core_bytes": 99996,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116959398.creeps.detl",
+   "creeps_bytes": 103493
+  },
+  {
+   "match_id": "9116953569",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796323787,
+   "duration": 1992,
+   "radiant_win": false,
+   "radiant_score": 35,
+   "dire_score": 41,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_disruptor",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116953569.core.detl",
+   "core_bytes": 115672,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116953569.creeps.detl",
+   "creeps_bytes": 108352
+  },
+  {
+   "match_id": "9116948542",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796323699,
+   "duration": 2642,
+   "radiant_win": false,
+   "radiant_score": 21,
+   "dire_score": 41,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Froglings",
+    "Yellow Submarine"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116948542.core.detl",
+   "core_bytes": 183155,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116948542.creeps.detl",
+   "creeps_bytes": 164919
+  },
+  {
+   "match_id": "9116931571",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796323166,
+   "duration": 2218,
+   "radiant_win": false,
+   "radiant_score": 38,
+   "dire_score": 48,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_death_prophet",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_jakiro",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116931571.core.detl",
+   "core_bytes": 134585,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116931571.creeps.detl",
+   "creeps_bytes": 123795
+  },
+  {
+   "match_id": "9116908874",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796322836,
+   "duration": 2162,
+   "radiant_win": true,
+   "radiant_score": 37,
+   "dire_score": 26,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_gyrocopter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earth_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "Team Yandex",
+    "PlayTime"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116908874.core.detl",
+   "core_bytes": 145432,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116908874.creeps.detl",
+   "creeps_bytes": 127636
+  },
+  {
    "match_id": "9116847403",
    "schema": 3,
    "patch": "7.42a",
@@ -641,6 +2619,449 @@
    "creeps_bytes": 142446
   },
   {
+   "match_id": "9116319521",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796307900,
+   "duration": 2846,
+   "radiant_win": true,
+   "radiant_score": 30,
+   "dire_score": 19,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "GamerLegion",
+    "Team Lynx"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116319521.core.detl",
+   "core_bytes": 177579,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116319521.creeps.detl",
+   "creeps_bytes": 185294
+  },
+  {
+   "match_id": "9116267992",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796306580,
+   "duration": 3467,
+   "radiant_win": true,
+   "radiant_score": 37,
+   "dire_score": 28,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shredder",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_puck",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "OG",
+    "DO KONCA"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116267992.core.detl",
+   "core_bytes": 246885,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116267992.creeps.detl",
+   "creeps_bytes": 215514
+  },
+  {
+   "match_id": "9116105377",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796302440,
+   "duration": 2306,
+   "radiant_win": true,
+   "radiant_score": 33,
+   "dire_score": 23,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shredder",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "OG",
+    "DO KONCA"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116105377.core.detl",
+   "core_bytes": 164569,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9116105377.creeps.detl",
+   "creeps_bytes": 138193
+  },
+  {
+   "match_id": "9115987062",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796299442,
+   "duration": 2271,
+   "radiant_win": false,
+   "radiant_score": 16,
+   "dire_score": 33,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_disruptor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_beastmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "RISE",
+    "PARIVISION"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9115987062.core.detl",
+   "core_bytes": 155299,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9115987062.creeps.detl",
+   "creeps_bytes": 134651
+  },
+  {
+   "match_id": "9115861673",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796295377,
+   "duration": 5150,
+   "radiant_win": true,
+   "radiant_score": 55,
+   "dire_score": 59,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_gyrocopter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "DO KONCA",
+    "OG"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9115861673.core.detl",
+   "core_bytes": 337944,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9115861673.creeps.detl",
+   "creeps_bytes": 344362
+  },
+  {
+   "match_id": "9115860300",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796295303,
+   "duration": 2129,
+   "radiant_win": false,
+   "radiant_score": 14,
+   "dire_score": 37,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_phantom_lancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_beastmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "pro",
+   "bracket": "pro",
+   "league": "DreamLeague Season 30",
+   "teams": [
+    "RISE",
+    "PARIVISION"
+   ],
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9115860300.core.detl",
+   "core_bytes": 139561,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9115860300.creeps.detl",
+   "creeps_bytes": 124571
+  },
+  {
+   "match_id": "9114924882",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796240117,
+   "duration": 1794,
+   "radiant_win": false,
+   "radiant_score": 17,
+   "dire_score": 57,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_vengefulspirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_terrorblade",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dawnbreaker",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114924882.core.detl",
+   "core_bytes": 104097,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114924882.creeps.detl",
+   "creeps_bytes": 96179
+  },
+  {
    "match_id": "9114920642",
    "schema": 3,
    "patch": "7.42a",
@@ -757,6 +3178,65 @@
    "core_bytes": 125497,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114919016.creeps.detl",
    "creeps_bytes": 120494
+  },
+  {
+   "match_id": "9114915640",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796239652,
+   "duration": 2542,
+   "radiant_win": true,
+   "radiant_score": 44,
+   "dire_score": 35,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_gyrocopter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114915640.core.detl",
+   "core_bytes": 139802,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114915640.creeps.detl",
+   "creeps_bytes": 144489
   },
   {
    "match_id": "9114914619",
@@ -995,6 +3475,65 @@
    "creeps_bytes": 75694
   },
   {
+   "match_id": "9114910373",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796239376,
+   "duration": 2663,
+   "radiant_win": true,
+   "radiant_score": 61,
+   "dire_score": 52,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_alchemist",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phantom_lancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_disruptor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114910373.core.detl",
+   "core_bytes": 145853,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114910373.creeps.detl",
+   "creeps_bytes": 154534
+  },
+  {
    "match_id": "9114904164",
    "schema": 3,
    "patch": "7.42a",
@@ -1170,6 +3709,65 @@
    "core_bytes": 117729,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114895933.creeps.detl",
    "creeps_bytes": 126345
+  },
+  {
+   "match_id": "9114895266",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796238626,
+   "duration": 2205,
+   "radiant_win": true,
+   "radiant_score": 47,
+   "dire_score": 33,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114895266.core.detl",
+   "core_bytes": 131288,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114895266.creeps.detl",
+   "creeps_bytes": 130610
   },
   {
    "match_id": "9114895114",
@@ -1467,6 +4065,65 @@
    "creeps_bytes": 270051
   },
   {
+   "match_id": "9114882273",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796237976,
+   "duration": 1746,
+   "radiant_win": false,
+   "radiant_score": 19,
+   "dire_score": 43,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_broodmother",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spectre",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114882273.core.detl",
+   "core_bytes": 106288,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114882273.creeps.detl",
+   "creeps_bytes": 97452
+  },
+  {
    "match_id": "9114878506",
    "schema": 3,
    "patch": "7.42a",
@@ -1524,6 +4181,183 @@
    "core_bytes": 124427,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114878506.creeps.detl",
    "creeps_bytes": 111321
+  },
+  {
+   "match_id": "9114874701",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796237612,
+   "duration": 1713,
+   "radiant_win": true,
+   "radiant_score": 51,
+   "dire_score": 28,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_viper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_broodmother",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bloodseeker",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114874701.core.detl",
+   "core_bytes": 98534,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114874701.creeps.detl",
+   "creeps_bytes": 88153
+  },
+  {
+   "match_id": "9114873999",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796237581,
+   "duration": 2072,
+   "radiant_win": true,
+   "radiant_score": 48,
+   "dire_score": 22,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_drow_ranger",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skywrath_mage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_alchemist",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_puck",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114873999.core.detl",
+   "core_bytes": 112428,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114873999.creeps.detl",
+   "creeps_bytes": 116665
+  },
+  {
+   "match_id": "9114869594",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796237362,
+   "duration": 2344,
+   "radiant_win": false,
+   "radiant_score": 27,
+   "dire_score": 46,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_shredder",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_rattletrap",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_chen",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114869594.core.detl",
+   "core_bytes": 144802,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114869594.creeps.detl",
+   "creeps_bytes": 145537
   },
   {
    "match_id": "9114867864",
@@ -1585,6 +4419,65 @@
    "creeps_bytes": 89077
   },
   {
+   "match_id": "9114866914",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796237231,
+   "duration": 2365,
+   "radiant_win": false,
+   "radiant_score": 40,
+   "dire_score": 66,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ursa",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114866914.core.detl",
+   "core_bytes": 131922,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114866914.creeps.detl",
+   "creeps_bytes": 127397
+  },
+  {
    "match_id": "9114863694",
    "schema": 3,
    "patch": "7.42a",
@@ -1644,6 +4537,65 @@
    "creeps_bytes": 161615
   },
   {
+   "match_id": "9114860431",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796236915,
+   "duration": 3196,
+   "radiant_win": false,
+   "radiant_score": 33,
+   "dire_score": 55,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_zuus",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bloodseeker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114860431.core.detl",
+   "core_bytes": 169440,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114860431.creeps.detl",
+   "creeps_bytes": 195673
+  },
+  {
    "match_id": "9114856004",
    "schema": 3,
    "patch": "7.42a",
@@ -1701,6 +4653,65 @@
    "core_bytes": 134657,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114856004.creeps.detl",
    "creeps_bytes": 127100
+  },
+  {
+   "match_id": "9114852844",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796236541,
+   "duration": 1476,
+   "radiant_win": true,
+   "radiant_score": 23,
+   "dire_score": 22,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_broodmother",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_visage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114852844.core.detl",
+   "core_bytes": 94590,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114852844.creeps.detl",
+   "creeps_bytes": 86715
   },
   {
    "match_id": "9114849973",
@@ -1821,6 +4832,65 @@
    "creeps_bytes": 130457
   },
   {
+   "match_id": "9114841760",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796236025,
+   "duration": 2240,
+   "radiant_win": false,
+   "radiant_score": 24,
+   "dire_score": 45,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_visage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_medusa",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_grimstroke",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114841760.core.detl",
+   "core_bytes": 122905,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114841760.creeps.detl",
+   "creeps_bytes": 127867
+  },
+  {
    "match_id": "9114839471",
    "schema": 3,
    "patch": "7.42a",
@@ -1878,6 +4948,65 @@
    "core_bytes": 128462,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114839471.creeps.detl",
    "creeps_bytes": 121993
+  },
+  {
+   "match_id": "9114838650",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796235881,
+   "duration": 2022,
+   "radiant_win": false,
+   "radiant_score": 17,
+   "dire_score": 43,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_skywrath_mage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_huskar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spectre",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bane",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114838650.core.detl",
+   "core_bytes": 120626,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114838650.creeps.detl",
+   "creeps_bytes": 109715
   },
   {
    "match_id": "9114829277",
@@ -2180,6 +5309,65 @@
    "creeps_bytes": 100653
   },
   {
+   "match_id": "9114820148",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796235005,
+   "duration": 2404,
+   "radiant_win": false,
+   "radiant_score": 28,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spectre",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114820148.core.detl",
+   "core_bytes": 138221,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114820148.creeps.detl",
+   "creeps_bytes": 143117
+  },
+  {
    "match_id": "9114810645",
    "schema": 3,
    "patch": "7.42a",
@@ -2431,6 +5619,65 @@
    "creeps_bytes": 122339
   },
   {
+   "match_id": "9114794379",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796233816,
+   "duration": 1723,
+   "radiant_win": false,
+   "radiant_score": 25,
+   "dire_score": 44,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_terrorblade",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_drow_ranger",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114794379.core.detl",
+   "core_bytes": 102787,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114794379.creeps.detl",
+   "creeps_bytes": 94912
+  },
+  {
    "match_id": "9114783692",
    "schema": 3,
    "patch": "7.42a",
@@ -2488,6 +5735,65 @@
    "core_bytes": 123852,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114783692.creeps.detl",
    "creeps_bytes": 125809
+  },
+  {
+   "match_id": "9114771309",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796232752,
+   "duration": 1160,
+   "radiant_win": true,
+   "radiant_score": 18,
+   "dire_score": 1,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skywrath_mage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_viper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_zuus",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_huskar",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114771309.core.detl",
+   "core_bytes": 61756,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114771309.creeps.detl",
+   "creeps_bytes": 64094
   },
   {
    "match_id": "9114767391",
@@ -3169,6 +6475,65 @@
    "creeps_bytes": 103417
   },
   {
+   "match_id": "9114572584",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796224027,
+   "duration": 1416,
+   "radiant_win": false,
+   "radiant_score": 14,
+   "dire_score": 26,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earth_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114572584.core.detl",
+   "core_bytes": 84156,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114572584.creeps.detl",
+   "creeps_bytes": 77474
+  },
+  {
    "match_id": "9114572122",
    "schema": 3,
    "patch": "7.42a",
@@ -3344,6 +6709,65 @@
    "core_bytes": 79273,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114566811.creeps.detl",
    "creeps_bytes": 79513
+  },
+  {
+   "match_id": "9114557560",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796223397,
+   "duration": 2313,
+   "radiant_win": true,
+   "radiant_score": 42,
+   "dire_score": 32,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ursa",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_chen",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_vengefulspirit",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114557560.core.detl",
+   "core_bytes": 135202,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114557560.creeps.detl",
+   "creeps_bytes": 140158
   },
   {
    "match_id": "9114557131",
@@ -3582,6 +7006,65 @@
    "creeps_bytes": 102080
   },
   {
+   "match_id": "9114551399",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796223141,
+   "duration": 1516,
+   "radiant_win": true,
+   "radiant_score": 39,
+   "dire_score": 19,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spectre",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_broodmother",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lone_druid",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114551399.core.detl",
+   "core_bytes": 85110,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114551399.creeps.detl",
+   "creeps_bytes": 80984
+  },
+  {
    "match_id": "9114550538",
    "schema": 3,
    "patch": "7.42a",
@@ -3816,6 +7299,65 @@
    "core_bytes": 130138,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114535049.creeps.detl",
    "creeps_bytes": 148031
+  },
+  {
+   "match_id": "9114532261",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796222323,
+   "duration": 2417,
+   "radiant_win": false,
+   "radiant_score": 29,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_oracle",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114532261.core.detl",
+   "core_bytes": 152474,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114532261.creeps.detl",
+   "creeps_bytes": 143930
   },
   {
    "match_id": "9114530553",
@@ -4113,6 +7655,65 @@
    "creeps_bytes": 205163
   },
   {
+   "match_id": "9114518494",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796221725,
+   "duration": 1875,
+   "radiant_win": false,
+   "radiant_score": 25,
+   "dire_score": 38,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_bloodseeker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114518494.core.detl",
+   "core_bytes": 110011,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114518494.creeps.detl",
+   "creeps_bytes": 108048
+  },
+  {
    "match_id": "9114515033",
    "schema": 3,
    "patch": "7.42a",
@@ -4231,6 +7832,65 @@
    "creeps_bytes": 97554
   },
   {
+   "match_id": "9114509649",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796221345,
+   "duration": 1975,
+   "radiant_win": false,
+   "radiant_score": 19,
+   "dire_score": 30,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abaddon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_troll_warlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_puck",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114509649.core.detl",
+   "core_bytes": 120150,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114509649.creeps.detl",
+   "creeps_bytes": 117274
+  },
+  {
    "match_id": "9114508471",
    "schema": 3,
    "patch": "7.42a",
@@ -4347,6 +8007,65 @@
    "core_bytes": 108056,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114505144.creeps.detl",
    "creeps_bytes": 109103
+  },
+  {
+   "match_id": "9114503755",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796221091,
+   "duration": 3125,
+   "radiant_win": true,
+   "radiant_score": 51,
+   "dire_score": 31,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_drow_ranger",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_death_prophet",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114503755.core.detl",
+   "core_bytes": 164619,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114503755.creeps.detl",
+   "creeps_bytes": 182249
   },
   {
    "match_id": "9114499709",
@@ -5121,6 +8840,65 @@
    "creeps_bytes": 165171
   },
   {
+   "match_id": "9114448463",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796218665,
+   "duration": 2152,
+   "radiant_win": false,
+   "radiant_score": 32,
+   "dire_score": 36,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_oracle",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_death_prophet",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114448463.core.detl",
+   "core_bytes": 125814,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114448463.creeps.detl",
+   "creeps_bytes": 128701
+  },
+  {
    "match_id": "9114448587",
    "schema": 3,
    "patch": "7.42a",
@@ -5237,6 +9015,65 @@
    "core_bytes": 105577,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114440012.creeps.detl",
    "creeps_bytes": 96422
+  },
+  {
+   "match_id": "9114435137",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796218066,
+   "duration": 2888,
+   "radiant_win": true,
+   "radiant_score": 51,
+   "dire_score": 38,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_silencer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_centaur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_terrorblade",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114435137.core.detl",
+   "core_bytes": 162188,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114435137.creeps.detl",
+   "creeps_bytes": 174220
   },
   {
    "match_id": "9114429260",
@@ -5952,6 +9789,65 @@
    "creeps_bytes": 165405
   },
   {
+   "match_id": "9114399405",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796216401,
+   "duration": 1598,
+   "radiant_win": false,
+   "radiant_score": 16,
+   "dire_score": 38,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_terrorblade",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_zuus",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_chen",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_slardar",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114399405.core.detl",
+   "core_bytes": 92287,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9114399405.creeps.detl",
+   "creeps_bytes": 88409
+  },
+  {
    "match_id": "9114349973",
    "schema": 3,
    "patch": "7.42a",
@@ -6265,6 +10161,65 @@
    "core_bytes": 102791,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113852372.creeps.detl",
    "creeps_bytes": 111757
+  },
+  {
+   "match_id": "9113850772",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796167620,
+   "duration": 1792,
+   "radiant_win": false,
+   "radiant_score": 15,
+   "dire_score": 30,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_chen",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bloodseeker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113850772.core.detl",
+   "core_bytes": 106360,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113850772.creeps.detl",
+   "creeps_bytes": 113817
   },
   {
    "match_id": "9113848380",
@@ -6621,6 +10576,65 @@
    "creeps_bytes": 117929
   },
   {
+   "match_id": "9113838765",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796166431,
+   "duration": 1689,
+   "radiant_win": false,
+   "radiant_score": 18,
+   "dire_score": 24,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_rattletrap",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bloodseeker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_puck",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113838765.core.detl",
+   "core_bytes": 95444,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113838765.creeps.detl",
+   "creeps_bytes": 92218
+  },
+  {
    "match_id": "9113838300",
    "schema": 3,
    "patch": "7.42a",
@@ -6739,6 +10753,183 @@
    "creeps_bytes": 144681
   },
   {
+   "match_id": "9113836662",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796166216,
+   "duration": 2947,
+   "radiant_win": true,
+   "radiant_score": 42,
+   "dire_score": 43,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_silencer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_jakiro",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_rattletrap",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113836662.core.detl",
+   "core_bytes": 159611,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113836662.creeps.detl",
+   "creeps_bytes": 183010
+  },
+  {
+   "match_id": "9113835548",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796166091,
+   "duration": 2956,
+   "radiant_win": true,
+   "radiant_score": 39,
+   "dire_score": 48,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_jakiro",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_terrorblade",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113835548.core.detl",
+   "core_bytes": 160862,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113835548.creeps.detl",
+   "creeps_bytes": 172243
+  },
+  {
+   "match_id": "9113834935",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796166026,
+   "duration": 2715,
+   "radiant_win": false,
+   "radiant_score": 45,
+   "dire_score": 35,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_drow_ranger",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_zuus",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_rattletrap",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_phantom_lancer",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113834935.core.detl",
+   "core_bytes": 143080,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113834935.creeps.detl",
+   "creeps_bytes": 161184
+  },
+  {
    "match_id": "9113834490",
    "schema": 3,
    "patch": "7.42a",
@@ -6855,6 +11046,65 @@
    "core_bytes": 147585,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113834190.creeps.detl",
    "creeps_bytes": 161467
+  },
+  {
+   "match_id": "9113834135",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796165942,
+   "duration": 2367,
+   "radiant_win": true,
+   "radiant_score": 46,
+   "dire_score": 30,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113834135.core.detl",
+   "core_bytes": 138145,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113834135.creeps.detl",
+   "creeps_bytes": 140409
   },
   {
    "match_id": "9113833360",
@@ -7329,6 +11579,65 @@
    "creeps_bytes": 60660
   },
   {
+   "match_id": "9113827001",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796165211,
+   "duration": 1868,
+   "radiant_win": false,
+   "radiant_score": 26,
+   "dire_score": 45,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_night_stalker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earth_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113827001.core.detl",
+   "core_bytes": 114931,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113827001.creeps.detl",
+   "creeps_bytes": 102986
+  },
+  {
    "match_id": "9113826334",
    "schema": 3,
    "patch": "7.42a",
@@ -7386,6 +11695,65 @@
    "core_bytes": 90024,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113826334.creeps.detl",
    "creeps_bytes": 85243
+  },
+  {
+   "match_id": "9113824976",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796165022,
+   "duration": 1933,
+   "radiant_win": false,
+   "radiant_score": 21,
+   "dire_score": 57,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_gyrocopter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113824976.core.detl",
+   "core_bytes": 107329,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113824976.creeps.detl",
+   "creeps_bytes": 103173
   },
   {
    "match_id": "9113824425",
@@ -7565,6 +11933,65 @@
    "creeps_bytes": 111529
   },
   {
+   "match_id": "9113823227",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796164856,
+   "duration": 2349,
+   "radiant_win": false,
+   "radiant_score": 35,
+   "dire_score": 39,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_terrorblade",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sven",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113823227.core.detl",
+   "core_bytes": 141588,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113823227.creeps.detl",
+   "creeps_bytes": 140817
+  },
+  {
    "match_id": "9113820984",
    "schema": 3,
    "patch": "7.42a",
@@ -7622,6 +12049,65 @@
    "core_bytes": 174215,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113820984.creeps.detl",
    "creeps_bytes": 193874
+  },
+  {
+   "match_id": "9113819495",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796164501,
+   "duration": 3027,
+   "radiant_win": false,
+   "radiant_score": 42,
+   "dire_score": 53,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ursa",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slardar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113819495.core.detl",
+   "core_bytes": 155678,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113819495.creeps.detl",
+   "creeps_bytes": 182900
   },
   {
    "match_id": "9113818821",
@@ -8037,6 +12523,65 @@
    "creeps_bytes": 216756
   },
   {
+   "match_id": "9113813497",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796163952,
+   "duration": 1993,
+   "radiant_win": true,
+   "radiant_score": 57,
+   "dire_score": 29,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_grimstroke",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slardar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113813497.core.detl",
+   "core_bytes": 121797,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113813497.creeps.detl",
+   "creeps_bytes": 107883
+  },
+  {
    "match_id": "9113811175",
    "schema": 3,
    "patch": "7.42a",
@@ -8273,6 +12818,65 @@
    "creeps_bytes": 104478
   },
   {
+   "match_id": "9113807893",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796163457,
+   "duration": 2108,
+   "radiant_win": true,
+   "radiant_score": 58,
+   "dire_score": 35,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_lina",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_beastmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_zuus",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113807893.core.detl",
+   "core_bytes": 122458,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113807893.creeps.detl",
+   "creeps_bytes": 114547
+  },
+  {
    "match_id": "9113806537",
    "schema": 3,
    "patch": "7.42a",
@@ -8389,6 +12993,65 @@
    "core_bytes": 151260,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113805952.creeps.detl",
    "creeps_bytes": 175758
+  },
+  {
+   "match_id": "9113805466",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796163216,
+   "duration": 3094,
+   "radiant_win": true,
+   "radiant_score": 45,
+   "dire_score": 43,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_medusa",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_death_prophet",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113805466.core.detl",
+   "core_bytes": 157997,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113805466.creeps.detl",
+   "creeps_bytes": 188126
   },
   {
    "match_id": "9113803378",
@@ -8745,6 +13408,65 @@
    "creeps_bytes": 96191
   },
   {
+   "match_id": "9113796429",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796162472,
+   "duration": 2267,
+   "radiant_win": false,
+   "radiant_score": 38,
+   "dire_score": 49,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_vengefulspirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_medusa",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_nyx_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lina",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_visage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_silencer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_monkey_king",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113796429.core.detl",
+   "core_bytes": 127687,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113796429.creeps.detl",
+   "creeps_bytes": 134726
+  },
+  {
    "match_id": "9113796457",
    "schema": 3,
    "patch": "7.42a",
@@ -8920,6 +13642,65 @@
    "core_bytes": 118305,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113795817.creeps.detl",
    "creeps_bytes": 109593
+  },
+  {
+   "match_id": "9113793847",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796162256,
+   "duration": 2806,
+   "radiant_win": false,
+   "radiant_score": 42,
+   "dire_score": 44,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shredder",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_jakiro",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113793847.core.detl",
+   "core_bytes": 161035,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113793847.creeps.detl",
+   "creeps_bytes": 167792
   },
   {
    "match_id": "9113792738",
@@ -9689,6 +14470,65 @@
    "creeps_bytes": 180208
   },
   {
+   "match_id": "9113777452",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796160947,
+   "duration": 2896,
+   "radiant_win": false,
+   "radiant_score": 42,
+   "dire_score": 49,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dawnbreaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_drow_ranger",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_night_stalker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113777452.core.detl",
+   "core_bytes": 170287,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113777452.creeps.detl",
+   "creeps_bytes": 171139
+  },
+  {
    "match_id": "9113776753",
    "schema": 3,
    "patch": "7.42a",
@@ -9746,6 +14586,65 @@
    "core_bytes": 154773,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113776753.creeps.detl",
    "creeps_bytes": 163616
+  },
+  {
+   "match_id": "9113776191",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796160847,
+   "duration": 2997,
+   "radiant_win": true,
+   "radiant_score": 44,
+   "dire_score": 37,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slardar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_alchemist",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113776191.core.detl",
+   "core_bytes": 178850,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113776191.creeps.detl",
+   "creeps_bytes": 176915
   },
   {
    "match_id": "9113775145",
@@ -9864,6 +14763,65 @@
    "core_bytes": 128344,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113774735.creeps.detl",
    "creeps_bytes": 130275
+  },
+  {
+   "match_id": "9113774187",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796160697,
+   "duration": 1990,
+   "radiant_win": true,
+   "radiant_score": 44,
+   "dire_score": 21,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_disruptor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bloodseeker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_snapfire",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113774187.core.detl",
+   "core_bytes": 116210,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113774187.creeps.detl",
+   "creeps_bytes": 110450
   },
   {
    "match_id": "9113773486",
@@ -10397,6 +15355,124 @@
    "creeps_bytes": 86765
   },
   {
+   "match_id": "9113761503",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796159752,
+   "duration": 2570,
+   "radiant_win": true,
+   "radiant_score": 44,
+   "dire_score": 46,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_jakiro",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_disruptor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_silencer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_necrolyte",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113761503.core.detl",
+   "core_bytes": 138357,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113761503.creeps.detl",
+   "creeps_bytes": 143797
+  },
+  {
+   "match_id": "9113761239",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796159736,
+   "duration": 2382,
+   "radiant_win": true,
+   "radiant_score": 27,
+   "dire_score": 37,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_broodmother",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_beastmaster",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dazzle",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_medusa",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113761239.core.detl",
+   "core_bytes": 142932,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113761239.creeps.detl",
+   "creeps_bytes": 140585
+  },
+  {
    "match_id": "9113759484",
    "schema": 3,
    "patch": "7.42a",
@@ -10749,6 +15825,65 @@
    "core_bytes": 88077,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113749146.creeps.detl",
    "creeps_bytes": 89884
+  },
+  {
+   "match_id": "9113748686",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796158881,
+   "duration": 2128,
+   "radiant_win": false,
+   "radiant_score": 25,
+   "dire_score": 36,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_gyrocopter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113748686.core.detl",
+   "core_bytes": 129022,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113748686.creeps.detl",
+   "creeps_bytes": 121066
   },
   {
    "match_id": "9113744628",
@@ -13111,6 +18246,65 @@
    "creeps_bytes": 122652
   },
   {
+   "match_id": "9113697348",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796155747,
+   "duration": 2372,
+   "radiant_win": true,
+   "radiant_score": 49,
+   "dire_score": 41,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_nyx_assassin",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113697348.core.detl",
+   "core_bytes": 135543,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113697348.creeps.detl",
+   "creeps_bytes": 133483
+  },
+  {
    "match_id": "9113696741",
    "schema": 3,
    "patch": "7.42a",
@@ -13227,6 +18421,65 @@
    "core_bytes": 105168,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113696621.creeps.detl",
    "creeps_bytes": 100948
+  },
+  {
+   "match_id": "9113696757",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796155712,
+   "duration": 2010,
+   "radiant_win": true,
+   "radiant_score": 38,
+   "dire_score": 25,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_phantom_lancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dawnbreaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113696757.core.detl",
+   "core_bytes": 113321,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113696757.creeps.detl",
+   "creeps_bytes": 117430
   },
   {
    "match_id": "9113696316",
@@ -14409,6 +19662,65 @@
    "creeps_bytes": 152836
   },
   {
+   "match_id": "9113684746",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796155057,
+   "duration": 2749,
+   "radiant_win": false,
+   "radiant_score": 33,
+   "dire_score": 57,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_marci",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_warlock",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ursa",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_night_stalker",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113684746.core.detl",
+   "core_bytes": 159923,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113684746.creeps.detl",
+   "creeps_bytes": 168647
+  },
+  {
    "match_id": "9113683174",
    "schema": 3,
    "patch": "7.42a",
@@ -14643,6 +19955,124 @@
    "core_bytes": 115593,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113678850.creeps.detl",
    "creeps_bytes": 123888
+  },
+  {
+   "match_id": "9113678917",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796154737,
+   "duration": 1651,
+   "radiant_win": true,
+   "radiant_score": 28,
+   "dire_score": 10,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_troll_warlord",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bane",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_life_stealer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_jakiro",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_slardar",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113678917.core.detl",
+   "core_bytes": 94033,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113678917.creeps.detl",
+   "creeps_bytes": 93079
+  },
+  {
+   "match_id": "9113677654",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796154661,
+   "duration": 2303,
+   "radiant_win": false,
+   "radiant_score": 24,
+   "dire_score": 47,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lone_druid",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_queenofpain",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113677654.core.detl",
+   "core_bytes": 137746,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113677654.creeps.detl",
+   "creeps_bytes": 138898
   },
   {
    "match_id": "9113675977",
@@ -15589,6 +21019,65 @@
    "creeps_bytes": 162549
   },
   {
+   "match_id": "9113665846",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796154047,
+   "duration": 2013,
+   "radiant_win": false,
+   "radiant_score": 22,
+   "dire_score": 55,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_venomancer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_troll_warlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_viper",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113665846.core.detl",
+   "core_bytes": 124000,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113665846.creeps.detl",
+   "creeps_bytes": 105774
+  },
+  {
    "match_id": "9113665359",
    "schema": 3,
    "patch": "7.42a",
@@ -15764,6 +21253,124 @@
    "core_bytes": 174479,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113665060.creeps.detl",
    "creeps_bytes": 202891
+  },
+  {
+   "match_id": "9113665033",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796154007,
+   "duration": 2066,
+   "radiant_win": false,
+   "radiant_score": 15,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bane",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_brewmaster",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113665033.core.detl",
+   "core_bytes": 118954,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113665033.creeps.detl",
+   "creeps_bytes": 117935
+  },
+  {
+   "match_id": "9113664748",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796153992,
+   "duration": 2028,
+   "radiant_win": true,
+   "radiant_score": 39,
+   "dire_score": 30,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113664748.core.detl",
+   "core_bytes": 125153,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113664748.creeps.detl",
+   "creeps_bytes": 113431
   },
   {
    "match_id": "9113664070",
@@ -16061,6 +21668,65 @@
    "creeps_bytes": 74506
   },
   {
+   "match_id": "9113662738",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796153887,
+   "duration": 2365,
+   "radiant_win": true,
+   "radiant_score": 53,
+   "dire_score": 46,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_alchemist",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_viper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tiny",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113662738.core.detl",
+   "core_bytes": 138225,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113662738.creeps.detl",
+   "creeps_bytes": 129312
+  },
+  {
    "match_id": "9113660731",
    "schema": 3,
    "patch": "7.42a",
@@ -16295,6 +21961,65 @@
    "core_bytes": 128555,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113657837.creeps.detl",
    "creeps_bytes": 140328
+  },
+  {
+   "match_id": "9113657218",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796153607,
+   "duration": 1618,
+   "radiant_win": false,
+   "radiant_score": 17,
+   "dire_score": 50,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_huskar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spectre",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ember_spirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113657218.core.detl",
+   "core_bytes": 93764,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113657218.creeps.detl",
+   "creeps_bytes": 89587
   },
   {
    "match_id": "9113657074",
@@ -17064,6 +22789,65 @@
    "creeps_bytes": 155968
   },
   {
+   "match_id": "9113651302",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796153306,
+   "duration": 1989,
+   "radiant_win": true,
+   "radiant_score": 45,
+   "dire_score": 45,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skywrath_mage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_huskar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_rattletrap",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_demon",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_furion",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_centaur",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113651302.core.detl",
+   "core_bytes": 117858,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113651302.creeps.detl",
+   "creeps_bytes": 107833
+  },
+  {
    "match_id": "9113651064",
    "schema": 3,
    "patch": "7.42a",
@@ -17772,6 +23556,65 @@
    "creeps_bytes": 120738
   },
   {
+   "match_id": "9113645074",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796152988,
+   "duration": 2479,
+   "radiant_win": false,
+   "radiant_score": 38,
+   "dire_score": 47,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_lion",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_wisp",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_visage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113645074.core.detl",
+   "core_bytes": 153545,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113645074.creeps.detl",
+   "creeps_bytes": 147247
+  },
+  {
    "match_id": "9113644904",
    "schema": 3,
    "patch": "7.42a",
@@ -17947,6 +23790,65 @@
    "core_bytes": 149174,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113644696.creeps.detl",
    "creeps_bytes": 170928
+  },
+  {
+   "match_id": "9113644459",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796152962,
+   "duration": 2483,
+   "radiant_win": false,
+   "radiant_score": 15,
+   "dire_score": 31,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_night_stalker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_oracle",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_axe",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_storm_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skeleton_king",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_tinker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_drow_ranger",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_treant",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113644459.core.detl",
+   "core_bytes": 157960,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113644459.creeps.detl",
+   "creeps_bytes": 159579
   },
   {
    "match_id": "9113644153",
@@ -19424,6 +25326,65 @@
    "creeps_bytes": 131593
   },
   {
+   "match_id": "9113628890",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796152196,
+   "duration": 2479,
+   "radiant_win": false,
+   "radiant_score": 13,
+   "dire_score": 53,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_magnataur",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_seer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_jakiro",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skywrath_mage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_medusa",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_grimstroke",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113628890.core.detl",
+   "core_bytes": 141208,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113628890.creeps.detl",
+   "creeps_bytes": 141755
+  },
+  {
    "match_id": "9113628818",
    "schema": 3,
    "patch": "7.42a",
@@ -19894,6 +25855,65 @@
    "core_bytes": 133753,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113625952.creeps.detl",
    "creeps_bytes": 135927
+  },
+  {
+   "match_id": "9113625516",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796152031,
+   "duration": 2542,
+   "radiant_win": false,
+   "radiant_score": 41,
+   "dire_score": 48,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_undying",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_legion_commander",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_huskar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_rubick",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113625516.core.detl",
+   "core_bytes": 143079,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113625516.creeps.detl",
+   "creeps_bytes": 146985
   },
   {
    "match_id": "9113624856",
@@ -20661,6 +26681,65 @@
    "core_bytes": 128244,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113621293.creeps.detl",
    "creeps_bytes": 137699
+  },
+  {
+   "match_id": "9113621256",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796151811,
+   "duration": 1256,
+   "radiant_win": true,
+   "radiant_score": 29,
+   "dire_score": 13,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_witch_doctor",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113621256.core.detl",
+   "core_bytes": 72990,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113621256.creeps.detl",
+   "creeps_bytes": 72793
   },
   {
    "match_id": "9113621035",
@@ -22018,6 +28097,65 @@
    "core_bytes": 128328,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113605534.creeps.detl",
    "creeps_bytes": 131310
+  },
+  {
+   "match_id": "9113605297",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796151032,
+   "duration": 2682,
+   "radiant_win": false,
+   "radiant_score": 35,
+   "dire_score": 43,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_centaur",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_bane",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dragon_knight",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_disruptor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_juggernaut",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113605297.core.detl",
+   "core_bytes": 149552,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113605297.creeps.detl",
+   "creeps_bytes": 154837
   },
   {
    "match_id": "9113604111",
@@ -24262,6 +30400,65 @@
    "creeps_bytes": 103423
   },
   {
+   "match_id": "9113560579",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796148922,
+   "duration": 1754,
+   "radiant_win": false,
+   "radiant_score": 10,
+   "dire_score": 27,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_sand_king",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pugna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_terrorblade",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_pudge",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_silencer",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113560579.core.detl",
+   "core_bytes": 105691,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113560579.creeps.detl",
+   "creeps_bytes": 105546
+  },
+  {
    "match_id": "9113559886",
    "schema": 3,
    "patch": "7.42a",
@@ -26091,6 +32288,65 @@
    "creeps_bytes": 156675
   },
   {
+   "match_id": "9113545774",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796148247,
+   "duration": 2006,
+   "radiant_win": false,
+   "radiant_score": 22,
+   "dire_score": 53,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_alchemist",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_skywrath_mage",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slark",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_spirit_breaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_death_prophet",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_obsidian_destroyer",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113545774.core.detl",
+   "core_bytes": 118394,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113545774.creeps.detl",
+   "creeps_bytes": 112782
+  },
+  {
    "match_id": "9113545641",
    "schema": 3,
    "patch": "7.42a",
@@ -27448,6 +33704,65 @@
    "creeps_bytes": 73644
   },
   {
+   "match_id": "9113540183",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796147971,
+   "duration": 2611,
+   "radiant_win": false,
+   "radiant_score": 57,
+   "dire_score": 38,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_night_stalker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_invoker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_hoodwink",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_riki",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_largo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113540183.core.detl",
+   "core_bytes": 161470,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113540183.creeps.detl",
+   "creeps_bytes": 155958
+  },
+  {
    "match_id": "9113539680",
    "schema": 3,
    "patch": "7.42a",
@@ -28333,6 +34648,65 @@
    "creeps_bytes": 168443
   },
   {
+   "match_id": "9113536689",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796147822,
+   "duration": 2354,
+   "radiant_win": false,
+   "radiant_score": 48,
+   "dire_score": 43,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_spectre",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_zuus",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ogre_magi",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_meepo",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_vengefulspirit",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113536689.core.detl",
+   "core_bytes": 137555,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113536689.creeps.detl",
+   "creeps_bytes": 135540
+  },
+  {
    "match_id": "9113536101",
    "schema": 3,
    "patch": "7.42a",
@@ -28744,6 +35118,65 @@
    "core_bytes": 153897,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113532547.creeps.detl",
    "creeps_bytes": 160685
+  },
+  {
+   "match_id": "9113532420",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796147626,
+   "duration": 2372,
+   "radiant_win": true,
+   "radiant_score": 65,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_winter_wyvern",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_axe",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_gyrocopter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_mars",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113532420.core.detl",
+   "core_bytes": 135536,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113532420.creeps.detl",
+   "creeps_bytes": 137103
   },
   {
    "match_id": "9113532093",
@@ -29216,6 +35649,65 @@
    "core_bytes": 97887,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113528728.creeps.detl",
    "creeps_bytes": 90296
+  },
+  {
+   "match_id": "9113528764",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796147451,
+   "duration": 2033,
+   "radiant_win": false,
+   "radiant_score": 29,
+   "dire_score": 42,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enigma",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_morphling",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_slardar",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_lich",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_weaver",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dawnbreaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_leshrac",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113528764.core.detl",
+   "core_bytes": 120933,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113528764.creeps.detl",
+   "creeps_bytes": 110876
   },
   {
    "match_id": "9113528638",
@@ -32758,6 +39250,65 @@
    "creeps_bytes": 152535
   },
   {
+   "match_id": "9113513984",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796146782,
+   "duration": 1780,
+   "radiant_win": false,
+   "radiant_score": 17,
+   "dire_score": 53,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_luna",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_enchantress",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_sniper",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_death_prophet",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_arc_warden",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_viper",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_antimage",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_phoenix",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "divine",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113513984.core.detl",
+   "core_bytes": 100574,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113513984.creeps.detl",
+   "creeps_bytes": 99115
+  },
+  {
    "match_id": "9113514018",
    "schema": 3,
    "patch": "7.42a",
@@ -34585,6 +41136,65 @@
    "core_bytes": 92075,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113507156.creeps.detl",
    "creeps_bytes": 92507
+  },
+  {
+   "match_id": "9113507267",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796146467,
+   "duration": 1932,
+   "radiant_win": false,
+   "radiant_score": 16,
+   "dire_score": 34,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_lycan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_doom_bringer",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_faceless_void",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_dark_willow",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bristleback",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ancient_apparition",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_kunkka",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_lone_druid",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113507267.core.detl",
+   "core_bytes": 112536,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113507267.creeps.detl",
+   "creeps_bytes": 120274
   },
   {
    "match_id": "9113506934",
@@ -37124,6 +43734,65 @@
    "creeps_bytes": 195967
   },
   {
+   "match_id": "9113496339",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796145988,
+   "duration": 3014,
+   "radiant_win": false,
+   "radiant_score": 38,
+   "dire_score": 43,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_elder_titan",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_muerta",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_batrider",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_clinkz",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_ringmaster",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113496339.core.detl",
+   "core_bytes": 180174,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113496339.creeps.detl",
+   "creeps_bytes": 193124
+  },
+  {
    "match_id": "9113496501",
    "schema": 3,
    "patch": "7.42a",
@@ -37771,6 +44440,65 @@
    "core_bytes": 126146,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113489439.creeps.detl",
    "creeps_bytes": 146219
+  },
+  {
+   "match_id": "9113489981",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796145682,
+   "duration": 2258,
+   "radiant_win": false,
+   "radiant_score": 41,
+   "dire_score": 45,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_centaur",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tidehunter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_broodmother",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_kez",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_tusk",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_pangolier",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_phantom_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113489981.core.detl",
+   "core_bytes": 131182,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113489981.creeps.detl",
+   "creeps_bytes": 125916
   },
   {
    "match_id": "9113488080",
@@ -40249,6 +46977,65 @@
    "core_bytes": 121888,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113467101.creeps.detl",
    "creeps_bytes": 123787
+  },
+  {
+   "match_id": "9113466927",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796144677,
+   "duration": 1535,
+   "radiant_win": false,
+   "radiant_score": 8,
+   "dire_score": 28,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_void_spirit",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_razor",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_mirana",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shadow_shaman",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_shredder",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_zuus",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_earthshaker",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_naga_siren",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_omniknight",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_chen",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113466927.core.detl",
+   "core_bytes": 93628,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113466927.creeps.detl",
+   "creeps_bytes": 95102
   },
   {
    "match_id": "9113466693",
@@ -43317,6 +50104,65 @@
    "core_bytes": 84516,
    "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113430704.creeps.detl",
    "creeps_bytes": 75723
+  },
+  {
+   "match_id": "9113428138",
+   "schema": 3,
+   "patch": "7.42a",
+   "start_time": 1796142952,
+   "duration": 1806,
+   "radiant_win": true,
+   "radiant_score": 47,
+   "dire_score": 15,
+   "heroes": [
+    {
+     "name": "npc_dota_hero_bounty_hunter",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_crystal_maiden",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_abyssal_underlord",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_nevermore",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_primal_beast",
+     "team": 2
+    },
+    {
+     "name": "npc_dota_hero_keeper_of_the_light",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_templar_assassin",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_windrunner",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_broodmother",
+     "team": 3
+    },
+    {
+     "name": "npc_dota_hero_techies",
+     "team": 3
+    }
+   ],
+   "focus_slot": -1,
+   "tier": "high_mmr",
+   "bracket": "immortal",
+   "core": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113428138.core.detl",
+   "core_bytes": 113677,
+   "creeps": "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/timelines/v2/9113428138.creeps.detl",
+   "creeps_bytes": 100294
   },
   {
    "match_id": "9113427704",
@@ -54507,6 +61353,6 @@
    "creeps_bytes": 148067
   }
  ],
- "generated_at": "2026-12-03T20:47:09+00:00",
+ "generated_at": "2026-12-04T20:48:24+00:00",
  "format": "DETL v2 (see docs/DATASET.md)"
 }

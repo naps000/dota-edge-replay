@@ -16,6 +16,43 @@ const SRC = process.argv[2], OUT = process.argv[3];
 const TRI_TARGET = +(process.env.TRIS || 3000);
 const TEX = +(process.env.TEX || 256);
 const FPS = +(process.env.FPS || 15);
+// HQ=1 is the desktop build (models/v2): it keeps the normal map and the tangents it needs, and the colour and normal maps stay sharper
+const HQ = process.env.HQ === '1';
+// MASKS=1 (with HQ=1; the models/v3 set) also keeps what the game's hero shader reads, packed small for the viewer's Dota-style shading:
+//   occlusion slot      = RGB (specular intensity, rim intensity, self-illumination)        from the game's Masks2.R, Masks2.G, Masks1.A
+//   metal/rough slot    = RGB (metalness, specular exponent, which diffuse-warp row)        from Masks1.B, Masks2.A, Masks1.G
+//   material extras.dota = the diffuse-warp ramp (two rows), the fresnel-warp ramp and the material's specular/rim numbers
+// The viewer takes those textures out of the occlusion/metal slots before three.js can use them for anything else.
+const MASKS = HQ && process.env.MASKS === '1';
+const MASK_TEX = +(process.env.MASK_TEX || 256);
+async function rgba(t) { const { data, info } = await sharp(Buffer.from(t.getImage())).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, w: info.width, h: info.height }; }
+async function sized(t, w, h) { const { data } = await sharp(Buffer.from(t.getImage())).ensureAlpha().resize(w, h, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true }); return data; }
+function rampRow(img, v, n) { const y = Math.min(img.h - 1, Math.max(0, Math.round(v * (img.h - 1)))), out = [];
+  for (let i = 0; i < n; i++) { const x = Math.round(i / (n - 1) * (img.w - 1)), o = (y * img.w + x) * 4; out.push(img.data[o], img.data[o + 1], img.data[o + 2]); } return out; }
+async function packMasks(doc, mat) {
+  const v = mat.getExtras()?.vmat; if (!v?.TextureParams) return false;
+  const byName = new Map(); for (const t of doc.getRoot().listTextures()) byName.set(t.getName() || t.getURI(), t);
+  const tp = v.TextureParams, I = v.IntParams || {}, F = v.FloatParams || {}, V = v.VectorParams || {};
+  const m1 = byName.get(tp.g_tMasks1), m2 = byName.get(tp.g_tMasks2), dw = byName.get(tp.g_tDiffuseWarp), fw = byName.get(tp.g_tFresnelWarp);
+  const dota = { exp: F.g_flSpecularExponent ?? 16, spec: F.g_flSpecularScale ?? 1, rim: F.g_flRimLightScale ?? 1,
+    specCol: (V.g_vSpecularColor || [1, 1, 1]).slice(0, 3), rimCol: (V.g_vRimLightColor || [1, 1, 1]).slice(0, 3), sel: I.g_bDiffuseWarpMaskSelectsWarpTopOrBottom ? 1 : 0 };
+  if (I.F_DIFFUSE_WARP && dw) { const img = await rgba(dw); dota.warp = [rampRow(img, 0, 16), rampRow(img, 1, 16)]; }
+  if (fw) { const img = await rgba(fw); dota.fres = rampRow(img, 0.5, 32); }
+  if (m1 || m2) {
+    const src = m2 || m1, md = await sharp(Buffer.from(src.getImage())).metadata(); const w = Math.min(MASK_TEX, md.width), h = Math.min(MASK_TEX, md.height);
+    const a = m1 ? await sized(m1, w, h) : null, b = m2 ? await sized(m2, w, h) : null, n = w * h;
+    const pa = Buffer.alloc(n * 3), pb = Buffer.alloc(n * 3); let tint = 0;
+    for (let i = 0; i < n; i++) {
+      pa[i * 3] = b ? b[i * 4] : 0; pa[i * 3 + 1] = b ? b[i * 4 + 1] : 0; pa[i * 3 + 2] = a ? a[i * 4 + 3] : 0;
+      pb[i * 3] = a ? a[i * 4 + 2] : 0; pb[i * 3 + 1] = b ? b[i * 4 + 3] : 0; pb[i * 3 + 2] = a ? a[i * 4 + 1] : 0; tint += b ? b[i * 4 + 2] : 0;
+    }
+    dota.tint = +(tint / n / 255).toFixed(2); dota.masks = 1;
+    const enc = async (buf) => new Uint8Array(await sharp(buf, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer());
+    mat.setOcclusionTexture(doc.createTexture(mat.getName() + '_dota_a').setImage(await enc(pa)).setMimeType('image/png'));
+    mat.setMetallicRoughnessTexture(doc.createTexture(mat.getName() + '_dota_b').setImage(await enc(pb)).setMimeType('image/png'));
+  }
+  mat.setExtras({ dota }); return true;
+}
 const parts = JSON.parse(fs.readFileSync(path.join(SRC, 'parts.json'), 'utf8'));
 const only = process.argv.slice(4);
 fs.mkdirSync(OUT, { recursive: true });
@@ -157,30 +194,41 @@ for (const [hero, list] of Object.entries(parts)) {
     m.setWeights([]);
     for (const prim of m.listPrimitives()) {
       prim.listTargets().forEach(t => { prim.removeTarget(t); t.dispose(); });
-      ['TANGENT', 'TEXCOORD_1', 'COLOR_0'].forEach(a => prim.getAttribute(a) && prim.setAttribute(a, null));
+      (HQ ? ['TEXCOORD_1', 'COLOR_0'] : ['TANGENT', 'TEXCOORD_1', 'COLOR_0']).forEach(a => prim.getAttribute(a) && prim.setAttribute(a, null));
     }
   }
+  if (MASKS) for (const mat of root.listMaterials()) await packMasks(base, mat);
   for (const mat of root.listMaterials()) {
-    mat.setNormalTexture(null).setEmissiveTexture(null).setOcclusionTexture(null).setMetallicRoughnessTexture(null)
+    if (!HQ) mat.setNormalTexture(null);
+    if (!MASKS || !mat.getExtras()?.dota?.masks) mat.setOcclusionTexture(null).setMetallicRoughnessTexture(null);
+    if (!MASKS) mat.setExtras({});
+    mat.setEmissiveTexture(null)
       .setEmissiveFactor([0, 0, 0]).setMetallicFactor(0).setRoughnessFactor(1);
     for (const ext of mat.listExtensions()) mat.setExtension(ext.extensionName, null);
   }
   root.listExtensionsUsed().forEach(e => { if (e.extensionName !== 'EXT_meshopt_compression') e.dispose(); });
 
-  await base.transform(prune(), dedup(), weld());
+  await base.transform(prune({ keepSolidTextures: MASKS }), dedup(), weld());
   const before = tris(base);
   const ratio = Math.min(1, TRI_TARGET / before);
   if (ratio < 1) await base.transform(simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.02, lockBorder: false }));
   // tiny parts can survive simplify; do a second, harder pass if still over
   if (tris(base) > TRI_TARGET * 1.2) await base.transform(simplify({ simplifier: MeshoptSimplifier, ratio: TRI_TARGET / tris(base), error: 0.05 }));
   thinKeys(base);
+  // the game's normal maps carry an empty alpha channel; WebP throws away the colour under fully transparent pixels, so drop it first
+  if (HQ) for (const t of new Set(root.listMaterials().map((m) => m.getNormalTexture()).filter(Boolean))) {
+    t.setImage(new Uint8Array(await sharp(Buffer.from(t.getImage())).removeAlpha().png().toBuffer())).setMimeType('image/png');
+  }
   await base.transform(
     resample({ tolerance: 2e-3 }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 72 }),
-    prune(), dedup(), unpartition(),
+    ...(HQ ? [textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 90, slots: /^normalTexture$/ }),
+      textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [MASK_TEX, MASK_TEX], quality: 85, slots: /^(occlusionTexture|metallicRoughnessTexture)$/ }),
+      textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 80, slots: /^(?!normalTexture$|occlusionTexture$|metallicRoughnessTexture$)/ })]
+      : [textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 72 })]),
+    prune({ keepSolidTextures: MASKS }), dedup(), unpartition(),
     reorder({ encoder: MeshoptEncoder }),
     quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeWeight: 8 }),
-    prune(), dedup(),
+    prune({ keepSolidTextures: MASKS }), dedup(),
   );
   base.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   const outFile = path.join(OUT, hero + '.glb');

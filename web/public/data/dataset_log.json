@@ -1,31 +1,41 @@
 {
  "now": {
-  "replays": 918,
+  "replays": 1032,
   "replays_by_tier": {
-   "pro": 76,
-   "high_mmr": 837,
+   "pro": 100,
+   "high_mmr": 927,
    "personal": 5
   },
-  "stats_matches": 1873,
-  "stats_detailed": 1834,
+  "stats_matches": 1987,
+  "stats_detailed": 1948,
   "stats_by_tier": {
-   "pro": 125,
+   "pro": 149,
    "personal": 5,
-   "high_mmr": 1743
+   "high_mmr": 1833
   },
   "stats_by_patch": {
    "7.42": 61,
-   "7.42a": 1812
+   "7.42a": 1926
   },
   "date_from": 1795185007,
-  "date_to": 1796321271,
+  "date_to": 1796406974,
   "hero_profiles": 127,
-  "hero_role_profiles": 357,
-  "builds": 352,
+  "hero_role_profiles": 362,
+  "builds": 355,
   "counter_heroes": 41,
   "draft_matches": 379846
  },
  "history": [
+  {
+   "date": "2026-12-04",
+   "commit": "f79c6c9",
+   "summary": "Add DreamLeague Season 30 Round 2 replays: +14 (total 932)"
+  },
+  {
+   "date": "2026-12-04",
+   "commit": "7fb0013",
+   "summary": "Daily replay ingest: +100 (total 918)"
+  },
   {
    "date": "2026-12-03",
    "commit": "9835c8d",
