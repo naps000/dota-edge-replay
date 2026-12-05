@@ -54,7 +54,7 @@ const nf = (m, x, y, z) => { tmp[0] = m[0] * x + m[4] * y + m[8] * z; tmp[1] = m
 const TREES = JSON.parse(fs.readFileSync(new URL("../../web/public/maps/7.42/world.json", import.meta.url), "utf8")).trees, treeAt = new Map();
 for (let i = 0; i < TREES.length; i += 2) { const k = `${Math.floor(TREES[i] / 128)},${Math.floor(TREES[i + 1] / 128)}`; if (!treeAt.has(k)) treeAt.set(k, []); treeAt.get(k).push(TREES[i], TREES[i + 1]); }
 const nearTree = (x, y) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = treeAt.get(`${Math.floor(x / 128) + a},${Math.floor(y / 128) + b}`); if (l) for (let i = 0; i < l.length; i += 2) if (Math.hypot(l[i] - x, l[i + 1] - y) < 100) return true; } return false; };
-let leavesCut = 0;
+let leavesCut = 0; const leafObjs = [];
 const WALK = /ramp_(ext|int)|temple_stairs00/, walk = new Float32Array(G.w * G.h).fill(-1e9);
 function raster(ax, ay, az, bx, by, bz, cx, cy, cz) { rasterTo(hf, ax, ay, az, bx, by, bz, cx, cy, cz); }
 function rasterTo(hf, ax, ay, az, bx, by, bz, cx, cy, cz) {   // game units; keeps the highest surface in each cell
@@ -68,7 +68,7 @@ function rasterTo(hf, ax, ay, az, bx, by, bz, cx, cy, cz) {   // game units; kee
     const z = l1 * az + l2 * bz + l3 * cz, k = j * G.w + i; if (z > hf[k]) hf[k] = z;
   }
 }
-let nProps = 0, nTerr = 0;
+let nProps = 0, nTerr = 0; const dbgObjs = [];
 for (const node of root.listNodes()) {
   const mesh = node.getMesh(); if (!mesh) continue;
   const name = node.getName(), m = node.getWorldMatrix(), world = /^n0_lr0_c\d+_s_|agg_merge/.test(name);
@@ -110,9 +110,10 @@ for (const node of root.listNodes()) {
     if (!tiles.has(key)) tiles.set(key, new Map());
     const T = tiles.get(key); if (!T.has(mn)) T.set(mn, { pos: [], nor: [], uv: [], idx: [], nv: 0 });
     const B = T.get(mn), base = B.nv;
-    B.pos.push(sp); B.nor.push(sn); B.uv.push(su); B.nv += nv;
+    B.pos.push(sp); B.nor.push(sn); B.uv.push(su); B.nv += nv; if (process.env.DEBUG) dbgObjs.push([name, sp]);
     const n = ia ? ia.length : nv, ix = new Uint32Array(n);
     for (let t = 0; t < n; t += 3) { const a = ia ? ia[t] : t, b = ia ? ia[t + 1] : t + 1, c = ia ? ia[t + 2] : t + 2; ix[t] = base + a; if (det < 0) { ix[t + 1] = base + c; ix[t + 2] = base + b; } else { ix[t + 1] = base + b; ix[t + 2] = base + c; } }
+    if (/tree_oak_leaves/.test(name)) leafObjs.push([B, B.idx.length, sp]);
     B.idx.push(ix);
     if (!mats.has(mn)) {
       const tx = mat?.getBaseColorTexture();
@@ -138,6 +139,16 @@ for (let pass = 0; pass < 64; pass++) {
 }
 let lifted = 0; for (let k = 0; k < hf.length; k++) { const d = walk[k] - hf[k]; if (d > 0 && d < 64) { hf[k] = walk[k]; lifted++; } }
 console.log("cells lifted onto ramps and stairs", lifted);
+// leaf clumps left hanging in the air: their trunk is one of the trees left out above (or the viewer's own), so they go too
+{ const H = (x, y) => { const i = Math.max(0, Math.min(G.w - 1, Math.floor((x - G.minX) / G.edge))), j = Math.max(0, Math.min(G.h - 1, Math.floor((y - G.minY) / G.edge))); return hf[j * G.w + i]; };
+  let hung = 0; for (const [B, slot, sp] of leafObjs) { let gap = 1e9; for (let i = 0; i < sp.length; i += 3) gap = Math.min(gap, sp[i + 1] * 100 - H(sp[i] * 100, -sp[i + 2] * 100)); if (gap > 24) { B.idx[slot] = new Uint32Array(0); hung++; } }
+  console.log("hanging leaf clumps left out", hung); }
+// DEBUG: props whose lowest point is well above the ground everywhere under them (floating) or whose top is below it (buried)
+if (process.env.DEBUG) { const H = (x, y) => { const i = Math.max(0, Math.min(G.w - 1, Math.floor((x - G.minX) / G.edge))), j = Math.max(0, Math.min(G.h - 1, Math.floor((y - G.minY) / G.edge))); return hf[j * G.w + i]; };
+  const bad = []; for (const [nm, sp] of dbgObjs) { let gap = 1e9, top = -1e9, cx = 0, cy = 0; const n = sp.length / 3;
+    for (let i = 0; i < n; i++) { const x = sp[i * 3] * 100, y = -sp[i * 3 + 2] * 100, z = sp[i * 3 + 1] * 100; gap = Math.min(gap, z - H(x, y)); top = Math.max(top, z - H(x, y)); cx += x / n; cy += y / n; }
+    if (gap > 24 || top < -8) bad.push(`${gap > 24 ? "FLOAT" : "BURIED"} ${gap.toFixed(0)} ${top.toFixed(0)} ${nm} @ ${cx.toFixed(0)},${cy.toFixed(0)}`); }
+  console.log("suspect props", bad.length); console.log(bad.slice(0, 400).join("\n")); }
 const h16 = new Int16Array(G.w * G.h); for (let k = 0; k < hf.length; k++) h16[k] = Math.round(hf[k] > -1e8 ? hf[k] : 0);
 fs.writeFileSync(path.join(out, "height.bin.gz"), zlib.gzipSync(Buffer.from(h16.buffer), { level: 9 }));
 waterY.sort((a, b) => a - b); const water = waterY.length ? waterY[waterY.length >> 1] : 0;
@@ -156,7 +167,7 @@ for (const [key, T] of tiles) {
   const d = new Document(), buf = d.createBuffer(), sc = d.createScene(), mesh = d.createMesh(key); sc.addChild(d.createNode(key).setMesh(mesh));
   let tris = 0; const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
   for (const [mn, B] of T) {
-    const pos = cat(B.pos, Float32Array), nor = cat(B.nor, Float32Array), uv = cat(B.uv, Float32Array); let idx = cat(B.idx, Uint32Array);
+    const pos = cat(B.pos, Float32Array), nor = cat(B.nor, Float32Array), uv = cat(B.uv, Float32Array); let idx = cat(B.idx, Uint32Array); if (!idx.length) continue;
     const M = mats.get(mn), card = M.alpha !== "OPAQUE"; triIn += idx.length / 3;
     // cards (leaves, shrubs) fall apart when simplified; solid props keep about a quarter of their triangles, within about 8 game units
     // cliffs and walls keep more (and weigh their normals) so their silhouettes and shading stay round rather than faceted
@@ -178,7 +189,7 @@ for (const [key, T] of tiles) {
       .setAttribute("NORMAL", d.createAccessor().setType("VEC3").setArray(n2).setBuffer(buf))
       .setAttribute("TEXCOORD_0", d.createAccessor().setType("VEC2").setArray(u2).setBuffer(buf)));
   }
-  triOut += tris;
+  if (!tris) continue; triOut += tris;
   await d.transform(reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 16, quantizeNormal: 8, quantizeTexcoord: 12 }));
   d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   const glb = zlib.gzipSync(await io.writeBinary(d), { level: 9 });
