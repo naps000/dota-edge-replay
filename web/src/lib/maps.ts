@@ -13,7 +13,8 @@ export interface Backdrop {
   attribution: string;
   // Sharper ground for the 3D view on desktops (Blob, built by the models workflow with tier=ground): the whole map at 4096 and
   // the map at 8192 in 16 x 16 tiles of 512 (row 0 at the top), same world rectangle as src.
-  hd?: { src: string; tiles: string };
+  // relief: the map's real terrain heights and props for the 3D view on desktops (Blob, built by the models workflow with tier=relief).
+  hd?: { src: string; tiles: string; relief?: string };
 }
 
 export const BACKDROPS: Record<string, Backdrop> = {
@@ -41,7 +42,7 @@ export const BACKDROPS: Record<string, Backdrop> = {
     attribution:
       "Top-down 7.42 map render from sikleq/Oldgrowth (tables and scripts free to use). Dota 2 map art © Valve Corporation.",
     // 7.42a (client build 7006) stumps render: same ground, trees replaced by their stumps so the 3D trees stand on real forest floor
-    hd: { src: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/hd4096.webp", tiles: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/t/" },
+    hd: { src: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/hd4096.webp", tiles: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/t/", relief: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/3d/" },
   },
 };
 
