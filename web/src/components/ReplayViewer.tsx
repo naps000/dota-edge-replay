@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CreepKind, type GameEvent, type MatchData, type MatchSummary } from "@/lib/types";
+import { CreepKind, type Creeps, type GameEvent, type MatchData, type MatchSummary } from "@/lib/types";
 import { loadCreeps, loadMatch } from "@/lib/load";
 import { mapForPatch } from "@/lib/maps";
 import { advantage, countUpTo, heroAt, idxAt, inventoryAt, kdaTimes, viewBounds } from "@/lib/timeline";
@@ -83,7 +83,8 @@ function describe(e: GameEvent, d: MatchData): string {
   }
 }
 
-export default function ReplayViewer({ summary, insights = [], heroIds = {}, roles = "", typical = {} }: { summary: MatchSummary; insights?: Insight[]; heroIds?: Record<string, string>; roles?: string; typical?: Record<string, number> }) {
+export default function ReplayViewer({ summary, insights = [], heroIds = {}, roles = "", typical = {}, source }: { summary: MatchSummary; insights?: Insight[]; heroIds?: Record<string, string>; roles?: string; typical?: Record<string, number>;
+  source?: { load: () => Promise<MatchData>; creeps?: () => Promise<Creeps | null> } }) {   // source: a match built in the page (the simulated league) instead of a published replay
   const [sel, setSel] = useState<number | null>(null);   // selected hero slot: timeline, follow camera
   const [follow, setFollow] = useState(false);
   const [vision, setVision] = useState<Vision>("off");
@@ -125,18 +126,19 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
 
   useEffect(() => {
     let live = true;
-    loadMatch(summary).then((m) => {
+    (source ? source.load() : loadMatch(summary)).then((m) => {
       if (!live) return;
       const q = Number(new URLSearchParams(window.location.search).get("t"));
       tRef.current = Math.max(m.frames.t[0], Math.min(Number.isFinite(q) ? q : 0, m.frames.t.at(-1)!));
       setTick(tRef.current);
       setD(m);
+      if (new URLSearchParams(window.location.search).get("view") === "3d") { speed2d.current = speed; setSpeed(1); setMode("3d"); }
       // Creeps arrive second (separate, larger file) and are swapped in when ready.
-      loadCreeps(summary).then((c) => { if (live && c) setD((cur) => (cur ? { ...cur, creeps: c } : cur)); })
+      (source ? (source.creeps ?? (() => Promise.resolve(null)))() : loadCreeps(summary)).then((c) => { if (live && c) setD((cur) => (cur ? { ...cur, creeps: c } : cur)); })
         .catch((e) => console.warn("creep layer failed to load", e));
     }).catch((e) => { if (live) setErr(String(e.message || e)); });
     return () => { live = false; };
-  }, [summary]);
+  }, [summary, source]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const derived = useMemo(() => {
     if (!d) return null;

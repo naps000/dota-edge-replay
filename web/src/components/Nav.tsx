@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 export const LINKS: [string, string, string[]][] = [
   ["/prepare/", "Prepare", ["/prepare"]], ["/review/", "Review", ["/review"]], ["/replays/", "Replays", ["/replays", "/match"]],
   ["/heroes/", "Heroes", ["/heroes", "/hero/"]], ["/meta/", "Meta", ["/meta"]],
-  ["/players/", "Players", ["/players", "/matches"]], ["/stats/heroes/", "Hero stats", ["/stats"]], ["/overlay/", "Overlay", ["/overlay"]],
+  ["/players/", "Players", ["/players", "/matches"]], ["/stats/heroes/", "Hero stats", ["/stats"]], ["/overlay/", "Overlay", ["/overlay"]], ["/model-training/", "Model training", ["/model-training"]],
 ];
 
 // A section root matches the page itself and pages below it, never a longer name: "/match" covers /match/123 but not /matches/123.

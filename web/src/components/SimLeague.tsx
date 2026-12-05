@@ -1,0 +1,282 @@
+"use client";
+// The simulated season on /model-training/, from data made by pipeline/sim_league.py: two splits with a transfer window, the TI qualifier,
+// groups and main event, team and player tendencies, awards and every game.
+import { useEffect, useId, useMemo, useState } from "react";
+import { heroIcon } from "@/lib/dota";
+
+type Tend = { games: number; win: number; min: number; first_pick_win: number | null; radiant_win: number | null; dire_win: number | null; early_win: number | null; late_win: number | null;
+  comebacks: number; throws: number; first_rosh: number | null; picks: [string, number][]; bans: [string, number][] };
+type Team = { id: number; name: string; tag: string; region: string; style: string; logo: [number, string, string, number]; roster: number[]; rosters: number[][]; slot: number | null;
+  split: [number, number] | null; active: boolean; rank: number | null; ti: string | null; place: string | null; tend: Tend };
+type Player = { id: number; name: string; pos: number; age: number; region: string; skill: number; agg: number; games: number; win: number; k: number; d: number; a: number; kda: number;
+  sig: string; pool: number; top: [string, number, number][]; best: [string, number, number] | null; teams: number[] };
+type Series = { stage: number; round: string; a: number; b: number; score: [number, number]; bo: number; games: number[] };
+type Stat = { games: number; dur_med: number; dur_p10: number; dur_p90: number; kills: number; radiant_win: number; lead20: number; first_rosh: number | null };
+type League = { seed: number; patch: string; heroes: string[]; names: Record<string, string>; teams: Team[]; players: Player[]; moves: [string, number | null, number | null, number | null, string][];
+  news: [string, string][]; series: Series[]; groups: [number, number][][]; champion: number; runner_up: number; prize: Record<string, number>; pool: number; awards: [string, number, string][];
+  records: { upsets: [number, number][]; comebacks: [number, number][]; longest: number[]; fastest: number[]; bloodiest: number[] };
+  styles: Record<string, { blurb: string; win: number; min: number; kills: number }>; hero_meta: [string, number, number, number, number][]; calibration: { sim: Stat; real_pro: Stat; real_all: Stat } };
+// [radiant, dire, winner (0 radiant), seconds, radiant kills, dire kills, radiant heroes, dire heroes, bans, lead every 5 min (hundreds), [rosh r, rosh d, first rosh], towers, barracks, radiant picked first, stage, round, events?]
+type Game = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?];
+
+const POS = ["Carry", "Mid", "Offlane", "Soft support", "Hard support"];
+const STAGE = ["Split 1", "Split 2", "Last chance qualifier", "TI groups", "TI main event"];
+const TABS = ["Season", "The International", "Standings", "Teams", "Players", "Transfers", "Model"] as const;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const pct = (v: number | null) => (v == null ? "–" : `${Math.round(v * 100)}%`);
+const btn = { background: "none", border: 0, color: "inherit", cursor: "pointer", padding: 0, font: "inherit", textAlign: "left" as const, textTransform: "none" as const, letterSpacing: "normal" };
+const REGION: Record<string, string> = { WEU: "Western Europe", EEU: "Eastern Europe", CN: "China", SEA: "Southeast Asia", NA: "North America", SA: "South America", MESWA: "Middle East & South Asia" };
+const Scroll = ({ children }: { children: React.ReactNode }) => <div className="simtbl" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}><style>{".simtbl td.num,.simtbl th.num{white-space:nowrap}"}</style>{children}</div>;
+const RegionTag = ({ r }: { r: string }) => <span title={REGION[r]} style={{ fontSize: 10, letterSpacing: ".06em", padding: "1px 5px", border: "1px solid var(--line)", borderRadius: 4, color: "var(--mut)", marginLeft: 6, whiteSpace: "nowrap" }}>{r}</span>;
+const ord = (p: string) => (p.includes("–") ? p : p + (p === "1" ? "st" : p === "2" ? "nd" : p === "3" ? "rd" : "th"));
+
+// Team emblems: a badge in one of five shapes, a mascot picked from the team's name, and a two-colour palette from the team's hue.
+const FRAMES = ["M16 1.5 L29 6 V15.5 C29 23.5 23.5 28.5 16 31 C8.5 28.5 3 23.5 3 15.5 V6 Z", "M16 1.5 A14.5 14.5 0 1 1 15.99 1.5 Z", "M16 1.5 L28.5 8.5 V23.5 L16 30.5 L3.5 23.5 V8.5 Z",
+  "M4 3 L12 3 L16 6 L20 3 L28 3 V17 L16 30.5 L4 17 Z", "M6 2 H26 L30 7 V18 C30 24 22 29 16 31 C10 29 2 24 2 18 V7 Z"];
+const MASCOT: Record<string, string> = { Wolves: "wolf", Jackals: "wolf", Hounds: "wolf", Coyotes: "wolf", Ravens: "bird", Owls: "bird", Herons: "bird", Phoenix: "bird", Serpents: "snake", Vipers: "snake",
+  Monarchs: "crown", Dynasty: "crown", Embers: "flame", Lanterns: "flame", Tide: "wave", Rift: "bolt", Legion: "swords", Vanguard: "swords", Ronin: "swords", Titans: "helm", Spectres: "skull",
+  Covenant: "eye", Pact: "eye", Order: "eye", Oath: "eye", Union: "eye", Cartel: "eye", Lotus: "lotus", Saints: "star", Mantis: "claws" };
+const star = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 4.3 : 10.5; return `${(16 + r * Math.cos(a)).toFixed(2)},${(16.5 + r * Math.sin(a)).toFixed(2)}`; }).join(" ");
+function Mascot({ kind, p, s, b }: { kind: string; p: string; s: string; b: string }) {
+  switch (kind) {
+    case "wolf": return <><path d="M7 7 L13 12 L16 10.5 L19 12 L25 7 L24.5 16 L21.5 21 L16 26 L10.5 21 L7.5 16 Z" fill={p} /><path d="M11 15.5 L14.5 16.5 L12 18 Z M21 15.5 L17.5 16.5 L20 18 Z" fill={b} /><path d="M14.5 21 L16 23.2 L17.5 21 Z" fill={s} /></>;
+    case "bird": return <><path d="M16 9 L18 13 L28 9.5 L25 15 L29 15.5 L22 19.5 L18.5 19 L17 25 L16 27 L15 25 L13.5 19 L10 19.5 L3 15.5 L7 15 L4 9.5 L14 13 Z" fill={p} /><path d="M16 9 L17.2 11.5 L16 12.6 L14.8 11.5 Z" fill={s} /></>;
+    case "snake": return <><path d="M20.5 9.5 C13 8.5 10.5 13 14.5 15.5 C18.5 18 22 20 17.5 23.5 C15 25.3 11.5 24.5 10.5 23.5" fill="none" stroke={p} strokeWidth="3.4" strokeLinecap="round" /><circle cx="21" cy="9.8" r="2.7" fill={p} /><path d="M23.4 9.6 L25.8 8.9 M23.4 10 L25.6 11.2" stroke={s} strokeWidth=".9" strokeLinecap="round" /></>;
+    case "crown": return <><path d="M7 22 L7 11 L11.5 15.5 L16 8 L20.5 15.5 L25 11 L25 22 Z" fill={p} /><rect x="7" y="22.6" width="18" height="2.8" rx=".6" fill={s} /><circle cx="16" cy="18.4" r="1.5" fill={b} /><circle cx="11" cy="19" r="1" fill={b} /><circle cx="21" cy="19" r="1" fill={b} /></>;
+    case "flame": return <><path d="M16 6 C19 10 23.5 12.5 22.5 19 C21.8 23.5 19 26 16 26 C12.5 26 9.5 23.5 9.5 19.5 C9.5 15.5 12.5 14 12.5 10.5 C14.6 12.4 15 14.5 15.6 16.5 C17.2 13.5 17.3 9.5 16 6 Z" fill={p} /><path d="M16 16 C17.8 18.5 19 19.8 18.6 22 C18.3 23.8 17.2 24.6 16 24.6 C14.6 24.6 13.5 23.6 13.5 22 C13.5 20 15.2 19 16 16 Z" fill={s} /></>;
+    case "wave": return <><path d="M5 21 C9 21 10 12.5 16 11.3 C21 10.3 24.5 13 24.5 16.3 C24.5 18.6 22.3 19.6 20.7 18.7 C22.2 17.2 20.7 15 18.6 15.7 C15.6 16.7 15.6 21.2 19.2 22.7 C22.2 24 25.5 22.7 27 21.2 L27 25.5 L5 25.5 Z" fill={p} /><path d="M5 25.5 L27 25.5 L27 27 L5 27 Z" fill={s} /></>;
+    case "bolt": return <path d="M18.5 5 L9 18.3 L14.8 18.3 L12.8 27 L23 13.3 L17.2 13.3 Z" fill={p} stroke={s} strokeWidth=".9" strokeLinejoin="round" />;
+    case "swords": return <>{[38, -38].map((r) => <g key={r} transform={`rotate(${r} 16 16)`}><path d="M16 3.5 L17.7 6.5 L17.7 20 L14.3 20 L14.3 6.5 Z" fill={p} /><rect x="11.3" y="20" width="9.4" height="2" rx=".8" fill={s} /><rect x="15" y="22" width="2" height="4.6" rx=".6" fill={s} /></g>)}</>;
+    case "helm": return <><path d="M9 7.5 C12 2.8 20 2.8 23 7.5 L21 8.1 C18.5 5.4 13.5 5.4 11 8.1 Z" fill={s} /><path d="M16 6 C10 6 7.5 10.5 7.5 16 L7.5 26 L12.5 26 L12.5 20.5 L14.2 17.5 L14.2 13.5 L17.8 13.5 L17.8 17.5 L19.5 20.5 L19.5 26 L24.5 26 L24.5 16 C24.5 10.5 22 6 16 6 Z" fill={p} /></>;
+    case "skull": return <><path d="M16 5.5 C10.5 5.5 7.5 9.5 7.5 14.5 C7.5 17.5 9 19.5 11 20.5 L11 24.5 L21 24.5 L21 20.5 C23 19.5 24.5 17.5 24.5 14.5 C24.5 9.5 21.5 5.5 16 5.5 Z" fill={p} /><circle cx="12.5" cy="15" r="2.4" fill={b} /><circle cx="19.5" cy="15" r="2.4" fill={b} /><path d="M16 17.4 L14.8 20 L17.2 20 Z" fill={b} /><path d="M13.6 22 V24.5 M16 22 V24.5 M18.4 22 V24.5" stroke={b} strokeWidth="1" /><circle cx="12.5" cy="15" r=".8" fill={s} /><circle cx="19.5" cy="15" r=".8" fill={s} /></>;
+    case "eye": return <><path d="M16 4.5 L27.5 25 L4.5 25 Z" fill={p} /><path d="M9.5 18.5 C12.5 14.5 19.5 14.5 22.5 18.5 C19.5 22.5 12.5 22.5 9.5 18.5 Z" fill={b} /><circle cx="16" cy="18.5" r="2.3" fill={s} /></>;
+    case "lotus": return <><path d="M16 23 C10.5 22 7 17.5 7 12.5 C11 13.5 14.5 17 16 23 Z M16 23 C21.5 22 25 17.5 25 12.5 C21 13.5 17.5 17 16 23 Z" fill={s} /><path d="M16 7 C19.5 11 19.5 18 16 23 C12.5 18 12.5 11 16 7 Z" fill={p} /><path d="M8 24 C12 25.5 20 25.5 24 24 L23 26 C19 27 13 27 9 26 Z" fill={p} /></>;
+    case "star": return <><polygon points={star} fill={p} /><circle cx="16" cy="16.5" r="2.2" fill={s} /></>;
+    default: return <>{["M8 24 C10 17.5 13 11.5 17.5 6.5", "M12.5 25.5 C14.5 19 17.5 13 22 8", "M17 26.5 C19 20.5 22 15 26 10.5"].map((d, i) => <path key={i} d={d} fill="none" stroke={i === 1 ? s : p} strokeWidth="2.6" strokeLinecap="round" />)}</>;
+  }
+}
+export function Logo({ t, size = 28 }: { t: Team; size?: number }) {
+  const id = "lg" + useId().replace(/[^a-zA-Z0-9]/g, ""), [shape, fg, bg, pat] = t.logo;
+  const h = Number(fg.match(/\d+/)?.[0] ?? 200), h2 = Number(bg.match(/\d+/)?.[0] ?? 40);
+  const p = `hsl(${h},78%,60%)`, s = [`hsl(${h},35%,92%)`, "hsl(43,92%,60%)", `hsl(${h2},80%,66%)`, "hsl(210,16%,80%)"][pat], b = `hsl(${h},45%,9%)`;
+  const frame = FRAMES[shape];
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={{ flex: "none", verticalAlign: "middle" }}>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`hsl(${h},42%,22%)`} /><stop offset="1" stopColor={`hsl(${h},50%,8%)`} /></linearGradient></defs>
+      <path d={frame} fill={`url(#${id})`} stroke={p} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d={frame} fill="none" stroke={s} strokeWidth="1" opacity=".55" transform="translate(16 16.4) scale(.84) translate(-16 -16.4)" />
+      <g transform="translate(16 16.6) scale(.8) translate(-16 -16)"><Mascot kind={MASCOT[t.name.split(" ").pop() ?? ""] ?? "claws"} p={p} s={s} b={b} /></g>
+    </svg>
+  );
+}
+
+function Lead({ g }: { g: number[] }) {
+  if (!g.length) return null;
+  const w = 240, h = 46, max = Math.max(30, ...g.map(Math.abs)), x = (i: number) => (i / Math.max(1, g.length - 1)) * w, y = (v: number) => h / 2 - (v / max) * (h / 2 - 2);
+  return (
+    <svg width={w} height={h} aria-label="Radiant gold lead every 5 minutes" style={{ display: "block", maxWidth: "100%" }}>
+      <line x1="0" x2={w} y1={h / 2} y2={h / 2} stroke="var(--line)" />
+      <polyline points={g.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke="var(--acc)" strokeWidth="2" />
+    </svg>
+  );
+}
+
+export default function SimLeague() {
+  const [L, setL] = useState<League | null>(null), [G, setG] = useState<Game[] | null>(null);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Season"), [region, setRegion] = useState("All");
+  const [team, setTeam] = useState<number | null>(null), [player, setPlayer] = useState<number | null>(null), [game, setGame] = useState<number | null>(null);
+  useEffect(() => { fetch("/data/sim/league.json").then((r) => r.json()).then(setL); }, []);
+  useEffect(() => { if (!G && (team != null || tab === "Season" || tab === "The International")) fetch("/data/sim/games.json").then((r) => r.json()).then(setG); }, [team, tab, G]);
+  const standings = useMemo(() => (L ? L.teams.filter((t) => t.active).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)) : []), [L]);
+  if (!L) return <p className="mut">Loading the season…</p>;
+  const T = (i: number) => L.teams[i], P = (i: number) => L.players[i], H = (i: number) => L.heroes[i], nm = (h: string) => L.names[h] ?? h;
+  const openTeam = (i: number) => { setTeam(i); setTab("Teams"); };
+  const openPlayer = (i: number) => { setPlayer(i); setTab("Players"); };
+  const TN = ({ i, size = 20 }: { i: number; size?: number }) => <button style={{ ...btn, display: "inline-flex", alignItems: "center", gap: 6 }} onClick={() => openTeam(i)}><Logo t={T(i)} size={size} />{T(i).name}</button>;
+  const PN = ({ i }: { i: number }) => <button style={{ ...btn, fontWeight: 700 }} onClick={() => openPlayer(i)}>{P(i).name}</button>;
+  const Hi = ({ h, s = 24 }: { h: string; s?: number }) => <img src={heroIcon(h)} alt={nm(h)} title={nm(h)} width={s} height={s} loading="lazy" style={{ verticalAlign: "middle" }} />;
+  const Heroes = ({ l }: { l: number[] }) => <span style={{ display: "inline-flex", gap: 2, flexWrap: "wrap" }}>{l.map((h) => <Hi key={h} h={H(h)} />)}</span>;
+  const GL = ({ i, children }: { i: number; children: React.ReactNode }) => <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setGame(i)}>{children}</button>;
+  const win = (x: Game) => (x[2] ? x[1] : x[0]), lose = (x: Game) => (x[2] ? x[0] : x[1]);
+  const seriesOf = (stage: number) => L.series.filter((s) => s.stage === stage);
+  const Rounds = ({ stage }: { stage: number }) => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>
+      {[...new Set(seriesOf(stage).map((s) => s.round))].map((r) => <div key={r}><div className="mut small" style={{ textTransform: "uppercase", letterSpacing: ".08em", margin: "6px 0" }}>{r}</div>
+        {seriesOf(stage).filter((s) => s.round === r).map((s, i) => (
+          <div key={i} className="card" style={{ padding: "6px 10px", marginBottom: 6, cursor: "default" }}>
+            {[0, 1].map((k) => { const won = s.score[k] > s.score[1 - k];
+              return <div key={k} style={{ display: "flex", alignItems: "center", opacity: won ? 1 : 0.6, fontWeight: won ? 700 : 400 }}><TN i={k ? s.b : s.a} size={18} /><span style={{ flex: 1 }} /><b>{s.score[k]}</b></div>; })}
+            {G && <div className="small" style={{ marginTop: 4 }}>{s.games.map((gi, n) => <span key={gi} style={{ marginRight: 10, whiteSpace: "nowrap" }}><GL i={gi}>G{n + 1} {clock(G[gi][3])}</GL>{stage >= 3 && <a href={`/model-training/watch/?g=${gi}&view=3d`} title="Watch in 3D" style={{ marginLeft: 4 }}>▶</a>}</span>)}</div>}
+          </div>))}</div>)}
+    </div>
+  );
+  const champ = T(L.champion), gf = L.series[L.series.length - 1], g = game != null && G ? G[game] : null, c = L.calibration;
+
+  return (
+    <>
+      <div className="card" style={{ display: "flex", gap: 16, alignItems: "center", margin: "18px 0", cursor: "default", flexWrap: "wrap" }}>
+        <Logo t={champ} size={56} />
+        <div style={{ flex: 1, minWidth: 220 }}><div className="mut small">TI champion · seed {L.seed} · patch {L.patch} · ${L.pool.toLocaleString("en")} prize pool</div>
+          <div style={{ fontSize: 24, fontWeight: 800 }}>{champ.name}</div>
+          <div className="mut">{champ.style} · {REGION[champ.region]} · {champ.ti === "Invited" ? `season #${champ.rank}` : "came through the last chance qualifier"} · beat {T(L.runner_up).name} {Math.max(...gf.score)}–{Math.min(...gf.score)} in the Grand Final</div>
+          <div className="small" style={{ marginTop: 4 }}>{champ.roster.map((p) => <span key={p} style={{ marginRight: 10, whiteSpace: "nowrap", display: "inline-block" }}><PN i={p} /> <span className="mut">{POS[P(p).pos - 1]}</span></span>)}</div></div>
+      </div>
+
+      <div role="tablist" style={{ display: "flex", gap: 6, overflowX: "auto", margin: "6px 0 14px", paddingBottom: 4 }}>
+        {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === "Teams") setTeam(null); if (t === "Players") setPlayer(null); }} className="card"
+          style={{ padding: "5px 12px", cursor: "pointer", font: "inherit", whiteSpace: "nowrap", flex: "none", color: tab === t ? "var(--acc)" : "inherit", borderColor: tab === t ? "var(--acc)" : undefined }}>{t}</button>)}
+      </div>
+
+      {g && (
+        <div className="card" style={{ margin: "0 0 14px", cursor: "default" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+            <b><TN i={g[0]} /> <span className="rad">{g[4]}</span> – <span className="dire">{g[5]}</span> <TN i={g[1]} /></b>
+            <span className="mut">{STAGE[g[14]]}{g[15] ? ` · ${g[15]}` : ""} · {clock(g[3])} · {T(win(g)).name} win <button style={{ ...btn, marginLeft: 8 }} onClick={() => setGame(null)} aria-label="Close">✕</button></span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 10px", alignItems: "center", marginTop: 8 }}>
+            <span className="rad small">Radiant</span><Heroes l={g[6]} />
+            <span className="dire small">Dire</span><Heroes l={g[7]} />
+            <span className="mut small">Bans</span><span style={{ opacity: 0.55 }}><Heroes l={g[8]} /></span>
+            <span className="mut small">Gold lead</span><Lead g={g[9]} />
+          </div>
+          <p className="mut small" style={{ margin: "6px 0 0" }}>Roshan {g[10][0]}–{g[10][1]}{g[10][2] ? `, first at ${g[10][2]}:00` : ""} · towers {g[11][0]}–{g[11][1]} · barracks {g[12][0]}–{g[12][1]} · {T(g[13] ? g[0] : g[1]).name} had first pick</p>
+          {g[14] >= 3 && <p style={{ margin: "10px 0 0" }}><a href={`/model-training/watch/?g=${game}&view=3d`} className="card" style={{ display: "inline-block", padding: "6px 14px", color: "var(--acc)" }}>▶ Watch this game in 3D</a> <a href={`/model-training/watch/?g=${game}`} className="small" style={{ marginLeft: 8 }}>or on the 2D map</a></p>}
+          {g[16] && <ul className="small" style={{ columns: 2, margin: "8px 0 0" }}>{g[16].map(([m, what, w], i) => <li key={i}><b>{m}:00</b> <span className={w ? "dire" : "rad"}>{T(w ? g[1] : g[0]).tag}</span> {what}</li>)}</ul>}
+        </div>)}
+
+      {tab === "Season" && (<>
+        <h2>The season</h2>
+        <ol style={{ listStyle: "none", padding: 0 }}>{L.news.map(([when, what], i) => <li key={i} style={{ display: "flex", gap: 12, padding: "6px 0", borderBottom: "1px solid var(--line)" }}><span className="mut small" style={{ width: 130, flex: "none" }}>{when}</span><span>{what}</span></li>)}</ol>
+        <h2>Regions</h2>
+        <Scroll><table><thead><tr><th>Region</th><th className="num">Teams</th><th>Best team</th><th className="num">At TI</th><th>Best TI finish</th></tr></thead><tbody>
+          {Object.entries(REGION).map(([r, full]) => { const ts = standings.filter((t) => t.region === r), ti = L.teams.filter((t) => t.region === r && t.place), best = ti.sort((a, b) => parseInt(a.place!) - parseInt(b.place!))[0];
+            return <tr key={r}><td><b>{r}</b> <span className="mut">{full}</span></td><td className="num">{ts.length}</td><td>{ts[0] ? <TN i={ts[0].id} size={16} /> : "–"}</td><td className="num">{ti.length}</td><td>{best ? <>{ord(best.place!)}, <TN i={best.id} size={16} /></> : <span className="mut">–</span>}</td></tr>; })}
+        </tbody></table></Scroll>
+        <h2>Awards</h2>
+        <Scroll><table><tbody>{L.awards.map(([what, p, why]) => <tr key={what}><td>{what}</td><td><PN i={p} /> <span className="mut">{POS[P(p).pos - 1]}{P(p).teams.length ? `, ${T(P(p).teams[P(p).teams.length - 1]).name}` : ""}</span></td><td className="mut">{why}</td></tr>)}</tbody></table></Scroll>
+        <h2>Records</h2>
+        {G ? <Scroll><table><tbody>
+          {L.records.upsets.slice(0, 3).map(([i, ch]) => <tr key={"u" + i}><td>Upset</td><td><GL i={i}>{T(win(G[i])).name} beat {T(lose(G[i])).name}</GL></td><td className="mut">{Math.round(ch * 100)}% chance before the game</td></tr>)}
+          {L.records.comebacks.slice(0, 3).map(([i, gold]) => <tr key={"c" + i}><td>Comeback</td><td><GL i={i}>{T(win(G[i])).name} over {T(lose(G[i])).name}</GL></td><td className="mut">won from {(gold / 1000).toFixed(1)}k gold down</td></tr>)}
+          <tr><td>Longest game</td><td><GL i={L.records.longest[0]}>{T(G[L.records.longest[0]][0]).name} vs {T(G[L.records.longest[0]][1]).name}</GL></td><td className="mut">{clock(G[L.records.longest[0]][3])}</td></tr>
+          <tr><td>Fastest win</td><td><GL i={L.records.fastest[0]}>{T(win(G[L.records.fastest[0]])).name} over {T(lose(G[L.records.fastest[0]])).name}</GL></td><td className="mut">{clock(G[L.records.fastest[0]][3])}</td></tr>
+          <tr><td>Most kills</td><td><GL i={L.records.bloodiest[0]}>{T(G[L.records.bloodiest[0]][0]).name} vs {T(G[L.records.bloodiest[0]][1]).name}</GL></td><td className="mut">{G[L.records.bloodiest[0]][4] + G[L.records.bloodiest[0]][5]} kills</td></tr>
+        </tbody></table></Scroll> : <p className="mut">Loading games…</p>}
+      </>)}
+
+      {tab === "The International" && (<>
+        <h2>Final placements</h2>
+        <Scroll><table><thead><tr><th>Place</th><th>Team</th><th className="num">Prize</th><th>Route</th></tr></thead><tbody>
+          {Object.entries(L.prize).map(([p, share]) => L.teams.filter((t) => t.place === p).map((t) => <tr key={t.id}><td>{ord(p)}</td><td><TN i={t.id} /><RegionTag r={t.region} /></td><td className="num">${Math.round((L.pool * share) / 100).toLocaleString("en")}</td><td className="mut">{t.ti === "Invited" ? `Invited (season #${t.rank})` : "Last chance qualifier"}</td></tr>))}
+        </tbody></table></Scroll>
+        <h2>Main event</h2><Rounds stage={4} />
+        <h2>Group stage</h2>
+        <p className="mut small">Each pair plays a best of 2: two points for a 2–0, one each for a 1–1. The top four start in the upper bracket, the bottom four in the lower bracket.</p>
+        <div className="gcols">{L.groups.map((grp, gi) => (
+          <Scroll><table key={gi}><thead><tr><th>Group {"AB"[gi]}</th><th className="num">Points</th></tr></thead><tbody>
+            {grp.map(([t, pts], k) => <tr key={t} style={k === 3 ? { borderBottom: "2px solid var(--acc)" } : undefined}><td><TN i={t} /></td><td className="num">{pts}</td></tr>)}</tbody></table></Scroll>))}</div>
+        <details style={{ margin: "10px 0" }}><summary>All group stage series</summary><Rounds stage={3} /></details>
+        <h2>Last chance qualifier</h2>
+        <p className="mut small">Season places 13 to 28 play two best-of-3 rounds; the four teams that win both go to TI.</p>
+        <Rounds stage={2} />
+      </>)}
+
+      {tab === "Standings" && (<>
+        <h2>Season standings</h2>
+        <p className="small">Region: {["All", ...Object.keys(REGION)].map((r) => <button key={r} onClick={() => setRegion(r)} style={{ ...btn, marginRight: 10, color: region === r ? "var(--acc)" : "var(--mut)", fontWeight: region === r ? 700 : 400 }}>{r}</button>)}</p>
+        <Scroll><table><thead><tr><th>#</th><th>Team</th><th>Style</th><th className="num">Split 1</th><th className="num">Split 2</th><th className="num">Season</th><th>TI</th></tr></thead><tbody>
+          {standings.filter((t) => region === "All" || t.region === region).map((t) => { const [a, b] = t.split!; return (
+            <tr key={t.id} style={t.rank === 12 || t.rank === 28 ? { borderBottom: "2px solid var(--acc)" } : undefined}><td>{t.rank}</td><td><TN i={t.id} /><RegionTag r={t.region} />{L.teams.some((o) => o.slot === t.slot && o.id !== t.id) && <span className="mut small"> (bought slot)</span>}</td>
+              <td className="mut">{t.style}</td><td className="num">{a}–{99 - a}</td><td className="num">{b}–{99 - b}</td><td className="num"><b>{a + b}–{198 - a - b}</b></td>
+              <td className="small">{t.place ? `${ord(t.place)} at TI` : t.ti === "LCQ" ? <span className="mut">Out in LCQ</span> : ""}</td></tr>); })}
+        </tbody></table></Scroll>
+        <p className="mut small">Top 12 are invited to TI; 13th to 28th play the last chance qualifier. A slot bought at the transfer window keeps its Split 1 record.</p>
+      </>)}
+
+      {tab === "Teams" && (team == null ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 8 }}>
+          {L.teams.map((t) => <button key={t.id} className="card" onClick={() => setTeam(t.id)} style={{ ...btn, padding: 10, display: "flex", gap: 10, alignItems: "center", opacity: t.active ? 1 : 0.55 }}><Logo t={t} size={34} /><span><b>{t.name}</b><br /><span className="mut small">{t.region} · {t.active ? `#${t.rank} · ${t.style}` : "Disbanded"}</span></span></button>)}
+        </div>) : (() => { const t = T(team), d = t.tend, before = t.rosters[0] ?? [];
+        return (
+          <div>
+            <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setTeam(null)}>← All teams</button>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", margin: "10px 0" }}><Logo t={t} size={56} />
+              <div><b style={{ fontSize: 22 }}>{t.name}</b> <span className="mut">[{t.tag}] · {REGION[t.region]}</span>
+                <div className="mut small">{t.active ? `Season #${t.rank}` : "Disbanded at the transfer window"}{t.place ? ` · ${ord(t.place)} at TI` : ""} · {t.style}: {L.styles[t.style].blurb}</div></div></div>
+            <h2>Roster</h2>
+            <Scroll><table><thead><tr><th>Role</th><th>Player</th><th className="num">Age</th><th className="num">KDA</th><th>Signature</th><th>Change</th></tr></thead><tbody>
+              {(t.active ? t.roster : before).map((p, k) => <tr key={p}><td>{POS[k]}</td><td><PN i={p} /></td><td className="num">{P(p).age}</td><td className="num">{P(p).kda}</td><td><Hi h={P(p).sig} /> {nm(P(p).sig)}</td>
+                <td className="small mut">{t.active && before[k] != null && before[k] !== p ? <>replaced <PN i={before[k]} /></> : ""}</td></tr>)}
+            </tbody></table></Scroll>
+            <h2>Tendencies</h2>
+            <div className="gcols"><Scroll><table><tbody>
+              <tr><td>Win rate</td><td className="num">{pct(d.win)}</td></tr><tr><td>Average game</td><td className="num">{d.min} min</td></tr>
+              <tr><td>Win rate, games under 35 min</td><td className="num">{pct(d.early_win)}</td></tr><tr><td>Win rate, games over 45 min</td><td className="num">{pct(d.late_win)}</td></tr>
+              <tr><td>Radiant / Dire</td><td className="num">{pct(d.radiant_win)} / {pct(d.dire_win)}</td></tr><tr><td>With first pick</td><td className="num">{pct(d.first_pick_win)}</td></tr>
+              <tr><td>Comebacks (won from 5k+ down)</td><td className="num">{d.comebacks}</td></tr><tr><td>Throws (lost from 10k+ up)</td><td className="num">{d.throws}</td></tr>
+              <tr><td>Average first Roshan of their games</td><td className="num">{d.first_rosh ?? "–"} min</td></tr>
+            </tbody></table></Scroll>
+              <div><p className="mut small" style={{ margin: "0 0 4px" }}>Most picked</p>{d.picks.map(([h, n]) => <div key={h}><Hi h={h} /> {nm(h)} <span className="mut">{n}</span></div>)}
+                <p className="mut small" style={{ margin: "10px 0 4px" }}>Most banned</p>{d.bans.map(([h, n]) => <div key={h}><Hi h={h} /> {nm(h)} <span className="mut">{n}</span></div>)}</div></div>
+            <h2>Games</h2>
+            {G ? (<details><summary>All {d.games} games</summary><Scroll><table className="small"><tbody>{G.map((x, i) => [x, i] as const).filter(([x]) => x[0] === team || x[1] === team).map(([x, i]) => {
+              const side = x[0] === team ? 0 : 1, won = x[2] === side;
+              return <tr key={i} onClick={() => setGame(i)} style={{ cursor: "pointer" }}><td className={won ? "rad" : "dire"}>{won ? "W" : "L"}</td><td>vs {T(side ? x[0] : x[1]).name}</td><td className="mut">{STAGE[x[14]]}{x[15] ? ` · ${x[15]}` : ""}</td><td><Heroes l={side ? x[7] : x[6]} /></td><td className="num">{clock(x[3])}</td></tr>; })}</tbody></table></Scroll></details>) : <p className="mut">Loading games…</p>}
+          </div>); })())}
+
+      {tab === "Players" && (player != null ? (() => { const p = P(player);
+        return (
+          <div>
+            <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setPlayer(null)}>← All players</button>
+            <h2 style={{ marginTop: 10 }}>{p.name}</h2>
+            <p className="mut">{POS[p.pos - 1]} · from {REGION[p.region]} · age {p.age}</p>
+            <p>Teams this season: {p.teams.length ? p.teams.map((t, i) => <span key={i}>{i ? " → " : ""}<TN i={t} /></span>) : "free agent"}</p>
+            <Scroll><table><tbody>
+              <tr><td>Games</td><td className="num">{p.games}</td></tr><tr><td>Win rate</td><td className="num">{pct(p.win)}</td></tr>
+              <tr><td>Kills / deaths / assists per game</td><td className="num">{p.k} / {p.d} / {p.a}</td></tr><tr><td>KDA</td><td className="num">{p.kda}</td></tr>
+              <tr><td>Tendency</td><td className="num">{p.agg > 0.66 ? "Aggressive: takes fights, dies for them" : p.agg < 0.33 ? "Safe: rarely caught, fewer kills" : "Balanced"}</td></tr>
+              <tr><td>Heroes played</td><td className="num">{p.pool}</td></tr>
+              <tr><td>Signature hero</td><td className="num"><Hi h={p.sig} /> {nm(p.sig)}</td></tr>
+              {p.best && <tr><td>Best hero (8+ games)</td><td className="num"><Hi h={p.best[0]} /> {nm(p.best[0])}, {pct(p.best[2])} in {p.best[1]}</td></tr>}
+            </tbody></table></Scroll>
+            <p className="mut small" style={{ margin: "10px 0 4px" }}>Most played</p>
+            {p.top.map(([h, n, w]) => <div key={h}><Hi h={h} /> {nm(h)} <span className="mut">{n} games, {pct(w)} wins</span></div>)}
+          </div>); })() : (
+        <><h2>Players</h2>
+          <Scroll><table className="small"><thead><tr><th>Player</th><th>Team</th><th>Role</th><th className="num">Games</th><th className="num">Win</th><th className="num">K/D/A</th><th className="num">KDA</th><th>Signature</th></tr></thead><tbody>
+            {L.players.filter((p) => p.games >= 60).sort((a, b) => b.win * 3 + b.kda / 4 - (a.win * 3 + a.kda / 4)).slice(0, 150).map((p) => <tr key={p.id}><td><PN i={p.id} /></td><td>{p.teams.length ? <TN i={p.teams[p.teams.length - 1]} size={16} /> : <span className="mut">Free agent</span>}</td>
+              <td className="mut">{POS[p.pos - 1]}</td><td className="num">{p.games}</td><td className="num">{pct(p.win)}</td><td className="num">{p.k}/{p.d}/{p.a}</td><td className="num">{p.kda}</td><td><Hi h={p.sig} s={20} /></td></tr>)}
+          </tbody></table></Scroll><p className="mut small">The 150 strongest players with 60 or more games. Click a name for their season.</p></>))}
+
+      {tab === "Transfers" && (<>
+        <h2>Transfer window, between Split 1 and Split 2</h2>
+        <Scroll><table className="small"><thead><tr><th>Move</th><th>Player</th><th>From</th><th>To</th><th>Note</th></tr></thead><tbody>
+          {L.moves.map(([kind, p, from, to, note], i) => <tr key={i}><td>{kind}</td><td>{p != null ? <PN i={p} /> : ""}</td><td>{from != null ? <TN i={from} size={16} /> : <span className="mut">{kind === "debut" ? "Academy" : "Free agent"}</span>}</td>
+            <td>{to != null ? <TN i={to} size={16} /> : <span className="mut">{kind === "retire" ? "Retired" : "Free agent"}</span>}</td><td className="mut">{note}</td></tr>)}
+        </tbody></table></Scroll>
+      </>)}
+
+      {tab === "Model" && (<>
+        <h2>Is it faithful to the game?</h2>
+        <p>The model was tuned until its league games matched our real 7.42a games on the numbers below. It decides who wins, how long it takes and roughly how; it does not play out individual fights.
+          Drafts follow the 7.42 captain&apos;s mode order, with picks and bans weighed by hero strength, synergy, counters, the team&apos;s style and each player&apos;s hero pool.
+          Teams get stronger or weaker as players improve, age, change teams and build chemistry.</p>
+        <Scroll><table><thead><tr><th></th><th className="num">Simulated</th><th className="num">Real pro</th><th className="num">Real, all ranks</th></tr></thead><tbody>
+          {([["Games", "games", (v: number) => v.toLocaleString("en")], ["Median length (min)", "dur_med"], ["Shortest 10% under (min)", "dur_p10"], ["Longest 10% over (min)", "dur_p90"], ["Kills per game", "kills"],
+            ["Radiant win rate", "radiant_win", (v: number) => `${(v * 100).toFixed(1)}%`], ["Median gold lead at 20 min", "lead20", (v: number) => `${(v / 1000).toFixed(1)}k`], ["First Roshan (min)", "first_rosh"]] as [string, keyof Stat, ((v: number) => string)?][])
+            .map(([label, k, f]) => <tr key={k}><td>{label}</td>{[c.sim, c.real_pro, c.real_all].map((s, i) => <td key={i} className="num">{s[k] == null ? "–" : f ? f(s[k] as number) : s[k]}</td>)}</tr>)}
+        </tbody></table></Scroll>
+        <h2>Playstyles</h2>
+        <Scroll><table><thead><tr><th>Style</th><th>How they play</th><th className="num">Win rate</th><th className="num">Avg length</th><th className="num">Kills/game</th></tr></thead><tbody>
+          {Object.entries(L.styles).map(([k, s]) => <tr key={k}><td><b>{k}</b></td><td className="mut">{s.blurb}</td><td className="num">{(s.win * 100).toFixed(1)}%</td><td className="num">{s.min}</td><td className="num">{s.kills}</td></tr>)}
+        </tbody></table></Scroll>
+        <h2>Hero meta in the simulation</h2>
+        <Scroll><table><thead><tr><th>Hero</th><th className="num">Picks</th><th className="num">Win rate</th><th className="num">Bans</th><th>Power curve</th></tr></thead><tbody>
+          {L.hero_meta.slice(0, 25).map(([h, p, w, b, late]) => <tr key={h}><td><Hi h={h} s={22} /> {nm(h)}</td><td className="num">{p}</td><td className="num">{(w * 100).toFixed(1)}%</td><td className="num">{b}</td><td className="mut">{late > 0.7 ? "Late game" : late < -0.7 ? "Early game" : "Even"}</td></tr>)}
+        </tbody></table></Scroll>
+      </>)}
+
+      <p className="mut small" style={{ marginTop: 24 }}>Every team, player, logo and game on this page is invented; no real players or teams are represented. Run <code>python3 pipeline/sim_league.py --seed N</code> for a different season.</p>
+    </>
+  );
+}
