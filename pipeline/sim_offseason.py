@@ -9,6 +9,7 @@ _POS = ["carry", "mid", "offlaner", "soft support", "hard support"]
 _nm = lambda t: TEAMS[t]["name"]; _poss = lambda x: x + ("'" if x.endswith("s") else "'s"); _pn = lambda p: PLAYERS[p]["name"]
 _order = PREV["season_order"]; _rank = {t: i + 1 for i, t in enumerate(_order)}
 _champ, _runner = PREV["champ"], PREV["runner"]
+_role = lambda p: _POS[PLAYERS[p]["pos"] - 1]
 def offmove(kind, p, frm, to, why): OFFMOVES.append([kind, p, frm, to, why])
 
 for p in PLAYERS:   # a fresh season of stats
@@ -92,13 +93,37 @@ for t in [x for x in _order[40:] if x in SLOT]:
             if old is not None: FREE.append(old); offmove("release", old, u, None, f"replaced by {_pn(star)}")
             TEAMS[t]["roster"][best] = None; TEAMS[u]["roster"][best] = star; PLAYERS[star]["teams"].append(u); offmove("transfer", star, t, u, "requested a move"); _requests.append((star, t, u))
 # fill every empty seat: free agents, last season's released players and rookies
-for t in sorted(SLOT, key=lambda t: _rank.get(t, 99)):
+# from season 3 the league runs a draft-style order for free agents (weakest teams choose first) and shares revenue with the bottom
+for t in sorted(SLOT, key=lambda t: _rank.get(t, 99), reverse=SEASON >= 3):
     for k in range(5):
         if TEAMS[t]["roster"][k] is not None: continue
         c = [f for f in FREE if PLAYERS[f]["pos"] == k + 1] or FREE
         f = max(c, key=lambda f: PLAYERS[f]["skill"] + (.15 if PLAYERS[f]["region"] == TEAMS[t]["region"] else 0) + float(npr.normal(0, .15)))
         FREE.remove(f); TEAMS[t]["roster"][k] = f; PLAYERS[f]["teams"].append(t)
         offmove("debut" if f in _rookies else "sign", f, None, t, "rookie" if f in _rookies else ("replacing a banned player" if t in _ban_team else "offseason"))
+
+# 6b. from season 3: superteams. The champions and the richest orgs buy stars; one mid-table org gets an investor and goes all in.
+# Balance: they swap a player back in each deal, start with little chemistry, and the bottom of the league gets a revenue share.
+_super = []
+if SEASON >= 3:
+    _cands = [t for t in SLOT if t not in _promoted]
+    _rich = list(dict.fromkeys([_champ] + sorted(_cands, key=lambda t: -EARN_T[t])[:3]))[:3]
+    _inv = rc.choice([t for t in _order[15:50] if t in SLOT and t not in _rich]); _rich.append(_inv)
+    for t in _rich:
+        signed = []
+        for _ in range(2 if t == _inv else 1 + (rc.random() < .5)):
+            done = {PLAYERS[x]["pos"] - 1 for x in signed}   # never replace a star just signed
+            k = min((k for k in range(5) if k not in done), key=lambda k: PLAYERS[TEAMS[t]["roster"][k]]["skill"])
+            mine = TEAMS[t]["roster"][k]
+            pool = [(u, TEAMS[u]["roster"][k]) for u in SLOT if u not in _rich and TEAMS[u]["roster"][k] is not None]
+            u, star = max(pool, key=lambda x: PLAYERS[x[1]]["skill"])
+            if PLAYERS[star]["skill"] < PLAYERS[mine]["skill"] + .2: break
+            TEAMS[u]["roster"][k] = mine; PLAYERS[mine]["teams"].append(u); offmove("transfer", mine, t, u, f"sent the other way for {_pn(star)}")
+            TEAMS[t]["roster"][k] = star; PLAYERS[star]["teams"].append(t); offmove("transfer", star, u, t, "superteam signing"); signed.append(star)
+        TEAMS[t]["org"] += .2 if t == _inv else .12
+        _super.append((t, signed))
+    for t in _order[60:]:
+        if t in SLOT: TEAMS[t]["org"] += .06
 
 # 7. coaches: bad seasons cost jobs; free coaches with good records get hired first; a new coach can change how a team plays
 _FN = "Alex Marco Ivan Chen Daniel Lukas Mateo Arjun Kim Omar Rafael Nikita Jonas Wei Tomas Diego Elias Hugo Leon Bao Samir Pavel Felix Andrei Yusuf".split()
@@ -154,5 +179,10 @@ pt = next((t for t in SLOT if _prospect in TEAMS[t]["roster"]), None)
 onews("Offseason", f"Rookie class: {_pn(_prospect)} is the prospect everyone wanted", f"{len(_rookies)} players aged 16 to 18 entered the scene. The most talked-about, {_pn(_prospect)} ({_POS[PLAYERS[_prospect]['pos'] - 1]}, {PLAYERS[_prospect]['age']}), " + (f"signs with {_nm(pt)}." if pt is not None else "is still unsigned."), [pt] if pt is not None else [], [_prospect])
 _mh = [H[i] for i in np.argsort(-PREV["ti_meta"])[:3]]
 onews("Offseason", "The post-TI meta: everyone wants " + ", ".join(name.get(h, h) for h in _mh), f"Teams spent the break copying what won at The International. Expect {', '.join(name.get(h, h) for h in _mh)} in most drafts, and fewer heroes played out of position: the league tightened its drafts.", [_champ])
+for t, signed in _super:
+    if not signed: continue
+    onews("Offseason", f"Superteam: {_nm(t)} add {' and '.join(_pn(p) for p in signed)}", (f"{_nm(t)} have a new investor and went all in" if t == _inv else f"{_nm(t)}, " + ("the defending champions" if t == _champ else f"with ${EARN_T[t]:,.0f} in career prize money") + ", spent big") +
+          f": {', '.join(f'{_pn(p)} ({_role(p)})' for p in signed)} join. The roster on paper is the best in the league; the question is whether five stars become a team before TI.", [t], signed)
+if _super: onews("Offseason", "The league answers the superteams with revenue sharing and a free agent draft", "The bottom 40 teams get a bigger share of league revenue, and from this season the weakest teams choose first from the free agent pool. The aim: stars can stack, but nobody runs away with the league.", [])
 _ns = sum(m[0] in ("sign", "transfer", "debut") for m in OFFMOVES); _nr = sum(m[0] == "release" for m in OFFMOVES)
 onews("Offseason", f"Offseason in numbers: {_ns} signings, {_nr} releases, {len(_retired)} retirements", f"{sum(1 for t in SLOT if t not in _promoted and set(TEAMS[t]['roster']) == set(_before.get(t, [])))} teams kept the same five. {len(_fired)} coaches lost their jobs.", [])
