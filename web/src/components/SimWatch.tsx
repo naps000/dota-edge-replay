@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import ReplayViewer from "@/components/ReplayViewer";
+import SimDraft from "@/components/SimDraft";
 import { loadCreeps, loadMatch } from "@/lib/load";
 import { buildSimMatch, type SimGame } from "@/lib/simReplay";
 import type { MatchSummary } from "@/lib/types";
 
-type League = { heroes: string[]; items: Record<string, string[]>; teams: { name: string }[] };
+type League = { heroes: string[]; items: Record<string, string[]>; teams: { name: string; tag: string }[]; names: Record<string, string> };
 
 export default function SimWatch({ refSummary, heroIds, typical }: { refSummary: MatchSummary; heroIds: Record<string, string>; typical: Record<string, number> }) {
   const [state, setState] = useState<{ i: number; g: SimGame; L: League; casts: Record<string, number> } | null>(null), [err, setErr] = useState("");
@@ -36,6 +37,8 @@ export default function SimWatch({ refSummary, heroIds, typical }: { refSummary:
       <p className="small" style={{ margin: "10px 16px" }}><Link href="/model-training/">← Model training</Link> · <b>{summary.teams![0]} vs {summary.teams![1]}</b> · {typeof g[15] === "string" ? g[15] : ""} ·{" "}
         <span className="mut">a simulated game: the draft, kills, objectives, gold and result come from the model; hero movement and fights are generated to match them.</span></p>
       <ReplayViewer summary={summary} heroIds={heroIds} typical={typical} source={source} />
+      <details className="card" style={{ margin: "12px 16px", cursor: "default" }}><summary style={{ cursor: "pointer" }}><b>Draft</b> <span className="mut small">picks and bans in captain&apos;s mode order</span></summary>
+        <SimDraft seq={g[8]} radiantFirst={!!g[13]} radiant={state.L.teams[g[0]]} dire={state.L.teams[g[1]]} heroes={state.L.heroes} names={state.L.names} /></details>
     </>
   );
 }

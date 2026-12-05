@@ -126,7 +126,7 @@ def pick_value(t, mine, opp, open_pos):
 
 def run_draft(a, b):
     first = a if rng.random() < .5 else b; side = {"F": first, "S": b if first == a else a}
-    taken = np.zeros(N, bool); picks = {a: [], b: []}; pos = {a: [], b: []}; bans = {a: [], b: []}
+    taken = np.zeros(N, bool); seq = []; picks = {a: [], b: []}; pos = {a: [], b: []}; bans = {a: [], b: []}
     for who, is_pick in ORDER:
         t = side[who]; o = b if t == a else a
         if is_pick:
@@ -136,8 +136,8 @@ def run_draft(a, b):
         else:   # ban what the opponent would most like to pick next
             open_o = [p for p in range(5) if p not in pos[o]]
             v = pick_value(o, picks[o], picks[t], open_o) + npr.gumbel(0, .5, N); v[taken] = -1e9; h = int(np.argmax(v)); bans[t].append(h)
-        taken[h] = True
-    return {t: [h for _, h in sorted(zip(pos[t], picks[t]))] for t in (a, b)}, bans, first
+        taken[h] = True; seq.append(h)
+    return {t: [h for _, h in sorted(zip(pos[t], picks[t]))] for t in (a, b)}, bans, first, seq
 
 def draft_edge(r, d):
     s = (WIN[r] - .5).sum() - (WIN[d] - .5).sum()
@@ -154,7 +154,7 @@ KW, DW, KP = [1.35, 1.25, 1, .7, .55], [.8, .9, 1, 1.15, 1.2], [.45, .5, .6, .65
 TT = collections.defaultdict(lambda: collections.defaultdict(float)); TPICK = collections.defaultdict(collections.Counter); TBAN = collections.defaultdict(collections.Counter)
 DIFFS = []; GAMES = []
 def play(ra, da, stage, label=0, keep_events=False):
-    lineup, bans, first = run_draft(ra, da); R, D = lineup[ra], lineup[da]
+    lineup, bans, first, seq = run_draft(ra, da); R, D = lineup[ra], lineup[da]
     S = [STYLES[TEAMS[ra]["style"]], STYLES[TEAMS[da]["style"]]]
     edge, curve = draft_edge(R, D); skill = team_skill(ra, R) - team_skill(da, D)
     L = 0.0; kills = [0, 0]; towers = [0, 0]; rax = [0, 0]; rosh = [0, 0]; lead = []; ev = []; next_rosh = rng.gauss(24, 4) - (S[0]["rosh"] + S[1]["rosh"]) * 1.2; aegis = [0, 0]; fb = None; first_rosh = 0
@@ -203,7 +203,7 @@ def play(ra, da, stage, label=0, keep_events=False):
         TPICK[t].update(lu); TBAN[t].update(bans[t])
         TEAMS[t]["chem"] = min(.3, TEAMS[t]["chem"] + .002)
     DIFFS.append((skill, win))
-    g = [ra, da, win, dur, kills[0], kills[1], R, D, bans[ra] + bans[da], lead, rosh + [first_rosh], towers, rax, int(first == ra), stage, label]
+    g = [ra, da, win, dur, kills[0], kills[1], R, D, seq, lead, rosh + [first_rosh], towers, rax, int(first == ra), stage, label]
     if keep_events: ev.append([dur // 60, "Ancient", win]); g.append(ev); g.append(box)
     GAMES.append(g); return g
 
@@ -493,7 +493,8 @@ for g in GAMES:
     for side, t in enumerate(g[:2]):
         s = style[TEAMS[t]["style"]]; s[0] += g[2] == side; s[1] += 1; s[2] += g[3]; s[3] += g[4] + g[5]
         for h in g[6 + side]: hero[h, 0] += 1; hero[h, 1] += g[2] == side
-    for h in g[8]: hero[h, 2] += 1
+    for k_, h in enumerate(g[8]):
+        if not ORDER[k_][1]: hero[h, 2] += 1
 league = {"seed": SEED, "patch": "7.42a", "heroes": H, "names": {h: name.get(h, h) for h in H}, "items": {h: TOP_ITEMS.get(h, []) for h in H}, "teams": teams, "players": PL, "moves": MOVES, "news": NEWS, "reports": NEWS2, "coaches": COACHES, "bans": BANS,
           "series": SERIES, "groups": GROUPS, "champion": champ, "runner_up": runner, "prize": PRIZE, "pool": 2500000, "awards": AWARDS, "records": RECORDS,
           "styles": {k: {"blurb": v["blurb"], "win": round(s[0] / s[1], 3), "min": round(s[2] / 60 / s[1], 1), "kills": round(s[3] / s[1], 1)} for k, v in STYLES.items() for s in [style[k]]},

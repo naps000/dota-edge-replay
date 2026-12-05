@@ -3,6 +3,7 @@
 // groups and main event, team and player tendencies, awards and every game.
 import { useEffect, useId, useMemo, useState } from "react";
 import { heroIcon } from "@/lib/dota";
+import SimDraft from "@/components/SimDraft";
 
 type Tend = { games: number; win: number; min: number; first_pick_win: number | null; radiant_win: number | null; dire_win: number | null; early_win: number | null; late_win: number | null;
   comebacks: number; throws: number; first_rosh: number | null; picks: [string, number][]; bans: [string, number][] };
@@ -155,10 +156,11 @@ export default function SimLeague() {
           <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 10px", alignItems: "center", marginTop: 8 }}>
             <span className="rad small">Radiant</span><Heroes l={g[6]} />
             <span className="dire small">Dire</span><Heroes l={g[7]} />
-            <span className="mut small">Bans</span><span style={{ opacity: 0.55 }}><Heroes l={g[8]} /></span>
             <span className="mut small">Gold lead</span><Lead g={g[9]} />
           </div>
           <p className="mut small" style={{ margin: "6px 0 0" }}>Roshan {g[10][0]}–{g[10][1]}{g[10][2] ? `, first at ${g[10][2]}:00` : ""} · towers {g[11][0]}–{g[11][1]} · barracks {g[12][0]}–{g[12][1]} · {T(g[13] ? g[0] : g[1]).name} had first pick</p>
+          <details open><summary className="small" style={{ cursor: "pointer", marginTop: 8 }}>Draft: picks and bans in order</summary>
+            <SimDraft seq={g[8]} radiantFirst={!!g[13]} radiant={T(g[0])} dire={T(g[1])} heroes={L.heroes} names={L.names} /></details>
           {g[14] >= 3 && <p style={{ margin: "10px 0 0" }}><a href={`/model-training/watch/?g=${game}&view=3d`} className="card" style={{ display: "inline-block", padding: "6px 14px", color: "var(--acc)" }}>▶ Watch this game in 3D</a> <a href={`/model-training/watch/?g=${game}`} className="small" style={{ marginLeft: 8 }}>or on the 2D map</a></p>}
           {g[16] && <ul className="small" style={{ columns: 2, margin: "8px 0 0" }}>{g[16].map(([m, what, w], i) => <li key={i}><b>{m}:00</b> <span className={w ? "dire" : "rad"}>{T(w ? g[1] : g[0]).tag}</span> {what}</li>)}</ul>}
         </div>)}
@@ -265,7 +267,7 @@ export default function SimLeague() {
               <tr><td>Average first Roshan of their games</td><td className="num">{d.first_rosh ?? "–"} min</td></tr>
             </tbody></table></Scroll>
               <div><p className="mut small" style={{ margin: "0 0 4px" }}>Most picked</p>{d.picks.map(([h, n]) => <div key={h}><Hi h={h} /> {nm(h)} <span className="mut">{n}</span></div>)}
-                <p className="mut small" style={{ margin: "10px 0 4px" }}>Most banned</p>{d.bans.map(([h, n]) => <div key={h}><Hi h={h} /> {nm(h)} <span className="mut">{n}</span></div>)}</div></div>
+                <p className="mut small" style={{ margin: "10px 0 4px" }}>Their most common bans</p>{d.bans.map(([h, n]) => <div key={h}><Hi h={h} /> {nm(h)} <span className="mut">{n}</span></div>)}</div></div>
             <h2>Games</h2>
             {G ? (<details><summary>All {d.games} games</summary><Scroll><table className="small"><tbody>{G.map((x, i) => [x, i] as const).filter(([x]) => x[0] === team || x[1] === team).map(([x, i]) => {
               const side = x[0] === team ? 0 : 1, won = x[2] === side;
