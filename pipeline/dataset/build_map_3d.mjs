@@ -41,7 +41,7 @@ const SKIP = /_inspector|stump_model|tree_pine|tree_oak_0|dire_tree0|tree_bamboo
 // flat ground clutter the top-down picture already shows (flowers, petals, pebbles, decals)
 const FLAT = /^(flowers_|petals_|mushrooms_|dead_fish|lily_flower|clay_pots_broken|water_edges|path_border|ground_edge|wagon_path|blood)/;
 const BIG = /cliff|stairs|stone_block|ramp|stone_wall|base_wall|radiant_wall|fountain|outpost|statue|xp_shrine|team_portal/;
-const KEEP = +(process.env.KEEP || 0.25), ERR = +(process.env.ERR || 0.004);
+const KEEP = +(process.env.KEEP || 0.25), KEEP_BIG = +(process.env.KEEP_BIG || 0.4), ERR = +(process.env.ERR || 0.004), TINT = +(process.env.TINT || 1);
 const G = { minX: -10240, minY: -10752, edge: 32, w: 640, h: 656 };
 const hf = new Float32Array(G.w * G.h).fill(-1e9);
 const waterY = [];
@@ -110,11 +110,11 @@ for (const node of root.listNodes()) {
     B.idx.push(ix);
     if (!mats.has(mn)) {
       const tx = mat?.getBaseColorTexture();
-      // the export keeps each placed prop's own tint as a material of the same name with its own colour; the game applies a tint at
-      // about one and a half times the strength glTF does
+      // the export keeps each placed prop's own tint as a material of the same name with its own colour (the rock textures are pale
+      // grey and get their colour from it); the viewer applies it the way the game does; TINT > 1 brightens it in sRGB, for trying things out
       const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), srgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
       const f = mat ? mat.getBaseColorFactor().slice(0, 3) : [1, 1, 1];
-      const col = tx ? f.map((c) => lin(Math.min(1, srgb(c) * 1.5))) : f;
+      const col = tx && TINT !== 1 ? f.map((c) => lin(Math.min(1, srgb(c) * TINT))) : f;
       mats.set(mn, { img: tx ? tx.getImage() : null, alpha: mat?.getAlphaMode() || "OPAQUE", cutoff: mat?.getAlphaCutoff() ?? 0.5, ds: !!mat?.getDoubleSided(), col, big: BIG.test(name) });
     } else if (BIG.test(name)) mats.get(mn).big = true;
     nProps++;
@@ -153,8 +153,11 @@ for (const [key, T] of tiles) {
     const pos = cat(B.pos, Float32Array), nor = cat(B.nor, Float32Array), uv = cat(B.uv, Float32Array); let idx = cat(B.idx, Uint32Array);
     const M = mats.get(mn), card = M.alpha !== "OPAQUE"; triIn += idx.length / 3;
     // cards (leaves, shrubs) fall apart when simplified; solid props keep about a quarter of their triangles, within about 8 game units
-    if (!card && idx.length > 300 && KEEP < 1) {   // texture seams are open edges here: keep them in place so no triangle stretches across the atlas
-      const [r] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, uv, 2, [1, 1], null, Math.max(60, Math.floor(idx.length * KEEP / 3) * 3), ERR, ["LockBorder"]); if (r.length >= 3) idx = r; }
+    // cliffs and walls keep more (and weigh their normals) so their silhouettes and shading stay round rather than faceted
+    const keep = M.big ? KEEP_BIG : KEEP;
+    if (!card && idx.length > 300 && keep < 1) {   // texture seams are open edges here: keep them in place so no triangle stretches across the atlas
+      const at = new Float32Array(pos.length / 3 * 5); for (let i = 0; i < pos.length / 3; i++) { at[i * 5] = uv[i * 2]; at[i * 5 + 1] = uv[i * 2 + 1]; at.set(nor.subarray(i * 3, i * 3 + 3), i * 5 + 2); }
+      const [r] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, at, 5, [1, 1, 0.5, 0.5, 0.5], null, Math.max(60, Math.floor(idx.length * keep / 3) * 3), ERR, ["LockBorder"]); if (r.length >= 3) idx = r; }
     // drop vertices no triangle uses
     const used = new Int32Array(pos.length / 3).fill(-1); let nvo = 0; for (const i of idx) if (used[i] < 0) used[i] = nvo++;
     const p2 = new Float32Array(nvo * 3), n2 = new Float32Array(nvo * 3), u2 = new Float32Array(nvo * 2);
