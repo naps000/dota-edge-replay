@@ -37,7 +37,7 @@ const IN = 1 / 0.0254;
 // ---- which mesh is what ----
 const TERRAIN = /^(mod_|black$)/, WATER = /^(water_generic|water_flow|riverflow)/;
 // the viewer draws its own trees, towers, barracks and ancients; leave out animated (skinned) models, effects, wildlife and decals
-const SKIP = /_inspector|stump_model|tree_pine|tree_oak_0|dire_tree0|tree_bamboo|tree_cine|wildlife|vapors|_tower|tower0|barracks|ancient|npc_dota_fort|candles|gift|particle|effects|_fx|halloffame|aegis|divine_sentinel|dire_river_statue\.unnamed|waterfall_0|lily_pads_edge|grass_clump/;
+const SKIP = /_inspector|stump_model|tree_pine|tree_oak_0|dire_tree0|tree_bamboo|tree_cine|wildlife|vapors|_tower|tower0|barracks|ancient|npc_dota_fort|candles|gift|particle|effects|_fx|halloffame|aegis|present_|divine_sentinel|dire_river_statue\.unnamed|waterfall_0|lily_pads_edge|grass_clump/;
 // flat ground clutter the top-down picture already shows (flowers, petals, pebbles, decals)
 const FLAT = /^(flowers_|petals_|mushrooms_|dead_fish|lily_flower|clay_pots_broken|water_edges|path_border|ground_edge|wagon_path|blood)/;
 const BIG = /cliff|stairs|stone_block|ramp|stone_wall|base_wall|radiant_wall|fountain|outpost|statue|xp_shrine|team_portal/;

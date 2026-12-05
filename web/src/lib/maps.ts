@@ -42,7 +42,7 @@ export const BACKDROPS: Record<string, Backdrop> = {
     attribution:
       "Top-down 7.42 map render from sikleq/Oldgrowth (tables and scripts free to use). Dota 2 map art © Valve Corporation.",
     // 7.42a (client build 7006) stumps render: same ground, trees replaced by their stumps so the 3D trees stand on real forest floor
-    hd: { src: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/hd4096.webp", tiles: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/t/", relief: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/3d/" },
+    hd: { src: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/hd4096.webp", tiles: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/t/", relief: "https://ywuao49dfdwlnfhh.public.blob.vercel-storage.com/maps/7.42a-v2/r2/3d/" },
   },
 };
 

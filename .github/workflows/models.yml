@@ -10,7 +10,7 @@ on:
         description: Hero short names separated by spaces (empty = every hero)
         required: false
       tier:
-        description: "v1 = the light set every device loads (manifest on main); v2 = the sharper desktop set (normal maps, ~8k triangles, 512px), published to models/v2/ and listed in web/public/data/models-v2.json on the branch it is run from; v3 = v2 plus the game's shading masks and ramps for the Dota-style shader (models/v3/, models-v3.json); ground = the sharper desktop ground pictures for the 3D view (maps/<release>/ on Blob, nothing committed; heroes = the Oldgrowth release tag, e.g. map-7.42a-v2); relief = the map's real terrain heights and props for the desktop 3D view, from the game's map file (public Sqls1/dota2-maps glTF export), to maps/<heroes>/3d/ on Blob, nothing committed; heroes = the map folder, e.g. 7.42a-v2"
+        description: "v1 = the light set every device loads (manifest on main); v2 = the sharper desktop set (normal maps, ~8k triangles, 512px), published to models/v2/ and listed in web/public/data/models-v2.json on the branch it is run from; v3 = v2 plus the game's shading masks and ramps for the Dota-style shader (models/v3/, models-v3.json); ground = the sharper desktop ground pictures for the 3D view (maps/<release>/ on Blob, nothing committed; heroes = the Oldgrowth release tag, e.g. map-7.42a-v2); relief = the map's real terrain heights and props for the desktop 3D view, from the game's map file (public Sqls1/dota2-maps glTF export), to maps/<heroes>/3d/ on Blob, nothing committed; heroes = the map folder, e.g. 7.42a-v2 or 7.42a-v2/r2 for a new copy that browsers have not cached"
         required: false
         default: v1
         type: choice
@@ -47,7 +47,7 @@ jobs:
       DIR: ${{ inputs.heroes }}
     steps:
       - name: Check the map folder
-        run: '[[ "$DIR" =~ ^[0-9][0-9a-z.-]{2,30}$ ]] || { echo "not a map folder name: $DIR"; exit 1; }'
+        run: '[[ "$DIR" =~ ^[0-9][0-9a-z.-]{2,30}(/[0-9a-z.-]{1,20})?$ ]] || { echo "not a map folder name: $DIR"; exit 1; }'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

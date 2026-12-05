@@ -339,7 +339,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
         if (e.ok) onReady(e.tex); else e.wait.push(onReady);
       };
       const bdOrgU = { value: new THREE.Vector2(backdrop?.x0 ?? 0, backdrop?.y0 ?? 0) }, bdSpanU = { value: new THREE.Vector2(backdrop?.w ?? 1, backdrop?.h ?? 1) };
-      const propU = { hMin: { value: null as T.Texture | null }, propK: { value: 1.6 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
+      const propU = { hMin: { value: null as T.Texture | null }, propK: { value: 2.4 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
       const propShade = (sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
         Object.assign(sh.uniforms, propU, { gmap: terrainU.gmap, hasMap: terrainU.hasMap, bdOrg: bdOrgU, bdSpan: bdSpanU, fogTex: terrainU.fogTex, fogOn: terrainU.fogOn, night: terrainU.night, org: terrainU.org, span: terrainU.span, hOrg: hOrgU, hSpan: hSpanU });
         sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vPw;\nvoid main() {").replace("#include <project_vertex>", "#include <project_vertex>\n  vPw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
