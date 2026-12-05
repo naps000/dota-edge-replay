@@ -514,13 +514,13 @@ for stage_, ms in (("Offseason", OFFMOVES), ("Transfer window", MOVES)):
                "debut": f"Debut for {nm(to)} ({why})", "retire": "Retired", "return": f"Returns from a ban ({why})"}.get(kind)
         if txt: car(p, stage_, txt)
 for t, pl_ in place.items():
-    for p in TEAMS[t]["roster"]: car(p, "The International", f"{pl_} place with {nm(t)}")
+    for p in TEAMS[t]["roster"]: car(p, "The International", f"{ord_(pl_)} place with {nm(t)}")
 for b in NEWBANS: car(b["player"], "After the season", f"Banned for {b['years']:g} years for match fixing")
 ORDER_ = ["Offseason", "Split 1", "Transfer window", "Split 2", "Qualifiers", "Last chance qualifier", "The International", "After the season"]
 NEWS2.sort(key=lambda n: ORDER_.index(n[0]))
 for q in PL:
     st_ = status.get(q["id"], ["free", None]); q["status"] = st_[0]; q["team"] = st_[1]; q["earn"] = round(EARN_P[q["id"]]); q["earn_season"] = round(earn_p[q["id"]])
-    q["career"] = [[stage if se == SEASON else f"Season {se} · {stage}", txt] for se, stage, txt in CAREER[q["id"]]]
+    q["career"] = [[stage if se == SEASON else f"Season {se} · {stage}", txt] for se, stage, txt in sorted(CAREER[q["id"]], key=lambda c: (c[0], ORDER_.index(c[1]) if c[1] in ORDER_ else 9))]
     b = next((b for b in BANS[::-1] if b["player"] == q["id"]), None)
     if b: q["ban"] = {"years": b["years"], "team": b["team"], "games": b["games"] if b["season"] == SEASON else [], "season": b["season"], "active": q["id"] in banned_now}
 
