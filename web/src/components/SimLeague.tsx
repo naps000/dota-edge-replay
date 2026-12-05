@@ -11,28 +11,28 @@ type Team = { id: number; name: string; tag: string; region: string; style: stri
   split: [number, number] | null; active: boolean; rank: number | null; ti: string | null; place: string | null; tend: Tend; coach: number[]; founded: number; earn: number; earn_season?: number; past?: Past[]; record?: [number, number] | null; cp?: number; events?: [number, string][] };
 type Player = { id: number; name: string; pos: number; age: number; region: string; skill: number; agg: number; games: number; win: number; k: number; d: number; a: number; kda: number;
   sig: string; pool: number; top: [string, number, number][]; best: [string, number, number] | null; teams: number[];
-  status: "team" | "free" | "retired" | "banned"; team: number | null; earn: number; earn_season?: number; career: [string, string][]; ban: { years: number; team: number; games: number[]; season?: number; active?: boolean } | null };
+  status: "team" | "free" | "retired" | "banned" | "away"; team: number | null; earn: number; earn_season?: number; career: [string, string][]; ban: { years: number; team: number; games: number[]; season?: number; active?: boolean } | null };
 type Coach = { id: number; name: string; real: string; age: number; region: string; past: string; teams: number[]; note: string };
 type Report = [string, string, string, { t: number[]; p: number[]; g: number[] }, string?];
 type Past = { season: number; rank: number | null; place: string | null; record: [number, number] | null; coach: number };
 type Hist = { season: number; champion: number; runner_up: number; score: [number, number]; mvp: number; fmvp: number; coach: string; pool: number; first: number; names: Record<string, string>; pnames: Record<string, string> };
 type Series = { stage: number; round: string; a: number; b: number; score: [number, number]; bo: number; games: number[]; ev?: number };
 type Ev = { name: string; tier: "Major" | "Minor"; city: string; pool: number; prize: Record<string, number>; points: Record<string, number>; invited: number[]; quals: Record<string, number[]>; field: number[];
-  place: Record<string, string>; winner: number; runner: number; score: [number, number]; lb_run: boolean; series: [number, number]; swiss?: [number, number, number][]; groups?: [number, number][][] };
+  place: Record<string, string>; winner: number; real?: string; fmt?: string; runner: number; score: [number, number]; lb_run: boolean; series: [number, number]; swiss?: [number, number, number][]; groups?: [number, number][][] };
 type Stat = { games: number; dur_med: number; dur_p10: number; dur_p90: number; kills: number; radiant_win: number; lead20: number; first_rosh: number | null };
 type League = { seed: number; patch: string; heroes: string[]; names: Record<string, string>; teams: Team[]; players: Player[]; moves: [string, number | null, number | null, number | null, string][];
   news: [string, string][]; series: Series[]; groups: [number, number][][]; champion: number; runner_up: number; prize: Record<string, number>; pool: number; awards: [string, number, string][];
   records: { upsets: [number, number][]; comebacks: [number, number][]; longest: number[]; fastest: number[]; bloodiest: number[] };
   styles: Record<string, { blurb: string; win: number; min: number; kills: number }>; hero_meta: [string, number, number, number, number][]; calibration: { sim: Stat; real_pro: Stat; real_all: Stat }; inames: string[];
   reports: Report[]; coaches: Coach[]; season?: number; history?: Hist[]; offseason?: [string, number | null, number | null, number | null, string][]; bans: { player: number; team: number; years: number; games: number[]; season?: number }[];
-  format?: "circuit"; events?: Ev[]; cp?: [number, number][]; cp_h1?: Record<string, number>; tiq?: Record<string, number[]>; tiq_slots?: Record<string, number> };
+  format?: "circuit"; events?: Ev[]; cp?: [number, number][]; cp_h1?: Record<string, number>; tiq?: Record<string, number[]>; tiq_slots?: Record<string, number>; tiq_ev?: number; tw_after?: number; tiq_after?: number; teams_n?: number };
 // [radiant, dire, winner (0 radiant), seconds, radiant kills, dire kills, radiant heroes, dire heroes, bans, lead every 5 min (hundreds), [rosh r, rosh d, first rosh], towers, barracks, radiant picked first, stage, round, events?]
 type Game = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?, [number, number, number, number][]?, [number, number, number[]][]?];
 
 const POS = ["Carry", "Mid", "Offlane", "Soft support", "Hard support"];
 const STAGE_L = ["Split 1", "Split 2", "Last chance qualifier", "TI groups", "TI main event"], STAGE_C = ["", "", "Qualifier", "TI groups", "TI main event", "Minor", "Major"];
 const TABS = ["Season", "News", "Circuit", "The International", "Standings", "Teams", "Players", "Transfers", "Model"] as const;
-const TIER: Record<string, string> = { Major: "#f5b83d", Minor: "#5b9dff" };
+const TIER: Record<string, string> = { Major: "#f5b83d", Minor: "#5b9dff", "Tier 1": "#f5b83d" };
 const tail = (r: string) => r.split(" · ").pop() ?? r;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const pct = (v: number | null) => (v == null ? "–" : `${Math.round(v * 100)}%`);
@@ -40,7 +40,7 @@ const btn = { lineHeight: "inherit", verticalAlign: "baseline", background: "non
 const REGION: Record<string, string> = { WEU: "Western Europe", EEU: "Eastern Europe", CN: "China", SEA: "Southeast Asia", NA: "North America", SA: "South America", MESWA: "Middle East & South Asia" };
 const Scroll = ({ children }: { children: React.ReactNode }) => <div className="simtbl" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}><style>{".simtbl td.num,.simtbl th.num{white-space:nowrap}"}</style>{children}</div>;
 const RegionTag = ({ r }: { r: string }) => <span title={REGION[r]} style={{ fontSize: 10, letterSpacing: ".06em", padding: "1px 5px", border: "1px solid var(--line)", borderRadius: 4, color: "var(--mut)", marginLeft: 6, whiteSpace: "nowrap" }}>{r}</span>;
-const STATUS = { team: "Active", free: "Free agent", retired: "Retired", banned: "Banned" } as const;
+const STATUS = { team: "Active", free: "Free agent", retired: "Retired", banned: "Banned", away: "Stepped away" } as const;
 const CAT: Record<string, string> = { Circuit: "#f472b6", Champions: "#f5b83d", "The International": "#38bdf8", Transfer: "#5b9dff", Coaching: "#a78bfa", Retirement: "#94a3b8", Rookie: "#34d399", Upset: "#fb923c", Meta: "#2dd4bf", League: "#eab308", Scandal: "#f04f4f", Results: "#8b9bb4" };
 const NEWSCSS = ".nf-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:6px 0}.nf-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;background:none;color:var(--mut);cursor:pointer;white-space:nowrap;text-transform:none;letter-spacing:normal}.nf-chip[aria-pressed=true]{color:var(--fg,#fff);border-color:var(--acc);background:rgba(56,189,248,.08)}"
   + ".nf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.nf-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;cursor:default;border-left-width:3px!important;min-width:0}"
@@ -77,7 +77,7 @@ const UX = [
   ".evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.evc{display:flex;flex-direction:column;gap:6px;padding:12px 14px;text-align:left;border-left-width:3px!important}.evc .tr{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}.evbreak{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.evbreak:before,.evbreak:after{content:'';flex:1;border-top:1px dashed var(--line)}",
   ".tl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--line)}@media(max-width:640px){.tl{grid-template-columns:1fr;gap:0}}",
 ].join("");
-const KIND: Record<string, string> = { sign: "#5b9dff", transfer: "#f5b83d", trade: "#2dd4bf", release: "#94a3b8", debut: "#34d399", retire: "#a78bfa", "new team": "#eab308", return: "#fb923c" };
+const KIND: Record<string, string> = { sign: "#5b9dff", transfer: "#f5b83d", trade: "#2dd4bf", release: "#94a3b8", debut: "#34d399", retire: "#a78bfa", "new team": "#eab308", return: "#fb923c", "step away": "#f472b6" };
 const usd = (v: number) => `$${Math.round(v).toLocaleString("en")}`;
 const WIKI = ".infobox{float:right;width:280px;margin:0 0 12px 18px;cursor:default}.infobox table{width:100%;font-size:13px}.infobox td{padding:3px 4px;vertical-align:top}.infobox td:first-child{color:var(--mut);white-space:nowrap}@media(max-width:700px){.infobox{float:none;width:auto;margin:0 0 12px}}.ban{border-color:#c0392b!important;background:rgba(192,57,43,.08)}";
 const ord = (p: string) => (p.includes("–") ? p : p + (p === "1" ? "st" : p === "2" ? "nd" : p === "3" ? "rd" : "th"));
@@ -181,7 +181,7 @@ export default function SimLeague() {
     return <div>{rows.map(([kind, p, from, to, note], i) => <div key={i} className="mv">
       <span className="k" style={{ color: KIND[kind] ?? "var(--mut)" }}>{kind}</span>
       <span>{p != null ? <PN i={p} /> : <span className="mut">–</span>}</span>
-      <span className="ft" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>{from != null ? <TN i={from} size={16} /> : <span className="mut">{kind === "debut" ? first : "Free agent"}</span>}<span className="mut">→</span>{to != null ? <TN i={to} size={16} /> : <span className="mut">{kind === "retire" ? "Retired" : "Free agent"}</span>}</span>
+      <span className="ft" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>{from != null ? <TN i={from} size={16} /> : <span className="mut">{kind === "debut" ? first : "Free agent"}</span>}<span className="mut">→</span>{to != null ? <TN i={to} size={16} /> : <span className="mut">{kind === "retire" ? "Retired" : kind === "step away" ? "Stepped away" : "Free agent"}</span>}</span>
       <span className="nt mut small">{note}</span></div>)}{!rows.length && <p className="mut">No moves match.</p>}</div>; };
   const News = ({ l }: { l: Report[] }) => <div className="nf-grid"><style>{NEWSCSS}</style>{l.map((r, i) => <NewsCard key={i} r={r} />)}</div>;
   const Hi = ({ h, s = 24 }: { h: string; s?: number }) => <img src={heroIcon(h)} alt={nm(h)} title={nm(h)} width={s} height={s} loading="lazy" style={{ verticalAlign: "middle" }} />;
@@ -279,7 +279,7 @@ export default function SimLeague() {
 
       {tab === "News" && (() => {
         const stages = [...new Set(L.reports.map((r) => r[0]))], cats = [...new Set(L.reports.map((r) => r[4] ?? "Results"))];
-        const feat = L.reports.filter((r) => r[4] === "Champions" || (r[4] === "Scandal" && r[1].includes("banned")) || r[1].startsWith("No more league"));
+        const feat = L.reports.filter((r) => r[4] === "Champions" || (r[4] === "Scandal" && r[1].includes("banned")) || r[1].startsWith("No more league") || r[1].startsWith("The scene contracts"));
         const list = L.reports.filter((r) => (nStage === "All" || r[0] === nStage) && (nCat === "All" || (r[4] ?? "Results") === nCat) && !(nStage === "All" && nCat === "All" && feat.includes(r)));
         return (<>
           <style>{NEWSCSS}</style>
@@ -306,22 +306,23 @@ export default function SimLeague() {
             {grp.map(([t, pts], k) => <tr key={t} style={k === 3 ? { borderBottom: "2px solid var(--acc)" } : undefined}><td><TN i={t} /></td><td className="num">{pts}</td></tr>)}</tbody></table></Scroll>))}</div>
         <details style={{ margin: "10px 0" }}><summary>All group stage series</summary><Rounds stage={3} /></details>
         {circ ? <><h2>Regional TI qualifiers</h2>
-          <p className="mut small">The top eight in circuit points are invited. The next eight places go through closed qualifiers for the top eight teams left in each region ({Object.entries(L.tiq_slots ?? {}).map(([r, k]) => `${r} ${k}`).join(", ")}): best of 3, with best-of-5 deciding series.</p>
-          <Rounds list={L.series.filter((s) => s.ev === 8)} /></> : <><h2>Last chance qualifier</h2>
+          <p className="mut small">{L.events!.length > 8 ? `The top eight in circuit points after event ${(L.tiq_after ?? 7) + 1} are invited. The other eight places go through double-elimination qualifiers for the top eight teams left in each region (${Object.entries(L.tiq_slots ?? {}).map(([r, k]) => `${r} ${k}`).join(", ")}; Middle East and South Asia teams play in Western Europe), as in June 2025. Three more events follow before TI.` : `The top eight in circuit points are invited. The next eight places go through closed qualifiers for the top eight teams left in each region (${Object.entries(L.tiq_slots ?? {}).map(([r, k]) => `${r} ${k}`).join(", ")}): best of 3, with best-of-5 deciding series.`}</p>
+          <Rounds list={L.series.filter((s) => s.ev === (L.tiq_ev ?? 8))} /></> : <><h2>Last chance qualifier</h2>
         <p className="mut small">Season places 13 to 28 play two best-of-3 rounds; the four teams that win both go to TI.</p>
         <Rounds stage={2} /></>}
       </>)}
 
       {tab === "Circuit" && circ && L.events && (ev == null ? (<>
         <h2>The circuit</h2>
-        <p className="mut small" style={{ maxWidth: 760 }}>No league this season. Eight events run by different organisers lead to TI: four majors ($1,000,000, 16 teams) and four minors ($250,000, 12 teams, for teams outside the top 12). Each one invites the top of the circuit points ranking and fills the rest through closed qualifiers in all seven regions. The minor winner gets an invite to the next major. After the eighth event the top eight in points go straight to TI.</p>
-        <div className="evg">{L.events.map((x, e) => [e === 4 && <div key="tw" className="evbreak">Transfer window</div>,
+        {L.events.length > 8 ? <p className="mut small" style={{ maxWidth: 760 }}>This season copies the real 2024–25 calendar, from TI 2024 to TI 2025: {L.events.length} tier 1 events from different organisers, {L.teams_n} teams after 25 organisations folded. Event names are invented; each card says which real event it copies, with its prize pool, size and format (Swiss into a double-elimination playoff, or two groups into one). Each event invites the top of the circuit points ranking and fills the rest through regional closed qualifiers. TI invites and qualifiers happen in June, after event {(L.tiq_after ?? 11) + 1}; three more events follow before TI.</p> :
+        <p className="mut small" style={{ maxWidth: 760 }}>No league this season. Eight events run by different organisers lead to TI: four majors ($1,000,000, 16 teams) and four minors ($250,000, 12 teams, for teams outside the top 12). Each one invites the top of the circuit points ranking and fills the rest through closed qualifiers in all seven regions. The minor winner gets an invite to the next major. After the eighth event the top eight in points go straight to TI.</p>}
+        <div className="evg">{L.events.map((x, e) => [e === (L.tw_after ?? 3) + 1 && <div key="tw" className="evbreak">Transfer window</div>, L.events!.length > 8 && e === (L.tiq_after ?? 7) + 1 && <div key="tq" className="evbreak">TI invites and regional TI qualifiers</div>,
           <button key={e} className="card evc" onClick={() => { setEv(e); toTop(); }} style={{ ...btn, padding: "12px 14px", borderLeft: `3px solid ${TIER[x.tier]}` }}>
             <span className="tr" style={{ color: TIER[x.tier] }}>{x.tier} · {x.city} · {usd(x.pool)}</span>
-            <b style={{ fontSize: 17 }}>{x.name}</b>
+            <b style={{ fontSize: 17 }}>{x.name}</b>{x.real && <span className="mut small" style={{ marginTop: -4 }}>Copies {x.real}</span>}
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Logo t={T(x.winner)} size={26} /><span><b>{T(x.winner).name}</b><br /><span className="mut small">{x.score[0]}–{x.score[1]} over {T(x.runner).name}</span></span></span>
           </button>])}
-          <div className="evbreak">TI qualifiers, then The International</div></div>
+          <div className="evbreak">{L.events.length > 8 ? "The International" : "TI qualifiers, then The International"}</div></div>
         <h2>Circuit points</h2>
         <p className="small">Region: {["All", ...Object.keys(REGION)].map((r) => <button key={r} onClick={() => setRegion(r)} style={{ ...btn, marginRight: 10, color: region === r ? "var(--acc)" : "var(--mut)", fontWeight: region === r ? 700 : 400 }}>{r}</button>)}</p>
         <Scroll><table className="rt"><thead><tr><th>#</th><th>Team</th><th className="num">Points</th><th>Best result</th><th className="num">Events</th><th className="num">Games</th><th>TI</th></tr></thead><tbody>
@@ -331,18 +332,18 @@ export default function SimLeague() {
               <td data-l="Events" className="num">{t.events?.length ?? 0}</td><td data-l="Games" className="num">{r ? `${r[0]}–${r[1]}` : "–"}</td>
               <td data-l="TI" className="small">{t.place ? `${ord(t.place)} at TI` : t.ti === "LCQ" ? <span className="mut">Out in qualifier</span> : ""}</td></tr>; })}
         </tbody></table></Scroll>
-        <p className="mut small">The top eight are invited to TI. Ties on points go to the better game win rate. A team that folded at the transfer window keeps its first-half points under its old name.</p>
+        <p className="mut small">{L.events.length > 8 ? `Final ranking after all ${L.events.length} events. The TI invites went to the top eight after event ${(L.tiq_after ?? 11) + 1}.` : "The top eight are invited to TI."} Ties on points go to the better game win rate. A team that folded at the transfer window keeps its first-half points under its old name.</p>
       </>) : (() => { const x = L.events[ev], sr = L.series.filter((s) => s.ev === ev), main = sr.filter((s) => s.stage >= 5), quals = sr.filter((s) => s.stage === 2);
         const order = Object.keys(x.points), placed = Object.entries(x.place).sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
         return (<div>
           <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setEv(null)}>← All events</button>
           <div className="card champ" style={{ borderLeft: `4px solid ${TIER[x.tier]}` }}><Logo t={T(x.winner)} size={56} />
-            <div style={{ minWidth: 0 }}><div className="small" style={{ color: TIER[x.tier], fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase" }}>{x.tier} · event {ev + 1} of 8 · {x.city} · {usd(x.pool)}</div>
-              <div style={{ fontSize: 24, fontWeight: 800 }}>{x.name}</div>
+            <div style={{ minWidth: 0 }}><div className="small" style={{ color: TIER[x.tier], fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase" }}>{x.tier} · event {ev + 1} of {L.events.length} · {x.city} · {usd(x.pool)}</div>
+              <div style={{ fontSize: 24, fontWeight: 800 }}>{x.name}</div>{x.real && <div className="mut small">Copies the format of {x.real}</div>}
               <div className="mut">Won by <TN i={x.winner} size={16} />, {x.score[0]}–{x.score[1]} over {T(x.runner).name}{x.lb_run ? " from the lower bracket" : ""}</div></div></div>
           <h2>Placements</h2>
           <Scroll><table className="rt"><thead><tr><th>Place</th><th>Team</th><th>Route</th><th className="num">Points</th><th className="num">Prize</th></tr></thead><tbody>
-            {placed.map(([t, p]) => <tr key={t}><td style={{ fontWeight: 800 }}>{ord(p)}</td><td className="wide"><TN i={+t} /><RegionTag r={T(+t).region} /></td><td data-l="Route" className="mut">{x.invited.includes(+t) ? "Invited" : `${T(+t).region} qualifier`}</td>
+            {placed.map(([t, p]) => <tr key={t}><td style={{ fontWeight: 800 }}>{ord(p)}</td><td className="wide"><TN i={+t} /><RegionTag r={T(+t).region} /></td><td data-l="Route" className="mut">{x.invited.includes(+t) ? "Invited" : `${x.real && T(+t).region === "MESWA" ? "WEU" : T(+t).region} qualifier`}</td>
               <td data-l="Points" className="num">{x.points[p]}</td><td data-l="Prize" className="num">{usd((x.pool * x.prize[p]) / 100)}</td></tr>)}
           </tbody></table></Scroll>
           <h2>Playoffs</h2>
@@ -354,14 +355,14 @@ export default function SimLeague() {
             </tbody></table></Scroll>
             <details style={{ margin: "10px 0" }}><summary>All Swiss series</summary><Rounds list={main.filter((s) => s.round.includes("Swiss"))} /></details></>}
           {x.groups && <><h2>Group stage</h2>
-            <p className="mut small">Two groups of six, every pair plays a best of 2. The top two of each group play the semifinals.</p>
+            <p className="mut small">{x.real ? `Two groups of ${x.groups[0].length}, every pair plays a best of 2. The top four of each group go to the double-elimination playoffs.` : "Two groups of six, every pair plays a best of 2. The top two of each group play the semifinals."}</p>
             <div className="gcols">{x.groups.map((grp, gi) => <Scroll key={gi}><table><thead><tr><th>Group {"AB"[gi]}</th><th className="num">Points</th></tr></thead><tbody>
-              {grp.map(([t, pts], k) => <tr key={t} style={k === 1 ? { borderBottom: "2px solid var(--acc)" } : undefined}><td><TN i={t} /></td><td className="num">{pts}</td></tr>)}</tbody></table></Scroll>)}</div>
+              {grp.map(([t, pts], k) => <tr key={t} style={k === (x.real ? 3 : 1) ? { borderBottom: "2px solid var(--acc)" } : undefined}><td><TN i={t} /></td><td className="num">{pts}</td></tr>)}</tbody></table></Scroll>)}</div>
             <details style={{ margin: "10px 0" }}><summary>All group series</summary><Rounds list={main.filter((s) => s.round.includes("Group"))} /></details></>}
           <h2>Regional qualifiers</h2>
-          <p className="mut small">Closed qualifiers, best of 3: six teams from each region by circuit points and two from the open qualifier, for {Object.keys(x.quals).length} regions. {x.tier === "Minor" ? "Teams in the top 12 skip minors." : "The top six and the last minor's winner are invited."}</p>
+          <p className="mut small">Closed qualifiers, best of 3: six teams from each region by circuit points and two from the open qualifier, for {Object.keys(x.quals).length} regions. {x.real ? `The top ${x.invited.length} in circuit points are invited; Middle East and South Asia teams play in the Western European qualifier.` : x.tier === "Minor" ? "Teams in the top 12 skip minors." : "The top six and the last minor's winner are invited."}</p>
           <details><summary>All qualifier series</summary><Rounds list={quals} /></details>
-          <p style={{ marginTop: 16 }}>{ev > 0 && <button style={{ ...btn, color: "var(--acc)", marginRight: 16 }} onClick={() => { setEv(ev - 1); toTop(); }}>← {L.events[ev - 1].name}</button>}{ev < 7 && <button style={{ ...btn, color: "var(--acc)" }} onClick={() => { setEv(ev + 1); toTop(); }}>{L.events[ev + 1].name} →</button>}</p>
+          <p style={{ marginTop: 16 }}>{ev > 0 && <button style={{ ...btn, color: "var(--acc)", marginRight: 16 }} onClick={() => { setEv(ev - 1); toTop(); }}>← {L.events[ev - 1].name}</button>}{ev < L.events.length - 1 && <button style={{ ...btn, color: "var(--acc)" }} onClick={() => { setEv(ev + 1); toTop(); }}>{L.events[ev + 1].name} →</button>}</p>
         </div>); })())}
 
       {tab === "Standings" && (<>
@@ -478,7 +479,7 @@ export default function SimLeague() {
           </div>); })() : (
         <><h2>Players</h2>
           <input className="simsearch" type="search" placeholder={who === "coaches" ? "Search coaches" : "Search players"} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
-          <div className="nf-chips" style={{ marginTop: 8 }}><style>{NEWSCSS}</style>{([["top", "Top players"], ["free", "Free agents"], ["retired", "Retired"], ["banned", "Banned"], ["coaches", "Coaches"]] as const).map(([k, label]) => <button key={k} className="nf-chip" aria-pressed={who === k} onClick={() => setWho(k)}>{label}{k !== "top" ? ` · ${k === "coaches" ? L.coaches.length : L.players.filter((p) => p.status === k).length}` : ""}</button>)}</div>
+          <div className="nf-chips" style={{ marginTop: 8 }}><style>{NEWSCSS}</style>{([["top", "Top players"], ["free", "Free agents"], ["away", "Stepped away"], ["retired", "Retired"], ["banned", "Banned"], ["coaches", "Coaches"]] as const).map(([k, label]) => <button key={k} className="nf-chip" aria-pressed={who === k} onClick={() => setWho(k)}>{label}{k !== "top" ? ` · ${k === "coaches" ? L.coaches.length : L.players.filter((p) => p.status === k).length}` : ""}</button>)}</div>
           
           {who === "coaches" ? (<Scroll><table className="small rt"><thead><tr><th>Coach</th><th>Name</th><th className="num">Age</th><th>Region</th><th>Background</th><th>Teams</th><th>Note</th></tr></thead><tbody>
             {L.coaches.filter((c) => !q || (c.name + c.real).toLowerCase().includes(q.toLowerCase())).map((c) => <tr key={c.id}><td><b>{c.name}</b></td><td className="mut">{c.real}</td><td data-l="Age" className="num">{c.age}</td><td data-l="Region">{c.region}</td><td data-l="Background" className="mut">{c.past}</td>
@@ -488,16 +489,16 @@ export default function SimLeague() {
             {(q ? L.players.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()) && (who === "top" || p.status === who)) : who === "top" ? L.players.filter((p) => p.games >= (circ ? 30 : 60)).sort((a, b) => b.win * 3 + b.kda / 4 - (a.win * 3 + a.kda / 4)).slice(0, 150) : L.players.filter((p) => p.status === who).sort((a, b) => b.skill - a.skill)).slice(0, 300).map((p) => <tr key={p.id}><td><PN i={p.id} /></td>
               <td>{p.team != null ? <TN i={p.team} size={16} /> : <span className={p.status === "banned" ? "dire" : "mut"}>{STATUS[p.status]}</span>}</td>
               <td className="mut">{POS[p.pos - 1]}</td><td className="num">{p.age}</td><td className="num">{p.games}</td><td className="num">{pct(p.win)}</td><td className="num">{p.k}/{p.d}/{p.a}</td><td className="num">{p.kda}</td><td className="num">{usd(p.earn)}</td><td><Hi h={p.sig} s={20} /></td></tr>)}
-          </tbody></table></Scroll><p className="mut small">{who === "top" ? "The 150 strongest players with 60 or more games." : who === "free" ? "Players without a team at the end of the season, strongest first." : who === "retired" ? "Players who retired at the transfer window." : "Players banned after the season's integrity review."} Click a name for their wiki page.</p></>)}</>))}
+          </tbody></table></Scroll><p className="mut small">{who === "top" ? `The 150 strongest players with ${circ ? 30 : 60} or more games.` : who === "free" ? "Players without a team at the end of the season, strongest first." : who === "retired" ? "Players who have retired." : who === "away" ? "Players taking a break: burnout, streaming, an analyst desk, personal reasons. Some come back the next season." : "Players banned after the season's integrity review."} Click a name for their wiki page.</p></>)}</>))}
 
       {tab === "Transfers" && (<>
         <style>{NEWSCSS}</style>
         <input className="simsearch" type="search" placeholder="Search a player or team" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search moves" />
-        <div className="nf-chips" style={{ margin: "8px 0 12px" }}>{([["all", "All moves"], ["sign", "Signings"], ["transfer", "Buyouts"], ["release", "Releases"], ["retire", "Retirements"], ["new team", "New teams"]] as const).map(([k, label]) =>
+        <div className="nf-chips" style={{ margin: "8px 0 12px" }}>{([["all", "All moves"], ["sign", "Signings"], ["transfer", "Buyouts"], ["release", "Releases"], ["retire", "Retirements"], ["step away", "Stepped away"], ["new team", "New teams"]] as const).map(([k, label]) =>
           <button key={k} className="nf-chip" aria-pressed={mk === k} onClick={() => setMk(k)}>{k !== "all" && <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 9, background: KIND[k], marginRight: 6 }} />}{label}</button>)}</div>
         {L.offseason && L.offseason.length > 0 && <details open={!!q || mk !== "all"} style={{ margin: "0 0 14px" }}><summary style={{ cursor: "pointer" }}><b>Offseason, after Season {sn - 1}</b> <span className="mut small">{L.offseason.length} moves: retirements, relegation, the rookie class and the post-TI shuffle</span></summary>
           <Moves l={L.offseason} first="Rookie" /></details>}
-        <h2>Transfer window, between Split 1 and Split 2</h2>
+        <h2>{circ ? `Transfer window, after event ${(L.tw_after ?? 3) + 1}` : "Transfer window, between Split 1 and Split 2"}</h2>
         <Moves l={L.moves} first="Academy" />
       </>)}
 

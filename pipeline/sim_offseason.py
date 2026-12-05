@@ -45,9 +45,32 @@ for f in list(FREE):
     if (p["age"] >= 28 and rng.random() < .25) or (p["skill"] < -1.7 and p["age"] > 23): FREE.remove(f); offmove("retire", f, None, None, f"retires at {p['age']}"); _retired.append(f)
 _gone = set(_retired)
 
+# 3b. from season 4: players step away (a break, burnout, streaming, an analyst desk). They keep their status and some come back a year later.
+_away = []; ra = random.Random(SEED + 7000 + SEASON)
+if SEASON >= 4:
+    _back = [p for p in sorted(AWAY) if ra.random() < .4]
+    for p in _back: AWAY.discard(p); FREE.append(p); offmove("return", p, None, None, "back after a year away")
+    _why = ["taking a break", "burnout", "moving to streaming", "personal reasons", "joining an analyst desk", "family reasons"]
+    for t in SLOT:
+        for k, pid in enumerate(TEAMS[t]["roster"]):
+            if pid is None: continue
+            p = PLAYERS[pid]
+            if ra.random() < .06 + (.06 if p["age"] >= 25 else 0) + (.05 if p["skill"] < -.3 else 0):
+                TEAMS[t]["roster"][k] = None; AWAY.add(pid); _away.append(pid); offmove("step away", pid, t, None, ra.choice(_why))
+    for f in list(FREE):
+        if f in _back: continue
+        if ra.random() < .3: FREE.remove(f); AWAY.add(f); _away.append(f); offmove("step away", f, None, None, ra.choice(["no offers", "taking a break", "moving to streaming", "back to university"]))
+
 # 4. relegation: the bottom four lose their slots; four orgs come up from the second division qualifier
 _releg = _order[-4:]; _promoted = []
-for t in _releg:
+if SEASON == 4:   # contraction: the scene shrinks to 75 teams; the 25 weakest organisations fold and nobody replaces them
+    _releg = [t for t in _order if t in SLOT][-(len(SLOT) - 75):]
+    for t in _releg:
+        for k, pid in enumerate(TEAMS[t]["roster"]):
+            if pid is not None: FREE.append(pid); offmove("release", pid, t, None, "org folded")
+            TEAMS[t]["roster"][k] = None
+        SLOT.remove(t)
+for t in (_releg if SEASON != 4 else []):
     s_ = SLOT.index(t)
     for k, pid in enumerate(TEAMS[t]["roster"]):
         if pid is not None: FREE.append(pid); offmove("release", pid, t, None, "team relegated" if not CIRCUIT else "org left the scene")
@@ -57,7 +80,7 @@ for t in _releg:
 
 # 5. a rookie class
 _rookies = []
-for i in range(30):
+for i in range(30 if SEASON < 4 else 18):
     pid = new_player(1 + i % 5, float(npr.normal(-.35, .7)), rng.choice(list(STYLES)), rng.choice(REGIONS), age=rng.randint(16, 18)); FREE.append(pid); _rookies.append(pid)
 _prospect = max(_rookies, key=lambda p: PLAYERS[p]["skill"])
 
@@ -167,7 +190,13 @@ for star, t, u in _requests[:3]:
     onews("Offseason", f"{_pn(star)} asks out of {_nm(t)} and lands at {_nm(u)}", f"After a #{_rank.get(t, '–')} finish, {_poss(_nm(t))} best player requested a move. {_nm(u)} (#{_rank.get(u, '–')}) make room at {_POS[PLAYERS[star]['pos'] - 1]}.", [t, u], [star])
 for pid in sorted(_retired, key=lambda p: -EARN_P[p])[:2]:
     p = PLAYERS[pid]; onews("Offseason", f"{_pn(pid)} retires", f"{_pn(pid)}, {p['age']}, retires after playing for {', '.join(dict.fromkeys(_nm(t) for t in p['teams'])) or 'no team'}, with ${EARN_P[pid]:,.0f} in prize money.", p["teams"][-1:], [pid])
-if CIRCUIT: onews("Offseason", f"No more league: Season {SEASON} is an open circuit of eight events", "The league is gone. Like the real scene, teams now chase invites and circuit points across four majors and four minors run by different organisers, each with regional qualifiers; the top eight in points go straight to TI and eight more come through regional TI qualifiers. "
+if SEASON >= 4:
+    onews("Offseason", f"The scene contracts: {len(_releg)} organisations fold, {len(SLOT)} teams left", f"Sponsors pulled out after a year without a league. {', '.join(_nm(t) for t in _releg[:6])} and {len(_releg) - 6} more close their doors; their players are free agents. "
+          "The new season copies the real 2024–25 calendar: fifteen events from different organisers, TI invites and regional qualifiers in June, and three more events before TI.", _releg[:6])
+    if _away:
+        _ka = sorted(_away, key=lambda p: -PLAYERS[p]["skill"])[:3]
+        onews("Offseason", f"{len(_away)} players step away, including {' and '.join(_pn(p) for p in _ka[:2])}", "Not retirements, but breaks: " + "; ".join(f"{_pn(p)} ({next(m[4] for m in OFFMOVES if m[0] == 'step away' and m[1] == p)})" for p in _ka) + f". {sum(1 for m in OFFMOVES if m[0] == 'return')} players who stepped away earlier are back." if any(m[0] == 'return' for m in OFFMOVES) else "Not retirements, but breaks: " + "; ".join(f"{_pn(p)} ({next(m[4] for m in OFFMOVES if m[0] == 'step away' and m[1] == p)})" for p in _ka) + ". Some may be back next season.", [], _ka)
+elif CIRCUIT: onews("Offseason", f"No more league: Season {SEASON} is an open circuit of eight events", "The league is gone. Like the real scene, teams now chase invites and circuit points across four majors and four minors run by different organisers, each with regional qualifiers; the top eight in points go straight to TI and eight more come through regional TI qualifiers. "
     "Without a guaranteed slot, " + ", ".join(_nm(t) for t in _releg) + " lose their sponsors and fold. New organisations: " + ", ".join(_nm(t) for t in _promoted) + ".", _releg + _promoted)
 else: onews("Offseason", "Relegated: " + ", ".join(_nm(t) for t in _releg), "The bottom four of last season lose their league slots and their players become free agents. Promoted from the second division qualifier: " + ", ".join(_nm(t) for t in _promoted) + ".", _releg + _promoted)
 for t, pids in _ban_team.items():
@@ -185,7 +214,7 @@ for t, signed in _super:
     if not signed: continue
     onews("Offseason", f"Superteam: {_nm(t)} add {' and '.join(_pn(p) for p in signed)}", (f"{_nm(t)} have a new investor and went all in" if t == _inv else f"{_nm(t)}, " + ("the defending champions" if t == _champ else f"with ${EARN_T[t]:,.0f} in career prize money") + ", spent big") +
           f": {', '.join(f'{_pn(p)} ({_role(p)})' for p in signed)} join. The roster on paper is the best {'in the league' if not CIRCUIT else 'on the circuit'}; the question is whether five stars become a team before TI.", [t], signed)
-if _super and CIRCUIT: onews("Offseason", "Organisers answer the superteams with open qualifiers in every region", "Every event this season keeps most of its places for regional closed qualifiers, two of them open to anyone, and the weakest teams choose first from the free agent pool. Stars can stack; they still have to get through eight events.", [])
+if _super and CIRCUIT: onews("Offseason", "Organisers answer the superteams with open qualifiers in every region", "Every event this season keeps most of its places for regional closed qualifiers, two of them open to anyone, and the weakest teams choose first from the free agent pool. Stars can stack; they still have to get through " + ("eight events." if SEASON == 3 else "the whole calendar."), [])
 elif _super: onews("Offseason", "The league answers the superteams with revenue sharing and a free agent draft", "The bottom 40 teams get a bigger share of league revenue, and from this season the weakest teams choose first from the free agent pool. The aim: stars can stack, but nobody runs away with the league.", [])
 _ns = sum(m[0] in ("sign", "transfer", "debut") for m in OFFMOVES); _nr = sum(m[0] == "release" for m in OFFMOVES)
 onews("Offseason", f"Offseason in numbers: {_ns} signings, {_nr} releases, {len(_retired)} retirements", f"{sum(1 for t in SLOT if t not in _promoted and set(TEAMS[t]['roster']) == set(_before.get(t, [])))} teams kept the same five. {len(_fired)} coaches lost their jobs.", [])
