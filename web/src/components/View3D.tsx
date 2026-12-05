@@ -339,28 +339,42 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
         if (e.ok) onReady(e.tex); else e.wait.push(onReady);
       };
       const bdOrgU = { value: new THREE.Vector2(backdrop?.x0 ?? 0, backdrop?.y0 ?? 0) }, bdSpanU = { value: new THREE.Vector2(backdrop?.w ?? 1, backdrop?.h ?? 1) };
-      const propU = { hMin: { value: null as T.Texture | null }, propK: { value: 2.4 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
-      const propShade = (sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
-        Object.assign(sh.uniforms, propU, { gmap: terrainU.gmap, hasMap: terrainU.hasMap, bdOrg: bdOrgU, bdSpan: bdSpanU, fogTex: terrainU.fogTex, fogOn: terrainU.fogOn, night: terrainU.night, org: terrainU.org, span: terrainU.span, hOrg: hOrgU, hSpan: hSpanU });
+      const propU = { hMin: { value: null as T.Texture | null }, hasLow: { value: 0 }, propK: { value: 2.4 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 }, propM: { value: 6.0 }, pitK: { value: 0.25 }, pits: { value: new THREE.Vector4(2750, -2350, -2900, 2300) } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
+      // shared by the props and the buildings: K scales the colour, G adds contrast to the texture (1 = none)
+      const groundShade = (own: { propK: { value: number }; propG: { value: number } }) => (sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
+        Object.assign(sh.uniforms, propU, own, { gmap: terrainU.gmap, hasMap: terrainU.hasMap, bdOrg: bdOrgU, bdSpan: bdSpanU, fogTex: terrainU.fogTex, fogOn: terrainU.fogOn, night: terrainU.night, org: terrainU.org, span: terrainU.span, hOrg: hOrgU, hSpan: hSpanU });
         sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vPw;\nvoid main() {").replace("#include <project_vertex>", "#include <project_vertex>\n  vPw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-        sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform sampler2D hMin; uniform sampler2D gmap; uniform float hasMap; uniform vec2 bdOrg; uniform vec2 bdSpan; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float propK; uniform float propG; uniform float propL; uniform float propC; uniform vec2 org; uniform vec2 span; uniform vec2 hOrg; uniform vec2 hSpan; varying vec3 vPw;\nvoid main() {")
+        sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform sampler2D hMin; uniform float hasLow; uniform sampler2D gmap; uniform float hasMap; uniform vec2 bdOrg; uniform vec2 bdSpan; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float propK; uniform float propG; uniform float propL; uniform float propC; uniform float propM; uniform float pitK; uniform vec4 pits; uniform vec2 org; uniform vec2 span; uniform vec2 hOrg; uniform vec2 hSpan; varying vec3 vPw;\nvoid main() {")
           .replace("#include <map_fragment>", `#include <map_fragment>
             #ifdef USE_MAP
               diffuseColor.rgb *= pow(max(sampledDiffuseColor.rgb, vec3(1e-4)), vec3(propG - 1.0));   // the pale rock textures with more contrast, so cracks and edges read
             #endif
             vec2 pw = vec2(vPw.x * 100.0, -vPw.z * 100.0);
             float low = texture2D(hMin, (pw - hOrg) / hSpan).r * 8.0;
-            diffuseColor.rgb *= propK * mix(0.4, 1.0, smoothstep(0.0, 1.4, vPw.y - low));
-            // the ground picture is the game's own render with its baked light: a prop in a dark place (the Dire, deep jungle) is darkened to match
-            if (hasMap > 0.5) { vec3 reg = textureLod(gmap, (pw - bdOrg) / bdSpan, 5.0).rgb; diffuseColor.rgb *= clamp(pow(dot(reg, vec3(0.6, 0.4, 0.0)) / propL, 0.75), 0.35, 1.3); }   // red and green only: the picture paints the river bright cyan
+            diffuseColor.rgb *= propK * (hasLow > 0.5 ? mix(0.4, 1.0, smoothstep(0.0, 1.4, vPw.y - low)) : 1.0);
+            // the ground picture is the game's own render with its baked light: a prop in a dark place (the Dire, deep jungle, the river) is darkened to match
+            if (hasMap > 0.5) { vec3 reg = textureLod(gmap, (pw - bdOrg) / bdSpan, propM).rgb; diffuseColor.rgb *= clamp(pow(dot(reg, vec3(0.6, 0.4, 0.0)) / propL, 0.75), 0.35, 1.3); }   // red and green only: the picture paints the river bright cyan
+            { vec3 dc = diffuseColor.rgb; float grey = 1.0 - smoothstep(0.15, 0.4, (max(dc.r, max(dc.g, dc.b)) - min(dc.r, min(dc.g, dc.b))) / max(dc.r, max(dc.g, max(dc.b, 1e-3))));
+              diffuseColor.rgb *= mix(1.0, mix(pitK, 1.0, smoothstep(450.0, 800.0, min(distance(pw, pits.xy), distance(pw, pits.zw)))), grey); }   // the Roshan pits: pale stone that the map picture lights up; held down to the game's grey
             diffuseColor.rgb /= 1.0 + diffuseColor.rgb * propC;   // pale stone (the Roshan pit, the Radiant walls) rolls off instead of glaring white
             if (fogOn > 0.5) diffuseColor.rgb *= mix(0.32, 1.0, texture2D(fogTex, (pw - org) / span).r);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.92, 1.14), night);`);
+      };
+      const propShade = groundShade({ propK: propU.propK, propG: propU.propG });
+      // buildings: the same light as the props on top of their own (hero) shading, instead of glowing with their own texture
+      const bldU = { propK: { value: 1.0 }, propG: { value: 1.0 } }, bldShade = groundShade(bldU);
+      const groundLit = (m: T.MeshStandardMaterial) => {
+        if (m.userData.groundLit) return; m.userData.groundLit = true;
+        const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+        m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); bldShade(sh); };
+        m.customProgramCacheKey = () => key + "+ground"; m.emissiveIntensity = 0; m.needsUpdate = true;
       };
       const propMat = (src: T.MeshStandardMaterial) => {
         const x = (src.userData || {}) as { tex?: string | null }, cut = src.alphaTest > 0 || src.transparent;
         // the game multiplies by the tint as stored (an sRGB value), not by its linear value as glTF does, which would make every tinted prop far too dark
         const m = new THREE.MeshStandardMaterial({ name: src.name, color: src.color.clone().convertLinearToSRGB(), roughness: 0.9, metalness: 0, side: src.side, alphaTest: cut ? Math.max(0.35, src.alphaTest || 0.5) : 0, transparent: false });
+        // the Roshan pit's cliff stone and temple blocks carry the palest tints on the map; that rock is held to a mid grey so the pit reads as stone, not as a white blob
+        { const cap = /^cliff_/.test(src.name) ? 0.5 : /^temple_stairs/.test(src.name) ? 0.6 : 1, mx = Math.max(m.color.r, m.color.g, m.color.b); if (mx > cap) m.color.multiplyScalar(cap / mx); }
         m.onBeforeCompile = propShade; m.customProgramCacheKey = () => "prop";
         // a texture still loading draws black, so it goes on once it has arrived; a cut-out card stays hidden until then
         if (x.tex && reliefBase) { if (cut) m.visible = false; propTexture(x.tex, (t) => { m.map = t; m.visible = true; m.needsUpdate = true; }); }
@@ -447,7 +461,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       if (RG && RH) { const w = RG.w, h = RG.h, R = 3, a = new Int16Array(w * h), lo = new Uint8Array(w * h);
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let mn = 32767; for (let k = Math.max(0, i - R); k <= Math.min(w - 1, i + R); k++) mn = Math.min(mn, RH[j * w + k]); a[j * w + i] = mn; }
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let mn = 32767; for (let k = Math.max(0, j - R); k <= Math.min(h - 1, j + R); k++) mn = Math.min(mn, a[k * w + i]); lo[j * w + i] = Math.max(0, Math.min(255, Math.round(mn * S / 8 * 255))); }
-        const t = new THREE.DataTexture(lo, w, h, THREE.RedFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; propU.hMin.value = t; undo.push(() => t.dispose()); }
+        const t = new THREE.DataTexture(lo, w, h, THREE.RedFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; propU.hMin.value = t; propU.hasLow.value = 1; undo.push(() => t.dispose()); }
       const waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
         uniforms: { time: { value: 0 }, night: { value: 0 }, hTex: { value: hTex }, hOrg: hOrgU, hSpan: hSpanU,
           waterY: { value: WATER_Y }, sunDir: { value: SUN_DIR }, rich: { value: hq ? 1 : 0 } },
@@ -623,6 +637,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
           if (dead || !m) return;
           const a = actor(m, MODEL_K * (s.kind === "tower" ? 1.15 : 0.95), true); a.root.position.copy(at(s.x, s.y)); scene.add(a.root); play(a, "idle"); dirty = 4;
           b.model = a.root; for (const o of b.shapes) o.visible = false;
+          if (hq && backdrop) a.root.traverse((o) => { for (const mm of ([] as T.Material[]).concat((o as T.Mesh).material || [])) if ((mm as T.MeshStandardMaterial).isMeshStandardMaterial) groundLit(mm as T.MeshStandardMaterial); if ((o as T.Mesh).isMesh) o.receiveShadow = true; });
         });
         return b;
       });
@@ -746,7 +761,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); composer?.setSize(r.width, r.height); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
       // ?debug3d exposes the scene to the console for checking animations by hand
-      if (new URLSearchParams(window.location.search).has("debug3d")) (window as unknown as Record<string, unknown>).__v3d = { scene, camera, heroes, controls, renderer, get eng() { return eng; }, seek: (t: number) => props.current.onSeek(t), get frames() { return frameNo; }, go: (x: number, y: number) => { setAuto(false); setLock(false); camRef.current.go = [x, y]; }, propU, poke: () => { dirty = 3; } };
+      if (new URLSearchParams(window.location.search).has("debug3d")) (window as unknown as Record<string, unknown>).__v3d = { scene, camera, heroes, controls, renderer, get eng() { return eng; }, seek: (t: number) => props.current.onSeek(t), get frames() { return frameNo; }, go: (x: number, y: number) => { setAuto(false); setLock(false); camRef.current.go = [x, y]; }, propU, bldU, buildings: () => buildings, poke: () => { dirty = 3; } };
 
       // The engine holds the state of every unit; this loop only draws it. A frame is skipped outright when nothing
       // has changed (replay paused, camera at rest), which is most of the time on a phone someone is reading.
