@@ -7,27 +7,34 @@ import { heroIcon } from "@/lib/dota";
 type Tend = { games: number; win: number; min: number; first_pick_win: number | null; radiant_win: number | null; dire_win: number | null; early_win: number | null; late_win: number | null;
   comebacks: number; throws: number; first_rosh: number | null; picks: [string, number][]; bans: [string, number][] };
 type Team = { id: number; name: string; tag: string; region: string; style: string; logo: [number, string, string, number]; roster: number[]; rosters: number[][]; slot: number | null;
-  split: [number, number] | null; active: boolean; rank: number | null; ti: string | null; place: string | null; tend: Tend };
+  split: [number, number] | null; active: boolean; rank: number | null; ti: string | null; place: string | null; tend: Tend; coach: number[]; founded: number; earn: number };
 type Player = { id: number; name: string; pos: number; age: number; region: string; skill: number; agg: number; games: number; win: number; k: number; d: number; a: number; kda: number;
-  sig: string; pool: number; top: [string, number, number][]; best: [string, number, number] | null; teams: number[] };
+  sig: string; pool: number; top: [string, number, number][]; best: [string, number, number] | null; teams: number[];
+  status: "team" | "free" | "retired" | "banned"; team: number | null; earn: number; career: [string, string][]; ban: { years: number; team: number; games: number[] } | null };
+type Coach = { id: number; name: string; real: string; age: number; region: string; past: string; teams: number[]; note: string };
+type Report = [string, string, string, { t: number[]; p: number[]; g: number[] }];
 type Series = { stage: number; round: string; a: number; b: number; score: [number, number]; bo: number; games: number[] };
 type Stat = { games: number; dur_med: number; dur_p10: number; dur_p90: number; kills: number; radiant_win: number; lead20: number; first_rosh: number | null };
 type League = { seed: number; patch: string; heroes: string[]; names: Record<string, string>; teams: Team[]; players: Player[]; moves: [string, number | null, number | null, number | null, string][];
   news: [string, string][]; series: Series[]; groups: [number, number][][]; champion: number; runner_up: number; prize: Record<string, number>; pool: number; awards: [string, number, string][];
   records: { upsets: [number, number][]; comebacks: [number, number][]; longest: number[]; fastest: number[]; bloodiest: number[] };
-  styles: Record<string, { blurb: string; win: number; min: number; kills: number }>; hero_meta: [string, number, number, number, number][]; calibration: { sim: Stat; real_pro: Stat; real_all: Stat } };
+  styles: Record<string, { blurb: string; win: number; min: number; kills: number }>; hero_meta: [string, number, number, number, number][]; calibration: { sim: Stat; real_pro: Stat; real_all: Stat };
+  reports: Report[]; coaches: Coach[]; bans: { player: number; team: number; years: number; games: number[] }[] };
 // [radiant, dire, winner (0 radiant), seconds, radiant kills, dire kills, radiant heroes, dire heroes, bans, lead every 5 min (hundreds), [rosh r, rosh d, first rosh], towers, barracks, radiant picked first, stage, round, events?]
 type Game = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?];
 
 const POS = ["Carry", "Mid", "Offlane", "Soft support", "Hard support"];
 const STAGE = ["Split 1", "Split 2", "Last chance qualifier", "TI groups", "TI main event"];
-const TABS = ["Season", "The International", "Standings", "Teams", "Players", "Transfers", "Model"] as const;
+const TABS = ["Season", "News", "The International", "Standings", "Teams", "Players", "Transfers", "Model"] as const;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const pct = (v: number | null) => (v == null ? "–" : `${Math.round(v * 100)}%`);
 const btn = { background: "none", border: 0, color: "inherit", cursor: "pointer", padding: 0, font: "inherit", textAlign: "left" as const, textTransform: "none" as const, letterSpacing: "normal" };
 const REGION: Record<string, string> = { WEU: "Western Europe", EEU: "Eastern Europe", CN: "China", SEA: "Southeast Asia", NA: "North America", SA: "South America", MESWA: "Middle East & South Asia" };
 const Scroll = ({ children }: { children: React.ReactNode }) => <div className="simtbl" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}><style>{".simtbl td.num,.simtbl th.num{white-space:nowrap}"}</style>{children}</div>;
 const RegionTag = ({ r }: { r: string }) => <span title={REGION[r]} style={{ fontSize: 10, letterSpacing: ".06em", padding: "1px 5px", border: "1px solid var(--line)", borderRadius: 4, color: "var(--mut)", marginLeft: 6, whiteSpace: "nowrap" }}>{r}</span>;
+const STATUS = { team: "Active", free: "Free agent", retired: "Retired", banned: "Banned" } as const;
+const usd = (v: number) => `$${Math.round(v).toLocaleString("en")}`;
+const WIKI = ".infobox{float:right;width:280px;margin:0 0 12px 18px;cursor:default}.infobox table{width:100%;font-size:13px}.infobox td{padding:3px 4px;vertical-align:top}.infobox td:first-child{color:var(--mut);white-space:nowrap}@media(max-width:700px){.infobox{float:none;width:auto;margin:0 0 12px}}.ban{border-color:#c0392b!important;background:rgba(192,57,43,.08)}";
 const ord = (p: string) => (p.includes("–") ? p : p + (p === "1" ? "st" : p === "2" ? "nd" : p === "3" ? "rd" : "th"));
 
 // Team emblems: a badge in one of five shapes, a mascot picked from the team's name, and a two-colour palette from the team's hue.
@@ -84,6 +91,7 @@ function Lead({ g }: { g: number[] }) {
 export default function SimLeague() {
   const [L, setL] = useState<League | null>(null), [G, setG] = useState<Game[] | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Season"), [region, setRegion] = useState("All");
+  const [who, setWho] = useState<keyof typeof STATUS | "top" | "coaches">("top");
   const [team, setTeam] = useState<number | null>(null), [player, setPlayer] = useState<number | null>(null), [game, setGame] = useState<number | null>(null);
   useEffect(() => { fetch("/data/sim/league.json").then((r) => r.json()).then(setL); }, []);
   useEffect(() => { if (!G && (team != null || tab === "Season" || tab === "The International")) fetch("/data/sim/games.json").then((r) => r.json()).then(setG); }, [team, tab, G]);
@@ -93,7 +101,18 @@ export default function SimLeague() {
   const openTeam = (i: number) => { setTeam(i); setTab("Teams"); };
   const openPlayer = (i: number) => { setPlayer(i); setTab("Players"); };
   const TN = ({ i, size = 20 }: { i: number; size?: number }) => <button style={{ ...btn, display: "inline-flex", alignItems: "center", gap: 6 }} onClick={() => openTeam(i)}><Logo t={T(i)} size={size} />{T(i).name}</button>;
-  const PN = ({ i }: { i: number }) => <button style={{ ...btn, fontWeight: 700 }} onClick={() => openPlayer(i)}>{P(i).name}</button>;
+  const PN = ({ i }: { i: number }) => <button style={{ ...btn, fontWeight: 700, textDecoration: P(i).status === "banned" ? "line-through" : undefined }} onClick={() => openPlayer(i)}>{P(i).name}</button>;
+  const CN = (i: number) => L.coaches[i];
+  const isTI = (i: number) => G != null && G[i][14] >= 3;
+  const News = ({ l }: { l: Report[] }) => <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>{l.map(([when, head, body, ref], i) => (
+    <li key={i} style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
+      <div className="mut small" style={{ textTransform: "uppercase", letterSpacing: ".08em" }}>{when}</div>
+      <div style={{ fontWeight: 700, fontSize: 16, margin: "2px 0" }}>{head}</div>
+      <div>{body}</div>
+      {(ref.t.length + ref.p.length + ref.g.length > 0) && <div className="small" style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: "4px 12px", alignItems: "center" }}>
+        {ref.t.map((t) => <TN key={"t" + t} i={t} size={16} />)}{ref.p.map((p) => <PN key={"p" + p} i={p} />)}
+        {ref.g.map((gi, n) => <span key={"g" + gi} style={{ whiteSpace: "nowrap" }}><GL i={gi}>Game {n + 1}</GL>{isTI(gi) && <a href={`/model-training/watch/?g=${gi}&view=3d`} title="Watch in 3D" style={{ marginLeft: 4 }}>▶</a>}</span>)}</div>}
+    </li>))}</ol>;
   const Hi = ({ h, s = 24 }: { h: string; s?: number }) => <img src={heroIcon(h)} alt={nm(h)} title={nm(h)} width={s} height={s} loading="lazy" style={{ verticalAlign: "middle" }} />;
   const Heroes = ({ l }: { l: number[] }) => <span style={{ display: "inline-flex", gap: 2, flexWrap: "wrap" }}>{l.map((h) => <Hi key={h} h={H(h)} />)}</span>;
   const GL = ({ i, children }: { i: number; children: React.ReactNode }) => <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setGame(i)}>{children}</button>;
@@ -153,7 +172,7 @@ export default function SimLeague() {
             return <tr key={r}><td><b>{r}</b> <span className="mut">{full}</span></td><td className="num">{ts.length}</td><td>{ts[0] ? <TN i={ts[0].id} size={16} /> : "–"}</td><td className="num">{ti.length}</td><td>{best ? <>{ord(best.place!)}, <TN i={best.id} size={16} /></> : <span className="mut">–</span>}</td></tr>; })}
         </tbody></table></Scroll>
         <h2>Awards</h2>
-        <Scroll><table><tbody>{L.awards.map(([what, p, why]) => <tr key={what}><td>{what}</td><td><PN i={p} /> <span className="mut">{POS[P(p).pos - 1]}{P(p).teams.length ? `, ${T(P(p).teams[P(p).teams.length - 1]).name}` : ""}</span></td><td className="mut">{why}</td></tr>)}</tbody></table></Scroll>
+        <Scroll><table><tbody>{L.awards.map(([what, p, why]) => <tr key={what}><td>{what}</td><td>{p < 0 ? <b>{why.split(",")[0]}</b> : <><PN i={p} /> <span className="mut">{POS[P(p).pos - 1]}{P(p).teams.length ? `, ${T(P(p).teams[P(p).teams.length - 1]).name}` : ""}</span></>}</td><td className="mut">{why}</td></tr>)}</tbody></table></Scroll>
         <h2>Records</h2>
         {G ? <Scroll><table><tbody>
           {L.records.upsets.slice(0, 3).map(([i, ch]) => <tr key={"u" + i}><td>Upset</td><td><GL i={i}>{T(win(G[i])).name} beat {T(lose(G[i])).name}</GL></td><td className="mut">{Math.round(ch * 100)}% chance before the game</td></tr>)}
@@ -162,6 +181,12 @@ export default function SimLeague() {
           <tr><td>Fastest win</td><td><GL i={L.records.fastest[0]}>{T(win(G[L.records.fastest[0]])).name} over {T(lose(G[L.records.fastest[0]])).name}</GL></td><td className="mut">{clock(G[L.records.fastest[0]][3])}</td></tr>
           <tr><td>Most kills</td><td><GL i={L.records.bloodiest[0]}>{T(G[L.records.bloodiest[0]][0]).name} vs {T(G[L.records.bloodiest[0]][1]).name}</GL></td><td className="mut">{G[L.records.bloodiest[0]][4] + G[L.records.bloodiest[0]][5]} kills</td></tr>
         </tbody></table></Scroll> : <p className="mut">Loading games…</p>}
+      </>)}
+
+      {tab === "News" && (<>
+        <h2>Season reports</h2>
+        <p className="mut small">What the scene was talking about, in order. Every report comes from something that happened in the simulated games and transfer window.</p>
+        <News l={L.reports} />
       </>)}
 
       {tab === "The International" && (<>
@@ -200,14 +225,37 @@ export default function SimLeague() {
         return (
           <div>
             <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setTeam(null)}>← All teams</button>
-            <div style={{ display: "flex", gap: 12, alignItems: "center", margin: "10px 0" }}><Logo t={t} size={56} />
-              <div><b style={{ fontSize: 22 }}>{t.name}</b> <span className="mut">[{t.tag}] · {REGION[t.region]}</span>
-                <div className="mut small">{t.active ? `Season #${t.rank}` : "Disbanded at the transfer window"}{t.place ? ` · ${ord(t.place)} at TI` : ""} · {t.style}: {L.styles[t.style].blurb}</div></div></div>
+            <style>{WIKI}</style>
+            <h2 style={{ marginTop: 10 }}>{t.name}</h2>
+            <div className="card infobox">
+              <div style={{ textAlign: "center", margin: "4px 0 8px" }}><Logo t={t} size={96} /><div style={{ fontWeight: 800, marginTop: 4 }}>{t.name}</div></div>
+              <table><tbody>
+                <tr><td>Tag</td><td>{t.tag}</td></tr><tr><td>Region</td><td>{REGION[t.region]}</td></tr><tr><td>Founded</td><td>{t.founded}</td></tr>
+                <tr><td>Status</td><td>{t.active ? "Active" : "Disbanded"}</td></tr><tr><td>Playstyle</td><td>{t.style}</td></tr>
+                <tr><td>Coach</td><td>{t.coach.length ? CN(t.coach[t.coach.length - 1]).name : "–"}</td></tr>
+                {t.coach.length > 1 && <tr><td>Former coaches</td><td>{t.coach.slice(0, -1).map((c) => CN(c).name).join(", ")}</td></tr>}
+                <tr><td>Season</td><td>{t.active ? `#${t.rank}, ${t.split![0] + t.split![1]}–${198 - t.split![0] - t.split![1]}` : "–"}</td></tr>
+                <tr><td>The International</td><td>{t.place ? `${ord(t.place)} place` : t.ti === "LCQ" ? "Out in the last chance qualifier" : "Did not qualify"}</td></tr>
+                <tr><td>Earnings</td><td>{usd(t.earn)}</td></tr>
+              </tbody></table>
+            </div>
+            <p><b>{t.name}</b> ({t.tag}) {t.active ? "is" : "was"} a Dota 2 team from {REGION[t.region]}, founded in {t.founded}. They play a {t.style.toLowerCase()} game: {L.styles[t.style].blurb.replace(/\.$/, "").toLowerCase()}.
+              {t.active ? ` They finished the season ${ord(String(t.rank))} with a ${t.split![0] + t.split![1]}–${198 - t.split![0] - t.split![1]} record` : " The organisation sold its league slot at the transfer window"}{t.place ? ` and placed ${ord(t.place)} at The International` : t.ti === "LCQ" ? ", but went out in the last chance qualifier" : ""}.
+              {t.coach.length ? ` ${t.coach.length > 1 ? "Their coach since the transfer window" : "Their coach"} is ${CN(t.coach[t.coach.length - 1]).name} (${CN(t.coach[t.coach.length - 1]).real}), a ${CN(t.coach[t.coach.length - 1]).past}.` : ""}</p>
+            {L.bans.some((b) => b.team === t.id) && <div className="card ban" style={{ cursor: "default", margin: "10px 0" }}><b>Integrity case.</b> {L.bans.filter((b) => b.team === t.id).map((b, i) => <span key={i}>{i ? " " : ""}<PN i={b.player} /> was banned for {b.years} years for match fixing.</span>)} The organisation released the players.</div>}
+            <h2>History</h2>
+            {L.reports.some((r) => r[3].t.includes(t.id)) ? <News l={L.reports.filter((r) => r[3].t.includes(t.id))} /> : <p className="mut">A quiet season: no headlines.</p>}
+            <div style={{ clear: "both" }} />
             <h2>Roster</h2>
             <Scroll><table><thead><tr><th>Role</th><th>Player</th><th className="num">Age</th><th className="num">KDA</th><th>Signature</th><th>Change</th></tr></thead><tbody>
               {(t.active ? t.roster : before).map((p, k) => <tr key={p}><td>{POS[k]}</td><td><PN i={p} /></td><td className="num">{P(p).age}</td><td className="num">{P(p).kda}</td><td><Hi h={P(p).sig} /> {nm(P(p).sig)}</td>
                 <td className="small mut">{t.active && before[k] != null && before[k] !== p ? <>replaced <PN i={before[k]} /></> : ""}</td></tr>)}
             </tbody></table></Scroll>
+            {t.active && before.some((p) => !t.roster.includes(p)) && <><h3>Former players</h3>
+              <Scroll><table><thead><tr><th>Role</th><th>Player</th><th>Now</th></tr></thead><tbody>
+                {before.filter((p) => !t.roster.includes(p)).map((p) => { const q = P(p); return <tr key={p}><td>{POS[q.pos - 1]}</td><td><PN i={p} /></td>
+                  <td>{q.status === "team" && q.team != null ? <TN i={q.team} size={16} /> : <span className={q.status === "banned" ? "dire" : "mut"}>{STATUS[q.status]}</span>}</td></tr>; })}
+              </tbody></table></Scroll></>}
             <h2>Tendencies</h2>
             <div className="gcols"><Scroll><table><tbody>
               <tr><td>Win rate</td><td className="num">{pct(d.win)}</td></tr><tr><td>Average game</td><td className="num">{d.min} min</td></tr>
@@ -228,9 +276,28 @@ export default function SimLeague() {
         return (
           <div>
             <button style={{ ...btn, color: "var(--acc)" }} onClick={() => setPlayer(null)}>← All players</button>
+            <style>{WIKI}</style>
             <h2 style={{ marginTop: 10 }}>{p.name}</h2>
-            <p className="mut">{POS[p.pos - 1]} · from {REGION[p.region]} · age {p.age}</p>
-            <p>Teams this season: {p.teams.length ? p.teams.map((t, i) => <span key={i}>{i ? " → " : ""}<TN i={t} /></span>) : "free agent"}</p>
+            <div className="card infobox">
+              {p.team != null && <div style={{ textAlign: "center", margin: "4px 0 8px" }}><Logo t={T(p.team)} size={64} /></div>}
+              <table><tbody>
+                <tr><td>Status</td><td className={p.status === "banned" ? "dire" : undefined}><b>{STATUS[p.status]}</b>{p.ban ? ` (${p.ban.years} years)` : ""}</td></tr>
+                <tr><td>Team</td><td>{p.team != null ? <TN i={p.team} size={16} /> : "–"}</td></tr>
+                <tr><td>Role</td><td>{POS[p.pos - 1]}</td></tr><tr><td>Age</td><td>{p.age}</td></tr><tr><td>Region</td><td>{REGION[p.region]}</td></tr>
+                <tr><td>Signature hero</td><td><Hi h={p.sig} s={18} /> {nm(p.sig)}</td></tr>
+                <tr><td>Earnings</td><td>{usd(p.earn)}</td></tr>
+                <tr><td>Teams</td><td>{p.teams.length ? p.teams.map((t, i) => <div key={i}><TN i={t} size={16} /></div>) : "–"}</td></tr>
+              </tbody></table>
+            </div>
+            <p><b>{p.name}</b> {p.status === "retired" ? "is a retired" : p.status === "banned" ? "is a banned" : "is a"} {p.age}-year-old {POS[p.pos - 1].toLowerCase()} player from {REGION[p.region]}{p.status === "team" && p.team != null ? `, playing for ${T(p.team).name}` : p.status === "free" ? ", currently a free agent" : ""}.
+              {" "}{p.agg > 0.66 ? "An aggressive player who takes fights and dies for them." : p.agg < 0.33 ? "A safe player who is rarely caught out." : ""} Best known for {nm(p.sig)}.</p>
+            {p.ban && <div className="card ban" style={{ cursor: "default", margin: "10px 0" }}><b>Banned for match fixing.</b> {p.name} was banned for {p.ban.years} years after an integrity review of Split 2 games {T(p.ban.team).name} lost as clear favourites.
+              <div className="small" style={{ marginTop: 4 }}>Flagged games: {p.ban.games.map((gi, n) => <span key={gi} style={{ marginRight: 8 }}><GL i={gi}>{n + 1}</GL></span>)}</div></div>}
+            <h2>Career</h2>
+            <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>{p.career.map(([when, what], i) => <li key={i} style={{ display: "flex", gap: 12, padding: "4px 0", borderBottom: "1px solid var(--line)" }}><span className="mut small" style={{ width: 120, flex: "none" }}>{when}</span><span>{what}</span></li>)}</ol>
+            {L.reports.some((r) => r[3].p.includes(p.id)) && <><h2>In the news</h2><News l={L.reports.filter((r) => r[3].p.includes(p.id))} /></>}
+            <div style={{ clear: "both" }} />
+            <h2>Season stats</h2>
             <Scroll><table><tbody>
               <tr><td>Games</td><td className="num">{p.games}</td></tr><tr><td>Win rate</td><td className="num">{pct(p.win)}</td></tr>
               <tr><td>Kills / deaths / assists per game</td><td className="num">{p.k} / {p.d} / {p.a}</td></tr><tr><td>KDA</td><td className="num">{p.kda}</td></tr>
@@ -243,10 +310,16 @@ export default function SimLeague() {
             {p.top.map(([h, n, w]) => <div key={h}><Hi h={h} /> {nm(h)} <span className="mut">{n} games, {pct(w)} wins</span></div>)}
           </div>); })() : (
         <><h2>Players</h2>
-          <Scroll><table className="small"><thead><tr><th>Player</th><th>Team</th><th>Role</th><th className="num">Games</th><th className="num">Win</th><th className="num">K/D/A</th><th className="num">KDA</th><th>Signature</th></tr></thead><tbody>
-            {L.players.filter((p) => p.games >= 60).sort((a, b) => b.win * 3 + b.kda / 4 - (a.win * 3 + a.kda / 4)).slice(0, 150).map((p) => <tr key={p.id}><td><PN i={p.id} /></td><td>{p.teams.length ? <TN i={p.teams[p.teams.length - 1]} size={16} /> : <span className="mut">Free agent</span>}</td>
-              <td className="mut">{POS[p.pos - 1]}</td><td className="num">{p.games}</td><td className="num">{pct(p.win)}</td><td className="num">{p.k}/{p.d}/{p.a}</td><td className="num">{p.kda}</td><td><Hi h={p.sig} s={20} /></td></tr>)}
-          </tbody></table></Scroll><p className="mut small">The 150 strongest players with 60 or more games. Click a name for their season.</p></>))}
+          <p className="small">{([["top", "Top players"], ["free", "Free agents"], ["retired", "Retired"], ["banned", "Banned"], ["coaches", "Coaches"]] as const).map(([k, label]) => <button key={k} onClick={() => setWho(k)} style={{ ...btn, marginRight: 12, color: who === k ? "var(--acc)" : "var(--mut)", fontWeight: who === k ? 700 : 400 }}>{label}{k !== "top" ? ` (${k === "coaches" ? L.coaches.length : L.players.filter((p) => p.status === k).length})` : ""}</button>)}</p>
+          {who === "coaches" ? (<Scroll><table className="small"><thead><tr><th>Coach</th><th>Name</th><th className="num">Age</th><th>Region</th><th>Background</th><th>Teams</th><th>Note</th></tr></thead><tbody>
+            {L.coaches.map((c) => <tr key={c.id}><td><b>{c.name}</b></td><td className="mut">{c.real}</td><td className="num">{c.age}</td><td>{c.region}</td><td className="mut">{c.past}</td>
+              <td>{c.teams.length ? c.teams.map((t, i) => <span key={i} style={{ whiteSpace: "nowrap" }}>{i ? " → " : ""}<TN i={t} size={16} /></span>) : <span className="mut">Without a team</span>}</td><td className="mut">{c.note}</td></tr>)}
+          </tbody></table></Scroll>) : (<>
+          <Scroll><table className="small"><thead><tr><th>Player</th><th>Team</th><th>Role</th><th className="num">Age</th><th className="num">Games</th><th className="num">Win</th><th className="num">K/D/A</th><th className="num">KDA</th><th className="num">Earnings</th><th>Signature</th></tr></thead><tbody>
+            {(who === "top" ? L.players.filter((p) => p.games >= 60).sort((a, b) => b.win * 3 + b.kda / 4 - (a.win * 3 + a.kda / 4)).slice(0, 150) : L.players.filter((p) => p.status === who).sort((a, b) => b.skill - a.skill)).map((p) => <tr key={p.id}><td><PN i={p.id} /></td>
+              <td>{p.team != null ? <TN i={p.team} size={16} /> : <span className={p.status === "banned" ? "dire" : "mut"}>{STATUS[p.status]}</span>}</td>
+              <td className="mut">{POS[p.pos - 1]}</td><td className="num">{p.age}</td><td className="num">{p.games}</td><td className="num">{pct(p.win)}</td><td className="num">{p.k}/{p.d}/{p.a}</td><td className="num">{p.kda}</td><td className="num">{usd(p.earn)}</td><td><Hi h={p.sig} s={20} /></td></tr>)}
+          </tbody></table></Scroll><p className="mut small">{who === "top" ? "The 150 strongest players with 60 or more games." : who === "free" ? "Players without a team at the end of the season, strongest first." : who === "retired" ? "Players who retired at the transfer window." : "Players banned after the season's integrity review."} Click a name for their wiki page.</p></>)}</>))}
 
       {tab === "Transfers" && (<>
         <h2>Transfer window, between Split 1 and Split 2</h2>

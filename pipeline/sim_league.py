@@ -68,6 +68,7 @@ STYLES = {  # aggression, greed (late), vision, rosh, push, fight, gank, cheese
     "Cheese":          dict(agg=.6, greed=0, rosh=.1, push=.3, fight=.2, gank=.4, cheese=1, blurb="Off-meta picks the opponent has never prepared for."),
 }
 REGIONS = ["WEU", "EEU", "CN", "SEA", "NA", "SA", "MESWA"]
+RFULL = dict(zip(REGIONS, ["Western Europe", "Eastern Europe", "China", "Southeast Asia", "North America", "South America", "the Middle East and South Asia"]))
 A = "Obsidian Crimson Hollow Ashen Iron Silent Feral Gilded Vermilion Pale Storm Rogue Last Cobalt Neon Grim Wild Lunar Solar Frozen Burning Velvet Ancient Broken Royal Rusty Black Electric Hidden Seventh".split()
 B = "Wolves Covenant Ravens Lotus Vanguard Pact Serpents Order Jackals Tide Monarchs Owls Legion Rift Hounds Cartel Phoenix Embers Oath Mantis Titans Saints Vipers Union Spectres Coyotes Ronin Herons Dynasty Lanterns".split()
 SYL = "ka ri zu mo ne xa vy lo dra ki sha to mi qu re zen ix ol ra bo yu fe ni gor sa lu dex vin ta mo".split()
@@ -187,12 +188,14 @@ def play(ra, da, stage, label=0, keep_events=False):
     else: win = 0 if L > 0 else 1; dur = 94 * 60
     # who did what: kills, deaths and assists shared out by role, aggression and comfort on the hero
     half = 0 if stage == 0 else 1
+    box = []   # each player's kills, deaths and assists in this game (kept for TI games)
     for side, (t, lu, kf, ka) in enumerate(((ra, R, kills[0], kills[1]), (da, D, kills[1], kills[0]))):
         won = win == side; ro = TEAMS[t]["roster"]
         kw = np.array([KW[k] * (.7 + PLAYERS[pid]["agg"]) * (1 + .3 * CM[t][k, lu[k]]) for k, pid in enumerate(ro)]); dw = np.array([DW[k] * (.7 + PLAYERS[pid]["agg"]) for k, pid in enumerate(ro)])
         ks, ds = npr.multinomial(kf, kw / kw.sum()), npr.multinomial(ka, dw / dw.sum())
         for k, pid in enumerate(ro):
-            p = PLAYERS[pid]; s = p["s"][half]; s[0] += 1; s[1] += won; s[2] += ks[k]; s[3] += ds[k]; s[4] += npr.binomial(max(0, kf - ks[k]), KP[k]); p["h"][lu[k]] += 1; p["hw"][lu[k]] += won
+            p = PLAYERS[pid]; s = p["s"][half]; ast = int(npr.binomial(max(0, kf - ks[k]), KP[k])); s[0] += 1; s[1] += won; s[2] += ks[k]; s[3] += ds[k]; s[4] += ast; p["h"][lu[k]] += 1; p["hw"][lu[k]] += won
+            box.append([pid, int(ks[k]), int(ds[k]), ast])
         T = TT[t]; T["g"] += 1; T["w"] += won; T["dur"] += dur; T["first_g"] += first == t; T["first_w"] += won and first == t; T["side_g" + str(side)] += 1; T["side_w" + str(side)] += won
         T["early_g"] += dur < 2100; T["early_w"] += won and dur < 2100; T["late_g"] += dur > 2700; T["late_w"] += won and dur > 2700
         mine = [v if side == 0 else -v for v in lead]; T["comeback"] += won and min(mine + [0]) <= -50; T["throw"] += (not won) and max(mine + [0]) >= 100
@@ -201,7 +204,7 @@ def play(ra, da, stage, label=0, keep_events=False):
         TEAMS[t]["chem"] = min(.3, TEAMS[t]["chem"] + .002)
     DIFFS.append((skill, win))
     g = [ra, da, win, dur, kills[0], kills[1], R, D, bans[ra] + bans[da], lead, rosh + [first_rosh], towers, rax, int(first == ra), stage, label]
-    if keep_events: ev.append([dur // 60, "Ancient", win]); g.append(ev)
+    if keep_events: ev.append([dur // 60, "Ancient", win]); g.append(ev); g.append(box)
     GAMES.append(g); return g
 
 def series(a, b, bo, stage, label):
@@ -245,7 +248,7 @@ for s in rank1[-3:]:
     for pos in range(1, 6):
         if rng.random() < .4: pid = new_player(pos, -.2, TEAMS[nt]["style"], TEAMS[nt]["region"], age=rng.randint(16, 18)); TEAMS[nt]["roster"][pos - 1] = pid; PLAYERS[pid]["teams"].append(nt); MOVES.append(["debut", pid, None, nt, "academy call-up"])
         else: sign(nt, pos, "new team")
-    SLOT[s] = nt; MOVES.append(["new team", None, old, nt, f"bought the slot of {TEAMS[old]['name']}"]); NEWS.append(["Transfer window", f"{TEAMS[nt]['name']} join the league in that slot, a {TEAMS[nt]['style'].lower()} team from {TEAMS[nt]['region']}."])
+    SLOT[s] = nt; MOVES.append(["new team", None, old, nt, f"bought the slot of {TEAMS[old]['name']}"]); NEWS.append(["Transfer window", f"{TEAMS[nt]['name']} join the league in that slot, a {TEAMS[nt]['style'].lower()} team from {RFULL[TEAMS[nt]['region']]}."])
 # 2. contenders buy upgrades from mid-table teams
 for s in rank1[:10]:
     t = SLOT[s]; k = min(range(5), key=lambda k: PLAYERS[TEAMS[t]["roster"][k]]["skill"]); mine = TEAMS[t]["roster"][k]
@@ -355,13 +358,130 @@ def tend(t):
     return {"games": int(T["g"]), "win": r("w", "g"), "min": round(T["dur"] / g / 60, 1), "first_pick_win": r("first_w", "first_g"), "radiant_win": r("side_w0", "side_g0"), "dire_win": r("side_w1", "side_g1"),
             "early_win": r("early_w", "early_g"), "late_win": r("late_w", "late_g"), "comebacks": int(T["comeback"]), "throws": int(T["throw"]), "first_rosh": round(T["rosh_m"] / T["rosh_n"], 1) if T["rosh_n"] else None,
             "picks": [[H[h], c] for h, c in TPICK[t].most_common(5)], "bans": [[H[h], c] for h, c in TBAN[t].most_common(5)]}
+# ---------- the wiki layer: coaches, careers, earnings, integrity cases and news, all read off what happened above ----------
+# A separate random stream, so adding this never changes a single game result.
+r2 = random.Random(SEED + 99)
+L_POOL = 2500000
+POSN = ["carry", "mid", "offlaner", "soft support", "hard support"]
+def h2(): return (r2.choice(SYL) + r2.choice(SYL) + r2.choice(["", r2.choice(SYL)])).capitalize()
+FIRST = "Alex Marco Ivan Chen Daniel Lukas Mateo Arjun Kim Omar Rafael Nikita Jonas Wei Tomas Diego Elias Hugo Leon Bao Samir Pavel Felix Andrei Yusuf".split()
+LAST = "Novak Silva Petrov Wang Kowalski Santos Ivanov Lee Schmidt Nguyen Haddad Costa Fischer Popescu Tan Reyes Lindqvist Moreau Sato Kaya Horvat".split()
+COACHES = []
+def new_coach(t, note):
+    c = {"id": len(COACHES), "name": h2(), "real": f"{r2.choice(FIRST)} {r2.choice(LAST)}", "age": r2.randint(27, 46), "region": TEAMS[t]["region"],
+         "past": r2.choice(["former offlaner", "former support player", "former mid player", "analyst turned coach", "former carry", "long-time tournament analyst"]), "teams": [t], "note": note}
+    COACHES.append(c); return c["id"]
+for t in TEAMS: t["coach"] = [new_coach(t["id"], "founding coach")]
+for t in TEAMS:   # every org gets a founding year and a story line
+    t["founded"] = r2.randint(2013, 2025) if t["id"] < 100 else 2026
+NEWS2 = []   # [stage, headline, body, {teams, players, games}]
+def news(stage, head, body, teams=(), players=(), games=()): NEWS2.append([stage, head, body, {"t": list(teams), "p": list(players), "g": list(games)}])
+poss = lambda x: x + ("'" if x.endswith("s") else "'s")
+nm = lambda t: TEAMS[t]["name"] if t is not None else "free agency"; pn = lambda p: PLAYERS[p]["name"]
+rec1 = lambda s: f"{RR[0][s]}–{99 - RR[0][s]}"
+
+# Split 1
+best1 = max(range(100), key=lambda s: RR[0][s])
+news("Split 1", f"{TEAMS[best1]['name']} run away with Split 1", f"{TEAMS[best1]['name']} finish the first split {rec1(best1)}, a {TEAMS[best1]['style'].lower()} team from {RFULL[TEAMS[best1]['region']]} that nobody solved over 99 games.", [best1])
+fired = []
+# coaches lose their jobs after a bad split; the champions' coach is untouchable
+for s in rank1[60:97]:
+    t = SLOT[s]
+    if t < 100 and r2.random() < .22:
+        old = TEAMS[t]["coach"][-1]; COACHES[old]["note"] = f"parted ways with {nm(t)} after a {rec1(s)} Split 1"; c = new_coach(t, f"hired by {nm(t)} at the transfer window")
+        TEAMS[t]["coach"].append(c); fired.append(t)
+        if len(fired) <= 4: news("Transfer window", f"{nm(t)} part ways with coach {COACHES[old]['name']}", f"After a {rec1(s)} first split, {nm(t)} bring in {COACHES[c]['name']} ({COACHES[c]['past']}) to rebuild before Split 2.", [t])
+for t in TEAMS:
+    if t["id"] >= 100 and len(t["coach"]) == 1: COACHES[t["coach"][0]]["note"] = f"first coach of {nm(t['id'])}"
+for kind, p, frm, to, why in MOVES:
+    if kind == "transfer": news("Transfer window", f"{nm(to)} sign {pn(p)} from {nm(frm)}", f"The biggest money move of the window: {nm(to)} buy out {pn(p)}'s contract to fix their {POSN[PLAYERS[p]['pos'] - 1]} spot. {nm(frm)} are left to rebuild around it.", [to, frm], [p])
+    elif kind == "new team": news("Transfer window", f"{nm(to)} buy into the league", f"{nm(to)} take over the slot of {nm(frm)}, and its Split 1 record, with a roster built from free agents and academy talent.", [to, frm])
+    elif kind == "retire": news("Transfer window", f"{pn(p)} retires", f"{pn(p)}, {PLAYERS[p]['age']}, calls time on {('a career that ended with ' + nm(PLAYERS[p]['teams'][-1])) if PLAYERS[p]['teams'] else 'his career after a season without a team'}.", PLAYERS[p]["teams"][-1:], [p])
+for kind, p, frm, to, why in MOVES:
+    if kind == "debut": news("Transfer window", f"Academy call-up: {pn(p)} debuts for {nm(to)}", f"{pn(p)} ({PLAYERS[p]['age']}) steps up as {poss(nm(to))} {POSN[PLAYERS[p]['pos'] - 1]} for Split 2.", [to], [p]); break
+
+# Split 2 and the integrity case: the team that lost most often as a heavy favourite, outside the TI places
+fav_losses = collections.defaultdict(list)
+for i, g in enumerate(GAMES):
+    if g[14] != 1: continue
+    p = 1 / (1 + math.exp(-k * DIFFS[i][0])); lost = g[0] if g[2] == 1 else g[1]; fav = g[0] if p > .5 else g[1]
+    if lost == fav and max(p, 1 - p) > .68: fav_losses[lost].append(i)
+outside = [SLOT[s] for s in season[28:]]
+case_team = max(outside, key=lambda t: len(fav_losses[t]))
+susp = fav_losses[case_team]
+roster = TEAMS[case_team]["roster"]
+culprits = sorted(roster, key=lambda p: -PLAYERS[p]["s"][1][3] / max(1, PLAYERS[p]["s"][1][0]))[:1 + (len(susp) >= 6)]
+BANS = []
+for j, p in enumerate(culprits):
+    yrs = 3 if j == 0 else 1.5; BANS.append({"player": p, "team": case_team, "years": yrs, "games": susp[:8]})
+news("After the season", f"{' and '.join(pn(p) for p in culprits)} banned for match fixing",
+     f"The league's integrity unit has banned {' and '.join(pn(p) for p in culprits)} of {nm(case_team)} ({' and '.join(f'{pn(b["player"])} for {b["years"]:g} years' for b in BANS)}) after an investigation into "
+     f"{len(susp)} Split 2 games that {nm(case_team)} lost as heavy favourites, flagged by unusual betting on the losing side. The organisation says it cooperated fully and has released the player{'s' if len(culprits) > 1 else ''}. "
+     f"Coach {COACHES[TEAMS[case_team]['coach'][-1]]['name']} was cleared.", [case_team], culprits, susp[:5])
+r2s = max((s for s in range(100) if TEAMS[SLOT[s]]["slot"] is None), key=lambda s: RR[1][s] - RR[0][s])
+news("Split 2", f"From {RR[0][r2s]} wins to {RR[1][r2s]}: {nm(SLOT[r2s])} turn their season around", f"No team improved more between the splits. {nm(SLOT[r2s])} finish the season #{season.index(r2s) + 1}.", [SLOT[r2s]])
+u = RECORDS["upsets"][0][0]; g = GAMES[u]; w, l = (g[1], g[0]) if g[2] else (g[0], g[1])
+news(["Split 1", "Split 2", "Last chance qualifier", "The International", "The International"][g[14]], f"Upset of the season: {nm(w)} stun {nm(l)}", f"The model gave {nm(w)} a {RECORDS['upsets'][0][1] * 100:.0f}% chance. They won in {g[3] // 60} minutes, {g[4] if g[2] == 0 else g[5]} kills to {g[5] if g[2] == 0 else g[4]}.", [w, l], [], [u])
+c = RECORDS["comebacks"][0]; g = GAMES[c[0]]; w, l = (g[1], g[0]) if g[2] else (g[0], g[1])
+news(["Split 1", "Split 2", "Last chance qualifier", "The International", "The International"][g[14]], f"{nm(w)} win from {c[1] / 1000:.1f}k gold down", f"The biggest comeback of the season: {nm(l)} led by {c[1] / 1000:.1f}k and still lost to {nm(w)} at {g[3] // 60}:{g[3] % 60:02d}.", [w, l], [], [c[0]])
+news("Qualifiers", "The last chance qualifier sends four more to TI", "Through: " + ", ".join(nm(t) for t in qualified) + f". Out at the final hurdle: " + ", ".join(nm(s["b"] if s["score"][0] > s["score"][1] else s["a"]) for s in SERIES if s["round"] == "LCQ Round 2") + ".", qualified)
+
+# TI, day by day
+gw = [g[0][0] for g in GROUPS]
+news("The International", "Group stage: " + " and ".join(f"{nm(t)} top Group {'AB'[i]}" for i, t in enumerate(gw)), " ".join(f"Group {'AB'[i]}: " + ", ".join(f"{nm(t)} {p}" for t, p in grp) + "." for i, grp in enumerate(GROUPS)), gw)
+for rnd in ["Lower R1", "Lower R2", "Lower R3", "Lower QF", "Lower SF", "Lower Final"]:
+    out = [s for s in SERIES if s["round"] == rnd]; gone = [s["b"] if s["score"][0] > s["score"][1] else s["a"] for s in out]
+    news("The International", f"{rnd.replace('Lower', 'Lower bracket').replace(' R', ' round ').replace('QF', 'quarterfinal').replace('SF', 'semifinal')}: " + ", ".join(nm(t) for t in gone) + (" go home" if len(gone) > 1 else " go home"),
+         " ".join(f"{nm(s['a'])} {s['score'][0]}–{s['score'][1]} {nm(s['b'])}." for s in out), [x for s in out for x in (s["a"], s["b"])])
+gfs = SERIES[-1]; gf_games = gfs["games"]
+line = collections.defaultdict(lambda: [0, 0, 0, 0])
+for i in gf_games:
+    for pid, kk, dd, aa in GAMES[i][17]:
+        if pid in TEAMS[champ]["roster"]: q = line[pid]; q[0] += kk; q[1] += dd; q[2] += aa; q[3] += 1
+fmvp = max(line, key=lambda p: (line[p][0] + line[p][2]) / max(1, line[p][1]))
+news("The International", f"{nm(champ)} win The International", f"{nm(champ)} beat {nm(runner)} {max(gfs['score'])}–{min(gfs['score'])} in the Grand Final" + (" after fighting back through the lower bracket" if champ == lf[0] else "") +
+     f". Finals MVP: {pn(fmvp)}, {line[fmvp][0]}/{line[fmvp][1]}/{line[fmvp][2]} over {line[fmvp][3]} games. Coach {COACHES[TEAMS[champ]['coach'][-1]]['name']} lifts the trophy {'in their first season with the team' if len(TEAMS[champ]['coach']) > 1 else 'and keeps the job for a second season'}.", [champ, runner], [fmvp], gf_games)
+AWARDS.append(["Finals MVP", fmvp, f"{line[fmvp][0]}/{line[fmvp][1]}/{line[fmvp][2]} in the Grand Final"])
+coy = champ
+AWARDS.append(["Coach of the year", -1, f"{COACHES[TEAMS[coy]['coach'][-1]]['name']}, {nm(coy)}"])
+
+# careers and money: who earned what, and every step of each player's season
+earn_t = collections.Counter(); earn_p = collections.Counter()
+for t, pl_ in place.items():
+    prize = L_POOL * PRIZE[pl_] / 100; earn_t[t] += prize
+    for p in TEAMS[t]["roster"]: earn_p[p] += prize * .17   # the org keeps 15%
+status = {}
+for t in SLOT:
+    for p in TEAMS[t]["roster"]: status[p] = ["team", t]
+for p in FREE: status.setdefault(p, ["free", None])
+for kind, p, *_ in MOVES:
+    if kind == "retire": status[p] = ["retired", None]
+for b in BANS: status[b["player"]] = ["banned", None]
+career = collections.defaultdict(list)
+for p in PLAYERS:
+    if p["teams"]: career[p["id"]].append(["Split 1", f"{POSN[p['pos'] - 1].capitalize()} for {nm(p['teams'][0])}" if p["id"] in {x for t in TEAMS for x in (t["rosters"][0] if t["rosters"] else [])} else "Free agent"])
+for kind, p, frm, to, why in MOVES:
+    if p is None: continue
+    txt = {"sign": f"Signed by {nm(to) if to is not None else ''} ({why})", "release": f"Released by {nm(frm)} ({why})", "transfer": f"Bought out by {nm(to)} from {nm(frm)}", "trade": f"Traded from {nm(frm)} to {nm(to)} ({why})",
+           "debut": f"Debut for {nm(to)} ({why})", "retire": "Retired"}.get(kind)
+    if txt: career[p].append(["Transfer window", txt])
+for t, pl_ in place.items():
+    for p in TEAMS[t]["roster"]: career[p].append(["The International", f"{pl_} place with {nm(t)}"])
+for b in BANS: career[b["player"]].append(["After the season", f"Banned for {b['years']:g} years for match fixing"])
+ORDER_ = ["Split 1", "Transfer window", "Split 2", "Qualifiers", "Last chance qualifier", "The International", "After the season"]
+NEWS2.sort(key=lambda n: ORDER_.index(n[0]))
+for q in PL:
+    st_ = status.get(q["id"], ["free", None]); q["status"] = st_[0]; q["team"] = st_[1]; q["earn"] = round(earn_p[q["id"]]); q["career"] = career[q["id"]]
+    b = next((b for b in BANS if b["player"] == q["id"]), None)
+    if b: q["ban"] = {"years": b["years"], "team": b["team"], "games": b["games"]}
+
 slot_of = {t: s for s in range(100) for t in [SLOT[s]]}
 teams = []
 for t in TEAMS:
     s = t["slot"] if t["slot"] is not None else slot_of.get(t["id"])
     teams.append({k: t[k] for k in ("id", "name", "tag", "region", "style", "logo")} | {"roster": t["roster"], "rosters": t["rosters"], "slot": s,
                   "split": [RR[0][s], RR[1][s]] if s is not None else None, "active": t["id"] in SLOT, "rank": season.index(s) + 1 if t["id"] in SLOT else None,
-                  "ti": "Invited" if t["id"] in invited else "Qualifier" if t["id"] in qualified else "LCQ" if t["id"] in lcq else None, "place": place.get(t["id"]), "tend": tend(t["id"])})
+                  "ti": "Invited" if t["id"] in invited else "Qualifier" if t["id"] in qualified else "LCQ" if t["id"] in lcq else None, "place": place.get(t["id"]), "tend": tend(t["id"]), "coach": t["coach"], "founded": t["founded"], "earn": round(earn_t[t["id"]])})
 
 def sim_stats(gs):
     d = [g[3] / 60 for g in gs]; l20 = [abs(g[9][3]) * 100 for g in gs if len(g[9]) > 3]
@@ -374,7 +494,7 @@ for g in GAMES:
         s = style[TEAMS[t]["style"]]; s[0] += g[2] == side; s[1] += 1; s[2] += g[3]; s[3] += g[4] + g[5]
         for h in g[6 + side]: hero[h, 0] += 1; hero[h, 1] += g[2] == side
     for h in g[8]: hero[h, 2] += 1
-league = {"seed": SEED, "patch": "7.42a", "heroes": H, "names": {h: name.get(h, h) for h in H}, "items": {h: TOP_ITEMS.get(h, []) for h in H}, "teams": teams, "players": PL, "moves": MOVES, "news": NEWS,
+league = {"seed": SEED, "patch": "7.42a", "heroes": H, "names": {h: name.get(h, h) for h in H}, "items": {h: TOP_ITEMS.get(h, []) for h in H}, "teams": teams, "players": PL, "moves": MOVES, "news": NEWS, "reports": NEWS2, "coaches": COACHES, "bans": BANS,
           "series": SERIES, "groups": GROUPS, "champion": champ, "runner_up": runner, "prize": PRIZE, "pool": 2500000, "awards": AWARDS, "records": RECORDS,
           "styles": {k: {"blurb": v["blurb"], "win": round(s[0] / s[1], 3), "min": round(s[2] / 60 / s[1], 1), "kills": round(s[3] / s[1], 1)} for k, v in STYLES.items() for s in [style[k]]},
           "hero_meta": sorted([[H[i], int(hero[i, 0]), round(hero[i, 1] / hero[i, 0], 3) if hero[i, 0] else 0, int(hero[i, 2]), round(float(LATE[i]), 2)] for i in range(N)], key=lambda r: -(r[1] + r[3])),
