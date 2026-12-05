@@ -68,6 +68,21 @@ export default function View3D(p: View3DProps) {
         import("three/examples/jsm/postprocessing/RenderPass.js"), import("three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("three/examples/jsm/postprocessing/OutputPass.js"), import("three/examples/jsm/postprocessing/ShaderPass.js")]);
       if (dead) return;
       const { d, world, backdrop } = props.current, g = world.grid;
+      // desktops take the map's real relief when it is published (the game's own terrain heights every 32 units, and its props in
+      // 2048-unit squares, built from the map file by pipeline/dataset/build_map_3d.mjs); phones and ?gfx=low keep the level grid
+      const gfx0 = new URLSearchParams(window.location.search).get("gfx"), coarse0 = window.matchMedia?.("(pointer: coarse)").matches;
+      const reliefBase = backdrop?.hd?.relief && (gfx0 === "high" || (gfx0 !== "low" && !coarse0)) ? backdrop.hd.relief : null;
+      type ReliefTile = { k: string; tris: number; bytes: number; b: number[] };
+      let relief: { grid: { minX: number; minY: number; edge: number; w: number; h: number }; water: number; tiles: ReliefTile[]; h: Int16Array } | null = null;
+      if (reliefBase) try {
+        const ac = new AbortController(), to = setTimeout(() => ac.abort(), 7000);
+        const [ix, hb] = await Promise.all([fetch(reliefBase + "index.json", { signal: ac.signal }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+          fetch(reliefBase + "height.bin.gz", { signal: ac.signal }).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))]);
+        clearTimeout(to);
+        const raw = await new Response(new Blob([hb]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+        if (raw.byteLength === ix.grid.w * ix.grid.h * 2) relief = { ...ix, h: new Int16Array(raw) };
+      } catch { relief = null; }
+      if (dead) return;
 
       // smoothed ground heights at cell centres, and a lookup
       const lv = new Float32Array(g.w * g.h);
@@ -78,7 +93,13 @@ export default function View3D(p: View3DProps) {
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= g.w || yy >= g.h) continue; const wt = dx === 0 && dy === 0 ? 4 : 1; s += lv[yy * g.w + xx] * wt; n += wt; }
         heights[y * g.w + x] = s / n;
       }
-      const groundY = (x: number, y: number) => {
+      const RG = relief?.grid, RH = relief?.h;
+      const groundY = RG && RH ? (x: number, y: number) => {
+        const gx = (x - RG.minX) / RG.edge - 0.5, gy = (y - RG.minY) / RG.edge - 0.5;
+        const x0 = Math.max(0, Math.min(RG.w - 2, Math.floor(gx))), y0 = Math.max(0, Math.min(RG.h - 2, Math.floor(gy))), fx = Math.min(1, Math.max(0, gx - x0)), fy = Math.min(1, Math.max(0, gy - y0));
+        const H = (i: number, j: number) => RH[j * RG.w + i];
+        return ((H(x0, y0) * (1 - fx) + H(x0 + 1, y0) * fx) * (1 - fy) + (H(x0, y0 + 1) * (1 - fx) + H(x0 + 1, y0 + 1) * fx) * fy) * S;
+      } : (x: number, y: number) => {
         const gx = (x - g.minX) / g.edge - 0.5, gy = (y - g.minY) / g.edge - 0.5;
         const x0 = Math.max(0, Math.min(g.w - 2, Math.floor(gx))), y0 = Math.max(0, Math.min(g.h - 2, Math.floor(gy))), fx = Math.min(1, Math.max(0, gx - x0)), fy = Math.min(1, Math.max(0, gy - y0));
         const H = (i: number, j: number) => heights[j * g.w + i];
@@ -270,7 +291,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       const vis = newVision(world);
       const fogTex = new THREE.DataTexture(vis.seen as unknown as BufferSource, vis.w, vis.h, THREE.RedFormat, THREE.UnsignedByteType);
       fogTex.magFilter = fogTex.minFilter = THREE.LinearFilter; fogTex.needsUpdate = true;
-      const W = g.w * g.edge, Hh = g.h * g.edge, geo = new THREE.PlaneGeometry(1, 1, coarse ? 160 : 320, coarse ? 164 : 328), pos = geo.attributes.position, uv = geo.attributes.uv;
+      const W = g.w * g.edge, Hh = g.h * g.edge, geo = new THREE.PlaneGeometry(1, 1, RG ? RG.w : coarse ? 160 : 320, RG ? RG.h : coarse ? 164 : 328), pos = geo.attributes.position, uv = geo.attributes.uv;
       for (let i = 0; i < pos.count; i++) {
         const x = g.minX + (pos.getX(i) + 0.5) * W, y = g.minY + (pos.getY(i) + 0.5) * Hh;
         pos.setXYZ(i, x * S, groundY(x, y), -y * S);
@@ -302,6 +323,70 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
           const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { win.img.set(k, im); if (r >= win.r0 && r < win.r0 + 4 && c >= win.c0 && c < win.c0 + 4) drawTile(r, c); }; im.src = `${hd.tiles}${k}.webp`;
         }
         winTex!.needsUpdate = true; dirty = 3;
+      };
+      // the map's props (cliff walls, ramps, rocks, walls, statues, shrubs, camps, shops, outposts, watchers, lotus pools, fountains) in
+      // 2048-unit squares: the squares near the camera are fetched and shown, far ones hidden; the props share one texture per material
+      const propTex = new Map<string, { tex: T.Texture; ok: boolean; wait: ((t: T.Texture) => void)[] }>(), propTiles = new Map<string, T.Object3D | null>();
+      let propLoader: Promise<{ parseAsync: (b: ArrayBuffer, p: string) => Promise<{ scene: T.Object3D }> }> | null = null, lastNear = 0;
+      const PROP_R = 24;   // scene units (2400 game units) around the camera
+      // the props are lit like the ground: their rock textures are pale grey and take their colour from each prop's own tint, they darken
+      // toward their foot (the lowest ground nearby; cheap contact shading so a cliff reads as a wall, not a flat shape), and they follow the fog of war and the night like the ground does
+      const propTexture = (file: string, onReady: (t: T.Texture) => void) => {
+        let e = propTex.get(file);
+        if (!e) { const ent: { tex: T.Texture; ok: boolean; wait: ((t: T.Texture) => void)[] } = { tex: null as unknown as T.Texture, ok: false, wait: [] }; e = ent; propTex.set(file, ent);
+          ent.tex = new THREE.TextureLoader().load(reliefBase + "tex/" + file, () => { ent.ok = true; for (const w of ent.wait) w(ent.tex); ent.wait.length = 0; dirty = 3; });
+          ent.tex.flipY = false; ent.tex.colorSpace = THREE.SRGBColorSpace; ent.tex.anisotropy = 4; ent.tex.wrapS = ent.tex.wrapT = THREE.RepeatWrapping; }
+        if (e.ok) onReady(e.tex); else e.wait.push(onReady);
+      };
+      const bdOrgU = { value: new THREE.Vector2(backdrop?.x0 ?? 0, backdrop?.y0 ?? 0) }, bdSpanU = { value: new THREE.Vector2(backdrop?.w ?? 1, backdrop?.h ?? 1) };
+      const propU = { hMin: { value: null as T.Texture | null }, propK: { value: 2.4 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
+      const propShade = (sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
+        Object.assign(sh.uniforms, propU, { gmap: terrainU.gmap, hasMap: terrainU.hasMap, bdOrg: bdOrgU, bdSpan: bdSpanU, fogTex: terrainU.fogTex, fogOn: terrainU.fogOn, night: terrainU.night, org: terrainU.org, span: terrainU.span, hOrg: hOrgU, hSpan: hSpanU });
+        sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vPw;\nvoid main() {").replace("#include <project_vertex>", "#include <project_vertex>\n  vPw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform sampler2D hMin; uniform sampler2D gmap; uniform float hasMap; uniform vec2 bdOrg; uniform vec2 bdSpan; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float propK; uniform float propG; uniform float propL; uniform float propC; uniform vec2 org; uniform vec2 span; uniform vec2 hOrg; uniform vec2 hSpan; varying vec3 vPw;\nvoid main() {")
+          .replace("#include <map_fragment>", `#include <map_fragment>
+            #ifdef USE_MAP
+              diffuseColor.rgb *= pow(max(sampledDiffuseColor.rgb, vec3(1e-4)), vec3(propG - 1.0));   // the pale rock textures with more contrast, so cracks and edges read
+            #endif
+            vec2 pw = vec2(vPw.x * 100.0, -vPw.z * 100.0);
+            float low = texture2D(hMin, (pw - hOrg) / hSpan).r * 8.0;
+            diffuseColor.rgb *= propK * mix(0.4, 1.0, smoothstep(0.0, 1.4, vPw.y - low));
+            // the ground picture is the game's own render with its baked light: a prop in a dark place (the Dire, deep jungle) is darkened to match
+            if (hasMap > 0.5) { vec3 reg = textureLod(gmap, (pw - bdOrg) / bdSpan, 5.0).rgb; diffuseColor.rgb *= clamp(pow(dot(reg, vec3(0.6, 0.4, 0.0)) / propL, 0.75), 0.35, 1.3); }   // red and green only: the picture paints the river bright cyan
+            diffuseColor.rgb /= 1.0 + diffuseColor.rgb * propC;   // pale stone (the Roshan pit, the Radiant walls) rolls off instead of glaring white
+            if (fogOn > 0.5) diffuseColor.rgb *= mix(0.32, 1.0, texture2D(fogTex, (pw - org) / span).r);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.92, 1.14), night);`);
+      };
+      const propMat = (src: T.MeshStandardMaterial) => {
+        const x = (src.userData || {}) as { tex?: string | null }, cut = src.alphaTest > 0 || src.transparent;
+        // the game multiplies by the tint as stored (an sRGB value), not by its linear value as glTF does, which would make every tinted prop far too dark
+        const m = new THREE.MeshStandardMaterial({ name: src.name, color: src.color.clone().convertLinearToSRGB(), roughness: 0.9, metalness: 0, side: src.side, alphaTest: cut ? Math.max(0.35, src.alphaTest || 0.5) : 0, transparent: false });
+        m.onBeforeCompile = propShade; m.customProgramCacheKey = () => "prop";
+        // a texture still loading draws black, so it goes on once it has arrived; a cut-out card stays hidden until then
+        if (x.tex && reliefBase) { if (cut) m.visible = false; propTexture(x.tex, (t) => { m.map = t; m.visible = true; m.needsUpdate = true; }); }
+        return m;
+      };
+      const reliefNear = (cx: number, cy: number, now: number) => {
+        if (!relief || !reliefBase || now - lastNear < 400) return; lastNear = now;
+        const px = cx * S, pz = -cy * S;
+        for (const t of relief.tiles) {
+          const dx = Math.max(t.b[0] - px, 0, px - t.b[3]), dz = Math.max(t.b[2] - pz, 0, pz - t.b[5]), dd = Math.hypot(dx, dz);
+          const have = propTiles.get(t.k);
+          if (have) { const on = dd < PROP_R + 8; if (have.visible !== on) { have.visible = on; dirty = 2; } continue; }
+          if (have === null || dd > PROP_R) continue;
+          propTiles.set(t.k, null);
+          propLoader ||= Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")])
+            .then(([{ GLTFLoader }, { MeshoptDecoder }]) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); return l; });
+          (async () => {
+            const res = await fetch(`${reliefBase}tiles/${t.k}.glbz`); if (!res.ok || dead) return;
+            let buf = await res.arrayBuffer(); const u8 = new Uint8Array(buf);
+            if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+            const gl = await (await propLoader!).parseAsync(buf, ""); if (dead) return;
+            gl.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const old = m.material as T.MeshStandardMaterial; m.material = propMat(old); old.dispose();
+              m.castShadow = hq; m.receiveShadow = hq && !(m.material as T.MeshStandardMaterial).alphaTest; });
+            gl.scene.matrixAutoUpdate = false; propTiles.set(t.k, gl.scene); scene.add(gl.scene); dirty = 4;
+          })().catch(() => {});
+        }
       };
       // tree shade: a soft dark patch thrown by every standing tree, away from the sun; painted once and redrawn when trees fall or regrow
       const SHN = coarse ? 1024 : 2048, shCan = document.createElement("canvas"); shCan.width = shCan.height = SHN;
@@ -354,11 +439,17 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       // the river: water just above the lowest ground. It is clear where it is shallow and deeper teal in the middle, ripples drift
       // downstream, foam rims the banks, and the sky and the sun show in it at a glancing angle. The ground heights go in as a small
       // texture so the shader knows how deep the water is at every point.
-      const WATER_Y = 0.36 * LV, hPx = new Uint8Array(g.w * g.h);
-      for (let i = 0; i < hPx.length; i++) hPx[i] = Math.max(0, Math.min(255, Math.round((heights[i] * LV) / 8 * 255)));
-      const hTex = new THREE.DataTexture(hPx, g.w, g.h, THREE.RedFormat, THREE.UnsignedByteType); hTex.magFilter = hTex.minFilter = THREE.LinearFilter; hTex.needsUpdate = true;
+      const WATER_Y = relief ? relief.water * S : 0.36 * LV, HG = RG || g, hPx = new Uint8Array(HG.w * HG.h);
+      for (let i = 0; i < hPx.length; i++) hPx[i] = Math.max(0, Math.min(255, Math.round((RH ? RH[i] * S : heights[i] * LV) / 8 * 255)));
+      const hOrgU = { value: new THREE.Vector2(HG.minX + HG.edge / 2, HG.minY + HG.edge / 2) }, hSpanU = { value: new THREE.Vector2((HG.w - 1) * HG.edge, (HG.h - 1) * HG.edge) };
+      const hTex = new THREE.DataTexture(hPx, HG.w, HG.h, THREE.RedFormat, THREE.UnsignedByteType); hTex.magFilter = hTex.minFilter = THREE.LinearFilter; hTex.needsUpdate = true;
+      // the props' contact shading needs the lowest ground within about 100 units of each spot
+      if (RG && RH) { const w = RG.w, h = RG.h, R = 3, a = new Int16Array(w * h), lo = new Uint8Array(w * h);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let mn = 32767; for (let k = Math.max(0, i - R); k <= Math.min(w - 1, i + R); k++) mn = Math.min(mn, RH[j * w + k]); a[j * w + i] = mn; }
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let mn = 32767; for (let k = Math.max(0, j - R); k <= Math.min(h - 1, j + R); k++) mn = Math.min(mn, a[k * w + i]); lo[j * w + i] = Math.max(0, Math.min(255, Math.round(mn * S / 8 * 255))); }
+        const t = new THREE.DataTexture(lo, w, h, THREE.RedFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; propU.hMin.value = t; undo.push(() => t.dispose()); }
       const waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
-        uniforms: { time: { value: 0 }, night: { value: 0 }, hTex: { value: hTex }, hOrg: { value: new THREE.Vector2(g.minX + g.edge / 2, g.minY + g.edge / 2) }, hSpan: { value: new THREE.Vector2((g.w - 1) * g.edge, (g.h - 1) * g.edge) },
+        uniforms: { time: { value: 0 }, night: { value: 0 }, hTex: { value: hTex }, hOrg: hOrgU, hSpan: hSpanU,
           waterY: { value: WATER_Y }, sunDir: { value: SUN_DIR }, rich: { value: hq ? 1 : 0 } },
         vertexShader: `varying vec3 vW; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
         fragmentShader: `uniform float time; uniform float night; uniform sampler2D hTex; uniform vec2 hOrg; uniform vec2 hSpan; uniform float waterY; uniform vec3 sunDir; uniform float rich; varying vec3 vW;
@@ -384,7 +475,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
             gl_FragColor = vec4(c, clamp(0.2 + deep * 0.14 + fres * 0.15 + foam * 0.5 + sp, 0.0, 0.9) * smoothstep(-0.02, 0.04, depth));
             #include <tonemapping_fragment>
             #include <colorspace_fragment> }` });
-      const water = new THREE.Mesh(new THREE.PlaneGeometry(W * S, Hh * S), waterMat); water.rotation.x = -Math.PI / 2; water.position.set((g.minX + W / 2) * S, 0.36 * LV, -(g.minY + Hh / 2) * S); scene.add(water);
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(W * S, Hh * S), waterMat); water.rotation.x = -Math.PI / 2; water.position.set((g.minX + W / 2) * S, WATER_Y, -(g.minY + Hh / 2) * S); scene.add(water);
 
       // ---- trees: full round broadleaf crowns on the Radiant side, red-brown autumn ones on the Dire side; a cut tree shrinks to nothing until it regrows ----
       const nTrees = world.trees.length / 2, cA = new THREE.Color(), cB = new THREE.Color();
@@ -648,7 +739,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); composer?.setSize(r.width, r.height); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
       // ?debug3d exposes the scene to the console for checking animations by hand
-      if (new URLSearchParams(window.location.search).has("debug3d")) (window as unknown as Record<string, unknown>).__v3d = { scene, camera, heroes, controls, renderer, get eng() { return eng; }, seek: (t: number) => props.current.onSeek(t), get frames() { return frameNo; } };
+      if (new URLSearchParams(window.location.search).has("debug3d")) (window as unknown as Record<string, unknown>).__v3d = { scene, camera, heroes, controls, renderer, get eng() { return eng; }, seek: (t: number) => props.current.onSeek(t), get frames() { return frameNo; }, go: (x: number, y: number) => { setAuto(false); setLock(false); camRef.current.go = [x, y]; }, propU, poke: () => { dirty = 3; } };
 
       // The engine holds the state of every unit; this loop only draws it. A frame is skipped outright when nothing
       // has changed (replay paused, camera at rest), which is most of the time on a phone someone is reading.
@@ -934,6 +1025,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
             const want = clamp(baseD + r * 1.2, baseD, baseD * 1.9); zOff.copy(camera.position).sub(controls.target); const cur = zOff.length(), nd = cur + (want - cur) * (1 - Math.exp(-real * 1.2));
             if (Math.abs(nd - cur) > 0.005) { zOff.multiplyScalar(nd / cur); camera.position.copy(controls.target).add(zOff); dirty = 2; } }
           camRef.current.x = controls.target.x / S; camRef.current.y = -controls.target.z / S;
+          if (relief) reliefNear(camRef.current.x, camRef.current.y, now);
           if (win && backdrop && mapImage) placeWin((camRef.current.x - backdrop.x0) / backdrop.w, (camRef.current.y - backdrop.y0) / backdrop.h);
           if (camRef.current.go) { const [gx, gy] = camRef.current.go; camRef.current.go = null; setAt(here, gx, gy); const dx = here.x - controls.target.x, dz = here.z - controls.target.z; controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz; dirty = 2; }
         }
