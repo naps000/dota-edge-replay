@@ -521,15 +521,22 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       const buildTrees = () => {
         for (const m of treeMeshes) { scene.remove(m); m.dispose(); } treeMeshes = [];
         for (let side = 0; side < 2; side++) treeKinds[side].forEach((kind, ki) => {
-          const mine: number[] = []; for (let i = 0; i < nTrees; i++) if (direTree[i] === side && i % treeKinds[side].length === ki) mine.push(i);
-          const meshes = kind.parts.map((pt) => { const m = new THREE.InstancedMesh(pt.geo, pt.mat, Math.max(1, mine.length)); m.count = mine.length; m.frustumCulled = false; m.castShadow = hq && !kind.tint; return m; });
-          mine.forEach((i, j) => { treeOf[i] = meshes; treeIdx[i] = j; treeK[i] = treeScale[i] * kind.k; const k = wasDown[i] ? 0.001 : treeK[i];
-            for (const m of meshes) { if (kind.tint) m.setColorAt(j, treeCol[i]); m.setMatrixAt(j, m4.compose(treePos[i], treeQ[i], v3t.set(k, k, k))); } });
-          for (const m of meshes) { scene.add(m); treeMeshes.push(m); }
+          // the map is cut into squares and each square's trees are drawn as one batch, so the squares the camera cannot see (most of them) are skipped
+          const cells = new Map<number, number[]>(); for (let i = 0; i < nTrees; i++) if (direTree[i] === side && i % treeKinds[side].length === ki) { const c = treeCell[i], l = cells.get(c); if (l) l.push(i); else cells.set(c, [i]); }
+          for (const mine of cells.values()) {
+            const meshes = kind.parts.map((pt) => { const m = new THREE.InstancedMesh(pt.geo, pt.mat, mine.length); m.castShadow = hq && !kind.tint; return m; });
+            mine.forEach((i, j) => { treeOf[i] = meshes; treeIdx[i] = j; treeK[i] = treeScale[i] * kind.k;
+              for (const m of meshes) { if (kind.tint) m.setColorAt(j, treeCol[i]); m.setMatrixAt(j, m4.compose(treePos[i], treeQ[i], v3t.set(treeK[i], treeK[i], treeK[i]))); } });
+            for (const m of meshes) { m.computeBoundingSphere(); m.boundingSphere!.radius += 0.5;   // measured with every tree standing, plus room for the sway
+              for (const i of mine) if (wasDown[i]) m.setMatrixAt(treeIdx[i], m4.compose(treePos[i], treeQ[i], v3t.set(0.001, 0.001, 0.001)));
+              scene.add(m); treeMeshes.push(m); }
+          }
         });
         dirty = 4;
       };
-      const v3t = new THREE.Vector3(), wasDown = new Uint8Array(nTrees);
+      const v3t = new THREE.Vector3(), wasDown = new Uint8Array(nTrees), treeCell = new Uint16Array(nTrees);
+      { const CELLS = 10; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of treePos) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); }
+        for (let i = 0; i < nTrees; i++) treeCell[i] = Math.min(CELLS - 1, Math.floor(((treePos[i].x - x0) / (x1 - x0 + 1e-6)) * CELLS)) * CELLS + Math.min(CELLS - 1, Math.floor(((treePos[i].z - z0) / (z1 - z0 + 1e-6)) * CELLS)); }
       buildTrees();
       onMapImage = (img) => {
         if (!backdrop) return;
@@ -786,8 +793,8 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
         // trees
         if (log && Math.abs(t - treeT) > 0.4) {
           treeT = t; treesDown(log, world, t, down); let changed = false;
-          for (let i = 0; i < nTrees; i++) if (down[i] !== wasDown[i]) { wasDown[i] = down[i]; const k = down[i] ? 0.001 : treeK[i]; for (const m of treeOf[i]) m.setMatrixAt(treeIdx[i], m4.compose(treePos[i], treeQ[i], v3.set(k, k, k))); changed = true; }
-          if (changed) { for (const m of treeMeshes) m.instanceMatrix.needsUpdate = true; paintShade(down); }
+          for (let i = 0; i < nTrees; i++) if (down[i] !== wasDown[i]) { wasDown[i] = down[i]; const k = down[i] ? 0.001 : treeK[i]; for (const m of treeOf[i]) { m.setMatrixAt(treeIdx[i], m4.compose(treePos[i], treeQ[i], v3.set(k, k, k))); m.instanceMatrix.needsUpdate = true; } changed = true; }
+          if (changed) paintShade(down);
         }
         // vision
         if (vTeam && (Math.abs(t - visT) > 0.3 || vTeam !== visTeam)) { visT = t; visTeam = vTeam; computeVision(vis, d, world, log ? down : null, vTeam, t); fogTex.needsUpdate = true; }
