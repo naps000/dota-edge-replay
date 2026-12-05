@@ -636,6 +636,7 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
             ))}
             <label title="What that team could see: heroes, towers, observer wards and lane creeps, blocked by high ground and standing trees. Enemy heroes it could not see are drawn faint. Spell vision is not modelled.">Vision{" "}
               <select value={vision} onChange={(e) => setVision(e.target.value as Vision)}><option value="off">off</option><option value="radiant">Radiant</option><option value="dire">Dire</option></select></label>
+            <p className="credit">Map art and models are Valve&apos;s (Dota 2). HD map render: <a href="https://github.com/sikleq/Oldgrowth" target="_blank" rel="noreferrer">Oldgrowth</a>. <a href="/about/">Credits</a></p>
           </details>
         </div>
         <div className="controls">

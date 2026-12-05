@@ -39,7 +39,7 @@ export default function About() {
           This project is not affiliated with or endorsed by Valve.</li>
         <li>Hero and item icons are loaded from Valve&apos;s public CDN.</li>
         <li>The 3D replay view can show hero, creep and building models. They are Valve&apos;s models, reduced in size, from a public export of the game files; this fan project claims no rights to them.</li>
-        <li>The 7.42 top-down map render is from <a href="https://github.com/sikleq/Oldgrowth">sikleq/Oldgrowth</a>; the map art is Valve&apos;s.</li>
+        <li>The 7.42 top-down map render, and the sharper map the 3D view uses on desktop, are from <a href="https://github.com/sikleq/Oldgrowth">sikleq/Oldgrowth</a>; the map art is Valve&apos;s.</li>
         <li>The 7.40 top-down map render is by u/Bu3nyy, redistributed via <a href="https://github.com/timkurvers/redota">ReDota</a>.</li>
         <li>Match metadata: <a href="https://www.opendota.com/">OpenDota</a>. Replay parsing: dotabuff/manta (MIT).</li>
         <li>Source code (MIT): <a href="https://github.com/naps000/dota-edge-replay">github.com/naps000/dota-edge-replay</a>.</li>
