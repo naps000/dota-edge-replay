@@ -27,12 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
-      REPLAY_CACHE: ${{ runner.temp }}/replays
-      DOTA_EDGE_DATA: ${{ runner.temp }}/data
       BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
       MATCH_IDS: ${{ inputs.match_ids }}
       TIER: ${{ inputs.tier || 'personal' }}
     steps:
+      # runner paths are only known inside steps (a job-level ${{ runner.temp }} makes GitHub reject the whole file)
+      - name: Work folders
+        run: |
+          echo "REPLAY_CACHE=$RUNNER_TEMP/replays" >> "$GITHUB_ENV"
+          echo "DOTA_EDGE_DATA=$RUNNER_TEMP/data" >> "$GITHUB_ENV"
       - name: Check the match IDs
         run: |
           ids=$(printf '%s' "$MATCH_IDS" | tr ',' ' ' | xargs)

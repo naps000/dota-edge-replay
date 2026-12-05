@@ -22,7 +22,7 @@ import { type World, computeVision, newVision, revealed, seenAt, treeLog, treesD
 const S = 1 / 100;          // world units -> scene units
 const LV = 1.28;            // one ground level (128 world units)
 const TOKEN_H = 2.6;        // how high a hero's portrait floats
-const MODEL_K = (1 / 0.0254) * S * 1.5;   // model metres -> scene units, 1.5x life size so units read from above
+const MODEL_K = (1 / 0.0254) * S * 1.2;   // model metres -> scene units, 1.2x life size: with the camera at about the game's distance units read as they do in the game
 // the nearest lane creeps get animated models; the rest stay simple shapes. Fewer on phones, to keep it smooth.
 const CREEP_MODELS = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? 22 : 40;
 type Model = { scene: T.Object3D; animations: T.AnimationClip[]; pace: number };   // pace: how far one second of the run clip carries the unit, in model units
@@ -68,6 +68,21 @@ export default function View3D(p: View3DProps) {
         import("three/examples/jsm/postprocessing/RenderPass.js"), import("three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("three/examples/jsm/postprocessing/OutputPass.js"), import("three/examples/jsm/postprocessing/ShaderPass.js")]);
       if (dead) return;
       const { d, world, backdrop } = props.current, g = world.grid;
+      // desktops take the map's real relief when it is published (the game's own terrain heights every 32 units, and its props in
+      // 2048-unit squares, built from the map file by pipeline/dataset/build_map_3d.mjs); phones and ?gfx=low keep the level grid
+      const gfx0 = new URLSearchParams(window.location.search).get("gfx"), coarse0 = window.matchMedia?.("(pointer: coarse)").matches;
+      const reliefBase = backdrop?.hd?.relief && (gfx0 === "high" || (gfx0 !== "low" && !coarse0)) ? backdrop.hd.relief : null;
+      type ReliefTile = { k: string; tris: number; bytes: number; b: number[] };
+      let relief: { grid: { minX: number; minY: number; edge: number; w: number; h: number }; water: number; tiles: ReliefTile[]; h: Int16Array } | null = null;
+      if (reliefBase) try {
+        const ac = new AbortController(), to = setTimeout(() => ac.abort(), 7000);
+        const [ix, hb] = await Promise.all([fetch(reliefBase + "index.json", { signal: ac.signal }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+          fetch(reliefBase + "height.bin.gz", { signal: ac.signal }).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))]);
+        clearTimeout(to);
+        const raw = await new Response(new Blob([hb]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+        if (raw.byteLength === ix.grid.w * ix.grid.h * 2) relief = { ...ix, h: new Int16Array(raw) };
+      } catch { relief = null; }
+      if (dead) return;
 
       // smoothed ground heights at cell centres, and a lookup
       const lv = new Float32Array(g.w * g.h);
@@ -78,7 +93,13 @@ export default function View3D(p: View3DProps) {
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= g.w || yy >= g.h) continue; const wt = dx === 0 && dy === 0 ? 4 : 1; s += lv[yy * g.w + xx] * wt; n += wt; }
         heights[y * g.w + x] = s / n;
       }
-      const groundY = (x: number, y: number) => {
+      const RG = relief?.grid, RH = relief?.h;
+      const groundY = RG && RH ? (x: number, y: number) => {
+        const gx = (x - RG.minX) / RG.edge - 0.5, gy = (y - RG.minY) / RG.edge - 0.5;
+        const x0 = Math.max(0, Math.min(RG.w - 2, Math.floor(gx))), y0 = Math.max(0, Math.min(RG.h - 2, Math.floor(gy))), fx = Math.min(1, Math.max(0, gx - x0)), fy = Math.min(1, Math.max(0, gy - y0));
+        const H = (i: number, j: number) => RH[j * RG.w + i];
+        return ((H(x0, y0) * (1 - fx) + H(x0 + 1, y0) * fx) * (1 - fy) + (H(x0, y0 + 1) * (1 - fx) + H(x0 + 1, y0 + 1) * fx) * fy) * S;
+      } : (x: number, y: number) => {
         const gx = (x - g.minX) / g.edge - 0.5, gy = (y - g.minY) / g.edge - 0.5;
         const x0 = Math.max(0, Math.min(g.w - 2, Math.floor(gx))), y0 = Math.max(0, Math.min(g.h - 2, Math.floor(gy))), fx = Math.min(1, Math.max(0, gx - x0)), fy = Math.min(1, Math.max(0, gy - y0));
         const H = (i: number, j: number) => heights[j * g.w + i];
@@ -90,7 +111,7 @@ export default function View3D(p: View3DProps) {
       const coarse = window.matchMedia?.("(pointer: coarse)").matches;
       // phones get up to 2x (was 1.25, which smeared everything on 3x screens); a phone that cannot keep up drops back to 1.25
       let dprCap = coarse ? 2 : 1.75; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
       // quality: real shadows and glow on desktops; phones keep the soft round shadows and no glow.
       // ?gfx=high or ?gfx=low forces one; otherwise a desktop that cannot hold about 35 fps steps down by itself.
       const gfxQ = new URLSearchParams(window.location.search).get("gfx"), forced = gfxQ === "high" || gfxQ === "low";
@@ -110,19 +131,23 @@ export default function View3D(p: View3DProps) {
       // start like the game's camera: looking down at about 56 degrees on wherever the heroes are right now
       const t0 = props.current.getT(), sel0 = props.current.getSel(); let fx = 0, fy = 0, fn = 0;
       for (const h of d.heroes) { const st = heroAt(d, h.slot, t0); if (st.alive && (sel0 == null || sel0 === h.slot)) { fx += st.x; fy += st.y; fn++; } }
-      // about the game's own framing: a screen shows roughly 3500 x 2000 of the map, so heroes read as heroes, not ants
-      const focus = fn ? { x: (fx / fn) * S, z: -(fy / fn) * S } : { x: 0, z: 0 }, spread = coarse ? 38 : 42;   // close enough to read heroes, far enough to see the fight around them
+      // about the game's own framing: at the start a desktop screen shows about 1500 units of the map top to bottom (the game shows
+      // 1100-1300), a phone a little more. While the auto camera or a followed hero drives it, the camera backs out as far as the
+      // heroes around the action are spread (up to about twice as far), so a whole fight still fits; scrolling hands zoom to the viewer.
+      const focus = fn ? { x: (fx / fn) * S, z: -(fy / fn) * S } : { x: 0, z: 0 }, spread = coarse ? 27 : 21;
       camera.position.set(focus.x, spread * 0.85, focus.z + spread * 0.53);
       const controls = new MapControls(camera, renderer.domElement);
-      Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 9, maxDistance: 260, maxPolarAngle: 1.0, screenSpacePanning: false, zoomToCursor: true });
+      Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 7, maxDistance: 260, maxPolarAngle: 1.0, screenSpacePanning: false, zoomToCursor: true });
       controls.target.set(focus.x, 2, focus.z);
       // dragging the map takes the camera over from the director
       let downX = 0, downY = 0, held = false;
       renderer.domElement.addEventListener("pointerdown", (e) => { held = true; downX = e.clientX; downY = e.clientY; });
       renderer.domElement.addEventListener("pointermove", (e) => { if (held && autoRef.current && Math.hypot(e.clientX - downX, e.clientY - downY) > 10) setAuto(false); });
+      let autoZoom = true; const handZoom = () => { autoZoom = false; };
+      renderer.domElement.addEventListener("wheel", handZoom, { passive: true }); renderer.domElement.addEventListener("touchmove", (e) => { if (e.touches.length > 1) autoZoom = false; }, { passive: true });
       const up = () => { held = false; }; window.addEventListener("pointerup", up); undo.push(() => window.removeEventListener("pointerup", up), () => controls.dispose());
-      const dir = buildDirector(d);
-      const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x4a3a28, 1.25); scene.add(hemi);
+      const dir = buildDirector(d), baseD = camera.position.distanceTo(controls.target), zOff = new THREE.Vector3();
+      const hemi = new THREE.HemisphereLight(0xb8d2ff, 0x5a4630, 1.15); scene.add(hemi);
       const SUN_DIR = new THREE.Vector3(-40, 70, 30).normalize();
       const sun = new THREE.DirectionalLight(0xfff0d6, 3.0); sun.position.copy(SUN_DIR).multiplyScalar(80); scene.add(sun, sun.target);
       sun.castShadow = hq; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
@@ -266,7 +291,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       const vis = newVision(world);
       const fogTex = new THREE.DataTexture(vis.seen as unknown as BufferSource, vis.w, vis.h, THREE.RedFormat, THREE.UnsignedByteType);
       fogTex.magFilter = fogTex.minFilter = THREE.LinearFilter; fogTex.needsUpdate = true;
-      const W = g.w * g.edge, Hh = g.h * g.edge, geo = new THREE.PlaneGeometry(1, 1, coarse ? 160 : 320, coarse ? 164 : 328), pos = geo.attributes.position, uv = geo.attributes.uv;
+      const W = g.w * g.edge, Hh = g.h * g.edge, geo = new THREE.PlaneGeometry(1, 1, RG ? RG.w : coarse ? 160 : 320, RG ? RG.h : coarse ? 164 : 328), pos = geo.attributes.position, uv = geo.attributes.uv;
       for (let i = 0; i < pos.count; i++) {
         const x = g.minX + (pos.getX(i) + 0.5) * W, y = g.minY + (pos.getY(i) + 0.5) * Hh;
         pos.setXYZ(i, x * S, groundY(x, y), -y * S);
@@ -274,21 +299,122 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       }
       geo.computeVertexNormals();
       let onMapImage: ((img: HTMLImageElement) => void) | null = null, mapImage: HTMLImageElement | null = null;
-      const mapTex = backdrop ? new THREE.TextureLoader().load(backdrop.src, (tx) => { dirty = 4; mapImage = tx.image as HTMLImageElement; onMapImage?.(mapImage); }) : null;
+      // desktops take the sharper ground (a 4096 picture, plus 8192 tiles around the camera, below); phones and ?gfx=low the 3072 one
+      const hd = hq && backdrop?.hd ? backdrop.hd : null, mapPx = hd ? 4096 : 3072;
+      const gotMap = (tx: T.Texture) => { dirty = 4; mapImage = tx.image as HTMLImageElement; onMapImage?.(mapImage); if (win) { win.c0 = -1; terrainU.winOn.value = 1; } };
+      const mapTex = backdrop ? new THREE.TextureLoader().load(hd ? hd.src : backdrop.src, gotMap, undefined, () => { if (hd && mapTex) new THREE.TextureLoader().load(backdrop.src, (tx) => { mapTex.image = tx.image; mapTex.needsUpdate = true; gotMap(tx); }); }) : null;
       if (mapTex) { mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
+      // the ground right around the camera at 8192 (about 2.5 game units a pixel): a 4 x 4 block of 512 tiles drawn into one texture,
+      // moved along with the camera; outside it the 4096 picture shows
+      const WIN = 2048, win = hd ? { cv: document.createElement("canvas"), r0: -1, c0: -1, img: new Map<string, HTMLImageElement>(), asked: new Set<string>() } : null;
+      if (win) win.cv.width = win.cv.height = WIN;
+      const winCtx = win ? win.cv.getContext("2d") : null, winTex = win ? new THREE.CanvasTexture(win.cv) : null;
+      if (winTex) { winTex.colorSpace = THREE.SRGBColorSpace; winTex.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
+      const winRect = new THREE.Vector4(0, 0, 0, 0);
+      const drawTile = (r: number, c: number) => { const im = win!.img.get(`${r}_${c}`); if (im && winCtx) { winCtx.drawImage(im, (c - win!.c0) * 512, (r - win!.r0) * 512, 512, 512); winTex!.needsUpdate = true; dirty = 3; } };
+      const placeWin = (u: number, v: number) => {
+        if (!win || !winCtx || !hd) return;
+        const c0 = Math.max(0, Math.min(12, Math.round(u * 16 - 2))), r0 = Math.max(0, Math.min(12, Math.round((1 - v) * 16 - 2)));
+        if (c0 === win.c0 && r0 === win.r0) return;
+        win.c0 = c0; win.r0 = r0; winRect.set(c0 / 16, 1 - (r0 + 4) / 16, (c0 + 4) / 16, 1 - r0 / 16);
+        if (mapImage) { const iw = mapImage.width, ih = mapImage.height; winCtx.drawImage(mapImage, (c0 / 16) * iw, (r0 / 16) * ih, iw / 4, ih / 4, 0, 0, WIN, WIN); } else winCtx.clearRect(0, 0, WIN, WIN);
+        for (let r = r0; r < r0 + 4; r++) for (let c = c0; c < c0 + 4; c++) {
+          const k = `${r}_${c}`; if (win.img.has(k)) { drawTile(r, c); continue; } if (win.asked.has(k)) continue; win.asked.add(k);
+          const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { win.img.set(k, im); if (r >= win.r0 && r < win.r0 + 4 && c >= win.c0 && c < win.c0 + 4) drawTile(r, c); }; im.src = `${hd.tiles}${k}.webp`;
+        }
+        winTex!.needsUpdate = true; dirty = 3;
+      };
+      // the map's props (cliff walls, ramps, rocks, walls, statues, shrubs, camps, shops, outposts, watchers, lotus pools, fountains) in
+      // 2048-unit squares: the squares near the camera are fetched and shown, far ones hidden; the props share one texture per material
+      const propTex = new Map<string, { tex: T.Texture; ok: boolean; wait: ((t: T.Texture) => void)[] }>(), propTiles = new Map<string, T.Object3D | null>();
+      let propLoader: Promise<{ parseAsync: (b: ArrayBuffer, p: string) => Promise<{ scene: T.Object3D }> }> | null = null, lastNear = 0;
+      const PROP_R = 24;   // scene units (2400 game units) around the camera
+      // the props are lit like the ground: their rock textures are pale grey and take their colour from each prop's own tint, they darken
+      // toward their foot (the lowest ground nearby; cheap contact shading so a cliff reads as a wall, not a flat shape), and they follow the fog of war and the night like the ground does
+      const propTexture = (file: string, onReady: (t: T.Texture) => void) => {
+        let e = propTex.get(file);
+        if (!e) { const ent: { tex: T.Texture; ok: boolean; wait: ((t: T.Texture) => void)[] } = { tex: null as unknown as T.Texture, ok: false, wait: [] }; e = ent; propTex.set(file, ent);
+          ent.tex = new THREE.TextureLoader().load(reliefBase + "tex/" + file, () => { ent.ok = true; for (const w of ent.wait) w(ent.tex); ent.wait.length = 0; dirty = 3; });
+          ent.tex.flipY = false; ent.tex.colorSpace = THREE.SRGBColorSpace; ent.tex.anisotropy = 4; ent.tex.wrapS = ent.tex.wrapT = THREE.RepeatWrapping; }
+        if (e.ok) onReady(e.tex); else e.wait.push(onReady);
+      };
+      const bdOrgU = { value: new THREE.Vector2(backdrop?.x0 ?? 0, backdrop?.y0 ?? 0) }, bdSpanU = { value: new THREE.Vector2(backdrop?.w ?? 1, backdrop?.h ?? 1) };
+      const propU = { hMin: { value: null as T.Texture | null }, hasLow: { value: 0 }, propK: { value: 2.4 }, propG: { value: 1.5 }, propL: { value: 0.055 }, propC: { value: 1.5 }, propM: { value: 6.0 }, pitK: { value: 0.25 }, pits: { value: new THREE.Vector4(2750, -2350, -2900, 2300) } };   // the game's map lighting is brighter than ours; this lines the props up with the ground picture
+      // shared by the props and the buildings: K scales the colour, G adds contrast to the texture (1 = none)
+      const groundShade = (own: { propK: { value: number }; propG: { value: number } }) => (sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
+        Object.assign(sh.uniforms, propU, own, { gmap: terrainU.gmap, hasMap: terrainU.hasMap, bdOrg: bdOrgU, bdSpan: bdSpanU, fogTex: terrainU.fogTex, fogOn: terrainU.fogOn, night: terrainU.night, org: terrainU.org, span: terrainU.span, hOrg: hOrgU, hSpan: hSpanU });
+        sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vPw;\nvoid main() {").replace("#include <project_vertex>", "#include <project_vertex>\n  vPw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform sampler2D hMin; uniform float hasLow; uniform sampler2D gmap; uniform float hasMap; uniform vec2 bdOrg; uniform vec2 bdSpan; uniform sampler2D fogTex; uniform float fogOn; uniform float night; uniform float propK; uniform float propG; uniform float propL; uniform float propC; uniform float propM; uniform float pitK; uniform vec4 pits; uniform vec2 org; uniform vec2 span; uniform vec2 hOrg; uniform vec2 hSpan; varying vec3 vPw;\nvoid main() {")
+          .replace("#include <map_fragment>", `#include <map_fragment>
+            #ifdef USE_MAP
+              diffuseColor.rgb *= pow(max(sampledDiffuseColor.rgb, vec3(1e-4)), vec3(propG - 1.0));   // the pale rock textures with more contrast, so cracks and edges read
+            #endif
+            vec2 pw = vec2(vPw.x * 100.0, -vPw.z * 100.0);
+            float low = texture2D(hMin, (pw - hOrg) / hSpan).r * 8.0;
+            diffuseColor.rgb *= propK * (hasLow > 0.5 ? mix(0.4, 1.0, smoothstep(0.0, 1.4, vPw.y - low)) : 1.0);
+            // the ground picture is the game's own render with its baked light: a prop in a dark place (the Dire, deep jungle, the river) is darkened to match
+            if (hasMap > 0.5) { vec3 reg = textureLod(gmap, (pw - bdOrg) / bdSpan, propM).rgb; diffuseColor.rgb *= clamp(pow(dot(reg, vec3(0.6, 0.4, 0.0)) / propL, 0.75), 0.35, 1.3); }   // red and green only: the picture paints the river bright cyan
+            { vec3 dc = diffuseColor.rgb; float grey = 1.0 - smoothstep(0.15, 0.4, (max(dc.r, max(dc.g, dc.b)) - min(dc.r, min(dc.g, dc.b))) / max(dc.r, max(dc.g, max(dc.b, 1e-3))));
+              diffuseColor.rgb *= mix(1.0, mix(pitK, 1.0, smoothstep(450.0, 800.0, min(distance(pw, pits.xy), distance(pw, pits.zw)))), grey); }   // the Roshan pits: pale stone that the map picture lights up; held down to the game's grey
+            diffuseColor.rgb /= 1.0 + diffuseColor.rgb * propC;   // pale stone (the Roshan pit, the Radiant walls) rolls off instead of glaring white
+            if (fogOn > 0.5) diffuseColor.rgb *= mix(0.32, 1.0, texture2D(fogTex, (pw - org) / span).r);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.92, 1.14), night);`);
+      };
+      const propShade = groundShade({ propK: propU.propK, propG: propU.propG });
+      // buildings: the same light as the props on top of their own (hero) shading, instead of glowing with their own texture
+      const bldU = { propK: { value: 1.0 }, propG: { value: 1.0 } }, bldShade = groundShade(bldU);
+      const groundLit = (m: T.MeshStandardMaterial) => {
+        if (m.userData.groundLit) return; m.userData.groundLit = true;
+        const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+        m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); bldShade(sh); };
+        m.customProgramCacheKey = () => key + "+ground"; m.emissiveIntensity = 0; m.needsUpdate = true;
+      };
+      const propMat = (src: T.MeshStandardMaterial) => {
+        const x = (src.userData || {}) as { tex?: string | null }, cut = src.alphaTest > 0 || src.transparent;
+        // the game multiplies by the tint as stored (an sRGB value), not by its linear value as glTF does, which would make every tinted prop far too dark
+        const m = new THREE.MeshStandardMaterial({ name: src.name, color: src.color.clone().convertLinearToSRGB(), roughness: 0.9, metalness: 0, side: src.side, alphaTest: cut ? Math.max(0.35, src.alphaTest || 0.5) : 0, transparent: false });
+        // the Roshan pit's cliff stone and temple blocks carry the palest tints on the map; that rock is held to a mid grey so the pit reads as stone, not as a white blob
+        { const cap = /^cliff_/.test(src.name) ? 0.5 : /^temple_stairs/.test(src.name) ? 0.6 : 1, mx = Math.max(m.color.r, m.color.g, m.color.b); if (mx > cap) m.color.multiplyScalar(cap / mx); }
+        m.onBeforeCompile = propShade; m.customProgramCacheKey = () => "prop";
+        // a texture still loading draws black, so it goes on once it has arrived; a cut-out card stays hidden until then
+        if (x.tex && reliefBase) { if (cut) m.visible = false; propTexture(x.tex, (t) => { m.map = t; m.visible = true; m.needsUpdate = true; }); }
+        return m;
+      };
+      const reliefNear = (cx: number, cy: number, now: number) => {
+        if (!relief || !reliefBase || now - lastNear < 400) return; lastNear = now;
+        const px = cx * S, pz = -cy * S;
+        for (const t of relief.tiles) {
+          const dx = Math.max(t.b[0] - px, 0, px - t.b[3]), dz = Math.max(t.b[2] - pz, 0, pz - t.b[5]), dd = Math.hypot(dx, dz);
+          const have = propTiles.get(t.k);
+          if (have) { const on = dd < PROP_R + 8; if (have.visible !== on) { have.visible = on; dirty = 2; } continue; }
+          if (have === null || dd > PROP_R) continue;
+          propTiles.set(t.k, null);
+          propLoader ||= Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")])
+            .then(([{ GLTFLoader }, { MeshoptDecoder }]) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); return l; });
+          (async () => {
+            const res = await fetch(`${reliefBase}tiles/${t.k}.glbz`); if (!res.ok || dead) return;
+            let buf = await res.arrayBuffer(); const u8 = new Uint8Array(buf);
+            if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+            const gl = await (await propLoader!).parseAsync(buf, ""); if (dead) return;
+            gl.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const old = m.material as T.MeshStandardMaterial; m.material = propMat(old); old.dispose();
+              m.castShadow = hq; m.receiveShadow = hq && !(m.material as T.MeshStandardMaterial).alphaTest; });
+            gl.scene.matrixAutoUpdate = false; propTiles.set(t.k, gl.scene); scene.add(gl.scene); dirty = 4;
+          })().catch(() => {});
+        }
+      };
       // tree shade: a soft dark patch thrown by every standing tree, away from the sun; painted once and redrawn when trees fall or regrow
       const SHN = coarse ? 1024 : 2048, shCan = document.createElement("canvas"); shCan.width = shCan.height = SHN;
       const shCtx = shCan.getContext("2d")!, blobC = document.createElement("canvas"); blobC.width = blobC.height = 64;
       { const c2 = blobC.getContext("2d")!, gr = c2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.62)"); gr.addColorStop(0.55, "rgba(0,0,0,0.38)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); }
       const shTex = new THREE.CanvasTexture(shCan); shTex.colorSpace = THREE.NoColorSpace; shTex.generateMipmaps = false; shTex.minFilter = THREE.LinearFilter;
       // the ground is lit like everything else, so it takes the sun, the night and the shadows of units and buildings
-      const terrainU = { gmap: { value: mapTex }, hasMap: { value: mapTex ? 1 : 0 }, fogTex: { value: fogTex }, fogOn: { value: 0 }, night: { value: 0 }, shTex: { value: shTex },
+      const terrainU = { gmap: { value: mapTex }, hasMap: { value: mapTex ? 1 : 0 }, winTex: { value: winTex }, winOn: { value: 0 }, winRect: { value: winRect }, mapPx: { value: mapPx }, fogTex: { value: fogTex }, fogOn: { value: 0 }, night: { value: 0 }, shTex: { value: shTex },
         org: { value: new THREE.Vector2(vis.minX, vis.minY) }, span: { value: new THREE.Vector2(vis.w * 128, vis.h * 128) }, shOrg: { value: new THREE.Vector2(g.minX, g.minY) }, shSpan: { value: new THREE.Vector2(W, Hh) } };
       const terrainMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
       terrainMat.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, terrainU);
         sh.vertexShader = "varying vec2 vUv2; varying vec3 vW; varying vec3 vNw;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n vUv2 = uv; vNw = normal; vW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-        sh.fragmentShader = `uniform sampler2D gmap; uniform sampler2D fogTex; uniform sampler2D shTex; uniform float fogOn; uniform float night; uniform float hasMap;
+        sh.fragmentShader = `uniform sampler2D gmap; uniform sampler2D fogTex; uniform sampler2D shTex; uniform float fogOn; uniform float night; uniform float hasMap; uniform sampler2D winTex; uniform float winOn; uniform vec4 winRect; uniform float mapPx;
           uniform vec2 org; uniform vec2 span; uniform vec2 shOrg; uniform vec2 shSpan; varying vec2 vUv2; varying vec3 vW; varying vec3 vNw;
           float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
           float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -296,10 +422,23 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
           ` + sh.fragmentShader.replace("#include <map_fragment>", `
             vec3 c = hasMap > 0.5 ? texture2D(gmap, vUv2).rgb : vec3(0.16, 0.22, 0.18);
             // the camera sits closer than the picture was made for: sharpen it against its own blur so edges of paths, stones and cliffs stay crisp
-            if (hasMap > 0.5) { vec2 px = vec2(1.6 / 3072.0); vec3 blur = (texture2D(gmap, vUv2 + vec2(px.x, 0.0)).rgb + texture2D(gmap, vUv2 - vec2(px.x, 0.0)).rgb + texture2D(gmap, vUv2 + vec2(0.0, px.y)).rgb + texture2D(gmap, vUv2 - vec2(0.0, px.y)).rgb) * 0.25; c = clamp(c + (c - blur) * 1.1, 0.0, 1.0); }
+            if (hasMap > 0.5) { vec2 px = vec2(1.6 / mapPx); vec3 blur = (texture2D(gmap, vUv2 + vec2(px.x, 0.0)).rgb + texture2D(gmap, vUv2 - vec2(px.x, 0.0)).rgb + texture2D(gmap, vUv2 + vec2(0.0, px.y)).rgb + texture2D(gmap, vUv2 - vec2(0.0, px.y)).rgb) * 0.25; c = clamp(c + (c - blur) * 1.1, 0.0, 1.0); }
+            if (winOn > 0.5) { vec2 wuv = (vUv2 - winRect.xy) / (winRect.zw - winRect.xy);
+              if (wuv.x > 0.0 && wuv.x < 1.0 && wuv.y > 0.0 && wuv.y < 1.0) { float e = min(min(wuv.x, 1.0 - wuv.x), min(wuv.y, 1.0 - wuv.y));
+                vec3 hc = texture2D(winTex, wuv).rgb; c = mix(c, hc, smoothstep(0.0, 0.05, e)); } }
             if (vUv2.x < 0.0 || vUv2.x > 1.0 || vUv2.y < 0.0 || vUv2.y > 1.0) c = vec3(0.03, 0.04, 0.05);
-            // the picture is soft up close: grain at two sizes and a little extra colour keep it from looking smeared
-            float g2 = grain(vW.xz * 3.1) * 0.6 + grain(vW.xz * 11.0) * 0.4; c *= 0.88 + 0.24 * g2;
+            // the sharp picture paints the river as flat bright cyan; swap that for a dark, mottled riverbed so the 3D water on top does the colour
+            if (mapPx > 3500.0) { float wet = smoothstep(0.12, 0.3, min(c.g, c.b) - c.r) * (1.0 - smoothstep(0.02, 0.12, c.g - c.b));
+              vec3 bed = mix(vec3(0.1, 0.17, 0.17), vec3(0.2, 0.26, 0.23), grain(vW.xz * 1.7) * 0.6 + grain(vW.xz * 6.0) * 0.4);
+              c = mix(c, bed, wet * 0.9); }
+            // detail the picture cannot carry up close, by what the ground is: blades on grass, grit on dirt and paths, cracks on stone;
+            // it fades out as the camera pulls back
+            float g2 = grain(vW.xz * 3.1) * 0.6 + grain(vW.xz * 11.0) * 0.4;
+            float near = 1.0 - smoothstep(18.0, 60.0, length(vViewPosition));
+            float grass = smoothstep(0.02, 0.12, c.g - max(c.r, c.b)), dirt = smoothstep(0.02, 0.1, c.r - c.b) * (1.0 - grass), stone = clamp(1.0 - grass - dirt, 0.0, 1.0);
+            float blades = grain(vec2(vW.x * 38.0, vW.z * 9.0)) * 0.5 + grain(vec2(vW.x * 9.0, vW.z * 38.0)) * 0.5, grit = grain(vW.xz * 31.0), crack = abs(grain(vW.xz * 4.0) - 0.5) * 2.0;
+            float det = grass * (blades - 0.5) * 0.28 + dirt * (grit - 0.5) * 0.22 + stone * (smoothstep(0.0, 0.12, crack) - 0.6) * 0.18;
+            c *= (0.93 + 0.14 * g2) * (1.0 + det * near);
             float lum = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(lum), c, 1.18);
             float steep = 1.0 - smoothstep(0.62, 0.9, normalize(vNw).y);
             vec3 rock = mix(vec3(0.23, 0.21, 0.2), vec3(0.4, 0.37, 0.33), grain(vec2(vW.x * 1.3 + vW.z * 1.3, vW.y * 7.0))); c = mix(c, rock * (0.75 + 0.5 * g2), steep * 0.85);
@@ -311,19 +450,46 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
             diffuseColor.rgb = c;`);
       };
       const terrain = new THREE.Mesh(geo, terrainMat); terrain.receiveShadow = true; scene.add(terrain);
-      // the river: a sheet of moving water just above the lowest ground, see-through so the river bed still shows
-      const waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, night: { value: 0 } },
+      // the river: water just above the lowest ground. It is clear where it is shallow and deeper teal in the middle, ripples drift
+      // downstream, foam rims the banks, and the sky and the sun show in it at a glancing angle. The ground heights go in as a small
+      // texture so the shader knows how deep the water is at every point.
+      const WATER_Y = relief ? relief.water * S : 0.36 * LV, HG = RG || g, hPx = new Uint8Array(HG.w * HG.h);
+      for (let i = 0; i < hPx.length; i++) hPx[i] = Math.max(0, Math.min(255, Math.round((RH ? RH[i] * S : heights[i] * LV) / 8 * 255)));
+      const hOrgU = { value: new THREE.Vector2(HG.minX + HG.edge / 2, HG.minY + HG.edge / 2) }, hSpanU = { value: new THREE.Vector2((HG.w - 1) * HG.edge, (HG.h - 1) * HG.edge) };
+      const hTex = new THREE.DataTexture(hPx, HG.w, HG.h, THREE.RedFormat, THREE.UnsignedByteType); hTex.magFilter = hTex.minFilter = THREE.LinearFilter; hTex.needsUpdate = true;
+      // the props' contact shading needs the lowest ground within about 100 units of each spot
+      if (RG && RH) { const w = RG.w, h = RG.h, R = 3, a = new Int16Array(w * h), lo = new Uint8Array(w * h);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let mn = 32767; for (let k = Math.max(0, i - R); k <= Math.min(w - 1, i + R); k++) mn = Math.min(mn, RH[j * w + k]); a[j * w + i] = mn; }
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let mn = 32767; for (let k = Math.max(0, j - R); k <= Math.min(h - 1, j + R); k++) mn = Math.min(mn, a[k * w + i]); lo[j * w + i] = Math.max(0, Math.min(255, Math.round(mn * S / 8 * 255))); }
+        const t = new THREE.DataTexture(lo, w, h, THREE.RedFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; propU.hMin.value = t; propU.hasLow.value = 1; undo.push(() => t.dispose()); }
+      const waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+        uniforms: { time: { value: 0 }, night: { value: 0 }, hTex: { value: hTex }, hOrg: hOrgU, hSpan: hSpanU,
+          waterY: { value: WATER_Y }, sunDir: { value: SUN_DIR }, rich: { value: hq ? 1 : 0 } },
         vertexShader: `varying vec3 vW; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-        fragmentShader: `uniform float time; uniform float night; varying vec3 vW;
+        fragmentShader: `uniform float time; uniform float night; uniform sampler2D hTex; uniform vec2 hOrg; uniform vec2 hSpan; uniform float waterY; uniform vec3 sunDir; uniform float rich; varying vec3 vW;
           float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
           float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
             return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
-          void main() { vec2 p = vW.xz * 1.7; float a = grain(p + vec2(time * 0.22, time * 0.13)), b = grain(p * 2.3 - vec2(time * 0.3, -time * 0.18));
-            float glint = smoothstep(0.62, 0.95, a * 0.6 + b * 0.5); vec3 c = mix(vec3(0.04, 0.19, 0.27), vec3(0.1, 0.33, 0.4), a) + glint * 0.16;
-            c = mix(c, c * vec3(0.5, 0.62, 0.98), night); gl_FragColor = vec4(c, 0.24 + glint * 0.1);
+          float waves(vec2 p) { vec2 flow = vec2(0.55, 0.32) * time;
+            return grain(p * 1.3 - flow) * 0.5 + grain(p * 2.9 - flow * 1.6 + 7.0) * 0.3 + grain(p * 6.1 - flow * 2.3 + 3.0) * 0.2; }
+          void main() {
+            vec2 gw = vec2(vW.x * 100.0, -vW.z * 100.0); float ground = texture2D(hTex, (gw - hOrg) / hSpan).r * 8.0, depth = waterY - ground;
+            if (depth < -0.02) discard;
+            vec2 p = vW.xz; float e = 0.06, h0 = waves(p), hx = waves(p + vec2(e, 0.0)), hz = waves(p + vec2(0.0, e));
+            vec3 n = normalize(vec3((h0 - hx) * (rich > 0.5 ? 2.4 : 1.6), 1.0, (h0 - hz) * (rich > 0.5 ? 2.4 : 1.6)));
+            vec3 v = normalize(cameraPosition - vW); float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+            float deep = smoothstep(0.0, 0.55, depth);
+            vec3 c = mix(vec3(0.07, 0.3, 0.34), vec3(0.03, 0.16, 0.23), deep) * (0.8 + 0.4 * h0);
+            c = mix(c, vec3(0.45, 0.62, 0.72), fres * 0.3);   // a little sky at grazing angles
+            float sp = pow(max(dot(reflect(-sunDir, n), v), 0.0), 90.0); c += vec3(1.0, 0.93, 0.8) * sp * 0.7;
+            // foam where the water thins out at the bank, broken up so it reads as froth and drifts with the current
+            float foam = (1.0 - smoothstep(0.03, 0.2, depth)) * smoothstep(0.35, 0.7, grain(p * 7.0 - vec2(0.55, 0.32) * time * 1.4) * 0.6 + grain(p * 15.0 + time * 0.3) * 0.4);
+            c = mix(c, vec3(0.92, 0.96, 0.95), foam * 0.85);
+            c = mix(c, c * vec3(0.5, 0.62, 0.98), night);
+            gl_FragColor = vec4(c, clamp(0.2 + deep * 0.14 + fres * 0.15 + foam * 0.5 + sp, 0.0, 0.9) * smoothstep(-0.02, 0.04, depth));
             #include <tonemapping_fragment>
             #include <colorspace_fragment> }` });
-      const water = new THREE.Mesh(new THREE.PlaneGeometry(W * S, Hh * S), waterMat); water.rotation.x = -Math.PI / 2; water.position.set((g.minX + W / 2) * S, 0.36 * LV, -(g.minY + Hh / 2) * S); scene.add(water);
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(W * S, Hh * S), waterMat); water.rotation.x = -Math.PI / 2; water.position.set((g.minX + W / 2) * S, WATER_Y, -(g.minY + Hh / 2) * S); scene.add(water);
 
       // ---- trees: full round broadleaf crowns on the Radiant side, red-brown autumn ones on the Dire side; a cut tree shrinks to nothing until it regrows ----
       const nTrees = world.trees.length / 2, cA = new THREE.Color(), cB = new THREE.Color();
@@ -471,6 +637,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
           if (dead || !m) return;
           const a = actor(m, MODEL_K * (s.kind === "tower" ? 1.15 : 0.95), true); a.root.position.copy(at(s.x, s.y)); scene.add(a.root); play(a, "idle"); dirty = 4;
           b.model = a.root; for (const o of b.shapes) o.visible = false;
+          if (hq && backdrop) a.root.traverse((o) => { for (const mm of ([] as T.Material[]).concat((o as T.Mesh).material || [])) if ((mm as T.MeshStandardMaterial).isMeshStandardMaterial) groundLit(mm as T.MeshStandardMaterial); if ((o as T.Mesh).isMesh) o.receiveShadow = true; });
         });
         return b;
       });
@@ -553,7 +720,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       const MOTES = 70, mPos = new Float32Array(MOTES * 3), mCol = new Float32Array(MOTES * 3), mGeo = new THREE.BufferGeometry();
       mGeo.setAttribute("position", new THREE.BufferAttribute(mPos, 3)); mGeo.setAttribute("color", new THREE.BufferAttribute(mCol, 3));
       const motes = new THREE.Points(mGeo, new THREE.PointsMaterial({ size: 0.34, map: softTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); motes.frustumCulled = false; scene.add(motes);
-      const dayHemi = new THREE.Color(0xcfe0ff), nightHemi = new THREE.Color(0xa2acc8), daySun = new THREE.Color(0xfff0d6), nightSun = new THREE.Color(0xb4c0e0), dayRim = new THREE.Color(0xffe2b8), nightRim = new THREE.Color(0x9fc0ff);
+      const dayHemi = new THREE.Color(0xb8d2ff), nightHemi = new THREE.Color(0xa2acc8), daySun = new THREE.Color(0xffe0b0), nightSun = new THREE.Color(0xb4c0e0), dayRim = new THREE.Color(0xffe2b8), nightRim = new THREE.Color(0x9fc0ff);
       const shotCol = [new THREE.Color(0xc9ffd9), new THREE.Color(0xffd0c8), new THREE.Color(0xffffff)], from3 = new THREE.Vector3(), to3 = new THREE.Vector3();
       // what a spectator's screen adds: the icon of the spell just cast, and the gold of a last hit
       const castTags = Array.from({ length: 6 }, () => { const e = document.createElement("span"); e.className = "cast3d"; e.style.display = "none"; const img = document.createElement("img"); img.alt = ""; img.draggable = false; img.onerror = () => { e.style.visibility = "hidden"; }; img.onload = () => { e.style.visibility = ""; }; e.appendChild(img); tagBox.appendChild(e); return { e, img, name: "" }; });
@@ -594,7 +761,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
       const resize = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); composer?.setSize(r.width, r.height); renderer.domElement.style.width = r.width + "px"; renderer.domElement.style.height = r.height + "px"; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); dirty = 3; };
       resize(); const ro = new ResizeObserver(resize); ro.observe(el);
       // ?debug3d exposes the scene to the console for checking animations by hand
-      if (new URLSearchParams(window.location.search).has("debug3d")) (window as unknown as Record<string, unknown>).__v3d = { scene, camera, heroes, controls, renderer, get eng() { return eng; }, seek: (t: number) => props.current.onSeek(t), get frames() { return frameNo; } };
+      if (new URLSearchParams(window.location.search).has("debug3d")) (window as unknown as Record<string, unknown>).__v3d = { scene, camera, heroes, controls, renderer, get eng() { return eng; }, seek: (t: number) => props.current.onSeek(t), get frames() { return frameNo; }, go: (x: number, y: number) => { setAuto(false); setLock(false); camRef.current.go = [x, y]; }, propU, bldU, buildings: () => buildings, poke: () => { dirty = 3; } };
 
       // The engine holds the state of every unit; this loop only draws it. A frame is skipped outright when nothing
       // has changed (replay paused, camera at rest), which is most of the time on a phone someone is reading.
@@ -649,7 +816,7 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
         terrainU.fogOn.value = vTeam ? 1 : 0; // day and night swap every five minutes; the light changes over ten seconds around each swap
         const cyc = t < 0 ? 0 : t % 600, nightAmt = t < 0 ? 0 : Math.min(1, Math.max(0, (cyc - 295) / 10)) * Math.min(1, Math.max(0, (605 - cyc) / 10)) + (cyc < 5 && t > 300 ? 1 - (cyc + 5) / 10 : 0);
         terrainU.night.value = nightAmt; waterMat.uniforms.night.value = 0.8 * nightAmt;
-        hemi.color.copy(dayHemi).lerp(nightHemi, nightAmt); hemi.intensity = 1.25 + 0.1 * nightAmt; sun.color.copy(daySun).lerp(nightSun, nightAmt); sun.intensity = 3.0 - 0.6 * nightAmt;
+        hemi.color.copy(dayHemi).lerp(nightHemi, nightAmt); hemi.intensity = 1.15 + 0.2 * nightAmt; sun.color.copy(daySun).lerp(nightSun, nightAmt); sun.intensity = 3.3 - 0.9 * nightAmt;
         rimU.value.copy(dayRim).lerp(nightRim, nightAmt); rimK.value = 0.75 + 0.25 * nightAmt; waterMat.uniforms.time.value = t;
 
         // buildings
@@ -755,8 +922,8 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
           }
           // a blink or teleport: a quick flash where the hero lands
           if (E.jumped && E.alive && fn2 < flashes.length) { const f = flashes[fn2++], ph = (t * 2) % 1; f.visible = true; f.position.set(p3.x, p3.y + 0.1, p3.z); f.scale.setScalar(0.8 + ph * 1.6); (f.material as T.MeshBasicMaterial).opacity = 0.8 * (1 - ph); }
-          const dist = camera.position.distanceTo(p3), size = A ? clamp(2400 / dist, 30, 80) : clamp(1500 / dist, 22, 46);
-          v3.copy(p3); v3.y += (A ? 3.3 : TOKEN_H) + 0.5; v3.project(camera);
+          const dist = camera.position.distanceTo(p3), size = A ? clamp(2400 / dist, 30, 64) : clamp(1500 / dist, 22, 46);
+          v3.copy(p3); v3.y += (A ? 3.3 * 0.8 : TOKEN_H) + 0.5; v3.project(camera);
           const on = v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1;
           H.tag.style.display = on ? "" : "none";
           if (on) {
@@ -874,8 +1041,14 @@ void RE_Direct_Dota(const in IncidentLight directLight, const in vec3 geometryPo
           else if (autoRef.current) { setAt(here, dir.x[frameIdx], dir.y[frameIdx]); stiff = 2.4; on = true; }
           if (on) { const dx = here.x - controls.target.x, dz = here.z - controls.target.z; const far2 = Math.hypot(dx, dz), k = far2 > (follow ? 30 : 24) ? 1 : 1 - Math.exp(-real * stiff);   // keeps up at any frame rate, and cuts straight there when it is far
             controls.target.x += dx * k; controls.target.z += dz * k; camera.position.x += dx * k; camera.position.z += dz * k; if (far2 > 0.01) dirty = 2; }
-          { const mode = (autoRef.current ? 1 : 0) + (lockRef.current ? 2 : 0); if (mode !== wasAuto) { wasAuto = mode; dirty = 2; } }
+          { const mode = (autoRef.current ? 1 : 0) + (lockRef.current ? 2 : 0); if (mode !== wasAuto) { if (mode > wasAuto) autoZoom = true; wasAuto = mode; dirty = 2; } }
+          // back out as far as the living heroes around the action are spread; scroll or pinch to take the zoom over
+          if (on && autoZoom) { let r = 0; for (const E of eng.heroes) { if (!E.alive) continue; const dd = Math.hypot(E.x * S - controls.target.x, -E.y * S - controls.target.z); if (dd < 16 && dd > r) r = dd; }
+            const want = clamp(baseD + r * 1.2, baseD, baseD * 1.9); zOff.copy(camera.position).sub(controls.target); const cur = zOff.length(), nd = cur + (want - cur) * (1 - Math.exp(-real * 1.2));
+            if (Math.abs(nd - cur) > 0.005) { zOff.multiplyScalar(nd / cur); camera.position.copy(controls.target).add(zOff); dirty = 2; } }
           camRef.current.x = controls.target.x / S; camRef.current.y = -controls.target.z / S;
+          if (relief) reliefNear(camRef.current.x, camRef.current.y, now);
+          if (win && backdrop && mapImage) placeWin((camRef.current.x - backdrop.x0) / backdrop.w, (camRef.current.y - backdrop.y0) / backdrop.h);
           if (camRef.current.go) { const [gx, gy] = camRef.current.go; camRef.current.go = null; setAt(here, gx, gy); const dx = here.x - controls.target.x, dz = here.z - controls.target.z; controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz; dirty = 2; }
         }
         if (shake > 0.01) { shakeOff.set((rnd(now) - 0.5) * shake, (rnd(now + 1) - 0.5) * shake * 0.6, (rnd(now + 2) - 0.5) * shake); shake *= Math.exp(-real * 9); dirty = 2; } else shakeOff.set(0, 0, 0);

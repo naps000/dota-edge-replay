@@ -35,8 +35,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
-      REPLAY_CACHE: ${{ runner.temp }}/replays
-      DOTA_EDGE_DATA: ${{ runner.temp }}/data
       BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
       PRO: ${{ inputs.pro }}
       HIGH: ${{ inputs.high_mmr }}
@@ -45,6 +43,11 @@ jobs:
       PATCH: ${{ inputs.patch }}
       MAX: ${{ inputs.max_matches }}
     steps:
+      # runner paths are only known inside steps (a job-level ${{ runner.temp }} makes GitHub reject the whole file)
+      - name: Work folders
+        run: |
+          echo "REPLAY_CACHE=$RUNNER_TEMP/replays" >> "$GITHUB_ENV"
+          echo "DOTA_EDGE_DATA=$RUNNER_TEMP/data" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # dataset_log.py reads the data history

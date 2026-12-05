@@ -27,6 +27,11 @@
  },
  "history": [
   {
+   "date": "2026-12-05",
+   "commit": "07bdfb9",
+   "summary": "Daily replay ingest: +100 (total 1032)"
+  },
+  {
    "date": "2026-12-04",
    "commit": "f79c6c9",
    "summary": "Add DreamLeague Season 30 Round 2 replays: +14 (total 932)"
