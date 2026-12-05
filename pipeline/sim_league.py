@@ -495,7 +495,34 @@ for g in GAMES:
         for h in g[6 + side]: hero[h, 0] += 1; hero[h, 1] += g[2] == side
     for k_, h in enumerate(g[8]):
         if not ORDER[k_][1]: hero[h, 2] += 1
-league = {"seed": SEED, "patch": "7.42a", "heroes": H, "names": {h: name.get(h, h) for h in H}, "items": {h: TOP_ITEMS.get(h, []) for h in H}, "teams": teams, "players": PL, "moves": MOVES, "news": NEWS, "reports": NEWS2, "coaches": COACHES, "bans": BANS,
+# ---- item builds for qualifier and TI games: each player copies a real 7.42a build (same hero, same role, similar game length and result) ----
+r3 = random.Random(SEED + 77); BUILDS = {}; INAMES = []; IIX = {}
+def iid(n):
+    if n not in IIX: IIX[n] = len(INAMES); INAMES.append(n)
+    return IIX[n]
+for line in open(ROOT / "data/stats/7.42a.jsonl"):
+    m = json.loads(line)
+    for q in m["players"]:
+        if not q.get("final") or not q.get("items"): continue
+        first = {}
+        for t, it in q["items"]:
+            first.setdefault(it, t)
+        fin = sorted((first.get(it, m["dur"]), it) for it in q["final"] if it)
+        BUILDS.setdefault(q["hero"], []).append({"pos": q.get("pos"), "dur": m["dur"], "won": m["win"] == q["team"], "lvl6": q.get("lvl6"), "neutral": q.get("neutral"), "fin": fin})
+def build_for(h, pos, dur, won):
+    pool = BUILDS.get(H[h], [])
+    for tol, need_pos, need_res in ((300, 1, 1), (480, 1, 0), (600, 0, 0), (10 ** 6, 0, 0)):
+        c = [b for b in pool if abs(b["dur"] - dur) <= tol and (not need_pos or b["pos"] == pos) and (not need_res or b["won"] == won)]
+        if c: break
+    if not c: return [0, -1, []]
+    b = r3.choice(c); k = dur / b["dur"] if b["dur"] else 1; k = min(1.12, max(.88, k))   # stretch a little toward this game's length
+    its = [x for t, it in b["fin"] for x in (int(max(0, t) * k), iid(it)) if t * k < dur - 20]
+    return [int(b["lvl6"] * k) if b["lvl6"] else 0, iid(b["neutral"]) if b["neutral"] and b["dur"] > 900 else -1, its]
+for g in GAMES:
+    if g[14] >= 2:
+        g.append([build_for(h, k + 1, g[3], (g[2] == 0) == (side == 0)) for side, lu in ((0, g[6]), (1, g[7])) for k, h in enumerate(lu)])
+
+league = {"seed": SEED, "patch": "7.42a", "heroes": H, "names": {h: name.get(h, h) for h in H}, "items": {h: TOP_ITEMS.get(h, []) for h in H}, "inames": INAMES, "teams": teams, "players": PL, "moves": MOVES, "news": NEWS, "reports": NEWS2, "coaches": COACHES, "bans": BANS,
           "series": SERIES, "groups": GROUPS, "champion": champ, "runner_up": runner, "prize": PRIZE, "pool": 2500000, "awards": AWARDS, "records": RECORDS,
           "styles": {k: {"blurb": v["blurb"], "win": round(s[0] / s[1], 3), "min": round(s[2] / 60 / s[1], 1), "kills": round(s[3] / s[1], 1)} for k, v in STYLES.items() for s in [style[k]]},
           "hero_meta": sorted([[H[i], int(hero[i, 0]), round(hero[i, 1] / hero[i, 0], 3) if hero[i, 0] else 0, int(hero[i, 2]), round(float(LATE[i]), 2)] for i in range(N)], key=lambda r: -(r[1] + r[3])),

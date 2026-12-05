@@ -2,7 +2,7 @@
 // The simulated season on /model-training/, from data made by pipeline/sim_league.py: two splits with a transfer window, the TI qualifier,
 // groups and main event, team and player tendencies, awards and every game.
 import { useEffect, useId, useMemo, useState } from "react";
-import { heroIcon } from "@/lib/dota";
+import { heroIcon, itemIcon } from "@/lib/dota";
 import SimDraft from "@/components/SimDraft";
 
 type Tend = { games: number; win: number; min: number; first_pick_win: number | null; radiant_win: number | null; dire_win: number | null; early_win: number | null; late_win: number | null;
@@ -19,10 +19,10 @@ type Stat = { games: number; dur_med: number; dur_p10: number; dur_p90: number; 
 type League = { seed: number; patch: string; heroes: string[]; names: Record<string, string>; teams: Team[]; players: Player[]; moves: [string, number | null, number | null, number | null, string][];
   news: [string, string][]; series: Series[]; groups: [number, number][][]; champion: number; runner_up: number; prize: Record<string, number>; pool: number; awards: [string, number, string][];
   records: { upsets: [number, number][]; comebacks: [number, number][]; longest: number[]; fastest: number[]; bloodiest: number[] };
-  styles: Record<string, { blurb: string; win: number; min: number; kills: number }>; hero_meta: [string, number, number, number, number][]; calibration: { sim: Stat; real_pro: Stat; real_all: Stat };
+  styles: Record<string, { blurb: string; win: number; min: number; kills: number }>; hero_meta: [string, number, number, number, number][]; calibration: { sim: Stat; real_pro: Stat; real_all: Stat }; inames: string[];
   reports: Report[]; coaches: Coach[]; bans: { player: number; team: number; years: number; games: number[] }[] };
 // [radiant, dire, winner (0 radiant), seconds, radiant kills, dire kills, radiant heroes, dire heroes, bans, lead every 5 min (hundreds), [rosh r, rosh d, first rosh], towers, barracks, radiant picked first, stage, round, events?]
-type Game = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?];
+type Game = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?, [number, number, number, number][]?, [number, number, number[]][]?];
 
 const POS = ["Carry", "Mid", "Offlane", "Soft support", "Hard support"];
 const STAGE = ["Split 1", "Split 2", "Last chance qualifier", "TI groups", "TI main event"];
@@ -159,6 +159,19 @@ export default function SimLeague() {
             <span className="mut small">Gold lead</span><Lead g={g[9]} />
           </div>
           <p className="mut small" style={{ margin: "6px 0 0" }}>Roshan {g[10][0]}–{g[10][1]}{g[10][2] ? `, first at ${g[10][2]}:00` : ""} · towers {g[11][0]}–{g[11][1]} · barracks {g[12][0]}–{g[12][1]} · {T(g[13] ? g[0] : g[1]).name} had first pick</p>
+          {g[17] && g[18] ? (<><div className="mut small" style={{ margin: "10px 0 4px", textTransform: "uppercase", letterSpacing: ".08em" }}>Scoreboard and item timings</div>
+            <Scroll><table className="small simsb"><style>{".simsb td{vertical-align:middle;padding:4px 6px}.simsb .sbit{display:inline-flex;flex-direction:column;align-items:center;margin-right:3px;font-size:10px;color:var(--mut)}.simsb .sbit img{width:33px;height:24px;border-radius:2px;object-fit:cover}"}</style>
+              <thead><tr><th></th><th>Player</th><th className="num">K/D/A</th><th className="num">Lvl 6</th><th>Items (bought at)</th><th>Neutral</th></tr></thead><tbody>
+              {g[17].map(([pid, k, d, a], s) => { const b = g[18]![s], h = (s < 5 ? g[6] : g[7])[s % 5], its: [number, number][] = [];
+                for (let i = 0; i + 1 < b[2].length; i += 2) its.push([b[2][i], b[2][i + 1]]);
+                return <tr key={s} style={s === 5 ? { borderTop: "2px solid var(--line)" } : undefined}>
+                  <td><Hi h={H(h)} s={26} /></td><td style={{ whiteSpace: "nowrap" }}><span className={s < 5 ? "rad" : "dire"}>▍</span><PN i={pid} /> <span className="mut">pos {s % 5 + 1}</span></td>
+                  <td className="num">{k}/{d}/{a}</td><td className="num">{b[0] ? clock(b[0]) : "–"}</td>
+                  <td style={{ whiteSpace: "nowrap" }}>{its.map(([t, it], j) => <span key={j} className="sbit" title={`${L.inames[it].replace(/_/g, " ")} at ${clock(t)}`}><img src={itemIcon(L.inames[it])} alt={L.inames[it]} loading="lazy" />{t > 0 ? clock(t) : "start"}</span>)}</td>
+                  <td>{b[1] >= 0 && <span className="sbit" title={L.inames[b[1]].replace(/_/g, " ")}><img src={itemIcon(L.inames[b[1]])} alt={L.inames[b[1]]} loading="lazy" style={{ borderRadius: "50%", width: 24 }} /></span>}</td></tr>; })}
+              </tbody></table></Scroll>
+            <p className="mut small" style={{ margin: "2px 0 0" }}>Each player follows a real 7.42a build from our games: same hero and role, a game of similar length and the same result, with its real item and level 6 timings.</p></>)
+            : <p className="mut small" style={{ margin: "8px 0 0" }}>Player lines and item timings are kept for qualifier and TI games.</p>}
           <details open><summary className="small" style={{ cursor: "pointer", marginTop: 8 }}>Draft: picks and bans in order</summary>
             <SimDraft seq={g[8]} radiantFirst={!!g[13]} radiant={T(g[0])} dire={T(g[1])} heroes={L.heroes} names={L.names} /></details>
           {g[14] >= 3 && <p style={{ margin: "10px 0 0" }}><a href={`/model-training/watch/?g=${game}&view=3d`} className="card" style={{ display: "inline-block", padding: "6px 14px", color: "var(--acc)" }}>▶ Watch this game in 3D</a> <a href={`/model-training/watch/?g=${game}`} className="small" style={{ marginLeft: 8 }}>or on the 2D map</a></p>}

@@ -8,7 +8,7 @@ import { loadCreeps, loadMatch } from "@/lib/load";
 import { buildSimMatch, type SimGame } from "@/lib/simReplay";
 import type { MatchSummary } from "@/lib/types";
 
-type League = { heroes: string[]; items: Record<string, string[]>; teams: { name: string; tag: string }[]; names: Record<string, string> };
+type League = { heroes: string[]; items: Record<string, string[]>; inames: string[]; teams: { name: string; tag: string }[]; names: Record<string, string> };
 
 export default function SimWatch({ refSummary, heroIds, typical }: { refSummary: MatchSummary; heroIds: Record<string, string>; typical: Record<string, number> }) {
   const [state, setState] = useState<{ i: number; g: SimGame; L: League; casts: Record<string, number> } | null>(null), [err, setErr] = useState("");
@@ -27,7 +27,7 @@ export default function SimWatch({ refSummary, heroIds, typical }: { refSummary:
   }, [state]);
   const source = useMemo(() => state && summary ? { load: async () => {
     const [ref, refCreeps] = await Promise.all([loadMatch(refSummary), loadCreeps(refSummary).catch(() => null)]);
-    return buildSimMatch(state.g, { id: summary.match_id, heroes: state.L.heroes, items: state.L.items, casts: state.casts, teams: summary.teams!, ref, refCreeps });
+    return buildSimMatch(state.g, { id: summary.match_id, heroes: state.L.heroes, items: state.L.items, inames: state.L.inames, casts: state.casts, teams: summary.teams!, ref, refCreeps });
   } } : undefined, [state, summary, refSummary]);
   if (err) return <div className="prose"><p>{err}</p><p><Link href="/model-training/">Back to the season</Link></p></div>;
   if (!state || !summary || !source) return <p className="mut" style={{ padding: 20 }}>Building the replay…</p>;

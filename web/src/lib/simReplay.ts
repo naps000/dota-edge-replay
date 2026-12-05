@@ -3,8 +3,10 @@
 // generated so that they agree with the simulated game: its draft, kill totals, gold graph, objective minutes and winner.
 import type { Creeps, GameEvent, InvChange, MatchData, SeriesKey, StaticEnt, Ward } from "./types";
 
-// [radiant team, dire team, winner (0 radiant), seconds, radiant kills, dire kills, radiant heroes, dire heroes, bans, lead every 5 min (hundreds), roshan, towers, barracks, radiant first pick, stage, round, events]
-export type SimGame = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?];
+// [radiant team, dire team, winner (0 radiant), seconds, radiant kills, dire kills, radiant heroes, dire heroes, bans, lead every 5 min (hundreds), roshan, towers, barracks, radiant first pick, stage, round, events,
+// player lines [[player, k, d, a] x10], builds [[level 6 second, neutral item, [second, item, second, item, ...]] x10] (items index league.inames)]
+export type SimBuild = [number, number, number[]];
+export type SimGame = [number, number, number, number, number, number, number[], number[], number[], number[], number[], number[], number[], number, number, string | number, [number, string, number][]?, [number, number, number, number][]?, SimBuild[]?];
 
 const KEYS: SeriesKey[] = ["x", "y", "hp", "max_hp", "mana", "max_mana", "level", "alive", "net_worth", "gold", "xp", "lh", "dn"];
 const LANES: Record<string, [number, number][]> = {
@@ -23,7 +25,7 @@ function along(path: [number, number][], f: number): [number, number] {
   return path[path.length - 1];
 }
 
-export function buildSimMatch(g: SimGame, o: { id: string; heroes: string[]; items: Record<string, string[]>; casts: Record<string, number>; teams: [string, string]; ref: MatchData; refCreeps: Creeps | null }): MatchData {
+export function buildSimMatch(g: SimGame, o: { id: string; heroes: string[]; items: Record<string, string[]>; inames?: string[]; casts: Record<string, number>; teams: [string, string]; ref: MatchData; refCreeps: Creeps | null }): MatchData {
   const R = rng(g[3] * 7919 + g[0] * 31 + g[1]), rnd = (a: number, b: number) => a + (b - a) * R(), pick = <T,>(l: T[]) => l[Math.floor(R() * l.length)];
   const dur = g[3], T0 = -90, n = dur - T0 + 4, ts = Array.from({ length: n }, (_, i) => T0 + i);
   const keys = [...g[6], ...g[7]].map((h) => o.heroes[h]);
@@ -66,6 +68,8 @@ export function buildSimMatch(g: SimGame, o: { id: string; heroes: string[]; ite
   times.sort((a, b) => a - b); for (let i = 1; i < times.length; i++) times[i] = Math.max(times[i], times[i - 1] + 28);
   const size = times.map(() => 1); for (let k = times.length; k < total; k++) size[Math.floor(R() * times.length)]++;
   let rem = [g[4], g[5]];
+  // qualifier and TI games carry each player's K/D/A: draw killers, victims and assists from what is left of them so the replay ends on the scoreboard
+  const box = g[17], remK = box?.map((b) => b[1]), remD = box?.map((b) => b[2]), remA = box?.map((b) => b[3]);
   const deaths: { t: number; v: number; k: number; x: number; y: number; as: number[] }[] = [];
   type Job = { t0: number; t1: number; x: number; y: number; who: number[] };
   const jobs: Job[] = [];
@@ -81,12 +85,31 @@ export function buildSimMatch(g: SimGame, o: { id: string; heroes: string[]; ite
     for (let k = 0; k < size[fi]; k++) {
       const wr = Math.exp(lead(t) / 12000), pR = (rem[0] * wr) / (rem[0] * wr + rem[1] / wr || 1), kt = R() < pR ? 0 : 1; if (!rem[kt]) continue;
       const tk = t + 3 + k * 2.6 + rnd(0, 2), vs = who.filter((s) => teamOf(s) !== kt && deadUntil[s] < tk), ks = who.filter((s) => teamOf(s) === kt && deadUntil[s] < tk);
-      const vpool = vs.length ? vs : [0, 1, 2, 3, 4].map((i) => i + (kt ? 0 : 5)).filter((s) => deadUntil[s] < tk); if (!vpool.length) continue;
-      const wpick = (l: number[], wt: number[]) => { let r = R() * l.reduce((a, s) => a + wt[pos(s)], 0); for (const s of l) { r -= wt[pos(s)]; if (r <= 0) return s; } return l[0]; };
-      const v = wpick(vpool, DW), kpool = ks.length ? ks : [0, 1, 2, 3, 4].map((i) => i + (kt ? 5 : 0)), killer = wpick(kpool, KW);
-      deadUntil[v] = tk + respawn(v, tk); rem[kt]--; deaths.push({ t: tk, v, k: killer, x: x + rnd(-250, 250), y: y + rnd(-250, 250), as: kpool.filter((s) => s !== killer && R() < 0.6) });
+      const vpool = remD ? [0, 1, 2, 3, 4].map((i) => i + (kt ? 0 : 5)).filter((s) => deadUntil[s] < tk).sort((p, q) => remD[q] - remD[p]).slice(0, Math.max(1, vs.length)) : vs.length ? vs : [0, 1, 2, 3, 4].map((i) => i + (kt ? 0 : 5)).filter((s) => deadUntil[s] < tk); if (!vpool.length) continue;
+      const wpick = (l: number[], wt: number[], left?: number[]) => { const w = (s: number) => (left ? left[s] + 0.02 : wt[pos(s)]); let r = R() * l.reduce((a, s) => a + w(s), 0); for (const s of l) { r -= w(s); if (r <= 0) return s; } return l[0]; };
+      const v = wpick(vpool, DW, remD), kpool = remK ? [0, 1, 2, 3, 4].map((i) => i + (kt ? 5 : 0)) : ks.length ? ks : [0, 1, 2, 3, 4].map((i) => i + (kt ? 5 : 0)), killer = wpick(remK ? kpool.filter((s) => deadUntil[s] < tk).concat(kpool.filter((s) => deadUntil[s] < tk).length ? [] : kpool) : kpool, KW, remK);
+      deadUntil[v] = tk + respawn(v, tk); rem[kt]--;
+      const as = remA ? kpool.filter((s) => s !== killer && remA[s] > 0 && R() < Math.min(0.97, remA[s] / Math.max(1, rem[kt] + 1))) : kpool.filter((s) => s !== killer && R() < 0.6);
+      if (remK && remD && remA) { remK[killer] = Math.max(0, remK[killer] - 1); remD[v] = Math.max(0, remD[v] - 1); for (const a of as) remA[a]--; }
+      deaths.push({ t: tk, v, k: killer, x: x + rnd(-250, 250), y: y + rnd(-250, 250), as });
     }
   });
+  if (box) {   // make every player's kills, deaths and assists land exactly on the scoreboard
+    const shuffle = <T,>(l: T[]) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+    for (const kt of [0, 1]) {
+      const mine = [0, 1, 2, 3, 4].map((i) => i + kt * 5), theirs = [0, 1, 2, 3, 4].map((i) => i + (1 - kt) * 5), need = kt ? g[5] : g[4];
+      let D = deaths.filter((d) => teamOf(d.k) === kt);
+      while (D.length < need) { const base = D.length ? D[Math.floor(R() * D.length)] : { t: rnd(300, dur - 60), x: 0, y: 0 }; const d = { t: Math.min(dur - 8, base.t + rnd(2, 6)), v: theirs[0], k: mine[0], x: base.x + rnd(-200, 200), y: base.y + rnd(-200, 200), as: [] as number[] }; deaths.push(d); D.push(d); }
+      while (D.length > need) { const d = D.pop()!; deaths.splice(deaths.indexOf(d), 1); }
+      D.sort((p, q) => p.t - q.t);
+      const kBag = shuffle(mine.flatMap((s) => Array(box[s][1]).fill(s))), vBag = shuffle(theirs.flatMap((s) => Array(box[s][2]).fill(s))), back = new Float64Array(10).fill(-1e9);
+      D.forEach((d) => {
+        let vi = vBag.findIndex((s) => back[s] <= d.t); if (vi < 0) vi = 0; d.v = vBag.splice(vi, 1)[0] ?? theirs[0]; back[d.v] = d.t + respawn(d.v, d.t);
+        let ki = kBag.findIndex((s) => back[s] <= d.t); if (ki < 0) ki = 0; d.k = kBag.splice(ki, 1)[0] ?? mine[0]; d.as = [];
+      });
+      for (const s of mine) { const own = D.filter((d) => d.k !== s); shuffle(own).slice(0, box[s][3]).forEach((d) => d.as.push(s)); }
+    }
+  }
   for (const ob of objs) {   // the side taking an objective goes there first
     const team = ob.w, who = [0, 1, 2, 3, 4].map((i) => i + team * 5).filter((s) => ob.kind === "ancient" || R() < 0.8);
     const at = ob.kind === "roshan" ? pit : ob.ent; if (!at) continue;
@@ -138,10 +161,21 @@ export function buildSimMatch(g: SimGame, o: { id: string; heroes: string[]; ite
   for (const j of jobs) for (const s of j.who) {
     const sp = spells(keys[s]); if (!sp.length) continue; const ult = sp.find(([, slot]) => slot === 6), other = sp.filter(([, slot]) => slot >= 1 && slot <= 3);
     const at = j.t1 - 12 + rnd(0, 6); if (deadAt(s, at)) continue;
-    if (ult && at > 360) ev.push({ t: at, type: "ability", hero: s, target: -1, name: ult[0], x: Math.round(j.x), y: Math.round(j.y), extra: "lvl=1" });
+    const l6 = g[18]?.[s]?.[0] || 360;
+    if (ult && at > l6) ev.push({ t: at, type: "ability", hero: s, target: -1, name: ult[0], x: Math.round(j.x), y: Math.round(j.y), extra: "lvl=1" });
     if (other.length) ev.push({ t: at - rnd(1, 3), type: "ability", hero: s, target: -1, name: pick(other)[0], x: Math.round(j.x), y: Math.round(j.y), extra: "lvl=3" });
   }
   const inventory: InvChange[][] = keys.map((k, s) => {
+    const b = g[18]?.[s];
+    if (b && o.inames) {   // a real 7.42a build: the final items at the times they were bought, plus the neutral item from 7:00
+      const out: InvChange[] = [{ t: -88, items: ["", "", "", "", "", "", "", "", "", "tpscroll", "", ""] }];
+      const add = (t: number, slot: number, it: string) => { const cur = [...out[out.length - 1].items]; cur[slot] = it; out.push({ t, items: cur }); ev.push({ t, type: "purchase", hero: s, target: -1, name: it }); };
+      const timed: [number, number, string][] = [];
+      for (let i = 0; i + 1 < b[2].length && i / 2 < 6; i += 2) timed.push([Math.max(-80, b[2][i] || -80), i / 2, o.inames[b[2][i + 1]]]);
+      if (b[1] >= 0) timed.push([Math.min(dur - 30, 420 + (s % 5) * 20), 10, o.inames[b[1]]]);
+      timed.sort((x, y) => x[0] - y[0]).forEach(([t, slot, it]) => add(t, slot, it));
+      return out;
+    }
     const items = (o.items[k] ?? []).slice(0, 6), out: InvChange[] = [{ t: -88, items: ["", "", "", "", "", "", "", "", "", "tpscroll", "", ""] }], end = nw(s, dur);
     items.forEach((it, i) => { const need = ((i + 1) / (items.length + 1)) * end * 0.95; const idx = ts.findIndex((t) => nw(s, t) >= need); const t = idx < 0 ? dur - 5 : ts[idx];
       const cur = [...out[out.length - 1].items]; cur[i] = it; out.push({ t, items: cur }); ev.push({ t, type: "purchase", hero: s, target: -1, name: it }); });
