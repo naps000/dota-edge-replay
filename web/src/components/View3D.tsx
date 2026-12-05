@@ -88,7 +88,8 @@ export default function View3D(p: View3DProps) {
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       const coarse = window.matchMedia?.("(pointer: coarse)").matches;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+      // phones get up to 2x (was 1.25, which smeared everything on 3x screens); a phone that cannot keep up drops back to 1.25
+      let dprCap = coarse ? 2 : 1.75; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap)); renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       // quality: real shadows and glow on desktops; phones keep the soft round shadows and no glow.
       // ?gfx=high or ?gfx=low forces one; otherwise a desktop that cannot hold about 35 fps steps down by itself.
@@ -158,7 +159,7 @@ export default function View3D(p: View3DProps) {
             const g = await loader.parseAsync(buf, ""); let pace = 0;
             // game materials expect the game's lighting; here they are made matte and lit a little by their own texture so they read at any hour
             g.scene.traverse((o) => { if ((o as T.Mesh).isMesh) o.castShadow = true;
-              for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; sm.metalness = 0; sm.roughness = 0.72; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? 0.14 : 0.04; addRim(sm); } });
+              for (const m of ([] as T.Material[]).concat((o as T.Mesh).material || [])) { const sm = m as T.MeshStandardMaterial; if (!sm.isMeshStandardMaterial) continue; if (sm.map) sm.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); sm.metalness = 0; sm.roughness = 0.72; sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = sm.map ? 0.14 : 0.04; addRim(sm); } });
             // The clips move the unit along the ground themselves (a run cycle travels several metres, then snaps back).
             // The replay already says where the unit is, so that travel is taken out and only the motion in place is kept.
             for (const c of g.animations) if (c.name !== "die") for (const tr of c.tracks) {
@@ -495,7 +496,10 @@ export default function View3D(p: View3DProps) {
       let shake = 0; const shakeOff = new THREE.Vector3();
       let composer: InstanceType<typeof EffectComposer> | null = null, bloom: InstanceType<typeof UnrealBloomPass> | null = null;
       const makePost = () => {
-        composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+        // the composer's own targets skip the canvas antialias, so give them 4x MSAA (WebGL2) or edges go jagged whenever bloom is on
+        const db = renderer.getDrawingBufferSize(new THREE.Vector2());
+        composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(db.x, db.y, { type: THREE.HalfFloatType, samples: renderer.capabilities.isWebGL2 ? 4 : 0 }));
+        composer.addPass(new RenderPass(scene, camera));
         bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.45, 0.9); composer.addPass(bloom); composer.addPass(new OutputPass());
         composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } },
           vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -510,6 +514,7 @@ export default function View3D(p: View3DProps) {
       const stepDown = () => {
         if (composer) { composer.dispose(); composer = null; bloom = null; }
         else if (hq) { hq = false; sun.castShadow = false; renderer.shadowMap.enabled = false; (shadows.material as T.MeshBasicMaterial).opacity = 0.62; }
+        else if (dprCap > 1.25) { dprCap = 1.25; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap)); resize(); }
         dirty = 3;
       };
       let slowSum = 0, slowN = 0, lastDrawn = 0;
@@ -808,7 +813,7 @@ export default function View3D(p: View3DProps) {
           if (scam.right !== half) { scam.left = -half; scam.right = half; scam.top = half; scam.bottom = -half; scam.updateProjectionMatrix(); } }
         camera.position.add(shakeOff); if (composer) composer.render(); else renderer.render(scene, camera); camera.position.sub(shakeOff);
         // frames drawn back to back that take over ~30 ms: give up the glow first, then the real shadows
-        if (!forced && (composer || hq)) { if (now - lastDrawn < 100) { slowSum += now - lastDrawn; slowN++; if (slowN >= 90) { if (slowSum / slowN > 30) stepDown(); slowSum = 0; slowN = 0; } } lastDrawn = now; }
+        if (!forced && (composer || hq || (dprCap > 1.25 && (window.devicePixelRatio || 1) > 1.25))) { if (now - lastDrawn < 100) { slowSum += now - lastDrawn; slowN++; if (slowN >= 90) { if (slowSum / slowN > 30) stepDown(); slowSum = 0; slowN = 0; } } lastDrawn = now; }
       };
       frame();
       undo.push(() => ro.disconnect());
