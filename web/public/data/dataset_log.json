@@ -1,31 +1,36 @@
 {
  "now": {
-  "replays": 1032,
+  "replays": 1331,
   "replays_by_tier": {
-   "pro": 100,
-   "high_mmr": 927,
+   "pro": 130,
+   "high_mmr": 1196,
    "personal": 5
   },
-  "stats_matches": 1987,
-  "stats_detailed": 1948,
+  "stats_matches": 2281,
+  "stats_detailed": 2242,
   "stats_by_tier": {
-   "pro": 149,
+   "pro": 179,
    "personal": 5,
-   "high_mmr": 1833
+   "high_mmr": 2097
   },
   "stats_by_patch": {
    "7.42": 61,
-   "7.42a": 1926
+   "7.42a": 2220
   },
   "date_from": 1795185007,
-  "date_to": 1796406974,
+  "date_to": 1796667720,
   "hero_profiles": 127,
-  "hero_role_profiles": 362,
-  "builds": 355,
-  "counter_heroes": 41,
+  "hero_role_profiles": 380,
+  "builds": 369,
+  "counter_heroes": 39,
   "draft_matches": 379846
  },
  "history": [
+  {
+   "date": "2026-12-05",
+   "commit": "ec91982",
+   "summary": "Add requested match 9112853441 [skip ci]"
+  },
   {
    "date": "2026-12-05",
    "commit": "07bdfb9",
