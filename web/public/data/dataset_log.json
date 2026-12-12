@@ -1,31 +1,36 @@
 {
  "now": {
-  "replays": 1731,
+  "replays": 1831,
   "replays_by_tier": {
-   "pro": 170,
-   "high_mmr": 1556,
+   "pro": 180,
+   "high_mmr": 1646,
    "personal": 5
   },
-  "stats_matches": 2679,
-  "stats_detailed": 2640,
+  "stats_matches": 2779,
+  "stats_detailed": 2740,
   "stats_by_tier": {
-   "pro": 219,
+   "pro": 229,
    "personal": 5,
-   "high_mmr": 2455
+   "high_mmr": 2545
   },
   "stats_by_patch": {
    "7.42": 61,
-   "7.42a": 2618
+   "7.42a": 2718
   },
   "date_from": 1795185007,
-  "date_to": 1797010051,
+  "date_to": 1797099420,
   "hero_profiles": 127,
-  "hero_role_profiles": 410,
-  "builds": 394,
-  "counter_heroes": 40,
+  "hero_role_profiles": 416,
+  "builds": 397,
+  "counter_heroes": 38,
   "draft_matches": 379846
  },
  "history": [
+  {
+   "date": "2026-12-12",
+   "commit": "402f633",
+   "summary": "Daily replay ingest: +200 (total 1731)"
+  },
   {
    "date": "2026-12-10",
    "commit": "cb9f6cd",
