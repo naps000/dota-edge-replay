@@ -1,12 +1,12 @@
 {
- "matches": 3074,
+ "matches": 3174,
  "source": "data/stats (pro and top-bracket matches)",
  "last_hits": {
   "1": {
    "5": 22,
    "10": 55,
    "15": 102,
-   "20": 161
+   "20": 162
   },
   "2": {
    "5": 23,
