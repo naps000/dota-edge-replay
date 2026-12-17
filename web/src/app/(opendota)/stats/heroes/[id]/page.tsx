@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { liquipedia, valve } from "@/lib/sources";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import MatchupsTable, { type MatchupRow } from "@/components/MatchupsTable";
@@ -61,7 +62,9 @@ export default async function HeroPage({ params }: Props) {
           <p className="mut">{h.primary_attr === "all" ? "Universal" : ({ str: "Strength", agi: "Agility", int: "Intelligence" } as Record<string, string>)[h.primary_attr]} · {h.attack_type} · {h.roles.join(", ")}</p>
           <p className="small"><Link href={`/hero/${h.name.replace("npc_dota_hero_", "")}/`}>Play guide from our replays →</Link>{" "}
             <a href={`https://www.opendota.com/heroes/${h.id}`} target="_blank" rel="noopener noreferrer">OpenDota</a>{" "}
-            <a href={`https://www.dotabuff.com/heroes/${h.name.replace("npc_dota_hero_", "").replace(/_/g, "-")}`} target="_blank" rel="noopener noreferrer">Dotabuff</a></p>
+            <a href={`https://www.dotabuff.com/heroes/${h.name.replace("npc_dota_hero_", "").replace(/_/g, "-")}`} target="_blank" rel="noopener noreferrer">Dotabuff</a>{" "}
+            <a href={liquipedia.hero(h.localized_name)} target="_blank" rel="noopener noreferrer">Liquipedia</a>{" "}
+            <a href={valve.hero(h.localized_name)} target="_blank" rel="noopener noreferrer">dota2.com</a></p>
         </div>
       </div>
 

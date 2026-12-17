@@ -39,6 +39,6 @@ export function liteMatches(matches: any[], roles: Record<string, string>): Matc
   return matches.map((m) => ({
     id: m.match_id, tier: m.tier || "personal", bracket: m.bracket || m.tier || "personal", patch: m.patch, start: m.start_time, dur: m.duration,
     rw: m.radiant_win, rs: m.radiant_score, ds: m.dire_score, heroes: m.heroes.map((h: any) => h.name.replace("npc_dota_hero_", "")),
-    pos: roles[m.match_id] || "", focus: m.focus_slot, teams: m.teams, league: m.league,
+    pos: roles[m.match_id] || "", focus: m.focus_slot, teams: m.teams, league: typeof m.league === "string" ? m.league.trim() : m.league,
   }));
 }

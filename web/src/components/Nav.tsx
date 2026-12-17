@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 export const LINKS: [string, string, string[]][] = [
   ["/prepare/", "Prepare", ["/prepare"]], ["/review/", "Review", ["/review"]], ["/replays/", "Replays", ["/replays", "/match"]],
-  ["/heroes/", "Heroes", ["/heroes", "/hero/"]], ["/meta/", "Meta", ["/meta"]],
+  ["/heroes/", "Heroes", ["/heroes", "/hero/"]], ["/meta/", "Meta", ["/meta"]], ["/pro/", "Pro", ["/pro"]],
   ["/players/", "Players", ["/players", "/matches"]], ["/stats/heroes/", "Hero stats", ["/stats"]], ["/overlay/", "Overlay", ["/overlay"]], ["/model-training/", "Model training", ["/model-training"]],
 ];
 

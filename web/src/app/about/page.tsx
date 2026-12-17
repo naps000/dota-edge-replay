@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { readSite } from "@/lib/site";
+import { LICENSE_URL, REPO, liquipedia, opendota, valve } from "@/lib/sources";
 
-export const metadata = { title: "About DOTA EDGE", description: "How DOTA EDGE works: replays parsed with an open-source parser, benchmarks from Immortal and pro games, the controls of the replay viewer, and what the project is and is not." };
+export const metadata = { title: "About DOTA EDGE", description: "How DOTA EDGE works: open source under the MIT license, built on OpenDota data, Valve replay files and Liquipedia for background. Benchmarks from Immortal and pro games, replay controls, and what the project is and is not." };
 export default function About() {
   const t = readSite().totals;
   return (
     <div className="prose">
       <h1>About</h1>
-      <p>DOTA EDGE is a free, <b>non-commercial</b> fan project for getting better at Dota 2. It turns Immortal, Divine and professional games into
+      <p>DOTA EDGE is a free, <b>open-source</b>, <b>non-commercial</b> fan project for getting better at Dota 2. It turns Immortal, Divine and professional games into
         three steps: <Link href="/prepare/">prepare</Link> for a hero, <Link href="/review/">review</Link> your own match against high-level players, and{" "}
         <Link href="/replays/">study</Link> replays on a 2D map with the reasoning behind each move.</p>
       <p>It currently holds {t.replays.toLocaleString("en")} replays parsed second by second and {t.all.toLocaleString("en")} analysed matches, for patch {t.patch}.
@@ -33,16 +34,40 @@ export default function About() {
         <li>The result is a compact timeline per match, stored on Vercel Blob, that the site plays back in the browser.</li>
       </ol>
       <p>All positions come from the replay itself. The terrain image is only a backdrop and is versioned per patch.</p>
+      <h2 id="sources">Sources</h2>
+      <p>The site stands on three outside sources. Each is credited here and linked from the pages that use it.</p>
+      <dl className="srcs">
+        <div>
+          <dt><a href={opendota.home}>OpenDota</a></dt>
+          <dd>The open Dota 2 data platform. Its public API gives the match details behind every replay, the ranked match samples the benchmarks and
+            meta are built from, and the live <Link href="/players/">player</Link>, match and <Link href="/stats/heroes/">hero stats</Link> pages.
+            Those pages are fetched through this site&apos;s server and cached, to go easy on OpenDota&apos;s free API. Every replay links to its match on OpenDota.</dd>
+        </div>
+        <div>
+          <dt><a href={valve.home}>Valve</a></dt>
+          <dd>Dota 2 is Valve&apos;s game. Replay files come from Valve&apos;s replay servers, which keep them for about nine days after a match; hero and item icons are loaded
+            from Valve&apos;s public CDN. Hero pages link to Valve&apos;s official <a href={valve.heroes}>hero pages</a>, and balance changes are in Valve&apos;s <a href={valve.patches}>patch notes</a>.</dd>
+        </div>
+        <div>
+          <dt><a href={liquipedia.home}>Liquipedia</a></dt>
+          <dd>The community-run esports wiki. DOTA EDGE does not copy its content: <Link href="/pro/">pro tournaments</Link>, teams and hero guides link to their Liquipedia
+            pages for brackets, rosters, results, ability details and version history.</dd>
+        </div>
+      </dl>
+      <h2 id="open-source">Open source</h2>
+      <p>All of it is public: the website, the Go replay parser, the data pipeline and the in-game overlay live in one repository,{" "}
+        <a href={REPO}>github.com/naps000/dota-edge-replay</a>, under the <a href={LICENSE_URL}>MIT license</a>. You can read how any number is made, run it yourself, or reuse the code.
+        The <Link href="/data/">Data</Link> page links to the dataset files and their documentation.</p>
       <h2>Credits &amp; legal</h2>
       <ul>
-        <li>Dota 2, its map, hero and item art, and its trademarks are property of <a href="https://www.valvesoftware.com/">Valve Corporation</a>.
-          This project is not affiliated with or endorsed by Valve.</li>
+        <li>Dota 2, its map, hero and item art, and its trademarks are property of <a href={valve.company}>Valve Corporation</a>.
+          This project is not affiliated with or endorsed by Valve, OpenDota or Liquipedia.</li>
         <li>Hero and item icons are loaded from Valve&apos;s public CDN.</li>
         <li>The 3D replay view can show hero, creep and building models. They are Valve&apos;s models, reduced in size, from a public export of the game files; this fan project claims no rights to them.</li>
         <li>The 7.42 top-down map render, and the sharper map the 3D view uses on desktop, are from <a href="https://github.com/sikleq/Oldgrowth">sikleq/Oldgrowth</a>; the map art is Valve&apos;s.</li>
         <li>The 7.40 top-down map render is by u/Bu3nyy, redistributed via <a href="https://github.com/timkurvers/redota">ReDota</a>.</li>
-        <li>Match metadata: <a href="https://www.opendota.com/">OpenDota</a>. Replay parsing: dotabuff/manta (MIT).</li>
-        <li>Source code (MIT): <a href="https://github.com/naps000/dota-edge-replay">github.com/naps000/dota-edge-replay</a>.</li>
+        <li>Match metadata and public stats: <a href={opendota.home}>OpenDota</a>. Replay parsing: dotabuff/manta (MIT).</li>
+        <li>Built and maintained by <a href="https://github.com/naps000">naps000</a>. Source code (MIT): <a href={REPO}>github.com/naps000/dota-edge-replay</a>.</li>
       </ul>
     </div>
   );

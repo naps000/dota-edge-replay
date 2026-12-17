@@ -254,3 +254,5 @@ Positions never depend on a map image. They come straight from the replay. On to
   [timkurvers/redota](https://github.com/timkurvers/redota). The map art is Valve's.
 - **Libraries & data:** [dotabuff/manta](https://github.com/dotabuff/manta) (MIT), [klauspost/compress](https://github.com/klauspost/compress) (BSD-3),
   [OpenDota API](https://docs.opendota.com/), [Next.js](https://nextjs.org/) (MIT). Inspired by ReDota and Broodmother.
+- **Liquipedia:** pro tournament, team and hero pages link out to [Liquipedia](https://liquipedia.net/dota2/Main_Page) for brackets, rosters and ability details.
+  Nothing is copied from it. The site's sources are listed on its About page (`/about/#sources`), and every outside address lives in `web/src/lib/sources.ts`.

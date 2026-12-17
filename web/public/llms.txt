@@ -3,7 +3,7 @@
 > DOTA EDGE (d2edge.com) is a free Dota 2 learning site. It turns parsed replays and ranked match data from
 > Immortal, Divine and professional games into three steps: prepare for a hero, review your own match against
 > high-level players, and study replays on a 2D map with explanations of why teams made each move.
-> Data is for patch 7.42a. It is a non-commercial fan project, not affiliated with Valve.
+> Data is for patch 7.42a. It is an open-source (MIT), non-commercial fan project, not affiliated with Valve.
 
 ## What each part answers
 
@@ -13,7 +13,16 @@
 - [Hero guides](https://d2edge.com/heroes/): one page per hero at https://d2edge.com/hero/{hero}/ with win rate, role split, last hits at 5/10/15/20 minutes, item build with timings, where the hero farms in each phase, counters and partners.
 - [Meta](https://d2edge.com/meta/): hero win and pick rates by role, best pairs and item timings from about 380,000 Divine-and-above ranked matches.
 - [Hero stats by rank](https://d2edge.com/stats/heroes/): pick and win rate per hero from Herald to Divine and pro, from OpenDota.
+- [Pro tournaments](https://d2edge.com/pro/): recent professional tournaments in the replay library, with each team's record in the games held and links to Liquipedia.
 - [Data](https://d2edge.com/data/): what the dataset holds, sample sizes and how it has grown.
+- [About](https://d2edge.com/about/): sources, method, credits and the open-source license.
+
+## Sources and license
+
+- Match details, ranked match samples and public player and hero stats come from OpenDota (opendota.com).
+- Replay files, and hero, item and map art, come from Valve; Dota 2 is a trademark of Valve Corporation.
+- Tournament, team and hero pages link to Liquipedia (liquipedia.net/dota2) for brackets, rosters and ability details; no Liquipedia content is copied.
+- The site, replay parser and data pipeline are open source under the MIT license: https://github.com/naps000/dota-edge-replay
 
 ## How the numbers are made
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { EXT, EXT_SEARCH, liquipedia, opendota } from "@/lib/sources";
 import { CreepKind, type Creeps, type GameEvent, type MatchData, type MatchSummary } from "@/lib/types";
 import { loadCreeps, loadMatch } from "@/lib/load";
 import { mapForPatch } from "@/lib/maps";
@@ -711,7 +712,15 @@ export default function ReplayViewer({ summary, insights = [], heroIds = {}, rol
           <div className="sb-score"><b className="rad">{countUpTo(derived.score[0], t)}</b><span>{fmtClock(t)}</span><b className="dire">{countUpTo(derived.score[1], t)}</b></div>
           <div className="sb-team dire"><span>{names[1]}</span>{won(3) && <i>Winner</i>}</div>
         </div>
-        <div className="mmeta">{[d.meta.league, `Match ${d.meta.match_id}`, d.meta.patch && `Patch ${d.meta.patch}`].filter(Boolean).join(" · ")}</div>
+        <div className={`mmeta${source ? "" : " haslinks"}`}>{[d.meta.league, `Match ${d.meta.match_id}`, d.meta.patch && `Patch ${d.meta.patch}`].filter(Boolean).join(" · ")}</div>
+        {!source && (   /* a real match: where to read more about it. Simulated league games have no outside page. */
+          <div className="mlinks">
+            <span>More on</span>
+            <a href={opendota.match(d.meta.match_id)} {...EXT}>OpenDota</a>
+            {summary.tier === "pro" && d.meta.teams && d.meta.teams.map((team) => <a key={team} href={liquipedia.search(team)} {...EXT_SEARCH} title={`${team} on Liquipedia`}>{team}</a>)}
+            {summary.tier === "pro" && d.meta.league && <a href={liquipedia.search(d.meta.league)} {...EXT_SEARCH} title={`${d.meta.league.trim()} on Liquipedia`}>Tournament on Liquipedia</a>}
+          </div>
+        )}
         {[2, 3].map((team) => (
           <div key={team} className={`team ${team === 2 ? "rad" : "dire"}`}>
             <h3>{names[team - 2]}</h3>

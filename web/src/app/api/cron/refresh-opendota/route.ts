@@ -45,7 +45,7 @@ function stepFor(i: number, heroIds: number[]): Step | null {
 async function refresh(step: Step, deadline: number): Promise<"ok" | "missing" | "failed"> {
   revalidateTag(`od:${step.path}`, { expire: 0 });
   for (let attempt = 0; attempt < 2; attempt++) {
-    try { await od(step.path, step.ttl); return "ok"; } catch (e) {
+    try { await od(step.path, step.ttl, 0); return "ok"; } catch (e) {
       if (e instanceof OdError && e.status === 404) return "missing"; // some heroes have no matchup data; the page already copes
       const pause = e instanceof OdError && e.status === 429 ? 20_000 : 4_000;
       if (attempt === 0 && Date.now() + pause < deadline) await sleep(pause); else break;

@@ -7,6 +7,7 @@ import { readDraft, readSite } from "@/lib/site";
 import { fmtClock, heroIcon, itemIcon } from "@/lib/dota";
 import { PATCH, breadcrumbs, faqLd, heroFaq, jsonLd } from "@/lib/seo";
 import MatchupTable, { type MatchupRow } from "@/components/MatchupTable";
+import { EXT, liquipedia, opendota, valve } from "@/lib/sources";
 
 export const dynamicParams = false;
 type Props = { params: Promise<{ key: string }> };
@@ -107,6 +108,8 @@ export default async function HeroPage({ params }: Props) {
   const roles = Object.entries(h.roles).sort((a, b) => b[1].share - a[1].share);
   const faq = heroFaq(h);
   const site = readSite(), draft = readDraft();
+  // OpenDota's numeric id for this hero, for the link out (site.json holds id -> key)
+  const odId = Object.entries(((site as any).hero_ids || {}) as Record<string, string>).find(([, k]) => k === key)?.[0];
   // every other hero against / with this one
   let rows: MatchupRow[] = [];
   if (draft) {
@@ -128,6 +131,12 @@ export default async function HeroPage({ params }: Props) {
       <p className="mut">
         {h.win != null && <>Wins {(h.win * 100).toFixed(1)}% of top-bracket ranked games, picked in {Math.round((h.pick ?? 0) * 100)}%. </>}
         Played as {roles.filter(([, v]) => v.share >= 0.03).map(([r, v]) => `${ROLE[r].toLowerCase()} (${Math.round(v.share * 100)}%)`).join(", ")}.
+      </p>
+      <p className="elsewhere"><span>{h.name} elsewhere</span>
+        <a href={liquipedia.hero(h.name)} {...EXT} title="Abilities, talents, lore and version history">Liquipedia</a>
+        {odId && <a href={opendota.hero(odId)} {...EXT} title="Public match stats by rank">OpenDota</a>}
+        {odId && <Link href={`/stats/heroes/${odId}/`} title="Win and pick rate from Herald to pro">Stats by rank</Link>}
+        <a href={valve.hero(h.name)} {...EXT} title="Valve's official hero page">dota2.com</a>
       </p>
 
       {games.length > 0 && (

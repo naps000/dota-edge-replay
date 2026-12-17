@@ -19,6 +19,7 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
   const [role, setRole] = useState(0);
   const [bracket, setBracket] = useState("");
   const [length, setLength] = useState("");
+  const [league, setLeague] = useState("");   // set from a tournament link (/replays/?league=...), cleared with its chip
   const [shown, setShown] = useState(PAGE);
   const [player] = usePlayer();
   const keyOf = useMemo(() => Object.fromEntries(Object.entries(names).map(([k, v]) => [v.toLowerCase(), k])), [names]);
@@ -28,7 +29,7 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
     const q = new URLSearchParams(window.location.search);
     const h = q.get("hero") || "";
     if (names[h]) { setHero(h); setTyped(names[h]); }
-    setRole(Number(q.get("role")) || 0); setBracket(q.get("bracket") || ""); setLength(q.get("length") || "");
+    setRole(Number(q.get("role")) || 0); setBracket(q.get("bracket") || ""); setLength(q.get("length") || ""); setLeague((q.get("league") || "").trim());
   }, [names]);
   useEffect(() => {
     const q = new URLSearchParams();
@@ -36,13 +37,15 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
     if (role) q.set("role", String(role));
     if (bracket) q.set("bracket", bracket);
     if (length) q.set("length", length);
+    if (league) q.set("league", league);
     const s = q.toString();
     window.history.replaceState(null, "", window.location.pathname + (s ? "?" + s : ""));
-  }, [hero, role, bracket, length]);
+  }, [hero, role, bracket, length, league]);
 
   const list = useMemo(() => {
     const [, , lo, hi] = LENGTHS.find((l) => l[0] === length) || LENGTHS[0];
     return matches.filter((m) => {
+      if (league && m.league !== league) return false;
       if (bracket && m.bracket !== bracket && m.tier !== bracket) return false;
       if (m.dur < lo || m.dur >= hi) return false;
       if (hero) {
@@ -51,10 +54,10 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
       } else if (role) return false; // a role needs a hero to apply to
       return true;
     });
-  }, [matches, hero, role, bracket, length]);
+  }, [matches, hero, role, bracket, length, league]);
 
   const pickHero = (text: string) => { setTyped(text); const k = keyOf[text.trim().toLowerCase()]; setHero(k || ""); if (!k) setRole(0); setShown(PAGE); };
-  const active = hero || bracket || length;
+  const active = hero || bracket || length || league;
 
   return (
     <>
@@ -70,7 +73,8 @@ export default function MatchList({ matches, names }: { matches: MatchLite[]; na
         <select value={length} aria-label="Game length" onChange={(e) => { setLength(e.target.value); setShown(PAGE); }}>
           {LENGTHS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        {active && <button onClick={() => { pickHero(""); setBracket(""); setLength(""); }}>Clear</button>}
+        {league && <button className="mychip on" title="Stop filtering by this tournament" onClick={() => { setLeague(""); setShown(PAGE); }}>{league} ✕</button>}
+        {active && <button onClick={() => { pickHero(""); setBracket(""); setLength(""); setLeague(""); }}>Clear</button>}
         <span className="mut count">{list.length.toLocaleString("en")} of {matches.length.toLocaleString("en")} replays</span>
       </div>
       {typed && !hero && <p className="mut">Pick a hero from the list to filter by it.</p>}

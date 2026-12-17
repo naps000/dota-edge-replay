@@ -16,7 +16,19 @@ export class OdError extends Error {
   get transient() { return this.status === 429 || this.status >= 500 || this.status === 0; }
 }
 
-export async function od<T>(path: string, revalidate: number): Promise<T> {
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// One quiet second try for a failure that usually clears by itself (a timeout or a 5xx), so a visitor sees the page instead of the
+// error screen. A rate limit (429) is not retried: asking again only spends more of the budget. The daily cron passes retries = 0:
+// it paces and retries its own calls.
+export async function od<T>(path: string, revalidate: number, retries = 1): Promise<T> {
+  try { return await odOnce<T>(path, revalidate); } catch (e) {
+    if (retries > 0 && e instanceof OdError && e.transient && e.status !== 429) { await wait(600); return od<T>(path, revalidate, retries - 1); }
+    throw e;
+  }
+}
+
+async function odOnce<T>(path: string, revalidate: number): Promise<T> {
   // OPENDOTA_API_KEY is optional; none is set today. It is sent as a query parameter only when present.
   const key = process.env.OPENDOTA_API_KEY;
   const url = `${BASE}${path}${key ? `${path.includes("?") ? "&" : "?"}api_key=${key}` : ""}`;

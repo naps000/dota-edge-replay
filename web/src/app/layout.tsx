@@ -8,6 +8,7 @@ import TabBar from "@/components/TabBar";
 import { Mark } from "@/components/Brand";
 import Script from "next/script";
 import { SITE, SITE_NAME, jsonLd } from "@/lib/seo";
+import { EXT, LICENSE_URL, REPO, liquipedia, opendota, valve } from "@/lib/sources";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const disp = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-disp", display: "swap" });
@@ -37,8 +38,8 @@ const SITE_LD = {
   "@graph": [
     { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: SITE_NAME, description: DESCRIPTION, inLanguage: "en",
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE}/players/?q={search_term_string}` }, "query-input": "required name=search_term_string" } },
-    { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/`, logo: `${SITE}/apple-icon.png` },
-    { "@type": "WebApplication", name: SITE_NAME, url: `${SITE}/`, applicationCategory: "GameApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/`, logo: `${SITE}/apple-icon.png`, sameAs: [REPO] },
+    { "@type": "WebApplication", name: SITE_NAME, url: `${SITE}/`, applicationCategory: "GameApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true, license: LICENSE_URL,
       description: "Dota 2 preparation, match review and replay study built from Immortal, Divine and professional games." },
   ],
 };
@@ -67,9 +68,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main>{children}</main>
         <footer className="foot">
-          <p className="footnav"><Link href="/data/">Data</Link><Link href="/about/">About</Link></p>
+          <p className="footnav"><Link href="/data/">Data</Link><Link href="/about/">About</Link><Link href="/about/#sources">Sources</Link><a href={REPO} {...EXT}>Source code</a></p>
+          <p className="footsrc">Data from <a href={opendota.home} {...EXT}>OpenDota</a> · replays and game art from <a href={valve.home} {...EXT}>Valve</a> · tournament
+            and hero background on <a href={liquipedia.home} {...EXT}>Liquipedia</a> · open source under the <a href={LICENSE_URL} {...EXT}>MIT license</a></p>
           <p>Patch {site.totals.patch || "?"} · {site.totals.all.toLocaleString("en")} matches analysed · newest match {site.totals.newest_match || "?"} · data built {site.totals.built || "?"}</p>
-          <p>Non-commercial fan project. Dota 2 is a trademark of Valve Corporation. Not affiliated with Valve.</p>
+          <p>Non-commercial fan project. Dota 2 is a trademark of Valve Corporation. Not affiliated with Valve, OpenDota or Liquipedia.</p>
         </footer>
         <TabBar />
       </body>
