@@ -1,257 +1,257 @@
 bracket,hero_id,hero,games,pick_rate,win_rate,matches_in_sample,source,retrieved
-divine,14,Pudge,6371,0.2812,0.4743,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,86,Rubick,5662,0.2499,0.509,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,7,Earthshaker,5297,0.2338,0.5252,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,114,Monkey King,5197,0.2294,0.514,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,74,Invoker,4622,0.204,0.4996,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,97,Magnus,4593,0.2027,0.4971,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,21,Windranger,4553,0.201,0.523,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,16,Sand King,4324,0.1909,0.5183,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,26,Lion,4270,0.1885,0.4672,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,102,Abaddon,4059,0.1792,0.5427,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,30,Witch Doctor,3371,0.1488,0.488,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,44,Phantom Assassin,3356,0.1481,0.4774,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,121,Grimstroke,3343,0.1476,0.5181,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,50,Dazzle,3309,0.1461,0.5591,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,18,Sven,3101,0.1369,0.5211,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,93,Slark,2971,0.1311,0.4894,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,137,Primal Beast,2802,0.1237,0.4807,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,68,Ancient Apparition,2799,0.1235,0.5041,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,32,Riki,2754,0.1216,0.532,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,48,Luna,2731,0.1205,0.4844,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,1,Anti-Mage,2695,0.119,0.4649,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,71,Spirit Breaker,2689,0.1187,0.4827,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,31,Lich,2653,0.1171,0.5292,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,2,Axe,2650,0.117,0.457,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,57,Omniknight,2591,0.1144,0.5739,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,126,Void Spirit,2397,0.1058,0.501,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,27,Shadow Shaman,2392,0.1056,0.5088,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,39,Queen of Pain,2391,0.1055,0.4806,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,87,Disruptor,2386,0.1053,0.5268,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,88,Nyx Assassin,2355,0.104,0.541,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,35,Sniper,2301,0.1016,0.5011,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,5,Crystal Maiden,2198,0.097,0.5177,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,65,Batrider,2193,0.0968,0.4414,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,131,Ring Master,2111,0.0932,0.5102,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,104,Legion Commander,2098,0.0926,0.49,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,135,Dawnbreaker,2072,0.0915,0.4908,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,123,Hoodwink,2066,0.0912,0.4685,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,101,Skywrath Mage,2041,0.0901,0.4988,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,41,Faceless Void,2037,0.0899,0.5194,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,12,Phantom Lancer,2031,0.0896,0.4978,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,84,Ogre Magi,2023,0.0893,0.4909,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,105,Techies,1974,0.0871,0.5248,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,145,Kez,1940,0.0856,0.4557,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,54,Lifestealer,1927,0.0851,0.508,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,75,Silencer,1896,0.0837,0.4963,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,38,Beastmaster,1866,0.0824,0.5686,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,22,Zeus,1863,0.0822,0.4906,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,129,Mars,1834,0.081,0.4776,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,42,Wraith King,1818,0.0802,0.5402,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,63,Weaver,1811,0.0799,0.4881,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,79,Shadow Demon,1791,0.0791,0.4685,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,119,Dark Willow,1779,0.0785,0.4868,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,85,Undying,1765,0.0779,0.498,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,60,Night Stalker,1746,0.0771,0.512,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,17,Storm Spirit,1728,0.0763,0.4948,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,8,Juggernaut,1716,0.0757,0.4784,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,49,Dragon Knight,1693,0.0747,0.4956,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,77,Lycan,1689,0.0746,0.5548,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,100,Tusk,1672,0.0738,0.5084,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,19,Tiny,1661,0.0733,0.484,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,112,Winter Wyvern,1618,0.0714,0.508,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,11,Shadow Fiend,1612,0.0712,0.4417,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,23,Kunkka,1581,0.0698,0.525,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,62,Bounty Hunter,1571,0.0693,0.5239,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,9,Mirana,1569,0.0693,0.4786,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,36,Necrophos,1537,0.0678,0.4593,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,37,Warlock,1514,0.0668,0.4888,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,29,Tidehunter,1495,0.066,0.4716,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,20,Vengeful Spirit,1447,0.0639,0.5121,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,70,Ursa,1387,0.0612,0.5025,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,6,Drow Ranger,1378,0.0608,0.4819,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,150,,1327,0.0586,0.4469,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,111,Oracle,1322,0.0584,0.5303,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,40,Venomancer,1318,0.0582,0.4833,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,10,Morphling,1306,0.0576,0.4594,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,128,Snapfire,1295,0.0572,0.4347,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,64,Jakiro,1281,0.0565,0.4926,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,76,Outworld Devourer,1280,0.0565,0.5031,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,67,Spectre,1222,0.0539,0.5401,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,56,Clinkz,1198,0.0529,0.5518,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,113,Arc Warden,1136,0.0501,0.5255,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,136,Marci,1133,0.05,0.5384,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,43,Death Prophet,1119,0.0494,0.4736,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,98,Timbersaw,1100,0.0486,0.45,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,106,Ember Spirit,1041,0.046,0.4841,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,69,Doom,1008,0.0445,0.4742,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,53,Nature's Prophet,1001,0.0442,0.4396,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,47,Viper,991,0.0437,0.5409,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,45,Pugna,979,0.0432,0.4913,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,55,Dark Seer,962,0.0425,0.4844,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,120,Pangolier,959,0.0423,0.4786,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,13,Puck,954,0.0421,0.5105,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,91,Io,949,0.0419,0.51,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,72,Gyrocopter,944,0.0417,0.4693,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,25,Lina,917,0.0405,0.4482,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,155,Largo,873,0.0385,0.4857,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,110,Phoenix,873,0.0385,0.5166,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,34,Tinker,859,0.0379,0.4726,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,28,Slardar,855,0.0377,0.4678,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,59,Huskar,834,0.0368,0.4496,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,46,Templar Assassin,819,0.0362,0.4664,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,61,Broodmother,816,0.036,0.5172,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,107,Earth Spirit,813,0.0359,0.4797,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,99,Bristleback,786,0.0347,0.43,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,109,Terrorblade,779,0.0344,0.4994,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,15,Razor,760,0.0335,0.4961,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,51,Clockwerk,758,0.0335,0.5013,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,95,Troll Warlord,754,0.0333,0.5199,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,78,Brewmaster,734,0.0324,0.5477,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,81,Chaos Knight,732,0.0323,0.526,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,66,Chen,708,0.0313,0.5932,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,138,Muerta,681,0.0301,0.5007,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,92,Visage,654,0.0289,0.5657,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,58,Enchantress,638,0.0282,0.4498,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,90,Keeper of the Light,627,0.0277,0.4817,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,33,Enigma,597,0.0264,0.4874,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,108,Underlord,595,0.0263,0.4857,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,82,Meepo,567,0.025,0.5344,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,73,Alchemist,540,0.0238,0.4389,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,3,Bane,502,0.0222,0.5199,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,96,Centaur Warrunner,472,0.0208,0.4449,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,52,Leshrac,451,0.0199,0.4834,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,4,Bloodseeker,449,0.0198,0.5523,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,103,Elder Titan,422,0.0186,0.5142,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,80,Lone Druid,333,0.0147,0.5045,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,94,Medusa,307,0.0136,0.4658,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,83,Treant Protector,262,0.0116,0.4389,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-divine,89,Naga Siren,225,0.0099,0.4667,22655,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
-immortal,14,Pudge,6941,0.2767,0.4718,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,86,Rubick,6205,0.2473,0.5081,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,7,Earthshaker,6057,0.2414,0.5242,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,114,Monkey King,6041,0.2408,0.5246,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,21,Windranger,5263,0.2098,0.5124,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,97,Magnus,5066,0.2019,0.5018,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,16,Sand King,5058,0.2016,0.5061,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,74,Invoker,4892,0.195,0.4937,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,102,Abaddon,4543,0.1811,0.5278,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,26,Lion,3915,0.1561,0.472,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,121,Grimstroke,3798,0.1514,0.5308,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,50,Dazzle,3791,0.1511,0.5529,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,18,Sven,3777,0.1506,0.5277,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,30,Witch Doctor,3561,0.142,0.4959,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,137,Primal Beast,3513,0.14,0.4933,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,93,Slark,3473,0.1384,0.5048,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,44,Phantom Assassin,3338,0.1331,0.4799,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,126,Void Spirit,3166,0.1262,0.4883,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,68,Ancient Apparition,3158,0.1259,0.5035,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,57,Omniknight,3157,0.1258,0.5616,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,48,Luna,2874,0.1146,0.4704,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,65,Batrider,2844,0.1134,0.4603,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,1,Anti-Mage,2839,0.1132,0.4635,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,31,Lich,2835,0.113,0.5051,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,71,Spirit Breaker,2813,0.1121,0.4995,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,88,Nyx Assassin,2805,0.1118,0.5615,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,32,Riki,2783,0.1109,0.5106,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,39,Queen of Pain,2719,0.1084,0.4748,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,87,Disruptor,2707,0.1079,0.5168,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,2,Axe,2623,0.1046,0.4731,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,131,Ring Master,2579,0.1028,0.5068,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,150,,2509,0.1,0.4556,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,38,Beastmaster,2483,0.099,0.5767,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,145,Kez,2408,0.096,0.4597,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,41,Faceless Void,2327,0.0928,0.5251,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,79,Shadow Demon,2311,0.0921,0.4777,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,12,Phantom Lancer,2256,0.0899,0.5235,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,123,Hoodwink,2244,0.0895,0.4848,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,105,Techies,2242,0.0894,0.5107,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,27,Shadow Shaman,2241,0.0893,0.5248,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,135,Dawnbreaker,2236,0.0891,0.5027,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,19,Tiny,2221,0.0885,0.5097,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,101,Skywrath Mage,2220,0.0885,0.5045,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,5,Crystal Maiden,2200,0.0877,0.52,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,119,Dark Willow,2159,0.0861,0.4914,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,63,Weaver,2124,0.0847,0.5047,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,129,Mars,2097,0.0836,0.4821,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,77,Lycan,2061,0.0822,0.5294,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,112,Winter Wyvern,2061,0.0822,0.5298,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,17,Storm Spirit,2050,0.0817,0.4995,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,62,Bounty Hunter,2045,0.0815,0.5311,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,35,Sniper,2019,0.0805,0.4898,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,75,Silencer,2012,0.0802,0.5005,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,22,Zeus,2005,0.0799,0.4873,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,60,Night Stalker,1927,0.0768,0.5039,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,54,Lifestealer,1917,0.0764,0.4935,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,49,Dragon Knight,1890,0.0753,0.4593,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,85,Undying,1866,0.0744,0.5096,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,104,Legion Commander,1831,0.073,0.4904,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,100,Tusk,1810,0.0722,0.5066,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,23,Kunkka,1803,0.0719,0.5225,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,84,Ogre Magi,1753,0.0699,0.4934,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,9,Mirana,1712,0.0682,0.465,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,37,Warlock,1678,0.0669,0.4881,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,11,Shadow Fiend,1668,0.0665,0.4502,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,42,Wraith King,1656,0.066,0.5,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,8,Juggernaut,1630,0.065,0.481,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,10,Morphling,1607,0.0641,0.476,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,111,Oracle,1532,0.0611,0.5457,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,36,Necrophos,1462,0.0583,0.4685,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,70,Ursa,1405,0.056,0.4975,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,29,Tidehunter,1388,0.0553,0.4777,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,40,Venomancer,1382,0.0551,0.4768,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,136,Marci,1308,0.0521,0.5138,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,56,Clinkz,1299,0.0518,0.5258,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,20,Vengeful Spirit,1283,0.0511,0.5214,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,64,Jakiro,1262,0.0503,0.4731,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,76,Outworld Devourer,1262,0.0503,0.4715,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,6,Drow Ranger,1255,0.05,0.4717,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,69,Doom,1243,0.0495,0.4811,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,98,Timbersaw,1236,0.0493,0.4434,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,106,Ember Spirit,1216,0.0485,0.4753,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,55,Dark Seer,1194,0.0476,0.5,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,113,Arc Warden,1181,0.0471,0.5309,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,128,Snapfire,1173,0.0468,0.4237,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,43,Death Prophet,1160,0.0462,0.4603,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,67,Spectre,1159,0.0462,0.5444,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,120,Pangolier,1156,0.0461,0.4654,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,53,Nature's Prophet,1105,0.044,0.4326,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,13,Puck,1098,0.0438,0.5164,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,91,Io,1095,0.0436,0.5078,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,47,Viper,1093,0.0436,0.5215,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,155,Largo,1092,0.0435,0.457,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,110,Phoenix,1017,0.0405,0.5152,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,45,Pugna,1006,0.0401,0.4712,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,66,Chen,999,0.0398,0.5746,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,72,Gyrocopter,984,0.0392,0.438,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,61,Broodmother,984,0.0392,0.5102,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,109,Terrorblade,976,0.0389,0.4887,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,59,Huskar,944,0.0376,0.4523,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,34,Tinker,928,0.037,0.5216,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,107,Earth Spirit,916,0.0365,0.4705,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,78,Brewmaster,914,0.0364,0.5142,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,28,Slardar,884,0.0352,0.4355,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,95,Troll Warlord,838,0.0334,0.5,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,92,Visage,830,0.0331,0.5349,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,51,Clockwerk,829,0.033,0.5103,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,99,Bristleback,817,0.0326,0.4321,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,81,Chaos Knight,810,0.0323,0.5111,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,58,Enchantress,783,0.0312,0.4751,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,25,Lina,778,0.031,0.428,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,138,Muerta,769,0.0307,0.528,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,15,Razor,762,0.0304,0.4882,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,46,Templar Assassin,753,0.03,0.4741,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,90,Keeper of the Light,683,0.0272,0.4905,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,33,Enigma,645,0.0257,0.5008,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,73,Alchemist,634,0.0253,0.4401,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,52,Leshrac,596,0.0238,0.4983,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,3,Bane,580,0.0231,0.5224,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,82,Meepo,576,0.023,0.5486,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,108,Underlord,537,0.0214,0.4972,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,103,Elder Titan,520,0.0207,0.5038,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,96,Centaur Warrunner,427,0.017,0.4614,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,4,Bloodseeker,425,0.0169,0.5341,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,80,Lone Druid,399,0.0159,0.5263,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,94,Medusa,320,0.0128,0.4188,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,83,Treant Protector,292,0.0116,0.4555,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
-immortal,89,Naga Siren,253,0.0101,0.5138,25086,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+divine,14,Pudge,6511,0.2818,0.4724,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,86,Rubick,5781,0.2502,0.5091,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,7,Earthshaker,5397,0.2336,0.5234,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,114,Monkey King,5287,0.2288,0.5148,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,74,Invoker,4719,0.2042,0.4978,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,97,Magnus,4680,0.2025,0.4957,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,21,Windranger,4644,0.201,0.5239,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,16,Sand King,4408,0.1908,0.5186,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,26,Lion,4341,0.1879,0.4669,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,102,Abaddon,4135,0.179,0.5429,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,30,Witch Doctor,3424,0.1482,0.488,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,44,Phantom Assassin,3402,0.1472,0.4774,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,121,Grimstroke,3400,0.1471,0.5182,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,50,Dazzle,3372,0.1459,0.5617,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,18,Sven,3158,0.1367,0.5215,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,93,Slark,3034,0.1313,0.4898,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,137,Primal Beast,2849,0.1233,0.4805,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,68,Ancient Apparition,2832,0.1226,0.5018,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,32,Riki,2789,0.1207,0.5324,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,48,Luna,2772,0.12,0.4834,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,1,Anti-Mage,2747,0.1189,0.4641,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,71,Spirit Breaker,2737,0.1185,0.4801,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,31,Lich,2701,0.1169,0.5272,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,2,Axe,2691,0.1165,0.4552,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,57,Omniknight,2643,0.1144,0.5743,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,126,Void Spirit,2504,0.1084,0.5012,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,27,Shadow Shaman,2441,0.1056,0.5084,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,87,Disruptor,2439,0.1056,0.5273,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,39,Queen of Pain,2424,0.1049,0.481,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,88,Nyx Assassin,2403,0.104,0.541,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,35,Sniper,2334,0.101,0.4996,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,5,Crystal Maiden,2240,0.0969,0.5188,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,65,Batrider,2225,0.0963,0.4427,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,131,Ring Master,2181,0.0944,0.5122,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,104,Legion Commander,2137,0.0925,0.4885,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,135,Dawnbreaker,2107,0.0912,0.4936,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,123,Hoodwink,2098,0.0908,0.4676,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,101,Skywrath Mage,2082,0.0901,0.499,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,41,Faceless Void,2080,0.09,0.5188,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,12,Phantom Lancer,2069,0.0895,0.4973,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,84,Ogre Magi,2056,0.089,0.4893,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,105,Techies,2008,0.0869,0.5254,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,54,Lifestealer,1969,0.0852,0.5099,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,145,Kez,1966,0.0851,0.4578,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,75,Silencer,1932,0.0836,0.4953,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,38,Beastmaster,1910,0.0827,0.5702,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,22,Zeus,1901,0.0823,0.4897,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,129,Mars,1873,0.0811,0.4789,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,42,Wraith King,1857,0.0804,0.5401,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,63,Weaver,1845,0.0798,0.4889,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,79,Shadow Demon,1829,0.0792,0.468,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,119,Dark Willow,1805,0.0781,0.4881,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,85,Undying,1797,0.0778,0.4992,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,60,Night Stalker,1784,0.0772,0.5107,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,17,Storm Spirit,1762,0.0763,0.4949,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,8,Juggernaut,1752,0.0758,0.4766,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,19,Tiny,1731,0.0749,0.483,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,49,Dragon Knight,1726,0.0747,0.4959,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,77,Lycan,1717,0.0743,0.555,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,100,Tusk,1703,0.0737,0.5097,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,112,Winter Wyvern,1650,0.0714,0.5048,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,11,Shadow Fiend,1646,0.0712,0.4417,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,23,Kunkka,1611,0.0697,0.5295,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,62,Bounty Hunter,1604,0.0694,0.5224,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,9,Mirana,1593,0.0689,0.4796,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,36,Necrophos,1560,0.0675,0.4609,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,37,Warlock,1540,0.0666,0.4896,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,150,,1521,0.0658,0.4543,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,29,Tidehunter,1515,0.0656,0.4713,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,20,Vengeful Spirit,1473,0.0637,0.5112,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,70,Ursa,1421,0.0615,0.5046,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,6,Drow Ranger,1400,0.0606,0.4793,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,10,Morphling,1349,0.0584,0.4618,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,111,Oracle,1345,0.0582,0.5294,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,40,Venomancer,1339,0.058,0.4824,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,128,Snapfire,1315,0.0569,0.4342,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,64,Jakiro,1306,0.0565,0.4977,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,76,Outworld Devourer,1296,0.0561,0.5023,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,67,Spectre,1236,0.0535,0.5413,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,56,Clinkz,1223,0.0529,0.5503,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,113,Arc Warden,1163,0.0503,0.5279,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,136,Marci,1156,0.05,0.5381,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,43,Death Prophet,1137,0.0492,0.4732,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,98,Timbersaw,1126,0.0487,0.4538,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,106,Ember Spirit,1058,0.0458,0.4849,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,69,Doom,1028,0.0445,0.4747,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,53,Nature's Prophet,1016,0.044,0.439,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,47,Viper,1012,0.0438,0.5395,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,45,Pugna,993,0.043,0.4894,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,55,Dark Seer,982,0.0425,0.4837,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,13,Puck,982,0.0425,0.5122,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,91,Io,975,0.0422,0.5077,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,120,Pangolier,971,0.042,0.4779,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,72,Gyrocopter,961,0.0416,0.4683,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,25,Lina,935,0.0405,0.4481,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,110,Phoenix,891,0.0386,0.5152,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,155,Largo,883,0.0382,0.487,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,34,Tinker,877,0.038,0.4755,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,28,Slardar,873,0.0378,0.4662,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,59,Huskar,851,0.0368,0.4536,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,46,Templar Assassin,839,0.0363,0.4672,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,61,Broodmother,833,0.0361,0.5246,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,107,Earth Spirit,824,0.0357,0.4818,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,109,Terrorblade,798,0.0345,0.5013,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,99,Bristleback,798,0.0345,0.4348,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,51,Clockwerk,772,0.0334,0.5026,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,15,Razor,770,0.0333,0.4948,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,95,Troll Warlord,764,0.0331,0.5183,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,81,Chaos Knight,747,0.0323,0.5261,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,78,Brewmaster,744,0.0322,0.5484,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,66,Chen,724,0.0313,0.5925,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,138,Muerta,694,0.03,0.4986,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,92,Visage,671,0.029,0.5678,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,58,Enchantress,647,0.028,0.4513,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,90,Keeper of the Light,639,0.0277,0.482,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,33,Enigma,611,0.0264,0.4861,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,108,Underlord,605,0.0262,0.4843,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,82,Meepo,574,0.0248,0.5383,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,73,Alchemist,557,0.0241,0.4345,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,3,Bane,511,0.0221,0.5205,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,96,Centaur Warrunner,481,0.0208,0.4428,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,52,Leshrac,466,0.0202,0.4742,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,4,Bloodseeker,459,0.0199,0.5534,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,103,Elder Titan,426,0.0184,0.5141,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,80,Lone Druid,341,0.0148,0.5044,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,94,Medusa,309,0.0134,0.466,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,83,Treant Protector,271,0.0117,0.4317,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+divine,89,Naga Siren,231,0.01,0.4762,23106,"https://api.opendota.com/api/publicMatches?{'min_rank': 70, 'max_rank': 79}",2026-12-01T18:56:23+00:00
+immortal,14,Pudge,7166,0.2772,0.4718,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,86,Rubick,6386,0.2471,0.5089,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,7,Earthshaker,6254,0.242,0.5233,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,114,Monkey King,6233,0.2411,0.5248,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,21,Windranger,5423,0.2098,0.5134,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,97,Magnus,5214,0.2017,0.5012,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,16,Sand King,5211,0.2016,0.5066,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,74,Invoker,5058,0.1957,0.4925,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,102,Abaddon,4656,0.1801,0.5268,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,26,Lion,4019,0.1555,0.471,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,50,Dazzle,3900,0.1509,0.5541,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,121,Grimstroke,3896,0.1507,0.5298,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,18,Sven,3879,0.1501,0.5277,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,30,Witch Doctor,3649,0.1412,0.4927,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,137,Primal Beast,3611,0.1397,0.4938,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,93,Slark,3579,0.1385,0.5057,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,44,Phantom Assassin,3408,0.1318,0.4792,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,126,Void Spirit,3348,0.1295,0.491,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,57,Omniknight,3266,0.1264,0.5628,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,68,Ancient Apparition,3246,0.1256,0.5003,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,48,Luna,2949,0.1141,0.471,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,65,Batrider,2929,0.1133,0.4609,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,1,Anti-Mage,2920,0.113,0.4637,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,31,Lich,2912,0.1127,0.5062,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,88,Nyx Assassin,2895,0.112,0.563,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,71,Spirit Breaker,2883,0.1115,0.4971,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,32,Riki,2838,0.1098,0.5099,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,150,,2835,0.1097,0.4614,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,39,Queen of Pain,2795,0.1081,0.4762,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,87,Disruptor,2794,0.1081,0.5175,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,131,Ring Master,2698,0.1044,0.5082,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,2,Axe,2685,0.1039,0.473,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,38,Beastmaster,2565,0.0992,0.5789,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,145,Kez,2482,0.096,0.4613,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,41,Faceless Void,2401,0.0929,0.5248,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,79,Shadow Demon,2377,0.092,0.4788,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,19,Tiny,2338,0.0905,0.5081,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,12,Phantom Lancer,2323,0.0899,0.5222,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,105,Techies,2300,0.089,0.5109,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,27,Shadow Shaman,2298,0.0889,0.5252,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,123,Hoodwink,2298,0.0889,0.4839,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,101,Skywrath Mage,2290,0.0886,0.5035,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,135,Dawnbreaker,2285,0.0884,0.5042,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,5,Crystal Maiden,2269,0.0878,0.5201,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,119,Dark Willow,2216,0.0857,0.4905,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,63,Weaver,2204,0.0853,0.5014,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,129,Mars,2160,0.0836,0.4801,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,112,Winter Wyvern,2122,0.0821,0.5302,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,77,Lycan,2121,0.0821,0.5309,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,17,Storm Spirit,2101,0.0813,0.4988,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,62,Bounty Hunter,2090,0.0809,0.5321,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,75,Silencer,2081,0.0805,0.5007,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,35,Sniper,2063,0.0798,0.4876,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,22,Zeus,2062,0.0798,0.4855,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,60,Night Stalker,1987,0.0769,0.5038,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,54,Lifestealer,1979,0.0766,0.4947,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,49,Dragon Knight,1935,0.0749,0.4589,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,85,Undying,1918,0.0742,0.5094,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,104,Legion Commander,1893,0.0732,0.4908,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,100,Tusk,1875,0.0725,0.504,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,23,Kunkka,1856,0.0718,0.5232,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,84,Ogre Magi,1786,0.0691,0.4916,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,9,Mirana,1753,0.0678,0.4678,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,37,Warlock,1717,0.0664,0.4875,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,11,Shadow Fiend,1716,0.0664,0.4493,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,42,Wraith King,1695,0.0656,0.5021,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,8,Juggernaut,1681,0.065,0.4789,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,10,Morphling,1666,0.0645,0.4778,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,111,Oracle,1572,0.0608,0.5426,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,36,Necrophos,1500,0.058,0.4713,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,70,Ursa,1442,0.0558,0.4972,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,29,Tidehunter,1421,0.055,0.4764,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,40,Venomancer,1408,0.0545,0.4759,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,56,Clinkz,1343,0.052,0.5249,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,136,Marci,1341,0.0519,0.5145,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,20,Vengeful Spirit,1318,0.051,0.5205,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,76,Outworld Devourer,1297,0.0502,0.4695,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,64,Jakiro,1295,0.0501,0.4726,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,6,Drow Ranger,1284,0.0497,0.4696,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,98,Timbersaw,1281,0.0496,0.4434,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,69,Doom,1275,0.0493,0.4784,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,106,Ember Spirit,1242,0.0481,0.475,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,55,Dark Seer,1220,0.0472,0.5,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,113,Arc Warden,1217,0.0471,0.5292,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,128,Snapfire,1203,0.0465,0.4264,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,43,Death Prophet,1186,0.0459,0.4621,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,120,Pangolier,1184,0.0458,0.4637,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,67,Spectre,1180,0.0457,0.5449,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,13,Puck,1141,0.0441,0.5145,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,91,Io,1136,0.0439,0.5106,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,53,Nature's Prophet,1131,0.0438,0.4359,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,47,Viper,1125,0.0435,0.5173,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,155,Largo,1115,0.0431,0.4601,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,110,Phoenix,1050,0.0406,0.5162,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,66,Chen,1039,0.0402,0.5756,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,45,Pugna,1032,0.0399,0.4709,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,109,Terrorblade,1018,0.0394,0.4931,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,61,Broodmother,1009,0.039,0.5114,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,72,Gyrocopter,1004,0.0388,0.4353,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,59,Huskar,969,0.0375,0.4551,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,34,Tinker,957,0.037,0.5204,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,78,Brewmaster,941,0.0364,0.5175,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,107,Earth Spirit,932,0.0361,0.4721,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,28,Slardar,917,0.0355,0.4395,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,92,Visage,863,0.0334,0.5353,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,95,Troll Warlord,858,0.0332,0.4988,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,51,Clockwerk,855,0.0331,0.5099,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,99,Bristleback,834,0.0323,0.4329,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,81,Chaos Knight,824,0.0319,0.5073,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,58,Enchantress,805,0.0311,0.4745,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,138,Muerta,799,0.0309,0.5294,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,25,Lina,798,0.0309,0.4286,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,15,Razor,784,0.0303,0.4834,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,46,Templar Assassin,782,0.0303,0.477,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,90,Keeper of the Light,709,0.0274,0.4937,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,73,Alchemist,673,0.026,0.4398,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,33,Enigma,663,0.0256,0.4977,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,52,Leshrac,616,0.0238,0.4968,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,3,Bane,605,0.0234,0.5273,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,82,Meepo,594,0.023,0.5471,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,108,Underlord,551,0.0213,0.4936,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,103,Elder Titan,532,0.0206,0.5075,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,96,Centaur Warrunner,439,0.017,0.4624,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,4,Bloodseeker,437,0.0169,0.5309,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,80,Lone Druid,413,0.016,0.5278,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,94,Medusa,320,0.0124,0.4188,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,83,Treant Protector,303,0.0117,0.4554,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
+immortal,89,Naga Siren,260,0.0101,0.5192,25848,https://api.opendota.com/api/publicMatches?{'min_rank': 80},2026-12-01T18:55:55+00:00
