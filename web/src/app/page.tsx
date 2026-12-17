@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { readSite } from "@/lib/site";
 import HomeStart from "@/components/HomeStart";
-import { proMatches } from "@/lib/pro";
+import { proLeagues, proMatches } from "@/lib/pro";
 import { fmtClock } from "@/lib/dota";
 import { EXT, SOURCES } from "@/lib/sources";
 
@@ -11,9 +11,13 @@ export default function Home() {
   const site = readSite();
   const names = Object.fromEntries(site.meta.heroes.map((h) => [h.key, h.name]));
   const n = (v: number) => v.toLocaleString("en");
-  // newest pro replays, at most two per tournament so one event does not fill the panel
+  // newest pro replays from the tournaments on /pro/, at most two each so one event does not fill the panel
+  const listed = new Set(proLeagues().map((l) => l.name));
   const seen: Record<string, number> = {};
-  const pro = proMatches().filter((m) => (seen[m.league] = (seen[m.league] || 0) + 1) <= 2).slice(0, 5);
+  const pro = proMatches()
+    .filter((m) => listed.has(m.league))
+    .filter((m) => (seen[m.league] = (seen[m.league] || 0) + 1) <= 2)
+    .slice(0, 5);
   return (
     <div className="index home">
       <section className={`hero-band${pro.length ? " split" : ""}`}>
